@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 
 import AppTabs from '@/components/app-tabs';
 import { isOnboardingComplete } from '@/db/config';
+import { syncFromWorker } from '@/lib/sync';
+import { scheduleDailyReminder } from '@/notifications/schedule';
 
 export default function TabsLayout() {
   // undefined = still checking; false = needs onboarding; true = show tabs.
@@ -23,6 +25,19 @@ export default function TabsLayout() {
       mounted = false;
     };
   }, []);
+
+  // Pull any Worker-queued auto attempts once the tabs are shown. syncFromWorker
+  // is debounced (5 min) and a no-op when no Worker URL is configured, so this
+  // is safe to fire on every mount.
+  useEffect(() => {
+    if (ready === true) {
+      syncFromWorker().catch(() => {});
+      // Refresh the local daily reminder on launch — re-evaluates "solved
+      // today" and pushes the reminder out when appropriate. No-op without a
+      // configured notif_time or granted permission.
+      scheduleDailyReminder().catch(() => {});
+    }
+  }, [ready]);
 
   // Hold on the splash-covered blank frame until the check resolves, so we
   // never flash Home before redirecting to onboarding.

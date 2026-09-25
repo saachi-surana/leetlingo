@@ -1,56 +1,75 @@
-# Welcome to your Expo app 👋
+# LeetLingo
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A self-hostable, single-user, Duolingo-style habit tracker for LeetCode:
+streaks, daily reminders, adaptive problem picks, spaced repetition, an
+interview timer, and company-tag targeting. Local-first — your data lives in
+on-device SQLite. Solving on LeetCode auto-updates the app; manual logging is
+optional, only for flagging "needed hints" or "couldn't solve."
 
-## Get started
+No accounts, no shared backend, no community feed. Each deploy is one person's
+Expo app plus their own free Cloudflare Worker.
 
-1. Install dependencies
+## How it fits together
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+[Expo app on phone]  <--HTTPS-->  [your Cloudflare Worker]  <--GraphQL-->  [leetcode.com]
+   expo-sqlite (local)                Cloudflare KV + cron
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+- The **app** owns your history, streak, picks, and reminders locally.
+- The **Worker** polls LeetCode for new accepted submissions, classifies them
+  (`optimal` / `solved`), and queues them for the app to pull. It also sends the
+  daily "keep your streak" push.
 
-### Other setup steps
+## Docs
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+- [`docs/SPEC.md`](docs/SPEC.md) — full product + architecture spec.
+- [`worker/README.md`](worker/README.md) — deploy your own Worker end to end
+  (cookies, KV, secrets, deploy).
 
-## Learn more
+## Run the app yourself
 
-To learn more about developing your project with Expo, look at the following resources:
+Prerequisites: Node 18+, the [Expo](https://docs.expo.dev/) toolchain, and the
+[Expo Go](https://expo.dev/go) app on your phone (or an iOS/Android simulator).
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npm install
+npx expo start
+```
 
-## Join the community
+Open the project in Expo Go (scan the QR code) or a simulator, then:
 
-Join our community of developers creating universal apps.
+1. Complete the **onboarding wizard** (dream company, weak spots, motivation /
+   interview date, daily commitment, notifications).
+2. Deploy your Worker following [`worker/README.md`](worker/README.md).
+3. In the app, open **Settings** and paste your deployed **Worker URL**, then
+   tap **Save** (or **Sync now**). Auto-synced solves start flowing in.
+4. Optionally set a **Daily reminder time** in Settings for a local nudge.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Lint and typecheck:
+
+```bash
+npx expo lint
+npx tsc --noEmit
+```
+
+### App-side configuration
+
+All runtime configuration the app needs is entered in-app (Settings > Worker URL
+and reminder time; the onboarding wizard covers the rest) and stored in local
+SQLite — there is no app-side `.env` to fill in. The only build-time value,
+`extra.eas.projectId` in `app.json`, is created for you by EAS and is not a
+secret. See [`.env.example`](.env.example) for the (empty) app-side surface and
+a pointer to the Worker's own secrets.
+
+## Notes
+
+- **Expo Go** runs the app for daily use. Local notifications work there; remote
+  push tokens do not (that's fine — the Worker push covers remote, and the app
+  degrades gracefully).
+- No App Store distribution without a paid Apple account — use Expo Go or an
+  internal EAS build.
+
+## License
+
+MIT — see [`LICENSE`](LICENSE).

@@ -60,9 +60,6 @@ async function graphql<T>(
     headers['Cookie'] = cookieParts.join('; ');
   }
 
-  // A short operation label for logs (first word after "query").
-  const opName = query.trim().split(/\s+/)[1]?.split('(')[0] ?? 'query';
-
   const res = await fetch(graphqlUrl(env), {
     method: 'POST',
     headers,
@@ -73,19 +70,12 @@ async function graphql<T>(
     throw new LeetCodeAuthError(`LeetCode returned ${res.status}`);
   }
   if (!res.ok) {
-    // Log the body on a non-2xx to see WAF/HTML blocks, not just the status.
-    const errBody = await res.text();
-    console.log(
-      `[leetcode] ${opName} HTTP ${res.status}; body: ${errBody.slice(0, 1000)}`,
-    );
+    // Surface the status on a non-2xx (WAF/HTML blocks show up here).
     throw new Error(`LeetCode GraphQL HTTP ${res.status}`);
   }
 
-  // Read as text first so we can log the RAW response before parsing/filtering.
+  // Read as text first so a non-JSON body (HTML block page) can be surfaced.
   const rawText = await res.text();
-  console.log(
-    `[leetcode] ${opName} vars=${JSON.stringify(variables)} raw response: ${rawText.slice(0, 2000)}`,
-  );
 
   let json: { data?: T; errors?: { message: string }[] };
   try {
@@ -133,15 +123,12 @@ export async function fetchRecentAcSubmissions(
   username: string,
   limit = 20,
 ): Promise<RecentSubmission[]> {
-  console.log(`[leetcode] fetchRecentAcSubmissions username="${username}" limit=${limit}`);
   const data = await graphql<{ recentAcSubmissionList: RecentSubmission[] | null }>(
     env,
     RECENT_AC_QUERY,
     { username, limit },
   );
-  const list = data.recentAcSubmissionList ?? [];
-  console.log(`[leetcode] recentAcSubmissionList returned ${list.length} submissions`);
-  return list;
+  return data.recentAcSubmissionList ?? [];
 }
 
 // ---------------------------------------------------------------------------

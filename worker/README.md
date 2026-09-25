@@ -5,7 +5,8 @@ Cloudflare Worker that keeps the app in sync with LeetCode (SPEC sections 3 & 6)
 - Polls LeetCode's public GraphQL for new **accepted** submissions on a cron
   (every 3 hours), classifies each as `optimal` (runtime percentile ≥ 90) or
   `solved`, and queues them for the app to pull.
-- Serves those rows to the app via `GET /sync-pull`.
+- Serves those rows to the app via `GET /sync-pull`, and drops them from the
+  queue once the app confirms them via `POST /sync-ack`.
 - Serves premium company-tagged problem lists via `GET /company-tags`, cached
   in KV for 7 days.
 - Sends a daily "keep your streak" nag push (Expo Push) if you haven't solved
@@ -68,7 +69,18 @@ npx wrangler secret put LEETCODE_CSRFTOKEN   # paste csrftoken value (premium on
 npx wrangler deploy
 ```
 
-## 4. Test with curl
+## 4. Point the app at your Worker
+
+`wrangler deploy` prints your Worker URL, e.g.
+`https://leetlingo-worker.<subdomain>.workers.dev`.
+
+In the app, open **Settings > Worker URL**, paste that base URL, and tap
+**Save** (or **Sync now** to pull immediately). The app calls `GET /sync-pull`
+on launch and when the Home tab regains focus (debounced to at most once every
+few minutes), inserts new rows into local SQLite, then `POST /sync-ack`s the ids
+it stored so they aren't served twice. Leaving the field blank disables sync.
+
+## 5. Test with curl
 
 Replace `<WORKER_URL>` with your deployed URL (e.g.
 `https://leetlingo-worker.<subdomain>.workers.dev`).
@@ -81,6 +93,12 @@ curl -X POST <WORKER_URL>/register \
 
 # Pull auto-synced rows (optionally ?since=<last submission id>)
 curl <WORKER_URL>/sync-pull
+
+# Acknowledge inserted rows so they're not served again (app does this after
+# a successful local insert)
+curl -X POST <WORKER_URL>/sync-ack \
+  -H 'Content-Type: application/json' \
+  -d '{"ids":["<leetcode_submission_id>"]}'
 
 # Company-tagged problems (premium session required)
 curl '<WORKER_URL>/company-tags?company=google'

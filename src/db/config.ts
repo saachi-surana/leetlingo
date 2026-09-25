@@ -18,6 +18,7 @@ export type Config = {
   timezone: string | null;
   push_token: string | null;
   onboarding_complete: boolean;
+  worker_url: string | null; // deployed Worker base URL, set in Settings
 };
 
 /** Row shape as stored in SQLite — JSON columns are strings, flag is 0/1. */
@@ -32,6 +33,7 @@ type ConfigRow = {
   timezone: string | null;
   push_token: string | null;
   onboarding_complete: number | null;
+  worker_url: string | null;
 };
 
 /** Partial update — any subset of the user-writable config fields. */
@@ -46,6 +48,7 @@ export type ConfigUpdate = Partial<{
   timezone: string | null;
   push_token: string | null;
   onboarding_complete: boolean;
+  worker_url: string | null;
 }>;
 
 function parseJsonArray(value: string | null): string[] {
@@ -70,6 +73,7 @@ function toConfig(row: ConfigRow): Config {
     timezone: row.timezone,
     push_token: row.push_token,
     onboarding_complete: row.onboarding_complete === 1,
+    worker_url: row.worker_url,
   };
 }
 
@@ -105,6 +109,7 @@ const SERIALIZERS: {
   timezone: (v) => v ?? null,
   push_token: (v) => v ?? null,
   onboarding_complete: (v) => (v ? 1 : 0),
+  worker_url: (v) => v ?? null,
 };
 
 /**

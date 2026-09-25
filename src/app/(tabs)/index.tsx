@@ -8,6 +8,7 @@ import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { computeStreak, getSolvedDates, subscribeAttempts } from '@/db/attempts';
 import { useTheme } from '@/hooks/use-theme';
+import { syncFromWorker } from '@/lib/sync';
 
 export default function HomeScreen() {
   const theme = useTheme();
@@ -24,8 +25,16 @@ export default function HomeScreen() {
       });
   }, []);
 
-  // Recompute when the tab regains focus (tab-tap path)...
-  useFocusEffect(refresh);
+  // Recompute when the tab regains focus (tab-tap path), and opportunistically
+  // pull new auto attempts from the Worker — debounced, so frequent focus
+  // events do not hammer it. subscribeAttempts refreshes the streak after any
+  // rows the sync inserts.
+  useFocusEffect(
+    useCallback(() => {
+      refresh();
+      syncFromWorker().catch(() => {});
+    }, [refresh]),
+  );
 
   // ...and whenever an attempt is logged, since a programmatic return from the
   // log screen may not emit a focus event on a persistent native tab.

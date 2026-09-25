@@ -101,6 +101,19 @@ export async function addAttempt(attempt: NewAttempt): Promise<Attempt> {
   };
 }
 
+/**
+ * The set of leetcode_submission_id values already stored locally. Used by the
+ * Worker sync (src/lib/sync.ts) to skip auto rows that were already inserted,
+ * on top of the UNIQUE index that also guards against duplicates.
+ */
+export async function getExistingSubmissionIds(): Promise<Set<string>> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<{ leetcode_submission_id: string }>(
+    'SELECT leetcode_submission_id FROM Attempt WHERE leetcode_submission_id IS NOT NULL',
+  );
+  return new Set(rows.map((r) => r.leetcode_submission_id));
+}
+
 export async function getAllAttempts(): Promise<Attempt[]> {
   const db = await getDb();
   const rows = await db.getAllAsync<AttemptRow>(

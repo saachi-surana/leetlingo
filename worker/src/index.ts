@@ -1,10 +1,10 @@
 // LeetLingo Worker (SPEC sections 3 & 6). Fetch handler serves the app
-// (/register, /sync-pull, /company-tags); scheduled handler polls LeetCode for
-// new accepted submissions, classifies them, queues them for /sync-pull, and
-// sends the daily nag push.
+// (/register, /sync-pull, /sync-ack, /company-tags); scheduled handler polls
+// LeetCode for new accepted submissions, classifies them, queues them for
+// /sync-pull, and sends the daily nag push.
 //
-// The app is NOT yet wired to call /sync-pull — that is a later step. This
-// Worker is deployable and curl-testable standalone.
+// The app pulls the pending queue via /sync-pull on launch/focus and confirms
+// inserted rows via /sync-ack so they are not served twice.
 
 import {
   fetchCompanyProblems,
@@ -166,23 +166,12 @@ async function classifySubmission(
 async function pollNewSubmissions(env: Env): Promise<AutoAttempt[]> {
   const config = await readConfig(env);
   const username = resolveUsername(env, config);
-  // Show exactly where the username came from — a wrong/empty default is a
-  // prime suspect for an empty sync.
-  console.log(
-    `[poll] username="${username ?? ''}" ` +
-      `(kv=${config?.leetcode_username ?? 'none'}, var=${env.LEETCODE_USERNAME ?? 'none'})`,
-  );
-  if (!username) {
-    console.log('[poll] no username configured — nothing to poll');
-    return [];
-  }
+  if (!username) return [];
 
   const recent = await fetchRecentAcSubmissions(env, username, 20);
-  console.log(`[poll] recent submissions before cursor filter: ${recent.length}`);
   if (recent.length === 0) return [];
 
   const lastSeen = await env.LEETLINGO_KV.get(KV.lastSeen);
-  console.log(`[poll] last_seen cursor: ${lastSeen ?? 'none'}`);
 
   // recent is newest-first. Take everything strictly newer than the cursor.
   const fresh: RecentSubmission[] = [];
@@ -190,7 +179,6 @@ async function pollNewSubmissions(env: Env): Promise<AutoAttempt[]> {
     if (lastSeen && sub.id === lastSeen) break;
     fresh.push(sub);
   }
-  console.log(`[poll] fresh submissions after cursor filter: ${fresh.length}`);
   if (fresh.length === 0) return [];
 
   // Classify oldest-first so the pending queue reads chronologically.
@@ -280,7 +268,6 @@ async function handleSyncPull(req: Request, env: Env): Promise<Response> {
 
   const raw = await env.LEETLINGO_KV.get(KV.pending);
   const pending = raw ? (JSON.parse(raw) as AutoAttempt[]) : [];
-  console.log(`[sync-pull] since=${since ?? 'none'}; pending queue size=${pending.length}`);
 
   let toSend = pending;
   if (since) {
@@ -288,8 +275,31 @@ async function handleSyncPull(req: Request, env: Env): Promise<Response> {
     if (idx >= 0) toSend = pending.slice(idx + 1);
   }
 
-  console.log(`[sync-pull] returning ${toSend.length} rows`);
   return json({ attempts: toSend, count: toSend.length });
+}
+
+// POST /sync-ack — the app reports which submission ids it has successfully
+// inserted locally; drop them from the pending queue so /sync-pull does not
+// serve them again. Idempotent: unknown ids are ignored.
+async function handleSyncAck(req: Request, env: Env): Promise<Response> {
+  if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405);
+
+  let body: { ids?: unknown };
+  try {
+    body = (await req.json()) as { ids?: unknown };
+  } catch {
+    return json({ error: 'invalid JSON' }, 400);
+  }
+  const ids = Array.isArray(body.ids) ? body.ids.map(String) : [];
+  if (ids.length === 0) return json({ ok: true, removed: 0 });
+
+  const raw = await env.LEETLINGO_KV.get(KV.pending);
+  const pending = raw ? (JSON.parse(raw) as AutoAttempt[]) : [];
+  const ackSet = new Set(ids);
+  const remaining = pending.filter((a) => !ackSet.has(a.leetcode_submission_id));
+
+  await env.LEETLINGO_KV.put(KV.pending, JSON.stringify(remaining));
+  return json({ ok: true, removed: pending.length - remaining.length });
 }
 
 // Manual poll trigger for debugging — runs the same poll the cron does, so you
@@ -347,6 +357,8 @@ export default {
         return handleRegister(req, env);
       case '/sync-pull':
         return handleSyncPull(req, env);
+      case '/sync-ack':
+        return handleSyncAck(req, env);
       case '/poll':
         return handlePoll(env);
       case '/company-tags':

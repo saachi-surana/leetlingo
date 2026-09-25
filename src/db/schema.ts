@@ -45,6 +45,14 @@ async function migrate(db: SQLite.SQLiteDatabase): Promise<void> {
     );
   `);
 
+  // Additive column for the deployed Worker URL (SPEC section 6c, set in
+  // Settings). Config survives schema bumps, so add it out-of-band rather than
+  // through the drop/recreate version gate. Ignore the error if it already
+  // exists — expo-sqlite has no ADD COLUMN IF NOT EXISTS.
+  await db
+    .execAsync('ALTER TABLE Config ADD COLUMN worker_url TEXT')
+    .catch(() => {});
+
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
   const current = row?.user_version ?? 0;
 

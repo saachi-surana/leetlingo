@@ -5,7 +5,7 @@
 
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
+import { Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
@@ -60,11 +60,14 @@ export default function InterviewScreen() {
   const [difficulty, setDifficulty] = useState<Difficulty>('Medium');
   const [suggested, setSuggested] = useState<DailyPick[]>([]);
 
-  // Timer.
+  // Timer. Deadline-based (epoch ms) rather than a decremented counter, so the
+  // clock stays accurate even while the LeetCode WebView is open over this tab
+  // and JS interval ticks may be throttled — we recompute from wall-clock time.
   const [durationMin, setDurationMin] = useState(DEFAULT_DURATION_MIN);
   const [remainingSec, setRemainingSec] = useState(DEFAULT_DURATION_MIN * 60);
   const [saving, setSaving] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const deadlineRef = useRef<number | null>(null);
 
   const hintThresholdSec = Math.round(durationMin * 60 * HINT_FRACTION);
   const hintAvailable =
@@ -79,6 +82,7 @@ export default function InterviewScreen() {
 
   const resetToSetup = useCallback(() => {
     clearTimer();
+    deadlineRef.current = null;
     setPhase('setup');
     setSlug('');
     setTags(new Set());
@@ -99,28 +103,47 @@ export default function InterviewScreen() {
   }, [phase]);
   useFocusEffect(loadSuggestions);
 
-  // Tick down while running; auto-finish at zero.
+  // Tick while running, recomputing remaining time from the deadline so the
+  // clock is correct on every tick and after the WebView modal closes. The
+  // timer deliberately keeps running in the background while the user solves on
+  // LeetCode — the session is the interview clock, not just on-screen time.
   useEffect(() => {
     if (phase !== 'running') return;
-    intervalRef.current = setInterval(() => {
-      setRemainingSec((prev) => {
-        if (prev <= 1) {
-          clearTimer();
-          setPhase('finished');
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
+    if (deadlineRef.current === null) {
+      deadlineRef.current = Date.now() + remainingSec * 1000;
+    }
+    const tick = () => {
+      const left = Math.round((deadlineRef.current! - Date.now()) / 1000);
+      if (left <= 0) {
+        clearTimer();
+        deadlineRef.current = null;
+        setRemainingSec(0);
+        setPhase('finished');
+        return;
+      }
+      setRemainingSec(left);
+    };
+    tick();
+    intervalRef.current = setInterval(tick, 1000);
     return clearTimer;
+    // remainingSec intentionally excluded: only the deadline drives ticks.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, clearTimer]);
 
-  // Stop the clock if the user leaves the tab mid-session — a paused timer is
-  // less surprising than one that silently drains in the background.
+  // Recompute immediately when the tab regains focus (e.g. after closing the
+  // LeetCode WebView) so the displayed clock jumps to the true remaining time
+  // rather than waiting for the next interval tick.
   useFocusEffect(
     useCallback(() => {
-      return () => clearTimer();
-    }, [clearTimer]),
+      if (phase === 'running' && deadlineRef.current !== null) {
+        const left = Math.round((deadlineRef.current - Date.now()) / 1000);
+        setRemainingSec(Math.max(0, left));
+        if (left <= 0) {
+          deadlineRef.current = null;
+          setPhase('finished');
+        }
+      }
+    }, [phase]),
   );
 
   function toggleTag(topic: string) {
@@ -144,8 +167,21 @@ export default function InterviewScreen() {
       return;
     }
     setRemainingSec(durationMin * 60);
+    deadlineRef.current = Date.now() + durationMin * 60 * 1000;
     setPhase('running');
   }
+
+  // Open the problem on LeetCode. The timer keeps running underneath; closing
+  // the WebView returns here and the clock reflects elapsed wall-clock time.
+  const openOnLeetCode = useCallback(() => {
+    const s = slug.trim();
+    if (!s) return;
+    if (Platform.OS === 'web') {
+      Linking.openURL(`https://leetcode.com/problems/${encodeURIComponent(s)}/`);
+      return;
+    }
+    router.push({ pathname: '/solve', params: { slug: s } });
+  }, [slug, router]);
 
   async function onLogOutcome(result: AttemptResult) {
     clearTimer();
@@ -208,6 +244,7 @@ export default function InterviewScreen() {
               hintAvailable={hintAvailable}
               hintThresholdSec={hintThresholdSec}
               saving={saving}
+              onOpenLeetCode={openOnLeetCode}
               onEndEarly={() => setPhase('finished')}
               onLogOutcome={onLogOutcome}
               theme={theme}
@@ -328,6 +365,7 @@ function SessionView({
   hintAvailable,
   hintThresholdSec,
   saving,
+  onOpenLeetCode,
   onEndEarly,
   onLogOutcome,
   theme,
@@ -339,6 +377,7 @@ function SessionView({
   hintAvailable: boolean;
   hintThresholdSec: number;
   saving: boolean;
+  onOpenLeetCode: () => void;
   onEndEarly: () => void;
   onLogOutcome: (r: AttemptResult) => void;
   theme: Theme;
@@ -370,14 +409,29 @@ function SessionView({
       </ThemedView>
 
       {phase === 'running' && !timeUp && (
-        <Pressable
-          onPress={onEndEarly}
-          style={({ pressed }) => [
-            styles.outlineButton,
-            { borderColor: theme.text, opacity: pressed ? 0.6 : 1 },
-          ]}>
-          <ThemedText type="smallBold">End early &amp; log outcome</ThemedText>
-        </Pressable>
+        <>
+          <Pressable
+            onPress={onOpenLeetCode}
+            style={({ pressed }) => [
+              styles.primaryButton,
+              { backgroundColor: theme.text, opacity: pressed ? 0.6 : 1 },
+            ]}>
+            <ThemedText type="smallBold" style={{ color: theme.background }}>
+              Open on LeetCode
+            </ThemedText>
+          </Pressable>
+          <ThemedText type="small" themeColor="textSecondary" style={styles.solveHint}>
+            The timer keeps running while you solve. Come back to log the outcome.
+          </ThemedText>
+          <Pressable
+            onPress={onEndEarly}
+            style={({ pressed }) => [
+              styles.outlineButton,
+              { borderColor: theme.text, opacity: pressed ? 0.6 : 1 },
+            ]}>
+            <ThemedText type="smallBold">End early &amp; log outcome</ThemedText>
+          </Pressable>
+        </>
       )}
 
       {phase === 'finished' && (
@@ -527,5 +581,8 @@ const styles = StyleSheet.create({
     borderRadius: Spacing.two,
     alignItems: 'center',
     borderWidth: 1,
+  },
+  solveHint: {
+    textAlign: 'center',
   },
 });

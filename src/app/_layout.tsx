@@ -16,6 +16,9 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="onboarding" />
+        {/* Full-screen modal so the LeetCode WebView sits over the tabs and the
+            timer/interview state behind it survives until the user returns. */}
+        <Stack.Screen name="solve" options={{ presentation: 'modal' }} />
       </Stack>
     </ThemeProvider>
   );

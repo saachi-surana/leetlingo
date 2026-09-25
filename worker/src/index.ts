@@ -7,11 +7,13 @@
 // inserted rows via /sync-ack so they are not served twice.
 
 import {
+  fetchAllProblems,
   fetchCompanyProblems,
   fetchQuestionMeta,
   fetchRecentAcSubmissions,
   fetchRuntimePercentile,
   LeetCodeAuthError,
+  type CatalogProblem,
   type Env,
   type RecentSubmission,
 } from './leetcode';
@@ -23,6 +25,7 @@ const KV = {
   pending: 'pending_attempts', // auto rows awaiting /sync-pull
   companyTags: (company: string) => `company_tags:${company.toLowerCase()}`,
   nagSentOn: 'nag_sent_on', // local date the nag last fired (dedupe)
+  problems: 'problem_catalog', // full public problem catalog (weekly refresh)
 } as const;
 
 // Runtime percentile at/above which an accepted submission is 'optimal'
@@ -30,6 +33,7 @@ const KV = {
 const OPTIMAL_PERCENTILE = 90;
 
 const COMPANY_TAGS_TTL_SEC = 7 * 24 * 60 * 60; // 7 days (SPEC section 6d)
+const PROBLEMS_TTL_SEC = 7 * 24 * 60 * 60; // 7 days — the catalog rarely changes
 
 type StoredConfig = {
   leetcode_username: string;
@@ -317,14 +321,54 @@ async function handlePoll(env: Env): Promise<Response> {
   }
 }
 
+// GET /problems — the full public problem catalog for the app's local search
+// and the picker's candidate pool. Cached in KV for a week (it rarely changes);
+// ?refresh=1 forces a re-fetch. Public data, so no auth is needed.
+async function handleProblems(req: Request, env: Env): Promise<Response> {
+  const url = new URL(req.url);
+  const forceRefresh = url.searchParams.get('refresh') === '1';
+
+  if (!forceRefresh) {
+    const cached = await env.LEETLINGO_KV.get(KV.problems);
+    if (cached) {
+      const problems = JSON.parse(cached) as CatalogProblem[];
+      return json({ cached: true, count: problems.length, problems });
+    }
+  }
+
+  try {
+    const problems = await fetchAllProblems(env);
+    // Only overwrite the cache with a non-empty fetch, so a transient upstream
+    // hiccup can't blow away a good catalog.
+    if (problems.length > 0) {
+      await env.LEETLINGO_KV.put(KV.problems, JSON.stringify(problems), {
+        expirationTtl: PROBLEMS_TTL_SEC,
+      });
+    }
+    return json({ cached: false, count: problems.length, problems });
+  } catch (err) {
+    // Fall back to a stale cache if we have one, rather than failing the app's
+    // catalog load outright.
+    const cached = await env.LEETLINGO_KV.get(KV.problems);
+    if (cached) {
+      const problems = JSON.parse(cached) as CatalogProblem[];
+      return json({ cached: true, stale: true, count: problems.length, problems });
+    }
+    return json({ error: String(err) }, 502);
+  }
+}
+
 async function handleCompanyTags(req: Request, env: Env): Promise<Response> {
   const url = new URL(req.url);
   const company = url.searchParams.get('company');
   if (!company) return json({ error: 'company query param required' }, 400);
 
+  const forceRefresh = url.searchParams.get('refresh') === '1';
   const cacheKey = KV.companyTags(company);
-  const cached = await env.LEETLINGO_KV.get(cacheKey);
-  if (cached) return json({ company, cached: true, problems: JSON.parse(cached) });
+  if (!forceRefresh) {
+    const cached = await env.LEETLINGO_KV.get(cacheKey);
+    if (cached) return json({ company, cached: true, problems: JSON.parse(cached) });
+  }
 
   try {
     const problems = await fetchCompanyProblems(env, company);
@@ -361,6 +405,8 @@ export default {
         return handleSyncAck(req, env);
       case '/poll':
         return handlePoll(env);
+      case '/problems':
+        return handleProblems(req, env);
       case '/company-tags':
         return handleCompanyTags(req, env);
       case '/health':

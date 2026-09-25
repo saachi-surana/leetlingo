@@ -2,6 +2,12 @@ import { getConfig } from '@/db/config';
 import type { Difficulty } from '@/db/attempts';
 import { getAllAttempts, localDateString } from '@/db/attempts';
 import {
+  ensureCompanyTagsSynced,
+  ensureProblemsSynced,
+  getAllProblems,
+  getCompanyMap,
+} from '@/db/problems';
+import {
   DEFAULT_WEAKNESS,
   getWeaknessMap,
   seedWeaknessFromTopics,
@@ -205,19 +211,63 @@ export function pickDaily(
   return picks;
 }
 
+/** Map a cached catalog Problem to a picker candidate, tagging each with the
+ *  companies that list it (from CompanyProblem via getCompanyMap) so the
+ *  target-company filter works against real data. */
+function catalogCandidates(
+  problems: { titleSlug?: string; slug?: string; tags: string[]; difficulty: Difficulty }[],
+  companyMap: Map<string, string[]> = new Map(),
+): PickerCandidate[] {
+  return problems
+    .map((p) => {
+      const slug = (p.slug ?? p.titleSlug ?? '').trim();
+      return {
+        problem_slug: slug,
+        tags: p.tags,
+        difficulty: p.difficulty,
+        companies: companyMap.get(slug),
+      };
+    })
+    .filter((c) => c.problem_slug.length > 0);
+}
+
 /**
- * Assemble inputs from the DB and return today's picks. `candidates` is the
- * problem pool to choose from — sourced by later build steps (company-tags /
- * LeetCode client); passed in so this stays usable and testable now.
+ * Assemble inputs from the DB and return today's picks. When `candidates` is
+ * omitted (or empty) the pool is drawn from the locally cached problem catalog
+ * (src/db/problems.ts), refreshing it from the Worker in the background if
+ * needed. Callers may still pass an explicit pool (e.g. tests, company filter).
  *
  * Day-1 seeding: with no attempt history and no scores yet, seed weakness from
  * onboarding weak_topics (treated as pre-weighted high) before picking.
+ *
+ * Target-company filter: when the pool is drawn from the local catalog, each
+ * candidate is tagged with the companies that list it (from the CompanyProblem
+ * mapping, synced from the Worker's /company-tags endpoint). The filter is only
+ * applied when the pool actually carries company data, so a not-yet-synced
+ * mapping falls back to weakness-only selection instead of zeroing the pool.
  */
 export async function getDailyPicks(
-  candidates: readonly PickerCandidate[],
+  candidates?: readonly PickerCandidate[],
   today: string = localDateString(),
 ): Promise<DailyPick[]> {
   const config = await getConfig();
+  const configuredCompanies = config?.target_companies ?? [];
+
+  // Default the candidate pool to the local catalog. ensureProblemsSynced and
+  // ensureCompanyTagsSynced are best-effort no-ops when the Worker URL is unset
+  // or unreachable — the picker then falls back to resurface items only, and to
+  // an untagged pool (company filter bypassed) respectively.
+  let pool = candidates ?? [];
+  if (pool.length === 0) {
+    try {
+      await ensureProblemsSynced();
+      await ensureCompanyTagsSynced(configuredCompanies);
+      const companyMap = await getCompanyMap(configuredCompanies);
+      pool = catalogCandidates(await getAllProblems(), companyMap);
+    } catch {
+      pool = [];
+    }
+  }
 
   let weaknessMap = await getWeaknessMap();
   if (Object.keys(weaknessMap).length === 0 && (config?.weak_topics.length ?? 0) > 0) {
@@ -230,10 +280,17 @@ export async function getDailyPicks(
 
   const dueItems = await getDueResurfaceItems(today);
 
-  return pickDaily(candidates, {
+  // Only apply the target-company filter when the pool actually carries company
+  // metadata, so an unsynced/empty CompanyProblem mapping can't filter every
+  // candidate out and leave picks silently empty. Once tags are synced this is
+  // true and the configured companies narrow the pool as intended.
+  const poolHasCompanyData = pool.some((c) => (c.companies?.length ?? 0) > 0);
+  const targetCompanies = poolHasCompanyData ? configuredCompanies : [];
+
+  return pickDaily(pool, {
     count: config?.problems_per_day ?? 3,
     weaknessMap,
-    targetCompanies: config?.target_companies ?? [],
+    targetCompanies,
     dueItems,
   });
 }

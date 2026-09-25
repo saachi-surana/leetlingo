@@ -147,12 +147,10 @@ export default function InsightsScreen() {
 
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SafeAreaView style={styles.safeArea} edges={['bottom']}>
         <ScrollView
           style={styles.scroll}
           contentContainerStyle={styles.content}>
-          <ThemedText type="subtitle">Insights</ThemedText>
-
           {attempts === null ? (
             <ThemedText type="small" themeColor="textSecondary" style={styles.empty}>
               Loading…

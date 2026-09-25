@@ -173,6 +173,98 @@ export async function fetchQuestionMeta(
 }
 
 // ---------------------------------------------------------------------------
+// Public: the full problem catalog (no auth). Uses the public problemset list
+// query LeetCode's own /problemset page calls — paginated, unauthenticated.
+// Served to the app so it can resolve names/numbers to slugs and search
+// locally. ASSUMPTION: `problemsetQuestionList` field names below match the
+// public schema (frontendQuestionId, titleSlug, difficulty, topicTags,
+// isPaidOnly); this is the widely-used public shape but not verified live here.
+// ---------------------------------------------------------------------------
+
+export type CatalogProblem = {
+  questionFrontendId: string;
+  title: string;
+  titleSlug: string;
+  difficulty: string; // 'Easy' | 'Medium' | 'Hard'
+  paidOnly: boolean;
+  topicTags: string[];
+};
+
+const PROBLEMSET_QUERY = `
+  query problemsetQuestionList($categorySlug: String, $limit: Int, $skip: Int, $filters: QuestionListFilterInput) {
+    problemsetQuestionList: questionList(
+      categorySlug: $categorySlug
+      limit: $limit
+      skip: $skip
+      filters: $filters
+    ) {
+      total: totalNum
+      questions: data {
+        questionFrontendId
+        title
+        titleSlug
+        difficulty
+        isPaidOnly
+        topicTags { name }
+      }
+    }
+  }
+`;
+
+type ProblemsetRow = {
+  questionFrontendId: string;
+  title: string;
+  titleSlug: string;
+  difficulty: string;
+  isPaidOnly: boolean;
+  topicTags: { name: string }[];
+};
+
+/**
+ * Fetch the entire public problem catalog by paging through problemsetQuestionList.
+ * Public (no cookie). Pages of `pageSize` until `total` is reached or a hard
+ * cap, so a schema surprise can't spin forever.
+ */
+export async function fetchAllProblems(env: Env, pageSize = 500): Promise<CatalogProblem[]> {
+  const all: CatalogProblem[] = [];
+  let skip = 0;
+  let total = Infinity;
+  const HARD_CAP = 10000; // ~3.5k problems today; cap guards a bad `total`.
+
+  while (skip < total && skip < HARD_CAP) {
+    const data = await graphql<{
+      problemsetQuestionList: { total: number; questions: ProblemsetRow[] } | null;
+    }>(env, PROBLEMSET_QUERY, {
+      categorySlug: '',
+      limit: pageSize,
+      skip,
+      filters: {},
+    });
+
+    const list = data.problemsetQuestionList;
+    if (!list) break;
+    total = list.total ?? all.length;
+
+    const rows = list.questions ?? [];
+    for (const q of rows) {
+      all.push({
+        questionFrontendId: q.questionFrontendId,
+        title: q.title,
+        titleSlug: q.titleSlug,
+        difficulty: q.difficulty,
+        paidOnly: q.isPaidOnly,
+        topicTags: (q.topicTags ?? []).map((t) => t.name),
+      });
+    }
+
+    if (rows.length === 0) break; // no more pages, regardless of `total`
+    skip += rows.length;
+  }
+
+  return all;
+}
+
+// ---------------------------------------------------------------------------
 // Authenticated: runtime percentile for a submission. Needed to classify
 // optimal vs solved (SPEC section 5). REQUIRES a valid session cookie.
 // ASSUMPTION: `submissionDetails(submissionId:)` exposes `runtimePercentile`.
@@ -213,11 +305,12 @@ export async function fetchRuntimePercentile(
 }
 
 // ---------------------------------------------------------------------------
-// Authenticated + premium: company-tagged problems. REQUIRES premium session.
-// ASSUMPTION: this uses the `favoriteQuestionList` filter by company slug. The
-// premium company-tag schema is undocumented and gated; this shape is a
-// best-effort guess and very likely needs adjustment against a live premium
-// account. Isolated so it can be fixed in one place (SPEC section 8).
+// Authenticated + premium: company-tagged problems. REQUIRES a premium session.
+// VERIFIED shape — this query + variables were captured from leetcode.com's own
+// company page network traffic (leetcode.com/company/<company>/). The key fix
+// over the earlier guess: filterCombineType lives inside `filtersV2`
+// (QuestionFilterInput), NOT inside `filter`, and the favoriteSlug is the
+// time-windowed form "<company>-six-months" rather than the bare company name.
 // ---------------------------------------------------------------------------
 
 export type CompanyProblem = {
@@ -226,29 +319,96 @@ export type CompanyProblem = {
   difficulty: string;
 };
 
+// Default company list time window. LeetCode exposes several ("-thirty-days",
+// "-three-months", "-six-months", "-all"). We standardise on "-all" so we get
+// the complete company-tagged list — the shorter windows can be very sparse
+// (e.g. stripe-six-months has 1 problem, stripe-all has ~11).
+const COMPANY_FAVORITE_SUFFIX = '-all';
+
 const COMPANY_TAGS_QUERY = `
-  query companyQuestions($company: String!, $limit: Int!) {
+  query favoriteQuestionList($favoriteSlug: String!, $filter: FavoriteQuestionFilterInput, $filtersV2: QuestionFilterInput, $searchKeyword: String, $sortBy: QuestionSortByInput, $limit: Int, $skip: Int, $version: String = "v2") {
     favoriteQuestionList(
-      favoriteSlug: $company
-      filter: { positionRoleTagSlug: "", filterCombineType: ALL }
+      favoriteSlug: $favoriteSlug
+      filter: $filter
+      filtersV2: $filtersV2
+      searchKeyword: $searchKeyword
+      sortBy: $sortBy
       limit: $limit
+      skip: $skip
+      version: $version
     ) {
       questions {
+        difficulty
         titleSlug
         title
-        difficulty
+        questionFrontendId
+        paidOnly
+        topicTags { name slug }
       }
+      totalLength
+      hasMore
     }
   }
 `;
+
+/** The filtersV2 payload LeetCode's own company page sends — all sub-filters
+ *  present but empty, so nothing is narrowed. filterCombineType belongs here. */
+function emptyFiltersV2(): Record<string, unknown> {
+  const emptyList = (key: string) => ({ [key]: [], operator: 'IS' });
+  return {
+    filterCombineType: 'ALL',
+    statusFilter: emptyList('questionStatuses'),
+    difficultyFilter: emptyList('difficulties'),
+    languageFilter: emptyList('languageSlugs'),
+    topicFilter: emptyList('topicSlugs'),
+    acceptanceFilter: {},
+    frequencyFilter: {},
+    frontendIdFilter: {},
+    lastSubmittedFilter: {},
+    publishedFilter: {},
+    companyFilter: emptyList('companySlugs'),
+    positionFilter: emptyList('positionSlugs'),
+    positionLevelFilter: emptyList('positionLevelSlugs'),
+    contestPointFilter: emptyList('contestPoints'),
+    premiumFilter: { premiumStatus: [], operator: 'IS' },
+  };
+}
+
+/** Map a bare company name (e.g. "stripe") to its favorite list slug. Accepts an
+ *  already-suffixed slug unchanged so callers can override the time window. */
+export function companyFavoriteSlug(company: string): string {
+  const c = company.trim().toLowerCase();
+  return c.includes('-') && /-(six-months|thirty-days|three-months|all)$/.test(c)
+    ? c
+    : `${c}${COMPANY_FAVORITE_SUFFIX}`;
+}
 
 export async function fetchCompanyProblems(
   env: Env,
   company: string,
   limit = 100,
 ): Promise<CompanyProblem[]> {
+  const favoriteSlug = companyFavoriteSlug(company);
   const data = await graphql<{
-    favoriteQuestionList: { questions: CompanyProblem[] } | null;
-  }>(env, COMPANY_TAGS_QUERY, { company, limit }, /* authenticated */ true);
+    favoriteQuestionList: {
+      questions: CompanyProblem[];
+      totalLength?: number;
+      hasMore?: boolean;
+    } | null;
+  }>(
+    env,
+    COMPANY_TAGS_QUERY,
+    {
+      favoriteSlug,
+      filter: null,
+      filtersV2: emptyFiltersV2(),
+      searchKeyword: '',
+      sortBy: { sortField: 'CUSTOM', sortOrder: 'ASCENDING' },
+      skip: 0,
+      limit,
+      version: 'v2',
+    },
+    /* authenticated */ true,
+  );
   return data.favoriteQuestionList?.questions ?? [];
 }

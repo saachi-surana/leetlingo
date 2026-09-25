@@ -7,6 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { getConfig, setConfig } from '@/db/config';
+import { ensureProblemsSynced } from '@/db/problems';
 import { useTheme } from '@/hooks/use-theme';
 import { syncFromWorker } from '@/lib/sync';
 import { scheduleDailyReminder } from '@/notifications/schedule';
@@ -61,7 +62,22 @@ export default function SettingsScreen() {
       });
       // notif_time may have changed — reschedule (or cancel) the local reminder.
       await scheduleDailyReminder();
-      Alert.alert('Saved', 'Settings updated.');
+      // Pull the problem catalog now (force past the weekly throttle) so a newly
+      // entered Worker URL populates search + daily picks immediately, instead
+      // of the user waiting with no picks and no idea why. Best-effort: a bad
+      // URL just leaves the catalog empty, surfaced by Home's empty state.
+      let caught = '';
+      if (trimmedUrl) {
+        try {
+          await ensureProblemsSynced(true);
+        } catch (e) {
+          caught = String(e);
+        }
+      }
+      Alert.alert(
+        'Saved',
+        caught ? `Settings saved, but the catalog sync failed: ${caught}` : 'Settings updated.',
+      );
     } catch (e) {
       Alert.alert('Could not save', String(e));
     } finally {
@@ -90,13 +106,11 @@ export default function SettingsScreen() {
 
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SafeAreaView style={styles.safeArea} edges={['bottom']}>
         <ScrollView
           style={styles.scroll}
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled">
-          <ThemedText type="subtitle">Settings</ThemedText>
-
           <ThemedView style={styles.field}>
             <ThemedText type="smallBold">Worker URL</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">

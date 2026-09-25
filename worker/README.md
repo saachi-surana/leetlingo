@@ -9,6 +9,9 @@ Cloudflare Worker that keeps the app in sync with LeetCode (SPEC sections 3 & 6)
   queue once the app confirms them via `POST /sync-ack`.
 - Serves premium company-tagged problem lists via `GET /company-tags`, cached
   in KV for 7 days.
+- Serves the full public problem catalog via `GET /problems` (title, slug,
+  number, difficulty, topic tags), cached in KV for 7 days — the app mirrors it
+  locally for problem search and the daily picker's candidate pool.
 - Sends a daily "keep your streak" nag push (Expo Push) if you haven't solved
   anything by your notification time.
 - On a LeetCode auth failure, pushes a "reconnect your session" notification
@@ -99,6 +102,9 @@ curl <WORKER_URL>/sync-pull
 curl -X POST <WORKER_URL>/sync-ack \
   -H 'Content-Type: application/json' \
   -d '{"ids":["<leetcode_submission_id>"]}'
+
+# Full public problem catalog (no auth; cached weekly, ?refresh=1 to force)
+curl <WORKER_URL>/problems
 
 # Company-tagged problems (premium session required)
 curl '<WORKER_URL>/company-tags?company=google'

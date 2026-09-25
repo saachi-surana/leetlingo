@@ -16,9 +16,11 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="onboarding" />
-        {/* Full-screen modal so the LeetCode WebView sits over the tabs and the
-            timer/interview state behind it survives until the user returns. */}
-        <Stack.Screen name="solve" options={{ presentation: 'modal' }} />
+        {/* Search is a pushed screen (not a tab) so the app keeps 5 tabs and
+            never triggers the iOS "More" overflow list — which strips the back
+            button. As a pushed Stack screen it gets a standard header + back
+            button. Launched from Home's "Find a problem". */}
+        <Stack.Screen name="search" options={{ headerShown: true, title: 'Search problems' }} />
       </Stack>
     </ThemeProvider>
   );

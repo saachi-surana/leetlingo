@@ -4,8 +4,9 @@
 // additive — reuses addAttempt and the fixed TOPICS list.
 
 import { useFocusEffect, useRouter } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
@@ -18,8 +19,12 @@ import {
   type AttemptResult,
   type Difficulty,
 } from '@/db/attempts';
+import { searchProblems, type Problem } from '@/db/problems';
+import { leetcodeUrl } from '@/lib/leetcode';
 import { getDailyPicks, type DailyPick } from '@/lib/picker';
 import { useTheme } from '@/hooks/use-theme';
+
+const SEARCH_DEBOUNCE_MS = 200;
 
 const DIFFICULTIES: Difficulty[] = ['Easy', 'Medium', 'Hard'];
 
@@ -60,9 +65,22 @@ export default function InterviewScreen() {
   const [difficulty, setDifficulty] = useState<Difficulty>('Medium');
   const [suggested, setSuggested] = useState<DailyPick[]>([]);
 
+  // Name search over the cached catalog (same source/logic as search.tsx), so
+  // the user can find a problem by title/number instead of typing a raw slug.
+  const [search, setSearch] = useState('');
+  const [searchResults, setSearchResults] = useState<Problem[]>([]);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
   // Timer. Deadline-based (epoch ms) rather than a decremented counter, so the
-  // clock stays accurate even while the LeetCode WebView is open over this tab
-  // and JS interval ticks may be throttled — we recompute from wall-clock time.
+  // clock stays accurate even while the LeetCode in-app browser is open over
+  // this tab and JS interval ticks may be throttled — we recompute from
+  // wall-clock time.
   const [durationMin, setDurationMin] = useState(DEFAULT_DURATION_MIN);
   const [remainingSec, setRemainingSec] = useState(DEFAULT_DURATION_MIN * 60);
   const [saving, setSaving] = useState(false);
@@ -87,24 +105,46 @@ export default function InterviewScreen() {
     setSlug('');
     setTags(new Set());
     setDifficulty('Medium');
+    setSearch('');
+    setSearchResults([]);
     setDurationMin(DEFAULT_DURATION_MIN);
     setRemainingSec(DEFAULT_DURATION_MIN * 60);
     setSaving(false);
   }, [clearTimer]);
+
+  // Debounced local catalog search (mirrors search.tsx). Deferred into the timer
+  // so the effect body never calls setState synchronously.
+  useEffect(() => {
+    const q = search.trim();
+    const t = setTimeout(() => {
+      if (!q) {
+        if (mounted.current) setSearchResults([]);
+        return;
+      }
+      searchProblems(q)
+        .then((r) => {
+          if (mounted.current) setSearchResults(r);
+        })
+        .catch(() => {
+          if (mounted.current) setSearchResults([]);
+        });
+    }, SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(t);
+  }, [search]);
 
   // Offer a suggested problem from the daily picker when the tab is focused and
   // idle. Candidate pool is empty pre-company-tags, so this is best-effort:
   // resurface items still surface, and the user can always type a slug.
   const loadSuggestions = useCallback(() => {
     if (phase !== 'setup') return;
-    getDailyPicks([])
+    getDailyPicks()
       .then((picks) => setSuggested(picks))
       .catch(() => setSuggested([]));
   }, [phase]);
   useFocusEffect(loadSuggestions);
 
   // Tick while running, recomputing remaining time from the deadline so the
-  // clock is correct on every tick and after the WebView modal closes. The
+  // clock is correct on every tick and after the in-app browser closes. The
   // timer deliberately keeps running in the background while the user solves on
   // LeetCode — the session is the interview clock, not just on-screen time.
   useEffect(() => {
@@ -130,21 +170,20 @@ export default function InterviewScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, clearTimer]);
 
-  // Recompute immediately when the tab regains focus (e.g. after closing the
-  // LeetCode WebView) so the displayed clock jumps to the true remaining time
-  // rather than waiting for the next interval tick.
-  useFocusEffect(
-    useCallback(() => {
-      if (phase === 'running' && deadlineRef.current !== null) {
-        const left = Math.round((deadlineRef.current - Date.now()) / 1000);
-        setRemainingSec(Math.max(0, left));
-        if (left <= 0) {
-          deadlineRef.current = null;
-          setPhase('finished');
-        }
+  // Snap the clock to the true remaining time from the deadline. Called on tab
+  // focus and again when the in-app browser is dismissed, so the display jumps
+  // instantly rather than waiting for the next interval tick.
+  const resyncFromDeadline = useCallback(() => {
+    if (phase === 'running' && deadlineRef.current !== null) {
+      const left = Math.round((deadlineRef.current - Date.now()) / 1000);
+      setRemainingSec(Math.max(0, left));
+      if (left <= 0) {
+        deadlineRef.current = null;
+        setPhase('finished');
       }
-    }, [phase]),
-  );
+    }
+  }, [phase]);
+  useFocusEffect(resyncFromDeadline);
 
   function toggleTag(topic: string) {
     setTags((prev) => {
@@ -161,6 +200,17 @@ export default function InterviewScreen() {
     setDifficulty(pick.difficulty);
   }
 
+  // Select a searched problem as the current interview problem — same effect as
+  // manual slug entry, plus prefilled tags/difficulty from the catalog. Collapse
+  // the results list afterward so the choice is visible.
+  function applyProblem(p: Problem) {
+    setSlug(p.slug);
+    setTags(new Set(p.tags));
+    setDifficulty(p.difficulty);
+    setSearch('');
+    setSearchResults([]);
+  }
+
   function onStart() {
     if (!slug.trim()) {
       Alert.alert('Pick a problem', 'Enter a problem slug or use a suggestion.');
@@ -171,17 +221,20 @@ export default function InterviewScreen() {
     setPhase('running');
   }
 
-  // Open the problem on LeetCode. The timer keeps running underneath; closing
-  // the WebView returns here and the clock reflects elapsed wall-clock time.
-  const openOnLeetCode = useCallback(() => {
+  // Open the problem in the system in-app browser (shares the system cookie jar
+  // so the LeetCode login + Cloudflare Turnstile work). The timer keeps running
+  // underneath; openBrowserAsync resolves when the browser is dismissed, so we
+  // resync the clock to true elapsed wall-clock time on return.
+  const openOnLeetCode = useCallback(async () => {
     const s = slug.trim();
     if (!s) return;
-    if (Platform.OS === 'web') {
-      Linking.openURL(`https://leetcode.com/problems/${encodeURIComponent(s)}/`);
-      return;
+    try {
+      await WebBrowser.openBrowserAsync(leetcodeUrl(s));
+    } catch {
+      // best-effort: a failed open leaves the session running, user can retry
     }
-    router.push({ pathname: '/solve', params: { slug: s } });
-  }, [slug, router]);
+    resyncFromDeadline();
+  }, [slug, resyncFromDeadline]);
 
   async function onLogOutcome(result: AttemptResult) {
     clearTimer();
@@ -230,6 +283,10 @@ export default function InterviewScreen() {
               setDurationMin={setDurationMin}
               suggested={suggested}
               applySuggestion={applySuggestion}
+              search={search}
+              setSearch={setSearch}
+              searchResults={searchResults}
+              applyProblem={applyProblem}
               onStart={onStart}
               theme={theme}
             />
@@ -269,6 +326,10 @@ function SetupView({
   setDurationMin,
   suggested,
   applySuggestion,
+  search,
+  setSearch,
+  searchResults,
+  applyProblem,
   onStart,
   theme,
 }: {
@@ -282,9 +343,15 @@ function SetupView({
   setDurationMin: (m: number) => void;
   suggested: DailyPick[];
   applySuggestion: (p: DailyPick) => void;
+  search: string;
+  setSearch: (v: string) => void;
+  searchResults: Problem[];
+  applyProblem: (p: Problem) => void;
   onStart: () => void;
   theme: Theme;
 }) {
+  const searchQuery = search.trim();
+  const noMatches = searchQuery.length > 0 && searchResults.length === 0;
   return (
     <>
       {suggested.length > 0 && (
@@ -301,6 +368,43 @@ function SetupView({
           </ThemedView>
         </Field>
       )}
+
+      <Field label="Find a problem">
+        <TextInput
+          value={search}
+          onChangeText={setSearch}
+          placeholder="Two Sum, or 1"
+          placeholderTextColor={theme.textSecondary}
+          autoCapitalize="none"
+          autoCorrect={false}
+          returnKeyType="search"
+          style={[styles.input, { color: theme.text, borderColor: theme.backgroundSelected }]}
+        />
+        {searchResults.map((p) => (
+          <Pressable
+            key={p.slug}
+            onPress={() => applyProblem(p)}
+            accessibilityRole="button"
+            style={({ pressed }) => [
+              styles.searchRow,
+              { backgroundColor: theme.backgroundElement, opacity: pressed ? 0.6 : 1 },
+            ]}>
+            <ThemedText type="smallBold" numberOfLines={1}>
+              {p.frontend_id ? `${p.frontend_id}. ` : ''}
+              {p.title}
+            </ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              {p.difficulty}
+              {p.paid_only ? ' · premium' : ''}
+            </ThemedText>
+          </Pressable>
+        ))}
+        {noMatches && (
+          <ThemedText type="small" themeColor="textSecondary">
+            No problems match “{searchQuery}”.
+          </ThemedText>
+        )}
+      </Field>
 
       <Field label="Problem slug">
         <TextInput
@@ -541,6 +645,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: Spacing.three,
     flexWrap: 'wrap',
+  },
+  searchRow: {
+    gap: Spacing.half,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.three,
+    borderRadius: Spacing.two,
   },
   chip: {
     flexDirection: 'row',

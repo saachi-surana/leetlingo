@@ -1,13 +1,16 @@
-import { Link, useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { computeStreak, getSolvedDates, subscribeAttempts } from '@/db/attempts';
+import { getConfig } from '@/db/config';
 import { useTheme } from '@/hooks/use-theme';
+import { leetcodeUrl } from '@/lib/leetcode';
 import { getDailyPicks, type DailyPick } from '@/lib/picker';
 import { syncFromWorker } from '@/lib/sync';
 
@@ -16,6 +19,10 @@ export default function HomeScreen() {
   const router = useRouter();
   const [streak, setStreak] = useState<number | null>(null);
   const [picks, setPicks] = useState<DailyPick[]>([]);
+  // Distinguish "still fetching/syncing the catalog" from "synced but empty" so
+  // Home never leaves the user staring at a blank picks area with no reason.
+  const [picksLoading, setPicksLoading] = useState(true);
+  const [hasWorkerUrl, setHasWorkerUrl] = useState<boolean | null>(null);
   const mounted = useRef(true);
 
   const refresh = useCallback(() => {
@@ -26,14 +33,29 @@ export default function HomeScreen() {
       .catch(() => {
         if (mounted.current) setStreak(0);
       });
-    // Candidate pool is empty pre-company-tags, so this is best-effort: due
-    // resurface items still surface. Tapping one opens it on LeetCode.
-    getDailyPicks([])
+    // Whether a Worker URL is configured decides the empty-state message: no URL
+    // means picks can never populate until the user sets one.
+    getConfig()
+      .then((config) => {
+        if (mounted.current) setHasWorkerUrl(Boolean(config?.worker_url));
+      })
+      .catch(() => {
+        if (mounted.current) setHasWorkerUrl(false);
+      });
+    // Picks are drawn from the local catalog (getDailyPicks pulls it from the
+    // Worker on demand); resurface items surface even before it loads. Tapping
+    // one opens it in the system in-app browser. Flag loading so the UI can show
+    // a spinner while the first catalog sync runs.
+    setPicksLoading(true);
+    getDailyPicks()
       .then((p) => {
         if (mounted.current) setPicks(p);
       })
       .catch(() => {
         if (mounted.current) setPicks([]);
+      })
+      .finally(() => {
+        if (mounted.current) setPicksLoading(false);
       });
   }, []);
 
@@ -62,12 +84,13 @@ export default function HomeScreen() {
   const days = streak ?? 0;
   const unit = days === 1 ? 'day' : 'days';
 
-  const openSolve = useCallback(
-    (slug: string) => {
-      router.push({ pathname: '/solve', params: { slug } });
-    },
-    [router],
-  );
+  // Open the problem in the system in-app browser (SFSafariViewController on
+  // iOS / Chrome Custom Tabs on Android). It shares the system cookie jar, so a
+  // logged-in LeetCode session and Cloudflare's Turnstile check work normally —
+  // unlike an embedded WebView, which Cloudflare refuses.
+  const openSolve = useCallback((slug: string) => {
+    WebBrowser.openBrowserAsync(leetcodeUrl(slug)).catch(() => {});
+  }, []);
 
   return (
     <ThemedView style={styles.container}>
@@ -84,7 +107,7 @@ export default function HomeScreen() {
           </ThemedText>
         </ThemedView>
 
-        {picks.length > 0 && (
+        {picks.length > 0 ? (
           <ThemedView style={styles.picksSection}>
             <ThemedText type="smallBold" style={styles.picksHeading}>
               Today’s picks
@@ -113,17 +136,54 @@ export default function HomeScreen() {
               </Pressable>
             ))}
           </ThemedView>
+        ) : (
+          // Empty picks: say why. Syncing (spinner), no Worker URL (actionable
+          // hint), or synced-but-nothing-due — never a silent blank.
+          <ThemedView style={styles.picksSection}>
+            <ThemedText type="smallBold" style={styles.picksHeading}>
+              Today’s picks
+            </ThemedText>
+            {picksLoading ? (
+              <ThemedView style={styles.picksStatus}>
+                <ActivityIndicator color={theme.accent} />
+                <ThemedText type="small" themeColor="textSecondary">
+                  Loading your problem catalog…
+                </ThemedText>
+              </ThemedView>
+            ) : hasWorkerUrl === false ? (
+              <ThemedText type="small" themeColor="textSecondary">
+                Set your Worker URL in Settings to load the problem catalog and
+                get daily picks.
+              </ThemedText>
+            ) : (
+              <ThemedText type="small" themeColor="textSecondary">
+                No picks due right now. Find a problem below to start one.
+              </ThemedText>
+            )}
+          </ThemedView>
         )}
 
-        <Link href="/log" asChild>
-          <Pressable
-            style={({ pressed }) => [
-              styles.logButton,
-              { borderColor: theme.text, opacity: pressed ? 0.6 : 1 },
-            ]}>
-            <ThemedText type="smallBold">Log an attempt</ThemedText>
-          </Pressable>
-        </Link>
+        <Pressable
+          onPress={() => router.push('/search')}
+          accessibilityRole="button"
+          style={({ pressed }) => [
+            styles.primaryButton,
+            { backgroundColor: theme.text, opacity: pressed ? 0.6 : 1 },
+          ]}>
+          <ThemedText type="smallBold" style={{ color: theme.background }}>
+            Find a problem
+          </ThemedText>
+        </Pressable>
+
+        <Pressable
+          onPress={() => router.push('/log')}
+          accessibilityRole="button"
+          style={({ pressed }) => [
+            styles.logButton,
+            { borderColor: theme.text, opacity: pressed ? 0.6 : 1 },
+          ]}>
+          <ThemedText type="smallBold">Log an attempt</ThemedText>
+        </Pressable>
       </SafeAreaView>
     </ThemedView>
   );
@@ -165,6 +225,11 @@ const styles = StyleSheet.create({
   picksHeading: {
     marginBottom: Spacing.one,
   },
+  picksStatus: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
   pickRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -178,6 +243,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: 'transparent',
     gap: Spacing.half,
+  },
+  primaryButton: {
+    alignSelf: 'stretch',
+    paddingVertical: Spacing.three,
+    borderRadius: Spacing.two,
+    alignItems: 'center',
   },
   logButton: {
     alignSelf: 'stretch',

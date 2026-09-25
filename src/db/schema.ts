@@ -109,6 +109,35 @@ async function migrate(db: SQLite.SQLiteDatabase): Promise<void> {
       added_at TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_resurface_due ON ResurfaceQueue (due_date);
+
+    -- Local mirror of the public LeetCode problem catalog (fetched from the
+    -- Worker's /problems endpoint). Pure cache used for name/number search and
+    -- as the picker's candidate pool; safe to drop and re-fetch. slug is the
+    -- stable key used to open a problem on leetcode.com.
+    CREATE TABLE IF NOT EXISTS Problem (
+      slug TEXT PRIMARY KEY NOT NULL,
+      frontend_id TEXT,
+      title TEXT NOT NULL,
+      difficulty TEXT NOT NULL,
+      tags TEXT NOT NULL,
+      paid_only INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE INDEX IF NOT EXISTS idx_problem_title ON Problem (title);
+    CREATE INDEX IF NOT EXISTS idx_problem_frontend_id ON Problem (frontend_id);
+
+    -- Company → problem mapping from the Worker's /company-tags endpoint
+    -- (LeetCode Premium company-tagged lists). Kept in its own table rather than
+    -- a column on Problem because the catalog is replaced wholesale on refresh
+    -- (DELETE FROM Problem), which would wipe an inline column. Pure cache: the
+    -- company name is the display value stored in Config.target_companies so the
+    -- picker's matchesCompany filter compares like-for-like. Re-synced per the
+    -- Worker's 7-day company-tag cache.
+    CREATE TABLE IF NOT EXISTS CompanyProblem (
+      company TEXT NOT NULL,
+      slug TEXT NOT NULL,
+      PRIMARY KEY (company, slug)
+    );
+    CREATE INDEX IF NOT EXISTS idx_companyproblem_slug ON CompanyProblem (slug);
   `);
 
   if (current !== SCHEMA_VERSION) {

@@ -1,0 +1,109 @@
+import * as SQLite from 'expo-sqlite';
+
+const DB_NAME = 'leetlingo.db';
+
+let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
+
+/**
+ * Open (once) and migrate the local database. Callers share a single
+ * connection via the cached promise so migrations only run one time.
+ */
+export function getDb(): Promise<SQLite.SQLiteDatabase> {
+  if (!dbPromise) {
+    dbPromise = SQLite.openDatabaseAsync(DB_NAME).then(async (db) => {
+      await migrate(db);
+      return db;
+    });
+  }
+  return dbPromise;
+}
+
+// Bump on any breaking change to the Attempt / TopicWeakness / ResurfaceQueue
+// shape. On a mismatch those tables are dropped and recreated (pre-launch dev
+// data — no data-preserving migration). Config is left intact across versions.
+const SCHEMA_VERSION = 2;
+
+async function migrate(db: SQLite.SQLiteDatabase): Promise<void> {
+  await db.execAsync('PRAGMA journal_mode = WAL;');
+
+  // SPEC section 4 — Config is a single-row table. The CHECK pins every write
+  // to id = 1 so there is exactly one config row per install. Config survives
+  // schema bumps, so it is created independently of the version gate.
+  await db.execAsync(`
+    CREATE TABLE IF NOT EXISTS Config (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      leetcode_username TEXT,
+      target_companies TEXT,
+      weak_topics TEXT,
+      motivation TEXT,
+      interview_date TEXT,
+      problems_per_day INTEGER,
+      notif_time TEXT,
+      timezone TEXT,
+      push_token TEXT,
+      onboarding_complete INTEGER NOT NULL DEFAULT 0
+    );
+  `);
+
+  const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+  const current = row?.user_version ?? 0;
+
+  if (current !== SCHEMA_VERSION) {
+    // Breaking change: drop and recreate the attempt-derived tables. Safe for
+    // pre-launch dev data only. The old Attempt.result enum
+    // (solved | failed | gave_up) is incompatible with the v2 CHECK below.
+    await db.execAsync(`
+      DROP TABLE IF EXISTS Attempt;
+      DROP TABLE IF EXISTS TopicWeakness;
+      DROP TABLE IF EXISTS ResurfaceQueue;
+    `);
+  }
+
+  // SPEC section 4 — Attempt table. result is the v2 4-state enum; source
+  // tracks provenance ('auto' from the Worker sync, 'manual' from the log
+  // screen); leetcode_submission_id dedupes auto-synced rows.
+  await db.execAsync(`
+    CREATE TABLE IF NOT EXISTS Attempt (
+      id TEXT PRIMARY KEY NOT NULL,
+      problem_slug TEXT NOT NULL,
+      tags TEXT NOT NULL,
+      difficulty TEXT NOT NULL,
+      result TEXT NOT NULL CHECK (result IN ('optimal', 'solved', 'needed_hints', 'couldnt_solve')),
+      source TEXT NOT NULL DEFAULT 'manual' CHECK (source IN ('auto', 'manual')),
+      time_spent_sec INTEGER NOT NULL,
+      hints_used INTEGER NOT NULL,
+      date TEXT NOT NULL,
+      leetcode_submission_id TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_attempt_date ON Attempt (date);
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_attempt_submission
+      ON Attempt (leetcode_submission_id) WHERE leetcode_submission_id IS NOT NULL;
+
+    -- Per-tag weakness score (SPEC section 5). One row per topic tag; score is
+    -- the running 0.7*prev + 0.3*penalty value, higher = weaker.
+    CREATE TABLE IF NOT EXISTS TopicWeakness (
+      tag TEXT PRIMARY KEY NOT NULL,
+      score REAL NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    -- Spaced-repetition resurface schedule (SPEC section 5). A problem enters
+    -- here only after a manual needed_hints / couldnt_solve flag. interval_stage
+    -- indexes STAGE_DAYS ([3,7,14,30]); clean_solves counts consecutive clean
+    -- solves toward removal (2 clears it).
+    CREATE TABLE IF NOT EXISTS ResurfaceQueue (
+      problem_slug TEXT PRIMARY KEY NOT NULL,
+      tags TEXT NOT NULL,
+      difficulty TEXT NOT NULL,
+      interval_stage INTEGER NOT NULL,
+      due_date TEXT NOT NULL,
+      clean_solves INTEGER NOT NULL DEFAULT 0,
+      added_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_resurface_due ON ResurfaceQueue (due_date);
+  `);
+
+  if (current !== SCHEMA_VERSION) {
+    await db.execAsync(`PRAGMA user_version = ${SCHEMA_VERSION}`);
+  }
+}

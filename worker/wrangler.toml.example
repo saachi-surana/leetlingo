@@ -1,0 +1,34 @@
+# Copy to wrangler.toml and fill in the placeholders. wrangler.toml is
+# gitignored so your KV id and account never get committed.
+#
+#   cp wrangler.toml.example wrangler.toml
+#
+# Secrets (LEETCODE_SESSION, csrftoken) are NOT set here — they go in via
+# `wrangler secret put` so they never touch the repo. See README.md.
+
+name = "leetlingo-worker"
+main = "src/index.ts"
+compatibility_date = "2024-09-23"
+
+# Cron: poll LeetCode for new accepted submissions every 3 hours (SPEC section
+# 6b — "every 2-4 hours"). Also drives the daily nag check.
+[triggers]
+crons = ["0 */3 * * *"]
+
+# KV namespace for config + push token + sync state + company-tag cache.
+# Create it with:  wrangler kv namespace create LEETLINGO_KV
+# then paste the returned id below.
+[[kv_namespaces]]
+binding = "LEETLINGO_KV"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+
+[vars]
+# Non-secret config. The LeetCode username can also be sent via POST /register;
+# this is a fallback default for a single-user self-host deploy.
+LEETCODE_USERNAME = ""
+# Base URL LeetCode GraphQL lives at. Override only if you proxy it.
+LEETCODE_GRAPHQL_URL = "https://leetcode.com/graphql"
+
+# Secrets set out-of-band (see README.md), listed here for documentation only:
+#   wrangler secret put LEETCODE_SESSION   # LEETCODE_SESSION cookie value
+#   wrangler secret put LEETCODE_CSRFTOKEN # csrftoken cookie value (premium)

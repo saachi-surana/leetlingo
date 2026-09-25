@@ -1,0 +1,136 @@
+import type * as SQLite from 'expo-sqlite';
+
+import { getDb } from '@/db/schema';
+
+/**
+ * App configuration, populated by the onboarding wizard (SPEC section 4).
+ * Persisted as a single row (id = 1). JSON-array columns (target_companies,
+ * weak_topics) are stored as strings and parsed on read.
+ */
+export type Config = {
+  leetcode_username: string | null;
+  target_companies: string[];
+  weak_topics: string[];
+  motivation: string | null;
+  interview_date: string | null; // ISO date, null when no interview scheduled
+  problems_per_day: number | null;
+  notif_time: string | null;
+  timezone: string | null;
+  push_token: string | null;
+  onboarding_complete: boolean;
+};
+
+/** Row shape as stored in SQLite — JSON columns are strings, flag is 0/1. */
+type ConfigRow = {
+  leetcode_username: string | null;
+  target_companies: string | null;
+  weak_topics: string | null;
+  motivation: string | null;
+  interview_date: string | null;
+  problems_per_day: number | null;
+  notif_time: string | null;
+  timezone: string | null;
+  push_token: string | null;
+  onboarding_complete: number | null;
+};
+
+/** Partial update — any subset of the user-writable config fields. */
+export type ConfigUpdate = Partial<{
+  leetcode_username: string | null;
+  target_companies: string[];
+  weak_topics: string[];
+  motivation: string | null;
+  interview_date: string | null;
+  problems_per_day: number | null;
+  notif_time: string | null;
+  timezone: string | null;
+  push_token: string | null;
+  onboarding_complete: boolean;
+}>;
+
+function parseJsonArray(value: string | null): string[] {
+  if (!value) return [];
+  try {
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed) ? (parsed as string[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function toConfig(row: ConfigRow): Config {
+  return {
+    leetcode_username: row.leetcode_username,
+    target_companies: parseJsonArray(row.target_companies),
+    weak_topics: parseJsonArray(row.weak_topics),
+    motivation: row.motivation,
+    interview_date: row.interview_date,
+    problems_per_day: row.problems_per_day,
+    notif_time: row.notif_time,
+    timezone: row.timezone,
+    push_token: row.push_token,
+    onboarding_complete: row.onboarding_complete === 1,
+  };
+}
+
+/**
+ * Read the single config row. Returns null before onboarding has written
+ * anything — callers treat null as "onboarding not complete".
+ */
+export async function getConfig(): Promise<Config | null> {
+  const db = await getDb();
+  const row = await db.getFirstAsync<ConfigRow>(
+    'SELECT * FROM Config WHERE id = 1',
+  );
+  return row ? toConfig(row) : null;
+}
+
+/** True only when a config row exists with onboarding_complete = 1. */
+export async function isOnboardingComplete(): Promise<boolean> {
+  const config = await getConfig();
+  return config?.onboarding_complete ?? false;
+}
+
+// Column serializers — map a ConfigUpdate field to its stored value.
+const SERIALIZERS: {
+  [K in keyof ConfigUpdate]-?: (value: ConfigUpdate[K]) => unknown;
+} = {
+  leetcode_username: (v) => v ?? null,
+  target_companies: (v) => JSON.stringify(v ?? []),
+  weak_topics: (v) => JSON.stringify(v ?? []),
+  motivation: (v) => v ?? null,
+  interview_date: (v) => v ?? null,
+  problems_per_day: (v) => v ?? null,
+  notif_time: (v) => v ?? null,
+  timezone: (v) => v ?? null,
+  push_token: (v) => v ?? null,
+  onboarding_complete: (v) => (v ? 1 : 0),
+};
+
+/**
+ * Upsert a subset of config fields into the single row (id = 1). Each
+ * onboarding screen calls this with only the fields it owns; unspecified
+ * columns keep their existing value (or DEFAULT on first insert).
+ */
+export async function setConfig(update: ConfigUpdate): Promise<void> {
+  const keys = Object.keys(update) as (keyof ConfigUpdate)[];
+  if (keys.length === 0) return;
+
+  const db = await getDb();
+  const columns = keys.map((k) => k as string);
+  const values = keys.map(
+    (k) => SERIALIZERS[k](update[k] as never) as SQLite.SQLiteBindValue,
+  );
+
+  // INSERT the row (id = 1) if absent, otherwise UPDATE only the given
+  // columns via ON CONFLICT — leaves other columns untouched.
+  const insertCols = ['id', ...columns].join(', ');
+  const insertPlaceholders = ['1', ...columns.map(() => '?')].join(', ');
+  const updateAssignments = columns.map((c) => `${c} = excluded.${c}`).join(', ');
+
+  await db.runAsync(
+    `INSERT INTO Config (${insertCols}) VALUES (${insertPlaceholders})
+     ON CONFLICT(id) DO UPDATE SET ${updateAssignments}`,
+    ...values,
+  );
+}

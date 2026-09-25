@@ -1,0 +1,382 @@
+// LeetLingo Worker (SPEC sections 3 & 6). Fetch handler serves the app
+// (/register, /sync-pull, /company-tags); scheduled handler polls LeetCode for
+// new accepted submissions, classifies them, queues them for /sync-pull, and
+// sends the daily nag push.
+//
+// The app is NOT yet wired to call /sync-pull — that is a later step. This
+// Worker is deployable and curl-testable standalone.
+
+import {
+  fetchCompanyProblems,
+  fetchQuestionMeta,
+  fetchRecentAcSubmissions,
+  fetchRuntimePercentile,
+  LeetCodeAuthError,
+  type Env,
+  type RecentSubmission,
+} from './leetcode';
+
+// KV keys.
+const KV = {
+  config: 'config', // registered push token + Config
+  lastSeen: 'last_seen_submission_id', // dedupe cursor for the cron poll
+  pending: 'pending_attempts', // auto rows awaiting /sync-pull
+  companyTags: (company: string) => `company_tags:${company.toLowerCase()}`,
+  nagSentOn: 'nag_sent_on', // local date the nag last fired (dedupe)
+} as const;
+
+// Runtime percentile at/above which an accepted submission is 'optimal'
+// (SPEC section 5).
+const OPTIMAL_PERCENTILE = 90;
+
+const COMPANY_TAGS_TTL_SEC = 7 * 24 * 60 * 60; // 7 days (SPEC section 6d)
+
+type StoredConfig = {
+  leetcode_username: string;
+  push_token: string | null;
+  target_companies: string[];
+  notif_time: string | null; // "HH:MM" local
+  timezone: string | null; // IANA, e.g. "America/New_York"
+};
+
+// Attempt-shaped row the app inserts locally. Mirrors src/db/attempts NewAttempt
+// with source='auto' and the dedupe submission id.
+type AutoAttempt = {
+  problem_slug: string;
+  tags: string[];
+  difficulty: string;
+  result: 'optimal' | 'solved';
+  source: 'auto';
+  time_spent_sec: number;
+  hints_used: number;
+  date: string; // YYYY-MM-DD (submission day, user timezone)
+  leetcode_submission_id: string;
+};
+
+// ---------------------------------------------------------------------------
+// Small helpers
+// ---------------------------------------------------------------------------
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+async function readConfig(env: Env): Promise<StoredConfig | null> {
+  const raw = await env.LEETLINGO_KV.get(KV.config);
+  return raw ? (JSON.parse(raw) as StoredConfig) : null;
+}
+
+/** Resolve the username to poll: registered config first, then the env var. */
+function resolveUsername(env: Env, config: StoredConfig | null): string | null {
+  return config?.leetcode_username || env.LEETCODE_USERNAME || null;
+}
+
+/** Local YYYY-MM-DD for a unix-seconds timestamp in the given IANA timezone. */
+function localDateFromTimestamp(unixSeconds: number, timezone: string | null): string {
+  const d = new Date(unixSeconds * 1000);
+  try {
+    // en-CA formats as YYYY-MM-DD.
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: timezone || 'UTC',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(d);
+  } catch {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'UTC',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(d);
+  }
+}
+
+/** "HH:MM" local time now, in the given timezone. */
+function localTimeNow(timezone: string | null): string {
+  try {
+    return new Intl.DateTimeFormat('en-GB', {
+      timeZone: timezone || 'UTC',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(new Date());
+  } catch {
+    return new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'UTC',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(new Date());
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Expo Push (SPEC section 6e/6f). Free, no auth token required for basic sends.
+// ---------------------------------------------------------------------------
+
+async function sendExpoPush(pushToken: string, title: string, body: string): Promise<void> {
+  if (!pushToken) return;
+  await fetch('https://exp.host/--/api/v2/push/send', {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ to: pushToken, title, body, sound: 'default' }),
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Submission classification (SPEC section 5). optimal iff runtime percentile
+// >= 90; otherwise solved. needed_hints / couldnt_solve are never auto-set.
+// ---------------------------------------------------------------------------
+
+async function classifySubmission(
+  env: Env,
+  sub: RecentSubmission,
+  timezone: string | null,
+): Promise<AutoAttempt> {
+  const percentile = await fetchRuntimePercentile(env, sub.id); // may throw LeetCodeAuthError
+  const meta = await fetchQuestionMeta(env, sub.titleSlug);
+  const result: 'optimal' | 'solved' =
+    percentile != null && percentile >= OPTIMAL_PERCENTILE ? 'optimal' : 'solved';
+
+  return {
+    problem_slug: sub.titleSlug,
+    tags: meta?.tags ?? [],
+    difficulty: meta?.difficulty ?? 'Medium',
+    result,
+    source: 'auto',
+    time_spent_sec: 0, // LeetCode's API does not expose time spent
+    hints_used: 0,
+    date: localDateFromTimestamp(Number(sub.timestamp), timezone),
+    leetcode_submission_id: sub.id,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Core poll — shared by the cron handler and callable for manual testing.
+// Returns the newly classified rows (already appended to the pending queue).
+// ---------------------------------------------------------------------------
+
+async function pollNewSubmissions(env: Env): Promise<AutoAttempt[]> {
+  const config = await readConfig(env);
+  const username = resolveUsername(env, config);
+  // Show exactly where the username came from — a wrong/empty default is a
+  // prime suspect for an empty sync.
+  console.log(
+    `[poll] username="${username ?? ''}" ` +
+      `(kv=${config?.leetcode_username ?? 'none'}, var=${env.LEETCODE_USERNAME ?? 'none'})`,
+  );
+  if (!username) {
+    console.log('[poll] no username configured — nothing to poll');
+    return [];
+  }
+
+  const recent = await fetchRecentAcSubmissions(env, username, 20);
+  console.log(`[poll] recent submissions before cursor filter: ${recent.length}`);
+  if (recent.length === 0) return [];
+
+  const lastSeen = await env.LEETLINGO_KV.get(KV.lastSeen);
+  console.log(`[poll] last_seen cursor: ${lastSeen ?? 'none'}`);
+
+  // recent is newest-first. Take everything strictly newer than the cursor.
+  const fresh: RecentSubmission[] = [];
+  for (const sub of recent) {
+    if (lastSeen && sub.id === lastSeen) break;
+    fresh.push(sub);
+  }
+  console.log(`[poll] fresh submissions after cursor filter: ${fresh.length}`);
+  if (fresh.length === 0) return [];
+
+  // Classify oldest-first so the pending queue reads chronologically.
+  const timezone = config?.timezone ?? null;
+  const classified: AutoAttempt[] = [];
+  for (const sub of [...fresh].reverse()) {
+    classified.push(await classifySubmission(env, sub, timezone));
+  }
+
+  // Append to the pending queue for /sync-pull to serve.
+  const existingRaw = await env.LEETLINGO_KV.get(KV.pending);
+  const existing = existingRaw ? (JSON.parse(existingRaw) as AutoAttempt[]) : [];
+  const merged = [...existing, ...classified];
+  await env.LEETLINGO_KV.put(KV.pending, JSON.stringify(merged));
+
+  // Advance the cursor to the newest submission.
+  await env.LEETLINGO_KV.put(KV.lastSeen, recent[0].id);
+
+  return classified;
+}
+
+// ---------------------------------------------------------------------------
+// Daily nag (SPEC section 6e). If it is at/past notif_time locally and no
+// optimal|solved submission exists for today, push once per local day.
+// ---------------------------------------------------------------------------
+
+async function maybeSendNag(env: Env, config: StoredConfig): Promise<void> {
+  if (!config.push_token || !config.notif_time) return;
+
+  const today = localDateFromTimestamp(Math.floor(Date.now() / 1000), config.timezone);
+  const nowHHMM = localTimeNow(config.timezone);
+  if (nowHHMM < config.notif_time) return; // not yet time today
+
+  const alreadySent = await env.LEETLINGO_KV.get(KV.nagSentOn);
+  if (alreadySent === today) return; // one nag per local day
+
+  const username = resolveUsername(env, config);
+  if (!username) return;
+
+  const recent = await fetchRecentAcSubmissions(env, username, 20);
+  const solvedToday = recent.some(
+    (s) => localDateFromTimestamp(Number(s.timestamp), config.timezone) === today,
+  );
+  if (solvedToday) return; // streak already safe
+
+  await sendExpoPush(
+    config.push_token,
+    'Keep your streak alive 🔥',
+    "You haven't solved a problem today. A quick one keeps the streak going.",
+  );
+  await env.LEETLINGO_KV.put(KV.nagSentOn, today);
+}
+
+// ---------------------------------------------------------------------------
+// HTTP routes
+// ---------------------------------------------------------------------------
+
+async function handleRegister(req: Request, env: Env): Promise<Response> {
+  if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405);
+  let body: Partial<StoredConfig>;
+  try {
+    body = (await req.json()) as Partial<StoredConfig>;
+  } catch {
+    return json({ error: 'invalid JSON' }, 400);
+  }
+
+  const username = body.leetcode_username || env.LEETCODE_USERNAME;
+  if (!username) return json({ error: 'leetcode_username required' }, 400);
+
+  const config: StoredConfig = {
+    leetcode_username: username,
+    push_token: body.push_token ?? null,
+    target_companies: Array.isArray(body.target_companies) ? body.target_companies : [],
+    notif_time: body.notif_time ?? null,
+    timezone: body.timezone ?? null,
+  };
+  await env.LEETLINGO_KV.put(KV.config, JSON.stringify(config));
+  return json({ ok: true });
+}
+
+async function handleSyncPull(req: Request, env: Env): Promise<Response> {
+  // NOTE: /sync-pull does NOT call LeetCode. It only serves the pending queue
+  // that the CRON poll (pollNewSubmissions) fills. An empty result here means
+  // the queue is empty — trigger a poll (cron, or GET /poll) to populate it.
+  const url = new URL(req.url);
+  const since = url.searchParams.get('since'); // last submission id the app has
+
+  const raw = await env.LEETLINGO_KV.get(KV.pending);
+  const pending = raw ? (JSON.parse(raw) as AutoAttempt[]) : [];
+  console.log(`[sync-pull] since=${since ?? 'none'}; pending queue size=${pending.length}`);
+
+  let toSend = pending;
+  if (since) {
+    const idx = pending.findIndex((a) => a.leetcode_submission_id === since);
+    if (idx >= 0) toSend = pending.slice(idx + 1);
+  }
+
+  console.log(`[sync-pull] returning ${toSend.length} rows`);
+  return json({ attempts: toSend, count: toSend.length });
+}
+
+// Manual poll trigger for debugging — runs the same poll the cron does, so you
+// can exercise the LeetCode call on demand under `wrangler tail` instead of
+// waiting for the 3-hour cron. Safe to keep: it only reads LeetCode + writes
+// the same pending queue.
+async function handlePoll(env: Env): Promise<Response> {
+  try {
+    const classified = await pollNewSubmissions(env);
+    return json({ ok: true, polled: classified.length, attempts: classified });
+  } catch (err) {
+    console.log(`[poll] error: ${String(err)}`);
+    const reconnect = err instanceof LeetCodeAuthError;
+    return json({ ok: false, reconnect, error: String(err) }, reconnect ? 502 : 500);
+  }
+}
+
+async function handleCompanyTags(req: Request, env: Env): Promise<Response> {
+  const url = new URL(req.url);
+  const company = url.searchParams.get('company');
+  if (!company) return json({ error: 'company query param required' }, 400);
+
+  const cacheKey = KV.companyTags(company);
+  const cached = await env.LEETLINGO_KV.get(cacheKey);
+  if (cached) return json({ company, cached: true, problems: JSON.parse(cached) });
+
+  try {
+    const problems = await fetchCompanyProblems(env, company);
+    await env.LEETLINGO_KV.put(cacheKey, JSON.stringify(problems), {
+      expirationTtl: COMPANY_TAGS_TTL_SEC,
+    });
+    return json({ company, cached: false, problems });
+  } catch (err) {
+    if (err instanceof LeetCodeAuthError) {
+      // Best-effort: notify so the user knows to refresh the cookie.
+      const config = await readConfig(env);
+      if (config?.push_token) {
+        await sendExpoPush(
+          config.push_token,
+          'Reconnect your LeetCode session',
+          'Company-tag sync failed — your LeetCode session cookie needs refreshing.',
+        );
+      }
+      return json({ error: 'leetcode auth failed', reconnect: true }, 502);
+    }
+    return json({ error: String(err) }, 502);
+  }
+}
+
+export default {
+  async fetch(req: Request, env: Env): Promise<Response> {
+    const url = new URL(req.url);
+    switch (url.pathname) {
+      case '/register':
+        return handleRegister(req, env);
+      case '/sync-pull':
+        return handleSyncPull(req, env);
+      case '/poll':
+        return handlePoll(env);
+      case '/company-tags':
+        return handleCompanyTags(req, env);
+      case '/health':
+        return json({ ok: true });
+      default:
+        return json({ error: 'not found' }, 404);
+    }
+  },
+
+  async scheduled(_event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(
+      (async () => {
+        const config = await readConfig(env);
+        try {
+          await pollNewSubmissions(env);
+          if (config) await maybeSendNag(env, config);
+        } catch (err) {
+          if (err instanceof LeetCodeAuthError && config?.push_token) {
+            await sendExpoPush(
+              config.push_token,
+              'Reconnect your LeetCode session',
+              'LeetLingo could not reach your LeetCode account — your session cookie needs refreshing.',
+            );
+          } else {
+            console.error('scheduled poll failed:', err);
+          }
+        }
+      })(),
+    );
+  },
+};

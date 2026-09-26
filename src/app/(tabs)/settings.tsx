@@ -1,16 +1,20 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ChipGroup, SelectChip } from '@/components/onboarding-ui';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { getConfig, setConfig } from '@/db/config';
+import { getConfig, setConfig, type SkillLevel } from '@/db/config';
 import { ensureProblemsSynced } from '@/db/problems';
 import { useTheme } from '@/hooks/use-theme';
+import { backupNow, restoreFromBackup } from '@/lib/backup';
 import { syncFromWorker } from '@/lib/sync';
 import { scheduleDailyReminder } from '@/notifications/schedule';
+
+const SKILL_LEVELS: SkillLevel[] = ['Beginner', 'Intermediate', 'Advanced'];
 
 // Accept blank (reminder off) or a 24-hour HH:MM.
 const HHMM_RE = /^(\d{1,2}):(\d{2})$/;
@@ -28,8 +32,11 @@ export default function SettingsScreen() {
 
   const [workerUrl, setWorkerUrl] = useState('');
   const [notifTime, setNotifTime] = useState('');
+  const [skill, setSkill] = useState<SkillLevel | null>(null);
   const [saving, setSaving] = useState(false);
   const [syncing, setSyncing] = useState(false);
+  const [backingUp, setBackingUp] = useState(false);
+  const [restoring, setRestoring] = useState(false);
 
   // Load persisted values each time the tab is focused so they reflect the
   // stored config rather than stale local edits.
@@ -38,13 +45,82 @@ export default function SettingsScreen() {
       .then((config) => {
         setWorkerUrl(config?.worker_url ?? '');
         setNotifTime(config?.notif_time ?? '');
+        setSkill((config?.skill_level as SkillLevel | null) ?? null);
       })
       .catch(() => {
         setWorkerUrl('');
         setNotifTime('');
+        setSkill(null);
       });
   }, []);
   useFocusEffect(load);
+
+  // Persist a skill-level change immediately (its own control, no Save needed) so
+  // existing users can retune difficulty without re-onboarding.
+  async function onPickSkill(level: SkillLevel) {
+    setSkill(level);
+    try {
+      await setConfig({ skill_level: level });
+    } catch (e) {
+      Alert.alert('Could not save', String(e));
+    }
+  }
+
+  async function onBackupNow() {
+    setBackingUp(true);
+    try {
+      // Persist any unsaved Worker URL edit first so the backup targets it.
+      await setConfig({ worker_url: workerUrl.trim() || null });
+      const result = await backupNow();
+      if (result.skipped) {
+        Alert.alert('No Worker URL', 'Set your Worker URL and save before backing up.');
+      } else if (result.ok) {
+        Alert.alert('Backed up', 'Your local data has been saved to the Worker.');
+      } else {
+        Alert.alert('Backup failed', result.error ?? 'Unknown error.');
+      }
+    } catch (e) {
+      Alert.alert('Backup failed', String(e));
+    } finally {
+      setBackingUp(false);
+    }
+  }
+
+  function onRestore() {
+    Alert.alert(
+      'Restore from backup?',
+      'This overwrites all local attempts, quiz results, weakness scores, and the resurface queue with the last backup. This cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Restore', style: 'destructive', onPress: runRestore },
+      ],
+    );
+  }
+
+  async function runRestore() {
+    setRestoring(true);
+    try {
+      await setConfig({ worker_url: workerUrl.trim() || null });
+      const result = await restoreFromBackup();
+      if (result.skipped) {
+        Alert.alert('No Worker URL', 'Set your Worker URL and save before restoring.');
+      } else if (!result.found) {
+        Alert.alert('Nothing to restore', result.error ?? 'No backup was found on the Worker.');
+      } else if (result.ok) {
+        const c = result.counts!;
+        Alert.alert(
+          'Restored',
+          `Restored ${c.attempts} attempts, ${c.quizAttempts} quiz answers, ${c.topicWeakness} topic scores, ${c.resurfaceQueue} resurface items.`,
+        );
+      } else {
+        Alert.alert('Restore failed', result.error ?? 'Unknown error.');
+      }
+    } catch (e) {
+      Alert.alert('Restore failed', String(e));
+    } finally {
+      setRestoring(false);
+    }
+  }
 
   async function onSave() {
     if (!isValidTime(notifTime)) {
@@ -153,6 +229,25 @@ export default function SettingsScreen() {
             />
           </ThemedView>
 
+          <ThemedView style={styles.field}>
+            <ThemedText type="smallBold">Skill level</ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              Sets the difficulty of your daily picks. Beginners see only Easy and
+              Medium until they’ve solved enough Mediums; Advanced gets the full
+              spread including Hard.
+            </ThemedText>
+            <ChipGroup>
+              {SKILL_LEVELS.map((level) => (
+                <SelectChip
+                  key={level}
+                  label={level}
+                  selected={skill === level}
+                  onPress={() => onPickSkill(level)}
+                />
+              ))}
+            </ChipGroup>
+          </ThemedView>
+
           <Pressable
             onPress={onSave}
             disabled={saving}
@@ -176,6 +271,41 @@ export default function SettingsScreen() {
               {syncing ? 'Syncing…' : 'Sync now'}
             </ThemedText>
           </Pressable>
+
+          <ThemedView style={styles.field}>
+            <ThemedText type="smallBold">Backup &amp; restore</ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              Save a copy of your attempts, quiz results, and progress to your
+              Worker so you can recover them after a reinstall. Backups also run
+              automatically after syncing.
+            </ThemedText>
+            <View style={styles.buttonRow}>
+              <Pressable
+                onPress={onBackupNow}
+                disabled={backingUp}
+                style={({ pressed }) => [
+                  styles.buttonOutline,
+                  styles.rowButton,
+                  { borderColor: theme.text, opacity: pressed || backingUp ? 0.6 : 1 },
+                ]}>
+                <ThemedText type="smallBold">
+                  {backingUp ? 'Backing up…' : 'Back up now'}
+                </ThemedText>
+              </Pressable>
+              <Pressable
+                onPress={onRestore}
+                disabled={restoring}
+                style={({ pressed }) => [
+                  styles.buttonOutline,
+                  styles.rowButton,
+                  { borderColor: theme.accent, opacity: pressed || restoring ? 0.6 : 1 },
+                ]}>
+                <ThemedText type="smallBold" themeColor="accent">
+                  {restoring ? 'Restoring…' : 'Restore'}
+                </ThemedText>
+              </Pressable>
+            </View>
+          </ThemedView>
         </ScrollView>
       </SafeAreaView>
     </ThemedView>
@@ -225,5 +355,12 @@ const styles = StyleSheet.create({
     borderRadius: Spacing.two,
     alignItems: 'center',
     borderWidth: 1,
+  },
+  buttonRow: {
+    flexDirection: 'row',
+    gap: Spacing.three,
+  },
+  rowButton: {
+    flex: 1,
   },
 });

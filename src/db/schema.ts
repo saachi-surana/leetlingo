@@ -21,7 +21,7 @@ export function getDb(): Promise<SQLite.SQLiteDatabase> {
 // Bump on any breaking change to the Attempt / TopicWeakness / ResurfaceQueue
 // shape. On a mismatch those tables are dropped and recreated (pre-launch dev
 // data — no data-preserving migration). Config is left intact across versions.
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 
 async function migrate(db: SQLite.SQLiteDatabase): Promise<void> {
   await db.execAsync('PRAGMA journal_mode = WAL;');
@@ -51,6 +51,13 @@ async function migrate(db: SQLite.SQLiteDatabase): Promise<void> {
   // exists — expo-sqlite has no ADD COLUMN IF NOT EXISTS.
   await db
     .execAsync('ALTER TABLE Config ADD COLUMN worker_url TEXT')
+    .catch(() => {});
+
+  // Additive column for self-rated skill level (Beginner | Intermediate |
+  // Advanced), collected in onboarding and read by the picker to cap difficulty.
+  // Same additive pattern as worker_url — Config survives the version gate.
+  await db
+    .execAsync('ALTER TABLE Config ADD COLUMN skill_level TEXT')
     .catch(() => {});
 
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
@@ -138,6 +145,21 @@ async function migrate(db: SQLite.SQLiteDatabase): Promise<void> {
       PRIMARY KEY (company, slug)
     );
     CREATE INDEX IF NOT EXISTS idx_companyproblem_slug ON CompanyProblem (slug);
+
+    -- Concept-quiz results (Learn tab). Kept SEPARATE from Attempt because a
+    -- quiz answer is conceptual practice, not a real coding solve: it must never
+    -- count toward the streak or be conflated with attempts in Insights. topic
+    -- matches a LeetCode topic-tag name so quiz outcomes can nudge the same
+    -- TopicWeakness score the picker reads (at reduced weight — see weakness.ts).
+    CREATE TABLE IF NOT EXISTS QuizAttempt (
+      id TEXT PRIMARY KEY NOT NULL,
+      topic TEXT NOT NULL,
+      question_id TEXT NOT NULL,
+      correct INTEGER NOT NULL,
+      date TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_quizattempt_topic ON QuizAttempt (topic);
+    CREATE INDEX IF NOT EXISTS idx_quizattempt_date ON QuizAttempt (date);
   `);
 
   if (current !== SCHEMA_VERSION) {

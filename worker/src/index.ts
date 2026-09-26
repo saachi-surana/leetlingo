@@ -26,6 +26,7 @@ const KV = {
   companyTags: (company: string) => `company_tags:${company.toLowerCase()}`,
   nagSentOn: 'nag_sent_on', // local date the nag last fired (dedupe)
   problems: 'problem_catalog', // full public problem catalog (weekly refresh)
+  backup: (account: string) => `backup:${account.toLowerCase()}`, // full local-data snapshot
 } as const;
 
 // Runtime percentile at/above which an accepted submission is 'optimal'
@@ -393,6 +394,62 @@ async function handleCompanyTags(req: Request, env: Env): Promise<Response> {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Backup / restore. Stores a full JSON snapshot of the app's local data
+// (attempts, quiz attempts, topic weakness, resurface queue) in KV so a
+// reinstall or data loss can be recovered. The snapshot is opaque to the Worker
+// — it is stored and returned verbatim, never parsed or merged. Keyed per
+// account so multiple LeetCode accounts don't clobber each other; the account is
+// the app's leetcode_username, defaulting to the registered config's username,
+// then a fixed 'default' bucket for single-user installs.
+// ---------------------------------------------------------------------------
+
+// Guard against a runaway payload filling KV (1 value <= 25 MiB in KV; keep well
+// under). Attempts + quiz rows for a single user stay tiny in practice.
+const MAX_BACKUP_BYTES = 5 * 1024 * 1024; // 5 MiB
+
+async function resolveBackupAccount(env: Env, url: URL): Promise<string> {
+  const fromQuery = url.searchParams.get('account')?.trim();
+  if (fromQuery) return fromQuery;
+  const config = await readConfig(env);
+  return config?.leetcode_username || 'default';
+}
+
+// POST /backup — store a snapshot verbatim. GET /backup — return the last one.
+async function handleBackup(req: Request, env: Env): Promise<Response> {
+  const url = new URL(req.url);
+
+  if (req.method === 'GET') {
+    const account = await resolveBackupAccount(env, url);
+    const raw = await env.LEETLINGO_KV.get(KV.backup(account));
+    if (!raw) return json({ account, exists: false, snapshot: null });
+    // Stored verbatim as an already-serialized envelope; return it parsed so the
+    // app gets { exists, snapshot } uniformly.
+    return json({ account, exists: true, snapshot: JSON.parse(raw) });
+  }
+
+  if (req.method === 'POST') {
+    const body = await req.text();
+    if (body.length > MAX_BACKUP_BYTES) {
+      return json({ error: 'backup too large' }, 413);
+    }
+    let snapshot: unknown;
+    try {
+      snapshot = JSON.parse(body);
+    } catch {
+      return json({ error: 'invalid JSON' }, 400);
+    }
+    const account = await resolveBackupAccount(env, url);
+    // Re-stamp a server-side saved_at so the app can show backup freshness even
+    // if the client clock is off, while preserving the client payload as-is.
+    const envelope = { saved_at: new Date().toISOString(), snapshot };
+    await env.LEETLINGO_KV.put(KV.backup(account), JSON.stringify(envelope));
+    return json({ ok: true, account, saved_at: envelope.saved_at });
+  }
+
+  return json({ error: 'method not allowed' }, 405);
+}
+
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
@@ -409,6 +466,8 @@ export default {
         return handleProblems(req, env);
       case '/company-tags':
         return handleCompanyTags(req, env);
+      case '/backup':
+        return handleBackup(req, env);
       case '/health':
         return json({ ok: true });
       default:

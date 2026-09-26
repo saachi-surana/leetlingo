@@ -8,7 +8,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { computeStreak, getSolvedDates, subscribeAttempts } from '@/db/attempts';
-import { getConfig } from '@/db/config';
+import { getConfig, subscribeConfig } from '@/db/config';
 import { useTheme } from '@/hooks/use-theme';
 import { leetcodeUrl } from '@/lib/leetcode';
 import { getDailyPicks, type DailyPick } from '@/lib/picker';
@@ -71,13 +71,17 @@ export default function HomeScreen() {
   );
 
   // ...and whenever an attempt is logged, since a programmatic return from the
-  // log screen may not emit a focus event on a persistent native tab.
+  // log screen may not emit a focus event on a persistent native tab. Same for
+  // config changes (e.g. skill_level retuned in the Settings tab) — the picks
+  // depend on skill_level, and native-tab focus is unreliable on tab return.
   useEffect(() => {
     mounted.current = true;
-    const unsubscribe = subscribeAttempts(refresh);
+    const unsubscribeAttempts = subscribeAttempts(refresh);
+    const unsubscribeConfig = subscribeConfig(refresh);
     return () => {
       mounted.current = false;
-      unsubscribe();
+      unsubscribeAttempts();
+      unsubscribeConfig();
     };
   }, [refresh]);
 
@@ -173,6 +177,16 @@ export default function HomeScreen() {
           <ThemedText type="smallBold" style={{ color: theme.background }}>
             Find a problem
           </ThemedText>
+        </Pressable>
+
+        <Pressable
+          onPress={() => router.push('/learn')}
+          accessibilityRole="button"
+          style={({ pressed }) => [
+            styles.logButton,
+            { borderColor: theme.text, opacity: pressed ? 0.6 : 1 },
+          ]}>
+          <ThemedText type="smallBold">Learn a concept</ThemedText>
         </Pressable>
 
         <Pressable

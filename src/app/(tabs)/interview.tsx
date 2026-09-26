@@ -6,7 +6,7 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
+import { Alert, Keyboard, Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
@@ -209,6 +209,10 @@ export default function InterviewScreen() {
     setDifficulty(p.difficulty);
     setSearch('');
     setSearchResults([]);
+    // Dismiss the keyboard so the now-filled "Problem slug" field below the
+    // search box is actually visible — otherwise the update lands off-screen
+    // behind the keyboard and the tap looks like it did nothing.
+    Keyboard.dismiss();
   }
 
   function onStart() {

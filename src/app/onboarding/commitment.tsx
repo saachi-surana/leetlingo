@@ -3,21 +3,30 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
-import { OnboardingScreen } from '@/components/onboarding-ui';
+import { ChipGroup, OnboardingScreen, SelectChip } from '@/components/onboarding-ui';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
-import { setConfig } from '@/db/config';
+import { setConfig, type SkillLevel } from '@/db/config';
 import { useTheme } from '@/hooks/use-theme';
+
+const SKILL_LEVELS: SkillLevel[] = ['Beginner', 'Intermediate', 'Advanced'];
+const SKILL_BLURB: Record<SkillLevel, string> = {
+  Beginner: 'New to LeetCode-style problems. Start with Easy and Medium — Hard unlocks as you solve.',
+  Intermediate: 'Comfortable with the fundamentals. Mostly Medium, with some Hard mixed in.',
+  Advanced: 'Interview-ready. Full difficulty spread including Hard.',
+};
 
 export default function CommitmentStep() {
   const router = useRouter();
   const theme = useTheme();
   const [perDay, setPerDay] = useState(2);
+  const [skill, setSkill] = useState<SkillLevel | null>(null);
 
   async function next() {
+    if (!skill) return;
     try {
-      await setConfig({ problems_per_day: perDay });
+      await setConfig({ problems_per_day: perDay, skill_level: skill });
       router.push('/onboarding/notifications');
     } catch (e) {
       Alert.alert('Could not save', String(e));
@@ -32,7 +41,8 @@ export default function CommitmentStep() {
       title="Daily commitment"
       subtitle="How many problems will you commit to each day? Be honest — consistency beats intensity."
       primaryLabel="Continue"
-      onPrimary={next}>
+      onPrimary={next}
+      primaryDisabled={!skill}>
       <ThemedView type="backgroundElement" style={styles.card}>
         <View style={styles.count}>
           <ThemedText type="title" themeColor="accent">
@@ -62,6 +72,28 @@ export default function CommitmentStep() {
           </ThemedText>
         </View>
       </ThemedView>
+
+      <View style={styles.skillSection}>
+        <ThemedText type="smallBold">How would you rate your level?</ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">
+          This sets the difficulty of your daily picks.
+        </ThemedText>
+        <ChipGroup>
+          {SKILL_LEVELS.map((level) => (
+            <SelectChip
+              key={level}
+              label={level}
+              selected={skill === level}
+              onPress={() => setSkill(level)}
+            />
+          ))}
+        </ChipGroup>
+        {skill ? (
+          <ThemedText type="small" themeColor="textSecondary">
+            {SKILL_BLURB[skill]}
+          </ThemedText>
+        ) : null}
+      </View>
     </OnboardingScreen>
   );
 }
@@ -83,5 +115,8 @@ const styles = StyleSheet.create({
   scaleRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+  },
+  skillSection: {
+    gap: Spacing.two,
   },
 });

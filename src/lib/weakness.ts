@@ -47,6 +47,46 @@ export function recomputeWeakness(
 }
 
 // ---------------------------------------------------------------------------
+// Quiz-answer weakness nudge (Learn tab). A concept-quiz answer is a weaker
+// signal than a real coding attempt, so it moves the score by HALF as much: the
+// blend uses a reduced alpha, and the target penalty maps a correct answer to
+// the 'solved'-level reward and a wrong answer to the 'needed_hints'-level
+// penalty. This lets quiz practice gently steer the picker without being treated
+// as (or shown in Insights as) a real solve.
+// ---------------------------------------------------------------------------
+
+/** Fraction of a real attempt's weight a quiz answer carries. */
+export const QUIZ_WEIGHT = 0.5;
+
+/** Target penalty a quiz answer pulls toward. Correct ≈ a normal 'solved'
+ *  success; incorrect ≈ a 'needed_hints' struggle. */
+export const QUIZ_PENALTY = {
+  correct: PENALTY.solved, // 0.2
+  incorrect: PENALTY.needed_hints, // 0.5
+} as const;
+
+/**
+ * Pure weakness update for a single quiz answer. Uses the same 0.7/0.3 blend but
+ * scales the 0.3 pull by QUIZ_WEIGHT, so a quiz nudges the score half as hard as
+ * a real attempt (0.85*prev + 0.15*penalty at QUIZ_WEIGHT=0.5).
+ */
+export function nextWeaknessScoreForQuiz(prev: number, correct: boolean): number {
+  const penalty = correct ? QUIZ_PENALTY.correct : QUIZ_PENALTY.incorrect;
+  const alpha = 0.3 * QUIZ_WEIGHT;
+  return (1 - alpha) * prev + alpha * penalty;
+}
+
+/** Pure recompute of one quiz answer across a topic's existing score. */
+export function recomputeWeaknessForQuiz(
+  current: Readonly<Record<string, number>>,
+  topic: string,
+  correct: boolean,
+): Record<string, number> {
+  const prev = current[topic] ?? DEFAULT_WEAKNESS;
+  return { [topic]: nextWeaknessScoreForQuiz(prev, correct) };
+}
+
+// ---------------------------------------------------------------------------
 // DB wrappers (thin — all logic lives in the pure functions above)
 // ---------------------------------------------------------------------------
 
@@ -102,6 +142,38 @@ export async function updateWeaknessForAttempt(
   });
 
   return next;
+}
+
+/**
+ * Recalculate and persist weakness for one topic from a quiz answer, at the
+ * reduced quiz weight. Reads the topic's current score, applies the pure quiz
+ * recompute, and upserts. Best-effort weakness nudge — the quiz result itself is
+ * already stored in QuizAttempt regardless.
+ */
+export async function updateWeaknessForQuiz(
+  topic: string,
+  correct: boolean,
+  now: string = new Date().toISOString(),
+): Promise<number> {
+  const db = await getDb();
+  const row = await db.getFirstAsync<{ score: number }>(
+    'SELECT score FROM TopicWeakness WHERE tag = ?',
+    topic,
+  );
+  const current: Record<string, number> = {};
+  if (row) current[topic] = row.score;
+
+  const next = recomputeWeaknessForQuiz(current, topic, correct);
+  const score = next[topic];
+
+  await db.runAsync(
+    `INSERT INTO TopicWeakness (tag, score, updated_at) VALUES (?, ?, ?)
+     ON CONFLICT(tag) DO UPDATE SET score = excluded.score, updated_at = excluded.updated_at`,
+    topic,
+    score,
+    now,
+  );
+  return score;
 }
 
 /**

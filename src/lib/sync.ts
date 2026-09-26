@@ -13,6 +13,7 @@ import {
   type AttemptResult,
   type Difficulty,
 } from '@/db/attempts';
+import { maybeAutoBackup } from '@/lib/backup';
 
 /** Attempt row shape the Worker returns from /sync-pull (see worker AutoAttempt). */
 type WorkerAttempt = {
@@ -144,6 +145,11 @@ async function runSync(): Promise<SyncResult> {
       if (__DEV__) console.log('syncFromWorker: ack failed', String(err));
     }
   }
+
+  // Keep the cloud backup reasonably fresh off the same trigger as sync, but
+  // debounced (see maybeAutoBackup). Fully best-effort — never blocks or fails
+  // the sync result.
+  void maybeAutoBackup();
 
   return { pulled: attempts.length, inserted: insertedIds.length, skipped: false };
 }

@@ -21,6 +21,10 @@ export default function RootLayout() {
             button. As a pushed Stack screen it gets a standard header + back
             button. Launched from Home's "Find a problem". */}
         <Stack.Screen name="search" options={{ headerShown: true, title: 'Search problems' }} />
+        {/* Learn (concept quizzes) is also a pushed screen, not a tab, for the
+            same 5-tab / no-"More"-overflow reason. Launched from Home's
+            "Learn a concept". */}
+        <Stack.Screen name="learn" options={{ headerShown: true, title: 'Learn' }} />
       </Stack>
     </ThemeProvider>
   );

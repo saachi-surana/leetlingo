@@ -1,6 +1,7 @@
 import { getConfig } from '@/db/config';
+import type { SkillLevel } from '@/db/config';
 import type { Difficulty } from '@/db/attempts';
-import { getAllAttempts, localDateString } from '@/db/attempts';
+import { getAllAttempts, localDateString, SOLVED_RESULTS } from '@/db/attempts';
 import {
   ensureCompanyTagsSynced,
   ensureProblemsSynced,
@@ -37,6 +38,57 @@ export const DEFAULT_DIFFICULTY_MIX: Record<Difficulty, number> = {
   Medium: 0.5,
   Hard: 0.2,
 };
+
+/**
+ * Number of solved (optimal | solved) Medium attempts a Beginner must accrue
+ * before Hard problems are unlocked. Below this a Beginner sees only Easy/Medium
+ * — Hard problems on day 1 are demoralizing and off-level for a self-rated
+ * beginner with no track record.
+ */
+export const BEGINNER_HARD_UNLOCK_THRESHOLD = 10;
+
+/**
+ * A Beginner's difficulty mix once Hard is unlocked, and an Intermediate's mix:
+ * both keep Hard but at a lower weight than the default. Advanced uses
+ * DEFAULT_DIFFICULTY_MIX unchanged.
+ */
+const BEGINNER_UNLOCKED_MIX: Record<Difficulty, number> = {
+  Easy: 0.4,
+  Medium: 0.5,
+  Hard: 0.1,
+};
+const INTERMEDIATE_MIX: Record<Difficulty, number> = {
+  Easy: 0.35,
+  Medium: 0.5,
+  Hard: 0.15,
+};
+/** Easy/Medium only — Hard fully excluded (Beginner below the unlock threshold). */
+const NO_HARD_MIX: Record<Difficulty, number> = {
+  Easy: 0.4,
+  Medium: 0.6,
+  Hard: 0,
+};
+
+/**
+ * Choose the difficulty mix for a skill level. Beginners get no Hard until they
+ * have solved at least BEGINNER_HARD_UNLOCK_THRESHOLD Medium problems, then a
+ * low-Hard mix; Intermediate always includes Hard at a low weight; Advanced (and
+ * null, i.e. pre-existing installs) keeps the default mix unchanged. A zero-Hard
+ * mix also hard-excludes Hard from the pool in pickDaily's backfill, so the cap
+ * holds even when Easy/Medium run dry.
+ */
+export function difficultyMixForSkill(
+  skill: SkillLevel | null,
+  solvedMediumCount: number,
+): Record<Difficulty, number> {
+  if (skill === 'Beginner') {
+    return solvedMediumCount >= BEGINNER_HARD_UNLOCK_THRESHOLD
+      ? BEGINNER_UNLOCKED_MIX
+      : NO_HARD_MIX;
+  }
+  if (skill === 'Intermediate') return INTERMEDIATE_MIX;
+  return DEFAULT_DIFFICULTY_MIX;
+}
 
 export type PickOptions = {
   count?: number; // default 3
@@ -156,9 +208,21 @@ export function pickDaily(
   const remaining = count - picks.length;
   if (remaining <= 0) return picks;
 
-  // Steps 2-3 — eligible fill pool: company-filtered, not already picked.
+  // A difficulty with a zero mix weight is fully excluded from the fill pool —
+  // not merely down-weighted — so it can never be chosen, even by the backfill
+  // when other buckets run dry. This is how a Beginner's Easy/Medium-only cap
+  // holds (NO_HARD_MIX has Hard: 0).
+  const excluded = new Set<Difficulty>(
+    DIFFICULTIES.filter((d) => (difficultyMix[d] ?? 0) <= 0),
+  );
+
+  // Steps 2-3 — eligible fill pool: company-filtered, not already picked, and
+  // not in an excluded difficulty.
   const pool = candidates.filter(
-    (c) => !used.has(c.problem_slug) && matchesCompany(c, targetCompanies),
+    (c) =>
+      !used.has(c.problem_slug) &&
+      matchesCompany(c, targetCompanies) &&
+      !excluded.has(c.difficulty),
   );
 
   // Step 4 — difficulty quotas for the fill slots, minus what resurface covered.
@@ -269,14 +333,25 @@ export async function getDailyPicks(
     }
   }
 
+  const attempts = await getAllAttempts();
+
   let weaknessMap = await getWeaknessMap();
   if (Object.keys(weaknessMap).length === 0 && (config?.weak_topics.length ?? 0) > 0) {
-    const attempts = await getAllAttempts();
     if (attempts.length === 0) {
       await seedWeaknessFromTopics(config!.weak_topics);
       weaknessMap = await getWeaknessMap();
     }
   }
+
+  // Difficulty mix is capped by self-rated skill level. A Beginner is held to
+  // Easy/Medium until they've solved BEGINNER_HARD_UNLOCK_THRESHOLD Mediums;
+  // Intermediate keeps Hard at a low weight; Advanced (and pre-existing installs
+  // with a null skill_level) keeps the default mix.
+  const solvedMediumCount = attempts.filter(
+    (a) => a.difficulty === 'Medium' && SOLVED_RESULTS.includes(a.result),
+  ).length;
+  const skill = (config?.skill_level as SkillLevel | null) ?? null;
+  const difficultyMix = difficultyMixForSkill(skill, solvedMediumCount);
 
   const dueItems = await getDueResurfaceItems(today);
 
@@ -292,5 +367,6 @@ export async function getDailyPicks(
     weaknessMap,
     targetCompanies,
     dueItems,
+    difficultyMix,
   });
 }

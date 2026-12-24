@@ -25,7 +25,7 @@
       "kind": "numeric",
       "prompt": "What is the probability that the first head of a fair coin comes on the 4th flip?",
       "answer": 0.0625,
-      "tolerance": 0.000375,
+      "tolerance": 0.0006,
       "explanation": "TTTH: 1/16.",
       "answerText": "1/16"
     },

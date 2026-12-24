@@ -68,7 +68,7 @@
     {
       "id": "quant-set-stats-q5",
       "kind": "numeric",
-      "prompt": "Two strategies each make $1 a day on average, with a standard deviation of $10. You compare their averages over 100 independent days. What is the standard deviation of the difference between the two averages, in dollars?",
+      "prompt": "Two independent strategies each make $1 a day on average, with a standard deviation of $10. You compare their averages over the same 100 independent days. What is the standard deviation of the difference between the two averages, in dollars?",
       "answer": 1.414,
       "tolerance": 0.01,
       "explanation": "Each average has a standard error of 1. The difference has √2 = 1.41.",
@@ -111,7 +111,7 @@
       "kind": "numeric",
       "prompt": "A yearly Sharpe ratio of 1 means a return of one standard deviation a year. With independent days and 256 trading days, what is the daily Sharpe ratio?",
       "answer": 0.0625,
-      "tolerance": 0.000375,
+      "tolerance": 0.0006,
       "explanation": "The mean grows with time, and the standard deviation with its root: 1/√256 = 0.0625.",
       "answerText": "1/16",
       "difficulty": 2,
@@ -122,7 +122,7 @@
     {
       "id": "quant-set-stats-q9",
       "kind": "numeric",
-      "prompt": "y = 3x + noise. x has variance 4, and the noise has variance 28, independent of x. What is R² for the perfect line?",
+      "prompt": "y = 3x + noise. x has variance 4, and the noise has variance 28, independent of x. What is R² for the true line, y = 3x?",
       "answer": 0.5625,
       "tolerance": 0.0006,
       "explanation": "The explained variance is 9 × 4 = 36, out of 36 + 28 = 64.",

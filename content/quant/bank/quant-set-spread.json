@@ -78,7 +78,7 @@
     {
       "id": "quant-set-spread-q6",
       "kind": "numeric",
-      "prompt": "A website gets 4 orders an hour on average, independently. What is the probability of at least one order in the next 15 minutes?",
+      "prompt": "Orders on a website follow a Poisson process with an average of 4 an hour. What is the probability of at least one order in the next 15 minutes?",
       "answer": 0.6321,
       "tolerance": 0.003,
       "explanation": "In 15 minutes, λ = 1: 1 − e^(−1) = 0.632.",
@@ -118,7 +118,7 @@
       "kind": "numeric",
       "prompt": "A bag has 1 red and 3 blue balls. You draw two without replacement. Count \"the first is red\" and \"the second is red\" each as 0 or 1. What is their covariance?",
       "answer": -0.0625,
-      "tolerance": 0.000375,
+      "tolerance": 0.0006,
       "explanation": "They cannot both happen, so E[XY] = 0. Each has a chance of 1/4, so the covariance is 0 − 1/16.",
       "answerText": "-0.0625",
       "difficulty": 2,

@@ -54,7 +54,7 @@
     {
       "id": "quant-set-trading-q4",
       "kind": "numeric",
-      "prompt": "Interest is zero. A stock is at 100. The call with strike 95 costs 9. What does the put with strike 95 cost?",
+      "prompt": "Interest is zero, and the stock pays no dividend. It is at 100. A European call with strike 95 costs 9. What does the European put with the same strike and expiry cost?",
       "answer": 4,
       "tolerance": 0,
       "explanation": "P = C − S + K = 9 − 100 + 95.",
@@ -78,7 +78,7 @@
     {
       "id": "quant-set-trading-q6",
       "kind": "numeric",
-      "prompt": "Interest is zero. A stock at 100 goes up or down by 10 each day, for two days. What is a call with strike 100 worth?",
+      "prompt": "Interest is zero. A stock at 100 goes up or down by 10 each day, for two days. What is a call with strike 100, expiring at the end of the second day, worth?",
       "answer": 5,
       "tolerance": 0,
       "explanation": "q = 1/2 each day. It ends at 120, 100, 100 or 80, and pays 20 with chance 1/4: 5.",
@@ -90,7 +90,7 @@
     {
       "id": "quant-set-trading-q7",
       "kind": "numeric",
-      "prompt": "The value is 20 or 40, equally likely. A quarter of visitors are informed, and the others trade at random. What half-spread around 30 breaks even?",
+      "prompt": "The value is 20 or 40, equally likely. A quarter of visitors know it, and the others buy or sell at random. What half-spread around 30 breaks even?",
       "answer": 2.5,
       "tolerance": 0.0006,
       "explanation": "h × 3/4 = (10 − h) × 1/4, so h = 2.5.",
@@ -115,7 +115,7 @@
     {
       "id": "quant-set-trading-q9",
       "kind": "numeric",
-      "prompt": "Three dice are rolled in secret, and you quote on the sum. You are shown that one of them is a 6. What is now your fair value for the sum, if you were shown a die chosen before the roll?",
+      "prompt": "Three dice are rolled in secret, and you quote on the sum. You are shown one die, which was picked before the roll, and it is a 6. What is now your fair value for the sum?",
       "answer": 13,
       "tolerance": 0,
       "explanation": "6 + 3.5 + 3.5. Because the die was fixed in advance, it says nothing about the others.",

@@ -25,7 +25,7 @@
       "kind": "numeric",
       "prompt": "A coin shows heads 5 times in 5 flips. What is the probability of a result this one-sided, all heads or all tails, if the coin is fair?",
       "answer": 0.0625,
-      "tolerance": 0.000375,
+      "tolerance": 0.0006,
       "explanation": "2/32 = 1/16, about 6%.",
       "answerText": "1/16"
     },

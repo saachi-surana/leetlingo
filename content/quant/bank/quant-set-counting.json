@@ -127,7 +127,7 @@
     {
       "id": "quant-set-counting-q10",
       "kind": "numeric",
-      "prompt": "You walk from (0, 0) to (6, 6), going only right or up, and never above the diagonal. How many paths are there?",
+      "prompt": "You walk from (0, 0) to (6, 6), going one unit right or one unit up at each step. You may touch the diagonal y = x, but never go above it. How many paths are there?",
       "answer": 132,
       "tolerance": 0,
       "explanation": "This is the 6th Catalan number: C(12, 6)/7 = 924/7 = 132.",

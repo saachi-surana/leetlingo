@@ -107,6 +107,8 @@ function exerciseErrors(ex) {
     case 'numeric':
       if (typeof ex.answer !== 'number' || !Number.isFinite(ex.answer)) errors.push('answer must be a number');
       if (typeof ex.tolerance !== 'number' || !(ex.tolerance >= 0)) errors.push('tolerance must be 0 or more');
+      // The app asks for 3 decimals when 2 are not enough, so 3 must be accepted.
+      else if (Math.abs(Math.round(ex.answer * 1000) / 1000 - ex.answer) > ex.tolerance && !/\b[4-9] decimals\b/.test(ex.prompt)) errors.push('a right answer rounded to 3 decimals is refused; raise the tolerance or ask for 4 decimals');
       break;
     case 'order-steps':
       if (!Array.isArray(ex.steps) || ex.steps.length < 3) errors.push('needs at least 3 steps');

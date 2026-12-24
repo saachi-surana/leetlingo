@@ -109,7 +109,7 @@
       "prompt": "Three prisoners; one, chosen at random, will be freed. A asks the guard to name one of the other two who will not be freed. The guard, who picks at random if there is a choice, says \"B\". What is now the probability that A is freed?",
       "answer": 0.3333333333333333,
       "tolerance": 0.0006,
-      "explanation": "The guard can always name someone, so A learns nothing about himself. C, however, now has 2/3.",
+      "explanation": "If A is to be freed, the guard says \"B\" with chance 1/2. If C is, the guard must say \"B\". If B is, never. So A has (1/3 × 1/2) / (1/3 × 1/2 + 1/3) = 1/3, and C now has 2/3.",
       "answerText": "1/3",
       "difficulty": 3,
       "hints": [

@@ -67,7 +67,7 @@
     {
       "id": "quant-set-dice-q5",
       "kind": "numeric",
-      "prompt": "Four coins are flipped. What is the probability that there are two heads in a row somewhere?",
+      "prompt": "A fair coin is flipped 4 times. What is the probability that there are two heads in a row somewhere?",
       "answer": 0.5,
       "tolerance": 0.0006,
       "explanation": "Of 16 sequences, 8 have no HH (a Fibonacci number). So 8/16.",
@@ -134,7 +134,7 @@
     {
       "id": "quant-set-dice-q10",
       "kind": "numeric",
-      "prompt": "Ana flips 5 coins and Bo flips 4. What is the probability that Ana has more heads than Bo?",
+      "prompt": "Ana flips 5 fair coins and Bo flips 4. What is the probability that Ana has more heads than Bo?",
       "answer": 0.5,
       "tolerance": 0.0006,
       "explanation": "Either Ana has more heads or more tails than Bo, never both and never neither. By symmetry, each has a chance of 1/2.",

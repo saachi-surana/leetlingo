@@ -95,7 +95,7 @@
     {
       "id": "quant-set-ev1-q7",
       "kind": "numeric",
-      "prompt": "A game costs $1. You flip a coin until the first tail, and win $1 for every head before it. What is your expected profit in dollars?",
+      "prompt": "A game costs $1. You flip a fair coin until the first tail, and win $1 for every head before it. What is your expected profit in dollars?",
       "answer": 0,
       "tolerance": 0,
       "explanation": "The expected number of heads before the first tail is 1. The game is fair.",

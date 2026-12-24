@@ -15,7 +15,7 @@
     {
       "id": "quant-set-walks-q1",
       "kind": "numeric",
-      "prompt": "A fair walk starts at 3 and stops at 0 or 10. What is the expected number of steps?",
+      "prompt": "A walk starts at 3. Each step goes up 1 or down 1 with equal chance, and it stops at 0 or 10. What is the expected number of steps?",
       "answer": 21,
       "tolerance": 0,
       "explanation": "3 × 7.",
@@ -27,7 +27,7 @@
     {
       "id": "quant-set-walks-q2",
       "kind": "numeric",
-      "prompt": "A fair walk starts at 0. What is the probability that it reaches +2 before −3?",
+      "prompt": "A walk starts at 0. Each step goes up 1 or down 1 with equal chance. What is the probability that it reaches +2 before −3?",
       "answer": 0.6,
       "tolerance": 0.0006,
       "explanation": "3/(2 + 3).",
@@ -40,7 +40,7 @@
     {
       "id": "quant-set-walks-q3",
       "kind": "numeric",
-      "prompt": "What is the expected number of fair flips until HHT appears?",
+      "prompt": "A fair coin is flipped until HHT appears, three results in a row. What is the expected number of flips?",
       "answer": 8,
       "tolerance": 0,
       "explanation": "States: nothing, H, HH. From HH, another head keeps you there. The equations give 8.",
@@ -52,7 +52,7 @@
     {
       "id": "quant-set-walks-q4",
       "kind": "numeric",
-      "prompt": "A coin is flipped until HH or TH appears. What is the probability that HH comes first?",
+      "prompt": "A fair coin is flipped until HH or TH appears. What is the probability that HH comes first?",
       "answer": 0.25,
       "tolerance": 0.0006,
       "explanation": "HH can only win if the first two flips are heads. Any tail before that means TH comes first.",
@@ -115,7 +115,7 @@
     {
       "id": "quant-set-walks-q9",
       "kind": "numeric",
-      "prompt": "A phone plan has two states: customers of X switch to Y with probability 0.1 a month, and customers of Y switch to X with probability 0.3. What share does X have in the long run?",
+      "prompt": "Every phone customer is with company X or company Y. Each month, a customer of X switches to Y with probability 0.1, and a customer of Y switches to X with probability 0.3. What fraction of customers does X have in the long run?",
       "answer": 0.75,
       "tolerance": 0.0006,
       "explanation": "0.3/(0.1 + 0.3).",

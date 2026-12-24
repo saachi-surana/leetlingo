@@ -39,6 +39,7 @@ export default function RootLayout() {
         <Stack.Screen name="quant/market" options={{ ...pushed, title: 'Make a market' }} />
         <Stack.Screen name="quant/betting" options={{ ...pushed, title: 'Size your bets' }} />
         <Stack.Screen name="round" options={{ ...pushed, title: 'Mock round' }} />
+        <Stack.Screen name="design/chat" options={{ ...pushed, title: 'Interview with Claude' }} />
         <Stack.Screen name="track/[id]" options={{ ...pushed, title: 'Track' }} />
         <Stack.Screen name="lesson/[id]" options={{ ...pushed, title: 'Lesson' }} />
       </Stack>

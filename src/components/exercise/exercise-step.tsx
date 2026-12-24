@@ -6,6 +6,7 @@ import { AccessibilityInfo, Pressable, StyleSheet, TextInput, View } from 'react
 
 import { CodeBlock } from '@/components/code-block';
 import { InlineText, RichText } from '@/components/rich-text';
+import { GradeHelp, HintHelp } from '@/components/exercise/ai-help';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import type { Exercise } from '@/content/types';
@@ -50,6 +51,8 @@ function Step({ exercise, seed, result, onAnswer, onNext, nextLabel, hideFeedbac
         <Button label={hintsShown === 0 ? 'Show a hint' : 'Show another hint'} variant="plain" onPress={() => setHintsShown((n) => n + 1)} />
       ) : null}
 
+      {!result && !hideFeedback && hintsShown >= hints.length ? <HintHelp exercise={exercise} hints={hints} /> : null}
+
       {result && !hideFeedback ? <Feedback exercise={exercise} result={result} /> : null}
       {result ? <Button label={nextLabel} onPress={onNext} /> : null}
     </View>
@@ -83,7 +86,12 @@ function Answer({ exercise, seed, result, onAnswer, hideFeedback }: Pick<StepPro
       return <BugLines exercise={exercise} result={result} onAnswer={onAnswer} hideFeedback={hideFeedback} />;
     case 'short-answer':
       return (
-        <SelfGraded result={result} onAnswer={onAnswer} write revealLabel="Compare with a model answer">
+        <SelfGraded
+          result={result}
+          onAnswer={onAnswer}
+          write
+          revealLabel="Compare with a model answer"
+          help={(text) => (hideFeedback ? null : <GradeHelp exercise={exercise} answer={text} />)}>
           <Panel title="Model answer">
             <RichText source={exercise.modelAnswer} />
           </Panel>
@@ -272,7 +280,17 @@ const GRADES: { grade: SelfGrade; label: string }[] = [
   { grade: 'missed', label: 'Missed it' },
 ];
 
-function SelfGraded({ result, onAnswer, write, revealLabel, children }: { result: ExerciseResult | undefined; onAnswer: (r: Response) => void; write?: boolean; revealLabel: string; children: React.ReactNode }) {
+type SelfGradedProps = {
+  result: ExerciseResult | undefined;
+  onAnswer: (r: Response) => void;
+  write?: boolean;
+  revealLabel: string;
+  /** Shown under the model answer, given what the learner wrote. */
+  help?: (text: string) => React.ReactNode;
+  children: React.ReactNode;
+};
+
+function SelfGraded({ result, onAnswer, write, revealLabel, help, children }: SelfGradedProps) {
   const theme = useTheme();
   const [text, setText] = useState('');
   const [revealed, setRevealed] = useState(false);
@@ -294,6 +312,7 @@ function SelfGraded({ result, onAnswer, write, revealLabel, children }: { result
       {revealed || result ? children : <Button label={revealLabel} onPress={() => setRevealed(true)} />}
       {revealed && !result ? (
         <>
+          {help?.(text)}
           <ThemedText type="smallBold">How did you do?</ThemedText>
           <View style={styles.grades}>
             {GRADES.map((g) => (

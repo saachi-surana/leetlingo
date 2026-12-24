@@ -2,6 +2,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { AppState, StyleSheet, TextInput, View } from 'react-native';
 
+import { InterviewLink } from '@/components/exercise/ai-help';
 import { DesignComparison } from '@/components/design-comparison';
 import { ChipGroup, SelectChip } from '@/components/onboarding-ui';
 import { InlineText } from '@/components/rich-text';
@@ -134,6 +135,7 @@ function Step({ scenario, session, step, last, update }: StepProps) {
           <ThemedText type="smallBold">The interviewer says</ThemedText>
           <InlineText text={scenario.prompt} />
           <CopyButton label="Copy interviewer prompt" variant="plain" text={() => interviewerPrompt(scenario)} />
+          <InterviewLink id={scenario.id} />
         </View>
       ) : null}
       <View style={styles.head}>

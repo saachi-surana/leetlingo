@@ -13,12 +13,14 @@ import { ensureProblemsSynced } from '@/db/problems';
 import { useTheme } from '@/hooks/use-theme';
 import { backupNow, restoreFromBackup } from '@/lib/backup';
 import { syncFromWorker } from '@/lib/sync';
+import { getWorkerToken, isSafeAddress, MIN_TOKEN_LENGTH, setWorkerToken } from '@/lib/workerClient';
+import { registerWithWorker } from '@/lib/streakReport';
 import { activeTracks, DEFAULT_GOAL_MINUTES, GOAL_OPTIONS } from '@/lib/today';
 import { parseHHMM, scheduleDailyReminder } from '@/notifications/schedule';
 
 const SKILL_LEVELS: SkillLevel[] = ['Beginner', 'Intermediate', 'Advanced'];
 const PER_DAY = [1, 2, 3, 5];
-type Form = Pick<ConfigUpdate, 'active_tracks' | 'daily_goal_minutes' | 'streak_leetcode_only' | 'skill_level' | 'problems_per_day'>;
+type Form = Pick<ConfigUpdate, 'active_tracks' | 'daily_goal_minutes' | 'streak_leetcode_only' | 'skill_level' | 'problems_per_day' | 'ai_enabled'>;
 type Job = 'save' | 'sync' | 'backup' | 'restore';
 
 export default function SettingsScreen() {
@@ -26,6 +28,8 @@ export default function SettingsScreen() {
   const router = useRouter();
   const [form, setForm] = useState<Form>({});
   const [workerUrl, setWorkerUrl] = useState('');
+  const [token, setToken] = useState('');
+  const [hasToken, setHasToken] = useState(false);
   const [username, setUsername] = useState('');
   const [reminder, setReminder] = useState('');
   const [job, setJob] = useState<Job | null>(null);
@@ -40,12 +44,17 @@ export default function SettingsScreen() {
           streak_leetcode_only: c?.streak_leetcode_only ?? false,
           skill_level: c?.skill_level ?? null,
           problems_per_day: c?.problems_per_day ?? 3,
+          ai_enabled: c?.ai_enabled ?? false,
         });
         setWorkerUrl(c?.worker_url ?? '');
         setUsername(c?.leetcode_username ?? '');
         setReminder(c?.notif_time ?? '');
       })
       .catch((e) => setStatus({ text: `Could not load settings. ${e}`, bad: true }));
+    getWorkerToken().then(
+      (t) => setHasToken(Boolean(t)),
+      () => setHasToken(false),
+    );
   }, []);
   useFocusEffect(load);
 
@@ -82,7 +91,14 @@ export default function SettingsScreen() {
     const time = reminder.trim();
     if (time && !parseHHMM(time)) throw new Error('Enter the reminder as HH:MM, such as 19:00, or leave it blank.');
     const url = workerUrl.trim();
-    if (url && !/^https?:\/\/\S+$/.test(url)) throw new Error('The Worker URL should start with https://');
+    if (url && !isSafeAddress(url)) throw new Error('The Worker URL should start with https://');
+    const secret = token.trim();
+    if (secret && secret.length < MIN_TOKEN_LENGTH) throw new Error(`The access token should have at least ${MIN_TOKEN_LENGTH} characters.`);
+    if (secret) {
+      await setWorkerToken(secret);
+      setHasToken(true);
+      setToken('');
+    }
     await setConfig({ worker_url: url || null, leetcode_username: username.trim() || null, notif_time: time || null });
     await scheduleDailyReminder();
     return url;
@@ -92,6 +108,7 @@ export default function SettingsScreen() {
     run('save', async () => {
       const url = await saveText();
       if (!url) return 'Saved.';
+      await registerWithWorker();
       const count = await ensureProblemsSynced(true);
       return count > 0 ? `Saved. ${count} LeetCode problems ready.` : 'Saved, but the problem list could not be loaded. Check the Worker URL.';
     });
@@ -194,6 +211,23 @@ export default function SettingsScreen() {
       <Field label="Worker URL" help="Optional. Your own Worker syncs LeetCode solves and keeps backups. Everything else works without it.">
         <Input label="Worker URL" value={workerUrl} onChangeText={setWorkerUrl} placeholder="https://leetlingo.your-name.workers.dev" keyboardType="url" />
       </Field>
+      <Field label="Access token" help={hasToken ? 'Saved in secure storage on this phone. Type a new one to replace it.' : 'The APP_TOKEN secret you set on the Worker.'}>
+        <Input label="Worker access token" value={token} onChangeText={setToken} placeholder={hasToken ? '••••••••' : 'Paste it here'} secureTextEntry autoComplete="off" />
+      </Field>
+      <View style={styles.switchRow}>
+        <View style={styles.flex}>
+          <ThemedText type="smallBold">Claude features</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            Mock interviews, extra hints and grading through your Worker and your own Claude API key, which costs money. &ldquo;Copy prompt&rdquo; buttons work without this.
+          </ThemedText>
+        </View>
+        <Switch
+          value={form.ai_enabled ?? false}
+          onValueChange={(v) => change({ ai_enabled: v })}
+          accessibilityLabel="Turn on Claude features"
+          trackColor={{ true: theme.accent, false: theme.backgroundSelected }}
+        />
+      </View>
       {status ? (
         <ThemedText type="smallBold" themeColor={status.bad ? 'danger' : 'success'} accessibilityLiveRegion="polite">
           {status.text}

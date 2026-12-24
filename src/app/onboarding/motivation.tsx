@@ -110,7 +110,7 @@ export default function MotivationStep() {
                 onPress={() => setShowPicker(true)}
                 accessibilityRole="button"
                 style={styles.dateButton}>
-                <ThemedText type="smallBold" themeColor="accent">
+                <ThemedText type="smallBold" themeColor="accentText">
                   {formatDate(date)}
                 </ThemedText>
               </Pressable>

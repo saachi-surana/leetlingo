@@ -1,7 +1,5 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
- */
+// Colors, fonts and spacing for light and dark mode. Text and surface pairs meet
+// WCAG AA contrast (checked in theme.test.ts).
 
 import '@/global.css';
 
@@ -15,7 +13,14 @@ export const Colors = {
     backgroundSelected: '#E0E1E6',
     textSecondary: '#60646C',
     accent: '#F97316',
-    onAccent: '#ffffff',
+    onAccent: '#1F0A00',
+    // The accent is too light to read as text on white, so text has its own.
+    accentText: '#B93C0A',
+    border: '#D5D7DD',
+    success: '#15703A',
+    successSurface: '#E0F5E7',
+    danger: '#B42318',
+    dangerSurface: '#FDE7E5',
   },
   dark: {
     text: '#ffffff',
@@ -24,7 +29,13 @@ export const Colors = {
     backgroundSelected: '#2E3135',
     textSecondary: '#B0B4BA',
     accent: '#F97316',
-    onAccent: '#ffffff',
+    onAccent: '#1F0A00',
+    accentText: '#FB923C',
+    border: '#3A3D43',
+    success: '#5BD68A',
+    successSurface: '#12301E',
+    danger: '#FF8F85',
+    dangerSurface: '#3D1714',
   },
 } as const;
 
@@ -67,3 +78,6 @@ export const Spacing = {
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
+
+/** Smallest comfortable touch target, in points. */
+export const MinTouch = 44;

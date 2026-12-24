@@ -1,0 +1,172 @@
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { ExerciseStep } from '@/components/exercise/exercise-step';
+import { RichText } from '@/components/rich-text';
+import { ThemedText } from '@/components/themed-text';
+import { Button } from '@/components/ui/button';
+import { ProgressBar } from '@/components/ui/progress-bar';
+import { Screen } from '@/components/ui/screen';
+import { Loading, Message } from '@/components/ui/state';
+import { getLesson, type Lesson } from '@/content';
+import { Spacing } from '@/constants/theme';
+import { loadSession, saveSession } from '@/db/lessons';
+import type { Response } from '@/lib/grading';
+import { finishLesson, recordExerciseAnswer } from '@/lib/lessonProgress';
+import { advance, answer, currentExercise, newSession, progress, resumeSession, score, type LessonSession } from '@/lib/lessonSession';
+
+/** Time on one step beyond this is treated as the phone lying on the desk. */
+const MAX_STEP_SECONDS = 300;
+const newSeed = () => Math.floor(Math.random() * 2 ** 31);
+
+export default function LessonScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+  const lesson = useMemo(() => getLesson(id), [id]);
+  if (!lesson) {
+    return (
+      <Screen>
+        <Stack.Screen options={{ title: 'Lesson' }} />
+        <Message title="Lesson not found" body="It may have been renamed in an update." action="Go back" onAction={() => router.back()} />
+      </Screen>
+    );
+  }
+  return <Player key={lesson.id} lesson={lesson} />;
+}
+
+function Player({ lesson }: { lesson: Lesson }) {
+  const router = useRouter();
+  const [session, setSession] = useState<LessonSession | null>(null);
+  const [finished, setFinished] = useState<LessonSession | null>(null);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const stepStarted = useRef(0);
+
+  useEffect(() => {
+    let active = true;
+    loadSession(lesson.id)
+      .catch(() => null)
+      .then((saved) => {
+        if (!active) return;
+        stepStarted.current = Date.now();
+        setSession(resumeSession(lesson, saved, newSeed()));
+      });
+    return () => {
+      active = false;
+    };
+  }, [lesson]);
+
+  const save = (work: Promise<unknown>) => {
+    work.then(
+      () => setSaveFailed(false),
+      () => setSaveFailed(true),
+    );
+  };
+
+  /** Seconds since the last step, added to the session total. */
+  const takeTime = () => {
+    const seconds = Math.min(MAX_STEP_SECONDS, Math.round((Date.now() - stepStarted.current) / 1000));
+    stepStarted.current = Date.now();
+    return seconds;
+  };
+
+  const onAnswer = (response: Response) => {
+    const ex = session && currentExercise(lesson, session);
+    if (!session || !ex) return;
+    const seconds = takeTime();
+    const answered = answer(lesson, session, response);
+    if (answered === session) return;
+    const next = { ...answered, seconds: answered.seconds + seconds };
+    setSession(next);
+    save(
+      (async () => {
+        await saveSession(lesson.track, next);
+        await recordExerciseAnswer(lesson, ex, next.results[ex.id].correct, {
+          seconds,
+          response: response.kind === 'self' ? response.text : undefined,
+        });
+      })(),
+    );
+  };
+
+  const onNext = () => {
+    if (!session) return;
+    const moved = advance(lesson, { ...session, seconds: session.seconds + takeTime() });
+    if (moved) {
+      setSession(moved);
+      save(saveSession(lesson.track, moved));
+      return;
+    }
+    setFinished(session);
+    save(finishLesson(lesson, score(lesson, session).ratio, session.seconds));
+  };
+
+  const restart = () => {
+    setFinished(null);
+    stepStarted.current = Date.now();
+    setSession(newSession(lesson, newSeed()));
+  };
+
+  const exercise = session && currentExercise(lesson, session);
+  return (
+    <Screen key={finished ? 'done' : (exercise?.id ?? 'read')}>
+      <Stack.Screen options={{ title: lesson.title }} />
+      {saveFailed ? (
+        <ThemedText type="small" themeColor="danger" accessibilityLiveRegion="polite">
+          Your last step could not be saved. Keep going; saving is tried again at the next step.
+        </ThemedText>
+      ) : null}
+      {!session ? (
+        <Loading label="Opening lesson" />
+      ) : finished ? (
+        <Summary lesson={lesson} session={finished} onRestart={restart} onDone={() => router.back()} />
+      ) : (
+        <>
+          <ProgressBar value={progress(lesson, session)} label="Lesson progress" />
+          {exercise ? (
+            <>
+              <ThemedText type="small" themeColor="textSecondary">
+                Question {session.index + 1} of {lesson.exercises.length}
+              </ThemedText>
+              <ExerciseStep
+                exercise={exercise}
+                seed={session.seed}
+                result={session.results[exercise.id]}
+                onAnswer={onAnswer}
+                onNext={onNext}
+                nextLabel={session.index + 1 === lesson.exercises.length ? 'Finish' : 'Next question'}
+              />
+            </>
+          ) : (
+            <>
+              <RichText source={lesson.body} />
+              <Button label={`Practice: ${lesson.exercises.length} question${lesson.exercises.length === 1 ? '' : 's'}`} onPress={onNext} />
+            </>
+          )}
+        </>
+      )}
+    </Screen>
+  );
+}
+
+function Summary({ lesson, session, onRestart, onDone }: { lesson: Lesson; session: LessonSession; onRestart: () => void; onDone: () => void }) {
+  const { correct, total } = score(lesson, session);
+  const missed = lesson.exercises.filter((e) => !session.results[e.id]?.correct);
+  const minutes = Math.max(1, Math.round(session.seconds / 60));
+  return (
+    <View style={styles.summary}>
+      <ThemedText type="title" accessibilityLabel={`${correct} of ${total} correct`}>
+        {correct}/{total}
+      </ThemedText>
+      <ThemedText type="heading">Lesson complete</ThemedText>
+      <ThemedText type="body" themeColor="textSecondary">
+        {minutes} min. Today counts toward your streak.
+        {missed.length > 0 ? ` The ${missed.length} you missed will come back in 3 days.` : ''}
+      </ThemedText>
+      <Button label="Done" onPress={onDone} />
+      <Button label="Do it again" variant="secondary" onPress={onRestart} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({ summary: { gap: Spacing.three, paddingTop: Spacing.four } });

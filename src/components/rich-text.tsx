@@ -1,0 +1,119 @@
+import { useMemo } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+
+import { CodeBlock } from '@/components/code-block';
+import { ThemedText, type ThemedTextProps } from '@/components/themed-text';
+import { Fonts, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { parseBlocks, parseInline, type Block } from '@/lib/markdown';
+
+/** One run of text with **bold** and `code`. */
+export function InlineText({ text, ...rest }: ThemedTextProps & { text: string }) {
+  const theme = useTheme();
+  return (
+    <ThemedText type="body" {...rest}>
+      {parseInline(text).map((run, i) =>
+        run.code ? (
+          <ThemedText key={i} {...rest} type={rest.type ?? 'body'} style={[rest.style, styles.code, { backgroundColor: theme.backgroundSelected }]}>
+            {run.text}
+          </ThemedText>
+        ) : run.bold ? (
+          <ThemedText key={i} {...rest} type={rest.type ?? 'body'} style={[rest.style, styles.bold]}>
+            {run.text}
+          </ThemedText>
+        ) : (
+          run.text
+        ),
+      )}
+    </ThemedText>
+  );
+}
+
+/** Renders a lesson body. */
+export function RichText({ source }: { source: string }) {
+  const blocks = useMemo(() => parseBlocks(source), [source]);
+  return (
+    <View style={styles.stack}>
+      {blocks.map((b, i) => (
+        <BlockView key={i} block={b} />
+      ))}
+    </View>
+  );
+}
+
+function BlockView({ block }: { block: Block }) {
+  const theme = useTheme();
+  switch (block.type) {
+    case 'heading':
+      return (
+        <ThemedText type="heading" accessibilityRole="header" style={styles.heading}>
+          {block.text}
+        </ThemedText>
+      );
+    case 'paragraph':
+      return <InlineText text={block.text} />;
+    case 'note':
+      return (
+        <View style={[styles.note, { backgroundColor: theme.backgroundElement, borderLeftColor: theme.accent }]}>
+          <InlineText text={block.text} />
+        </View>
+      );
+    case 'list':
+      return (
+        <View style={styles.list}>
+          {block.items.map((item, i) => (
+            <View key={i} style={styles.item}>
+              <ThemedText type="body" themeColor="textSecondary" style={block.ordered ? styles.number : styles.bullet}>
+                {block.ordered ? `${i + 1}.` : '•'}
+              </ThemedText>
+              <InlineText text={item} style={styles.itemText} />
+            </View>
+          ))}
+        </View>
+      );
+    case 'table':
+      return <Table head={block.head} rows={block.rows} />;
+    case 'code':
+      return <CodeBlock source={block.source} />;
+  }
+}
+
+function Table({ head, rows }: { head: string[]; rows: string[][] }) {
+  const theme = useTheme();
+  // Columns are sized by their longest cell, then the table scrolls sideways.
+  const widths = head.map((h, c) => Math.min(220, Math.max(64, 8.4 * Math.max(h.length, ...rows.map((r) => (r[c] ?? '').length)) + 24)));
+  const all = [head, ...rows];
+  return (
+    <ScrollView horizontal style={[styles.table, { borderColor: theme.border }]}>
+      <View>
+        {all.map((row, r) => (
+          <View
+            key={r}
+            accessible
+            accessibilityLabel={r === 0 ? `Columns: ${head.join(', ')}` : row.map((c, i) => `${head[i]}: ${c}`).join('. ')}
+            style={[styles.tableRow, r > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: theme.border }, r === 0 && { backgroundColor: theme.backgroundElement }]}>
+            {head.map((_, c) => (
+              <InlineText key={c} text={row[c] ?? ''} type={r === 0 ? 'smallBold' : 'small'} style={[styles.cell, { width: widths[c] }]} />
+            ))}
+          </View>
+        ))}
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  stack: { gap: Spacing.three },
+  heading: { marginTop: Spacing.two },
+  bold: { fontWeight: 700 },
+  code: { fontFamily: Fonts.mono, fontSize: 14 },
+  note: { borderLeftWidth: 4, borderRadius: 8, padding: Spacing.three },
+  list: { gap: Spacing.two },
+  item: { flexDirection: 'row' },
+  bullet: { width: 20 },
+  number: { minWidth: 28 },
+  itemText: { flex: 1 },
+  table: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 8, flexGrow: 0 },
+  tableRow: { flexDirection: 'row' },
+  cell: { paddingHorizontal: 12, paddingVertical: Spacing.two },
+});

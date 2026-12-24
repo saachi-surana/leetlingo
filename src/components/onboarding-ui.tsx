@@ -36,7 +36,7 @@ export function OnboardingScreen({
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled">
           {stepText ? (
-            <ThemedText type="smallBold" themeColor="accent">
+            <ThemedText type="smallBold" themeColor="accentText">
               {stepText}
             </ThemedText>
           ) : null}

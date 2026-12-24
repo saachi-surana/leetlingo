@@ -25,6 +25,7 @@ export default function RootLayout() {
             same 5-tab / no-"More"-overflow reason. Launched from Home's
             "Learn a concept". */}
         <Stack.Screen name="learn" options={{ headerShown: true, title: 'Learn' }} />
+        <Stack.Screen name="lesson/[id]" options={{ headerShown: true, title: 'Lesson' }} />
       </Stack>
     </ThemeProvider>
   );

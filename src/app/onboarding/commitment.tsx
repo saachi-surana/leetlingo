@@ -45,7 +45,7 @@ export default function CommitmentStep() {
       primaryDisabled={!skill}>
       <ThemedView type="backgroundElement" style={styles.card}>
         <View style={styles.count}>
-          <ThemedText type="title" themeColor="accent">
+          <ThemedText type="title" themeColor="accentText">
             {perDay}
           </ThemedText>
           <ThemedText type="small" themeColor="textSecondary">

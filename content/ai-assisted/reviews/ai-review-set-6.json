@@ -5,7 +5,7 @@
   "title": "Review set 6: Edges and copies",
   "minutes": 10,
   "order": 6,
-  "version": 1,
+  "version": 2,
   "prerequisites": [
     "ai-review-set-5"
   ],

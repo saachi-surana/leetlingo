@@ -23,7 +23,7 @@
     {
       "id": "adv-two-heaps-q2",
       "kind": "find-the-bug",
-      "prompt": "`best()` should return a player with the highest current score. Old heap entries are skipped. It works in small tests, but fails when scores are in the thousands. Tap the faulty line.",
+      "prompt": "`best()` should return a player with the highest current score. Old heap entries are skipped. It works in small tests, but fails when scores are in the thousands. Tap the faulty line, or say there is no bug.",
       "code": {
         "lang": "java",
         "source": "Map<String, Integer> score = new HashMap<>();\nPriorityQueue<Map.Entry<String, Integer>> heap =\n    new PriorityQueue<>((a, b) -> b.getValue().compareTo(a.getValue()));\n\nvoid set(String player, int points) {\n    score.put(player, points);\n    heap.add(Map.entry(player, points));\n}\n\nString best() {                    // at least one player exists\n    while (heap.peek().getValue() != score.get(heap.peek().getKey()))\n        heap.poll();\n    return heap.peek().getKey();\n}"

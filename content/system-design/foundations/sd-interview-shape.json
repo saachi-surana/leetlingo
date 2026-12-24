@@ -5,7 +5,7 @@
   "title": "How a design interview works",
   "minutes": 5,
   "order": 1,
-  "version": 1,
+  "version": 2,
   "prerequisites": [],
   "body": "You get a vague request, such as \"design a photo sharing service\", and about 45 minutes. There is no single right answer. The interviewer is watching how you turn something vague into decisions you can defend.\n\nA steady order keeps you from freezing:\n\n1. **Requirements:** what it does, for whom, and what you will leave out.\n2. **Estimates:** just enough arithmetic to know what is hard.\n3. **API and data:** the calls and the main tables.\n4. **High-level design:** boxes, and one request traced through them.\n5. **Deep dive:** the hardest part, in detail.\n6. **Bottlenecks:** what breaks, and what you would do.\n\n## Worked example\n\n\"Design a photo sharing service.\" A weak start is \"I would use Kafka\". A strong start is: \"I will cover uploading photos and viewing a feed, and leave out comments and messaging. Reads will far outnumber writes, so I will design for fast viewing. Is that the right focus?\"\n\nAt intern and new-grad level, nobody expects production experience. They expect clear reasoning, sensible defaults, and honesty about what you do not know.\n\n> Name a choice, one reason for it, and one thing it costs. That sentence shape carries most of the interview.",
   "exercises": [

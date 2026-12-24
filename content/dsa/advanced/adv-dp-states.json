@@ -31,7 +31,7 @@
     {
       "id": "adv-dp-states-q3",
       "kind": "find-the-bug",
-      "prompt": "You hold at most one item, start with none, and pay `fee` for each sale. This should return the highest profit. Tap the faulty line.",
+      "prompt": "You hold at most one item, start with none, and pay `fee` for each sale. This should return the highest profit. Tap the faulty line, or say there is no bug.",
       "code": {
         "lang": "java",
         "source": "int bestProfit(int[] price, int fee) {\n    int hold = 0;\n    int free = 0;\n    for (int p : price) {\n        int newHold = Math.max(hold, free - p);\n        int newFree = Math.max(free, hold + p - fee);\n        hold = newHold;\n        free = newFree;\n    }\n    return free;\n}"
@@ -45,7 +45,7 @@
     {
       "id": "adv-dp-states-q4",
       "kind": "multi-select",
-      "prompt": "Each day you buy, sell or wait, and you hold at most one item. The DP state is the day and whether you hold an item. Which new rules force you to add something to the state?",
+      "prompt": "Each day you buy, sell or wait, and you hold at most one item. The DP goes day by day and keeps only two numbers from the day before: the best balance while holding an item, and the best balance while holding none. Which new rules force you to keep more than these two numbers?",
       "options": [
         "After a sale, no purchase on the next day",
         "Each sale costs a fixed fee",

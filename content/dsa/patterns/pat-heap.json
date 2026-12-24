@@ -52,7 +52,7 @@
     {
       "id": "pat-heap-q4",
       "kind": "find-the-bug",
-      "prompt": "This should return the k points closest to the origin. Tap the faulty line.",
+      "prompt": "This should return the k points closest to the origin. Tap the faulty line, or say there is no bug.",
       "code": {
         "lang": "java",
         "source": "List<int[]> closest(int[][] points, int k) {\n    Comparator<int[]> byDistance = Comparator.comparingInt(p -> p[0] * p[0] + p[1] * p[1]);\n    PriorityQueue<int[]> heap = new PriorityQueue<>(byDistance);\n    for (int[] p : points) {\n        heap.add(p);\n        if (heap.size() > k) heap.poll();\n    }\n    return new ArrayList<>(heap);\n}"

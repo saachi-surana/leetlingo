@@ -24,7 +24,7 @@
     {
       "id": "adv-deque-q2",
       "kind": "find-the-bug",
-      "prompt": "This should return the maximum of each window of `k` elements in a row (1 ≤ k ≤ n). Tap the faulty line.",
+      "prompt": "This should return the maximum of each window of `k` elements in a row (1 ≤ k ≤ n). Tap the faulty line, or say there is no bug.",
       "code": {
         "lang": "java",
         "source": "int[] windowMax(int[] a, int k) {\n    int[] out = new int[a.length - k + 1];\n    Deque<Integer> dq = new ArrayDeque<>();\n    for (int i = 0; i < a.length; i++) {\n        if (!dq.isEmpty() && dq.peekFirst() < i - k)\n            dq.pollFirst();\n        while (!dq.isEmpty() && a[dq.peekLast()] <= a[i])\n            dq.pollLast();\n        dq.addLast(i);\n        if (i >= k - 1) out[i - k + 1] = a[dq.peekFirst()];\n    }\n    return out;\n}"

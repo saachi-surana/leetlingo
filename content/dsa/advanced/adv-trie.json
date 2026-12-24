@@ -23,7 +23,7 @@
     {
       "id": "adv-trie-q2",
       "kind": "find-the-bug",
-      "prompt": "This should tell whether `s` was added to the trie as a complete word. In each node, `word` is true if a word ends there. Tap the faulty line.",
+      "prompt": "This should tell whether `s` was added to the trie as a complete word. In each node, `word` is true if a word ends there. Tap the faulty line, or say there is no bug.",
       "code": {
         "lang": "java",
         "source": "boolean contains(Trie root, String s) {\n    Trie t = root;\n    for (char c : s.toCharArray()) {\n        t = t.next[c - 'a'];\n        if (t == null) return false;\n    }\n    return true;\n}"

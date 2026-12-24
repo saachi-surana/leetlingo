@@ -5,7 +5,7 @@
   "title": "Read the constraints first",
   "minutes": 4,
   "order": 1,
-  "version": 1,
+  "version": 2,
   "prerequisites": [],
   "skill": "Choosing an approach",
   "body": "The input size tells you how fast the answer must be, before you have any idea. A judge runs very roughly 10⁸ simple steps in a second.\n\n- **n up to 20:** 2ⁿ is about a million. Try every subset, or backtrack.\n- **n up to a few hundred:** O(n³) passes.\n- **n up to a few thousand:** O(n²) passes. Often dynamic programming over pairs.\n- **n up to 10⁵ or 10⁶:** O(n log n) or O(n). Sorting, a heap, a window, a hash map.\n- **values up to 10⁹ or more with small n:** loop over positions, never over values. Often binary search on the answer.\n\n## Worked example\n\n\"Given up to 100,000 delivery times, find the longest stretch in which the slowest and fastest differ by at most k.\"\n\nChecking every stretch is about n²/2, or 5 billion, so that is out. We need one pass or a sort. \"Longest stretch\" means contiguous, so sorting would destroy the thing we are measuring. What is left is a sliding window.\n\n> Say this out loud in an interview. \"n is 100,000, so I need about n log n\" shows how you think, and costs five seconds.",

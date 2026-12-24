@@ -31,7 +31,7 @@
     {
       "id": "adv-knapsack-q3",
       "kind": "find-the-bug",
-      "prompt": "Each item can be taken at most once. This should return the highest value for a bag with capacity `cap`. Tap the faulty line.",
+      "prompt": "Each item can be taken at most once. This should return the highest value for a bag with capacity `cap`. Tap the faulty line, or say there is no bug.",
       "code": {
         "lang": "java",
         "source": "int bestValue(int[] weight, int[] value, int cap) {\n    int[] best = new int[cap + 1];\n    for (int i = 0; i < weight.length; i++)\n        for (int c = weight[i]; c <= cap; c++)\n            best[c] = Math.max(best[c],\n                best[c - weight[i]] + value[i]);\n    return best[cap];\n}"

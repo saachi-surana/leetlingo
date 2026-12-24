@@ -55,7 +55,7 @@
     {
       "id": "pat-answer-search-q5",
       "kind": "find-the-bug",
-      "prompt": "This should find the largest rope length `x` for which at least `k` pieces can be cut. It sometimes never ends. Tap the faulty line.",
+      "prompt": "This should find the largest rope length `x` for which at least `k` pieces can be cut. It sometimes never ends. Tap the faulty line, or say there is no bug.",
       "code": {
         "lang": "java",
         "source": "int longest(int[] ropes, int k) {\n    int lo = 0, hi = max(ropes);\n    while (lo < hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (pieces(ropes, mid) >= k) lo = mid;\n        else hi = mid - 1;\n    }\n    return lo;\n}"

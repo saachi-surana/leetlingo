@@ -5,7 +5,7 @@
   "title": "NULL is not a value",
   "minutes": 5,
   "order": 2,
-  "version": 1,
+  "version": 2,
   "prerequisites": [
     "sql-order"
   ],

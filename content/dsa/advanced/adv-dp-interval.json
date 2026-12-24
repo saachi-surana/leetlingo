@@ -37,7 +37,7 @@
     {
       "id": "adv-dp-interval-q3",
       "kind": "find-the-bug",
-      "prompt": "This should return the length of the longest palindrome you can get by deleting letters of a non-empty string. Tap the faulty line.",
+      "prompt": "This should return the length of the longest palindrome you can get by deleting letters of a non-empty string. Tap the faulty line, or say there is no bug.",
       "code": {
         "lang": "java",
         "source": "int longestPalindrome(String s) {\n    int n = s.length();\n    int[][] best = new int[n][n];\n    for (int l = 0; l < n; l++) {\n        best[l][l] = 1;\n        for (int r = l + 1; r < n; r++)\n            if (s.charAt(l) == s.charAt(r))\n                best[l][r] = best[l + 1][r - 1] + 2;\n            else\n                best[l][r] = Math.max(best[l + 1][r], best[l][r - 1]);\n    }\n    return best[0][n - 1];\n}"

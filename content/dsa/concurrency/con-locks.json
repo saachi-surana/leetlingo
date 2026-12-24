@@ -28,7 +28,7 @@
     {
       "id": "con-locks-q2",
       "kind": "find-the-bug",
-      "prompt": "This queue sometimes throws, because it removes from an empty list. Tap the faulty line.",
+      "prompt": "This queue sometimes throws, because it removes from an empty list. Tap the faulty line, or say there is no bug.",
       "code": {
         "lang": "java",
         "source": "class Mailbox {\n    private final List<String> items = new LinkedList<>();\n\n    synchronized void put(String s) {\n        items.add(s);\n        notifyAll();\n    }\n    synchronized String take() throws InterruptedException {\n        if (items.isEmpty()) wait();\n        return items.remove(0);\n    }\n}"

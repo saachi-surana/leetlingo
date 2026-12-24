@@ -5,7 +5,7 @@
   "title": "Monotonic stack",
   "minutes": 5,
   "order": 5,
-  "version": 1,
+  "version": 2,
   "prerequisites": [],
   "skill": "Stack",
   "body": "**Signal:** for each element, the *next* (or previous) one that is larger or smaller. Also areas and spans that end at the first bigger neighbor.\n\nKeep a stack of elements still waiting for their answer. When a new element arrives, it answers everyone on top of the stack that it beats. They leave, and it joins.\n\n## Worked example\n\nFor each day, how many days until a warmer one?\n\n```java\nint[] wait = new int[t.length];\nDeque<Integer> open = new ArrayDeque<>();   // indices, temperatures falling\nfor (int i = 0; i < t.length; i++) {\n    while (!open.isEmpty() && t[open.peek()] < t[i]) {\n        int j = open.pop();\n        wait[j] = i - j;\n    }\n    open.push(i);\n}\n```\n\nEach index is pushed once and popped at most once: O(n). Whatever is left at the end has no warmer day, and keeps 0.\n\n> Store **indices**, not values. You can get the value from the index, but not the other way around.",

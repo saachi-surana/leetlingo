@@ -23,7 +23,7 @@
     {
       "id": "adv-union-find-q2",
       "kind": "find-the-bug",
-      "prompt": "This merges the groups of `a` and `b`. `find` returns the root of a group and is correct. Tap the faulty line.",
+      "prompt": "This merges the groups of `a` and `b`. `find` returns the root of a group and is correct. Tap the faulty line, or say there is no bug.",
       "code": {
         "lang": "java",
         "source": "boolean union(int a, int b) {\n    int ra = find(a), rb = find(b);\n    if (ra == rb) return false;\n    if (size[ra] < size[rb]) return union(b, a);\n    parent[b] = ra;\n    size[ra] += size[rb];\n    count--;\n    return true;\n}"
@@ -58,7 +58,7 @@
     {
       "id": "adv-union-find-q5",
       "kind": "multi-select",
-      "prompt": "You have union-find with union by size and a counter. Which questions does it answer in nearly constant time?",
+      "prompt": "You have union-find with union by size, path compression and a counter. Which questions does it answer in nearly constant time?",
       "options": [
         "Are a and b in the same group?",
         "How many links are on the shortest path from a to b?",

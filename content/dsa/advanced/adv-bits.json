@@ -24,7 +24,7 @@
     {
       "id": "adv-bits-q2",
       "kind": "find-the-bug",
-      "prompt": "A `long` is used as a set of numbers from 0 to 63. This should list its members. Tap the faulty line.",
+      "prompt": "A `long` is used as a set of numbers from 0 to 63. This should list its members. Tap the faulty line, or say there is no bug.",
       "code": {
         "lang": "java",
         "source": "List<Integer> members(long mask) {\n    List<Integer> out = new ArrayList<>();\n    for (int i = 0; i < 64; i++) {\n        if ((mask & (1 << i)) != 0) out.add(i);\n    }\n    return out;\n}"

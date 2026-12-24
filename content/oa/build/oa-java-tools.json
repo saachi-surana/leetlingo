@@ -41,7 +41,7 @@
     {
       "id": "oa-java-tools-q3",
       "kind": "find-the-bug",
-      "prompt": "This sorts by score descending, then by name. Tap the faulty line.",
+      "prompt": "This sorts by score descending, then by name. Tap the faulty line, or say there is no bug.",
       "code": {
         "lang": "java",
         "source": "list.sort((a, b) -> {\n  if (a.score != b.score) return a.score - b.score;\n  return a.name.compareTo(b.name);\n});"

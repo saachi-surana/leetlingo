@@ -5,7 +5,7 @@
   "title": "Sliding window",
   "minutes": 5,
   "order": 2,
-  "version": 1,
+  "version": 2,
   "prerequisites": [],
   "skill": "Sliding Window",
   "body": "**Signal:** the best *contiguous* run (longest, shortest, count) under a limit, and adding an element can only push the run one way with respect to that limit.\n\nMove the right end forward one step at a time. When the window breaks the rule, move the left end until it is legal again. Each end only moves forward, so the total work is O(n), even though there is a loop inside a loop.\n\n## Worked example\n\nLongest stretch of days with total spending at most `limit`, where every amount is zero or more.\n\n```java\nint best = 0, sum = 0, left = 0;\nfor (int right = 0; right < a.length; right++) {\n    sum += a[right];\n    while (sum > limit) sum -= a[left++];\n    best = Math.max(best, right - left + 1);\n}\n```\n\nThis works because growing the window never lowers the sum. With **negative amounts** that breaks: a window over the limit could become legal by growing. Then you need prefix sums instead.\n\n> Before using a window, finish this sentence: \"If this window is illegal, every larger window containing it is illegal too.\"",
@@ -39,7 +39,7 @@
     {
       "id": "pat-window-q3",
       "kind": "find-the-bug",
-      "prompt": "This should return the length of the longest run with at most `k` distinct colors. Tap the faulty line.",
+      "prompt": "This should return the length of the longest run with at most `k` distinct colors. Tap the faulty line, or say there is no bug.",
       "code": {
         "lang": "java",
         "source": "int longest(int[] colors, int k) {\n    Map<Integer, Integer> count = new HashMap<>();\n    int best = 0, left = 0;\n    for (int right = 0; right < colors.length; right++) {\n        count.merge(colors[right], 1, Integer::sum);\n        while (count.size() > k) {\n            count.merge(colors[left], -1, Integer::sum);\n            left++;\n        }\n        best = Math.max(best, right - left + 1);\n    }\n    return best;\n}"

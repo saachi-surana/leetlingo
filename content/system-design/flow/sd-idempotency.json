@@ -5,7 +5,7 @@
   "title": "Idempotency",
   "minutes": 6,
   "order": 6,
-  "version": 1,
+  "version": 2,
   "prerequisites": [
     "sd-pubsub"
   ],

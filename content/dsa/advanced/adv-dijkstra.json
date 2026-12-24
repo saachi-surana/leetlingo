@@ -16,7 +16,7 @@
     {
       "id": "adv-dijkstra-q1",
       "kind": "find-the-bug",
-      "prompt": "This should return the cheapest distance from `src` to every node. No cost is negative. `g[u]` holds pairs {neighbor, cost}. Tap the faulty line.",
+      "prompt": "This should return the cheapest distance from `src` to every node. No cost is negative. `g[u]` holds pairs {neighbor, cost}. Tap the faulty line, or say there is no bug.",
       "code": {
         "lang": "java",
         "source": "long[] shortest(List<int[]>[] g, int src) {\n    long[] dist = new long[g.length];\n    Arrays.fill(dist, Long.MAX_VALUE);\n    dist[src] = 0;\n    PriorityQueue<long[]> heap =\n        new PriorityQueue<>(Comparator.comparingLong(e -> e[0]));\n    heap.add(new long[]{0, src});\n    while (!heap.isEmpty()) {\n        long[] top = heap.poll();\n        int u = (int) top[1];\n        if (top[0] > dist[u]) continue;\n        for (int[] e : g[u]) {\n            long d = top[0] + e[1];\n            if (dist[e[0]] == Long.MAX_VALUE) {\n                dist[e[0]] = d;\n                heap.add(new long[]{d, e[0]});\n            }\n        }\n    }\n    return dist;\n}"

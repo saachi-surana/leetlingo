@@ -5,7 +5,7 @@
   "title": "Review set 4: Whose data is it?",
   "minutes": 10,
   "order": 4,
-  "version": 1,
+  "version": 2,
   "prerequisites": [
     "ai-review-set-3"
   ],

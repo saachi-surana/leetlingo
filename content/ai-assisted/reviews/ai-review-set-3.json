@@ -5,7 +5,7 @@
   "title": "Review set 3: Looks right, is it?",
   "minutes": 10,
   "order": 3,
-  "version": 1,
+  "version": 2,
   "prerequisites": [
     "ai-review-set-2"
   ],

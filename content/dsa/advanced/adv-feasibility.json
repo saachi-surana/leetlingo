@@ -23,7 +23,7 @@
     {
       "id": "adv-feasibility-q2",
       "kind": "find-the-bug",
-      "prompt": "Machine i makes one part every `secs[i]` seconds. This should return the least time in which all machines together make `parts` parts. There are up to 100,000 machines, and all values go up to 10⁹. `min` returns the smallest element. For large inputs the result is wrong. Tap the faulty line.",
+      "prompt": "Machine i makes one part every `secs[i]` seconds. This should return the least time in which all machines together make `parts` parts. There are up to 100,000 machines, and all values go up to 10⁹. `min` returns the smallest element. For large inputs the result is wrong. Tap the faulty line, or say there is no bug.",
       "code": {
         "lang": "java",
         "source": "long leastTime(int[] secs, int parts) {\n    long lo = 0, hi = (long) min(secs) * parts;\n    while (lo < hi) {\n        long mid = lo + (hi - lo) / 2;\n        int made = 0;\n        for (int s : secs) made += mid / s;\n        if (made >= parts) hi = mid;\n        else lo = mid + 1;\n    }\n    return lo;\n}"

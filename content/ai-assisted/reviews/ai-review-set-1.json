@@ -5,7 +5,7 @@
   "title": "Review set 1: Spot the obvious",
   "minutes": 10,
   "order": 1,
-  "version": 1,
+  "version": 2,
   "prerequisites": [
     "ai-review-diff"
   ],

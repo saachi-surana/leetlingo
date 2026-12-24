@@ -5,7 +5,7 @@
   "title": "Review set 2: Quiet failures",
   "minutes": 10,
   "order": 2,
-  "version": 1,
+  "version": 2,
   "prerequisites": [
     "ai-review-set-1"
   ],

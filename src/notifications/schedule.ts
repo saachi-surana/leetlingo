@@ -9,6 +9,7 @@
 
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { getStreakDates } from '@/db/activity';
@@ -85,7 +86,7 @@ async function ensureAndroidChannel(): Promise<void> {
   try {
     await Notifications.setNotificationChannelAsync('default', {
       name: 'Daily reminders',
-      importance: Notifications.AndroidImportance.DEFAULT,
+      importance: AndroidImportance.DEFAULT,
     });
   } catch {
     // Channel setup is best-effort; scheduling below is still attempted.

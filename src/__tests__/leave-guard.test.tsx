@@ -1,8 +1,7 @@
-// Leaving an unsaved story or a running round, in a real stack navigator.
+// Leaving an unsaved story or a running round, with the real router.
 
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { createNativeStackNavigator } from 'expo-router/native-stack';
-import { createNavigationContainerRef, NavigationContainer } from 'expo-router/react-navigation';
+import { router, Stack, usePathname } from 'expo-router';
+import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { Alert, Text } from 'react-native';
 
 import RoundScreen from '@/app/round';
@@ -11,30 +10,28 @@ import { resetDbForTests } from '@/db/schema';
 import { getStories } from '@/db/stories';
 import { MOCKS } from '@/lib/rounds';
 
-const { __setParams, router } = jest.requireMock('expo-router');
-jest.requireMock('expo-router').useNavigation = jest.requireActual('expo-router/react-navigation').useNavigation;
+jest.unmock('expo-router');
 
-const Stack = createNativeStackNavigator();
-const Below = () => <Text>The screen below</Text>;
 const press = async (label: string | RegExp) => fireEvent.press(await screen.findByLabelText(label));
 let alert: jest.SpyInstance;
-let nav: ReturnType<typeof createNavigationContainerRef>;
 
-async function open(component: () => React.ReactNode) {
-  nav = createNavigationContainerRef();
-  router.back.mockImplementation(() => nav.goBack());
-  await render(
-    <NavigationContainer ref={nav}>
-      <Stack.Navigator>
-        <Stack.Screen name="below" component={Below} />
-        <Stack.Screen name="top" component={component} />
-      </Stack.Navigator>
-    </NavigationContainer>,
+const path = () => screen.getByTestId('path').props.children;
+
+function Layout() {
+  return (
+    <>
+      <Text testID="path">{usePathname()}</Text>
+      <Stack />
+    </>
   );
-  await act(async () => nav.navigate('top' as never));
 }
-const goBack = () => act(async () => nav.goBack());
-const at = () => nav.getCurrentRoute()?.name;
+
+async function open(url: string) {
+  await renderRouter({ _layout: Layout, index: () => <Text>The screen below</Text>, 'stories/[id]': StoryScreen, round: RoundScreen }, { initialUrl: '/' });
+  await go(url);
+}
+const go = (url: string) => act(async () => router.push(url as '/'));
+const goBack = () => act(async () => router.back());
 const choose = (i: number) => act(async () => alert.mock.calls.at(-1)![2][i].onPress?.());
 
 beforeEach(() => {
@@ -44,55 +41,52 @@ beforeEach(() => {
 afterEach(() => jest.restoreAllMocks());
 
 it('asks before dropping a typed story, and not when nothing was typed', async () => {
-  __setParams({ id: 'new' });
-  await open(StoryScreen);
+  await open('/stories/new');
   await fireEvent.changeText(await screen.findByLabelText(/^Headline/), 'Long story');
   await goBack();
   expect(alert).toHaveBeenCalledWith('Discard changes?', expect.anything(), expect.anything());
   await choose(0);
-  expect(at()).toBe('top');
+  expect(path()).toBe('/stories/new');
   expect(screen.getByDisplayValue('Long story')).toBeTruthy();
   await goBack();
   await choose(1);
-  expect(at()).toBe('below');
+  expect(path()).toBe('/');
 
   alert.mockClear();
-  await act(async () => nav.navigate('top' as never));
+  await go('/stories/new');
   await goBack();
-  expect(at()).toBe('below');
+  expect(path()).toBe('/');
   expect(alert).not.toHaveBeenCalled();
 });
 
 it('saving and deleting a changed story leave without a question', async () => {
-  __setParams({ id: 'new' });
-  await open(StoryScreen);
+  await open('/stories/new');
   await fireEvent.changeText(await screen.findByLabelText(/^Headline/), 'Kept');
   await press('Save story');
-  await waitFor(() => expect(at()).toBe('below'));
+  await waitFor(() => expect(path()).toBe('/'));
   expect(alert).not.toHaveBeenCalled();
 
   const [{ id }] = await getStories();
-  __setParams({ id });
-  await act(async () => nav.navigate('top' as never));
+  await go(`/stories/${id}`);
   await fireEvent.changeText(await screen.findByLabelText(/^Headline/), 'Changed');
   await press('Delete story');
   await choose(1);
-  await waitFor(() => expect(at()).toBe('below'));
+  await waitFor(() => expect(path()).toBe('/'));
   expect(alert).toHaveBeenCalledTimes(1); // only "Delete this story?"
   expect(await getStories()).toEqual([]);
 });
 
 it('asks before leaving a running round, but not before the start or after the end', async () => {
-  __setParams({ id: MOCKS[0].id });
-  await open(RoundScreen);
+  const round = `/round?id=${MOCKS[0].id}`;
+  await open(round);
   await goBack();
-  expect(at()).toBe('below');
+  expect(path()).toBe('/');
   expect(alert).not.toHaveBeenCalled();
 
-  await act(async () => nav.navigate('top' as never));
+  await go(round);
   await press('Start');
   await goBack();
-  expect(at()).toBe('top');
+  expect(path()).toBe('/round');
   expect(alert).toHaveBeenCalledTimes(1);
   for (let i = 0; i < MOCKS[0].sections.length; i++) {
     if (i > 0) await press('Start this part');
@@ -100,6 +94,6 @@ it('asks before leaving a running round, but not before the start or after the e
   }
   await screen.findByLabelText('New round');
   await goBack();
-  expect(at()).toBe('below');
+  expect(path()).toBe('/');
   expect(alert).toHaveBeenCalledTimes(1);
 });

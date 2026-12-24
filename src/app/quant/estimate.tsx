@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import { AccessibilityInfo, StyleSheet, TextInput, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
@@ -32,7 +32,7 @@ export default function EstimateScreen() {
   const [error, setError] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const startedAt = useRef(0);
-  const highField = useRef<TextInput>(null);
+  const highField = useRef<ComponentRef<typeof TextInput>>(null);
 
   const clear = () => {
     setLow('');

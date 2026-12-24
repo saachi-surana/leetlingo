@@ -53,6 +53,7 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "check": "node scripts/check.mjs",
+    "worker:e2e": "node scripts/worker/e2e.mjs",
     "content": "node scripts/content/build.js",
     "web:export": "expo export --platform web --output-dir dist",
     "web:serve": "node scripts/serve-web.mjs",

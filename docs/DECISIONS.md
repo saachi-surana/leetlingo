@@ -103,3 +103,5 @@ One or two lines each: the decision, then the reason. Newest at the bottom.
 - **"Open" next to LeetCode in the plan closes the plan** instead of opening Home again on top of it, which left two tab bars.
 - **"Save story" and "Save attempt" sit at the end of their pages, not in a footer.** With a footer the page shrinks for the keyboard, and iOS then leaves a low field hidden behind it. Without one, iOS scrolls the field into view.
 - **The other phone checks needed no change.** The file, share, reminder, timer, browser and tab code was compared with the SDK 58 docs and the native sources in `node_modules`.
+- **The Worker's test on this machine is a command of its own**, `npm run worker:e2e`, and not part of `npm run check`. It opens ports and needs `wrangler`, and the check should run anywhere.
+- **The test wraps the Worker instead of changing it.** The wrapper sends every address except the fake LeetCode to the fake server, so no push message or Claude call can get out.

@@ -179,6 +179,18 @@ The cron poll runs on Cloudflare's schedule; to trigger it locally during
 `wrangler dev`, use the scheduled test endpoint wrangler prints, or wait for the
 cron.
 
+## 8. Test everything on your own machine
+
+```bash
+npm run worker:e2e
+```
+
+Run it from the project folder, not from `worker/`. It starts this Worker with
+`wrangler dev` in a temporary folder and runs the app's own client code against
+it: register, sync, acknowledge, backup, restore, the reminder and a wrong token.
+LeetCode and Expo's push service are small fakes, the token is made up, and any
+other address is refused. It needs no account and reads none of your config files.
+
 ## ⚠️ Unverified LeetCode API assumptions
 
 These undocumented endpoints can change without notice and are isolated in

@@ -9,7 +9,13 @@
       "@/assets/*": [
         "./assets/*"
       ]
-    }
+    },
+    "types": [
+      "jest",
+      "node"
+    ],
+    "incremental": true,
+    "tsBuildInfoFile": "./node_modules/.cache/tsc/app.tsbuildinfo"
   },
   "include": [
     "**/*.ts",
@@ -18,6 +24,9 @@
     "expo-env.d.ts"
   ],
   "exclude": [
-    "worker"
+    "worker",
+    "node_modules",
+    "dist",
+    "practice"
   ]
 }

@@ -1,0 +1,17 @@
+# nine comes before ten
+book oak 600 660 bo -> true
+book oak 540 600 ana -> true
+book oak 690 720 cy -> true
+schedule oak -> ["9:00-10:00 ana","10:00-11:00 bo","11:30-12:00 cy"]
+# minutes have two digits, hours do not
+book oak 5 65 ana -> true
+schedule oak -> ["0:05-1:05 ana"]
+# an unknown room is not remembered
+schedule ash -> []
+cancel ash 0 -> false
+# still right after cancelling
+book oak 1200 1260 ana -> true
+book oak 120 180 bo -> true
+book oak 480 500 cy -> true
+cancel oak 480 -> true
+schedule oak -> ["2:00-3:00 bo","20:00-21:00 ana"]

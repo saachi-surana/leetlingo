@@ -1,0 +1,29 @@
+# a mistyped name disappears
+addScore ana 10 -> 10
+addScore anna 10 -> 10
+undo -> true
+top 5 -> ["ana"]
+rank anna -> null
+# a real 0 stays
+addScore dee 0 -> 0
+addScore ana 5 -> 5
+undo -> true
+top 5 -> ["dee"]
+rank dee -> 1
+# back at zero, but with scores left
+addScore ana 5 -> 5
+addScore ana -5 -> 0
+addScore ana 7 -> 7
+undo -> true
+rank ana -> 1
+top 5 -> ["ana"]
+undo -> true
+undo -> true
+undo -> false
+top 5 -> []
+# joining again means joining last
+addScore ana 1 -> 1
+undo -> true
+addScore bo 5 -> 5
+addScore ana 5 -> 5
+top 2 -> ["bo","ana"]

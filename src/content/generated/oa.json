@@ -618,5 +618,55 @@
     "spec": "Add two things to the rules. Everything from level 1 still works.\n\n- The type `choice` is followed by the allowed values, separated by `|`: `size: choice S|M|L, required`. Compare without regard to upper and lower case. The problem is `\"must be one of S, M, L\"`, as written in the rule.\n- The part `if F is V` makes a rule apply only if the answer to field F equals V, ignoring case and spaces around it: `company: text, required, if work is yes`. If the condition is not met, the field is not checked at all. F may come before or after the field. If F has a condition of its own that is not met, F counts as not given.\n\n- `unused` returns, in order and without repeats, the names of answered fields that no rule mentions, or whose condition is not met. An empty answer still counts as answered.\n\n```java\nList<String> unused(List<String> rules, List<String> answers)\n```\n\n```python\ndef unused(self, rules: list[str], answers: list[str]) -> list[str]\n```"
    }
   ]
+ },
+ {
+  "id": "debug-bookings",
+  "number": 401,
+  "kind": "debug",
+  "title": "Room bookings",
+  "summary": "Three bug reports about a meeting room calendar",
+  "minutes": 45,
+  "levels": [
+   {
+    "title": "\"The room is free, but it says no\"",
+    "points": 300,
+    "spec": "An office books meeting rooms. Times are minutes since midnight, so 9:30 is 570.\n\nYou take over working code with bugs in it. Each level is a report from a user. Reproduce it first, find the cause, and then make the smallest change that repairs it. Do not rewrite the class: in a real team, others depend on it.\n\n> Hi! I wanted Oak from 10:00 to 11:00. Somebody has it until 10:00, so it should be free, but I cannot book it. Oh, and yesterday two teams had the same room at once. One had booked the whole morning, and the other a short slot in the middle of a long one. Not sure if that is related.\n\n**What should happen:** `book` returns true if the room is free for the whole time from `start` up to, but not including, `end`. It returns false if any part is taken, or if `start` is not before `end`.\n\n```java\nboolean book(String room, int start, int end, String who)\nboolean cancel(String room, int start)\nint minutesOf(String who)\nList<String> schedule(String room)\n```\n\n```python\ndef book(self, room: str, start: int, end: int, who: str) -> bool\ndef cancel(self, room: str, start: int) -> bool\ndef minutes_of(self, who: str) -> int\ndef schedule(self, room: str) -> list[str]\n```"
+   },
+   {
+    "title": "\"My minutes are wrong\"",
+    "points": 350,
+    "spec": "> I have cancelled all my meetings, but the statistics page still says that I have 60 minutes booked. When I book again, it is 120. Also, our admin typed a room name wrong when cancelling, and the whole page crashed.\n\n**What should happen:** `minutesOf` returns the minutes a person has booked *now*. `cancel` removes the booking in that room that begins exactly at `start` and returns true, or returns false if there is none."
+   },
+   {
+    "title": "\"The schedule is out of order\"",
+    "points": 350,
+    "spec": "> The printed schedule for Oak starts with 10:00, then 11:30, and 9:00 is at the bottom. Last week it was fine, but then we only had meetings in the afternoon.\n\n**What should happen:** `schedule` lists the bookings of a room in order of time, each as `\"9:00-10:30 ana\"`. A room without bookings gives an empty list."
+   }
+  ]
+ },
+ {
+  "id": "debug-scoreboard",
+  "number": 402,
+  "kind": "debug",
+  "title": "Scoreboard",
+  "summary": "Three bug reports about ranks, ties and undo",
+  "minutes": 45,
+  "levels": [
+   {
+    "title": "\"We tied, but I am ranked lower\"",
+    "points": 300,
+    "spec": "A quiz night keeps score. Players appear on the board with their first score.\n\nYou take over working code with bugs in it. Each level is a report from a user. Reproduce it first, find the cause, and then make the smallest change that repairs it. Do not rewrite the class: in a real team, others depend on it.\n\n> Two of us have 500 points each. The board says that I am second and she is third! With small scores, ties work. I tried it with 5 points each, and we were both first.\n\n**What should happen:** `rank` is 1 plus the number of players with *more* points, or null (None) for someone who is not on the board. `addScore` adds points, which may be negative, and returns the new total.\n\n```java\nint addScore(String player, int points)\nInteger rank(String player)\nList<String> top(int k)\nboolean undo()\n```\n\n```python\ndef add_score(self, player: str, points: int) -> int\ndef rank(self, player: str) -> int | None\ndef top(self, k: int) -> list[str]\ndef undo(self) -> bool\n```"
+   },
+   {
+    "title": "\"Looking at the board changes it\"",
+    "points": 350,
+    "spec": "> When two players tie, whoever joined first should be listed first. That works, until somebody opens the top list. After that, ties come out in a different order. Nobody touched the scores!\n\n**What should happen:** `top` returns up to `k` names, most points first. Among equal scores, whoever joined the board first comes first. Calling it changes nothing."
+   },
+   {
+    "title": "\"Who is this with 0 points?\"",
+    "points": 350,
+    "spec": "> I typed a name wrong, and used undo at once. The wrong name is still on the board, with 0 points, and it even has a rank. But careful: Dee really does have 0 points, since she got her only question wrong. She must stay.\n\n**What should happen:** `undo` takes back the latest `addScore` and returns true, or false if there is nothing left. A player whose scores have all been taken back leaves the board. If they score again, they join as new."
+   }
+  ]
  }
 ]

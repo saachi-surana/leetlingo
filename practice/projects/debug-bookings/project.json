@@ -1,0 +1,23 @@
+{
+  "id": "debug-bookings",
+  "number": 401,
+  "kind": "debug",
+  "title": "Room bookings",
+  "summary": "Three bug reports about a meeting room calendar",
+  "minutes": 45,
+  "className": "Bookings",
+  "levels": [
+    {
+      "title": "\"The room is free, but it says no\"",
+      "points": 300
+    },
+    {
+      "title": "\"My minutes are wrong\"",
+      "points": 350
+    },
+    {
+      "title": "\"The schedule is out of order\"",
+      "points": 350
+    }
+  ]
+}

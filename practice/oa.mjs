@@ -13,7 +13,7 @@ import { runGroups } from './lib/run.mjs';
 
 const WORKSPACE = process.env.OA_WORKSPACE ?? path.join(PRACTICE, 'workspace');
 const CURRENT = path.join(WORKSPACE, '.current');
-const KINDS = { project: 'Four-level projects', set: 'Timed task sets', integration: 'Integration exercises', 'ai-review': 'Fix the AI draft' };
+const KINDS = { project: 'Four-level projects', set: 'Timed task sets', integration: 'Integration exercises', debug: 'Debugging', 'ai-review': 'Fix the AI draft' };
 
 class Stop extends Error {}
 const say = (s = '') => console.log(s);

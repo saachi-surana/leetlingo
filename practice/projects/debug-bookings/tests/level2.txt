@@ -1,0 +1,26 @@
+# cancelling gives the minutes back
+book oak 540 600 ana -> true
+minutesOf ana -> 60
+cancel oak 540 -> true
+minutesOf ana -> 0
+book oak 600 660 ana -> true
+minutesOf ana -> 60
+# only the cancelled booking counts
+book oak 540 600 ana -> true
+book elm 540 570 ana -> true
+book oak 600 700 bo -> true
+cancel oak 540 -> true
+minutesOf ana -> 30
+minutesOf bo -> 100
+# a room nobody has booked
+cancel ash 540 -> false
+# nothing starts at that time
+book oak 540 600 ana -> true
+cancel oak 541 -> false
+minutesOf ana -> 60
+minutesOf nobody -> 0
+# the time can be booked again
+cancel oak 540 -> false
+book oak 540 600 ana -> true
+cancel oak 540 -> true
+book oak 540 600 bo -> true

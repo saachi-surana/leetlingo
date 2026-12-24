@@ -1,0 +1,23 @@
+{
+  "id": "debug-scoreboard",
+  "number": 402,
+  "kind": "debug",
+  "title": "Scoreboard",
+  "summary": "Three bug reports about ranks, ties and undo",
+  "minutes": 45,
+  "className": "Scoreboard",
+  "levels": [
+    {
+      "title": "\"We tied, but I am ranked lower\"",
+      "points": 300
+    },
+    {
+      "title": "\"Looking at the board changes it\"",
+      "points": 350
+    },
+    {
+      "title": "\"Who is this with 0 points?\"",
+      "points": 350
+    }
+  ]
+}

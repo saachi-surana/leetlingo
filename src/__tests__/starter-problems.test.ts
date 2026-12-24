@@ -1,8 +1,10 @@
 import { canonicalTag, TOPICS } from '@/constants/topics';
 import { starterProblems } from '@/content/starterProblems';
 import { setConfig } from '@/db/config';
-import { ensureProblemsSynced, getAllProblems, searchProblems } from '@/db/problems';
+import { ensureProblemsSynced, getAllProblems, getProblemCount, searchProblems } from '@/db/problems';
+import * as schema from '@/db/schema';
 import { resetDbForTests } from '@/db/schema';
+import { getDeviceState } from '@/db/sessions';
 import { getDailyPicks } from '@/lib/picker';
 
 jest.mock('expo-secure-store', () => ({ getItemAsync: async () => 'a-test-token-0123456789abc' }));
@@ -44,4 +46,39 @@ it('is used when the Worker cannot be reached, and replaced once it can', async 
   global.fetch = jest.fn(async () => ({ ok: true, status: 200, json: async () => ({ problems: [{ titleSlug: 'only-one', title: 'Only One', difficulty: 'Easy' }] }) })) as unknown as typeof fetch;
   await ensureProblemsSynced(true);
   expect((await getAllProblems()).map((p) => p.slug)).toEqual(['only-one']);
+});
+
+it('stores a full catalog, and asks for it once a week, also after a restart', async () => {
+  await setConfig({ worker_url: 'https://w.test' });
+  const many = Array.from({ length: 2503 }, (_, i) => ({ titleSlug: `p-${i}`, title: `It's "P" ${i}`, difficulty: 'Hard', topicTags: ['Array'], questionFrontendId: String(i) }));
+  let ok = false;
+  const fetched = jest.fn(async () => {
+    if (!ok) throw new TypeError('offline');
+    return { ok: true, status: 200, json: async () => ({ problems: many }) };
+  });
+  global.fetch = fetched as unknown as typeof fetch;
+  await expect(ensureProblemsSynced(true)).rejects.toThrow();
+  expect(await getDeviceState('catalog-fetched-at')).toBeNull(); // a failure is tried again
+  ok = true;
+  await ensureProblemsSynced(true);
+  expect(await getProblemCount()).toBe(2503);
+  expect((await searchProblems('2502'))[0]).toMatchObject({ slug: 'p-2502', title: `It's "P" 2502`, tags: ['Array'] });
+
+  fetched.mockClear();
+  const now = Date.now();
+  const clock = jest.spyOn(Date, 'now');
+  try {
+    // The memory of a new start is empty, which is the same as very long ago.
+    clock.mockReturnValue(now + 6 * 86_400_000);
+    await jest.isolateModulesAsync(async () => {
+      jest.doMock('@/db/schema', () => schema);
+      await (jest.requireActual('@/db/problems') as typeof import('@/db/problems')).ensureProblemsSynced();
+    });
+    expect(fetched).not.toHaveBeenCalled();
+    clock.mockReturnValue(now + 8 * 86_400_000);
+    await ensureProblemsSynced();
+    expect(fetched).toHaveBeenCalledTimes(1);
+  } finally {
+    clock.mockRestore();
+  }
 });

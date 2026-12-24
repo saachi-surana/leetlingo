@@ -6,6 +6,7 @@
 import type { Difficulty } from '@/db/attempts';
 import { starterProblems } from '@/content/starterProblems';
 import { getDb, inTransaction } from '@/db/schema';
+import { getDeviceState, setDeviceState } from '@/db/sessions';
 import { callWorker, workerBase } from '@/lib/workerClient';
 
 export type Problem = {
@@ -39,10 +40,13 @@ type WorkerProblem = {
 type ProblemsResponse = { problems?: WorkerProblem[]; count?: number };
 
 // Re-fetch the catalog at most this often; it changes rarely (a handful of new
-// problems per week). Tracked in Config.worker_url-adjacent state via a simple
-// in-memory + row-count heuristic below.
+// problems per week). The last success is stored, or every start of the app
+// would download and rewrite thousands of rows.
 const REFRESH_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
+const FETCHED_AT = 'catalog-fetched-at';
+// The last try, successful or not, so that a failing Worker is not asked again
+// and again. A new start of the app tries again.
 let lastFetchAt = 0;
 let inFlight: Promise<number> | null = null;
 
@@ -84,7 +88,8 @@ export async function getProblemCount(): Promise<number> {
  */
 export async function ensureProblemsSynced(force = false): Promise<number> {
   const count = await getProblemCount();
-  const fresh = Date.now() - lastFetchAt < REFRESH_INTERVAL_MS;
+  const last = Math.max(lastFetchAt, (await getDeviceState<number>(FETCHED_AT)) ?? 0);
+  const fresh = Date.now() - last < REFRESH_INTERVAL_MS;
   if (!force && count > 0 && fresh) return count;
 
   if (inFlight) return inFlight;
@@ -120,6 +125,7 @@ async function fetchAndStore(): Promise<number> {
   if (problems.length === 0) return storeStarterList(); // don't wipe on empty
 
   await replaceAll(problems);
+  await setDeviceState(FETCHED_AT, Date.now());
   return problems.length;
 }
 
@@ -129,25 +135,17 @@ async function replaceAll(problems: WorkerProblem[]): Promise<void> {
   const db = await getDb();
   await inTransaction(db, async () => {
     await db.execAsync('DELETE FROM Problem');
-    const stmt = await db.prepareAsync(
-      `INSERT OR REPLACE INTO Problem (slug, frontend_id, title, difficulty, tags, paid_only)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-    );
-    try {
-      for (const p of problems) {
-        const slug = p.titleSlug?.trim();
-        if (!slug) continue;
-        await stmt.executeAsync(
-          slug,
-          p.questionFrontendId ?? null,
-          p.title ?? slug,
-          normDifficulty(p.difficulty),
-          JSON.stringify(Array.isArray(p.topicTags) ? p.topicTags : []),
-          p.paidOnly ? 1 : 0,
-        );
-      }
-    } finally {
-      await stmt.finalizeAsync();
+    const rows = problems.flatMap((p) => {
+      const slug = p.titleSlug?.trim();
+      return slug ? [[slug, p.questionFrontendId ?? null, p.title ?? slug, normDifficulty(p.difficulty), JSON.stringify(Array.isArray(p.topicTags) ? p.topicTags : []), p.paidOnly ? 1 : 0]] : [];
+    });
+    // Many rows at a time: an answer given meanwhile waits for this to finish.
+    for (let i = 0; i < rows.length; i += 100) {
+      const some = rows.slice(i, i + 100);
+      await db.runAsync(
+        `INSERT OR REPLACE INTO Problem (slug, frontend_id, title, difficulty, tags, paid_only) VALUES ${some.map(() => '(?, ?, ?, ?, ?, ?)').join(', ')}`,
+        some.flat(),
+      );
     }
   });
 }

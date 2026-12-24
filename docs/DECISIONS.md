@@ -51,3 +51,13 @@ One or two lines each: the decision, then the reason. Newest at the bottom.
 - **Claude features use the official SDK, Claude Opus 5.6 by default**, low effort, with Anthropic's refusal fallback on. The model and a daily cap (50) are Worker settings. Failed calls count toward the cap, because they can cost money.
 - **Claude's grade is advice.** The learner still picks the grade that drives review.
 - **An interview with Claude is stored on the phone as it goes**, so closing the app does not lose replies already paid for.
+
+## Phase 8
+
+- **An interview plan stores four choices, not a schedule.** The weeks are rebuilt from what is undone, so missing a week never leaves a backlog.
+- **Practice that has waited longest goes first in a week.** Otherwise a 90-minute OA never fits beside short sessions.
+- **Streak freezes are automatic**, two per calendar month. A freeze is only used when it saves something. The Worker's reminder does not know about freezes and still reminds you.
+- **Mock interviews and timed quant rounds share one screen.** A mock is a round with several sections, and questions never repeat across them.
+- **Search shows titles at once and searches question text afterwards**, in slices, so typing stays smooth. It shows prompts only, never answers.
+- **Milestones need results under real conditions** (time limits, no hints). Nothing rewards opening the app.
+- **Removed five unused packages** (`expo-device`, `expo-image`, `expo-glass-effect`, `expo-symbols`, `@expo/ui`). Expo Router brings the ones it needs.

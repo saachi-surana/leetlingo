@@ -1,0 +1,81 @@
+{
+  "id": "oa-class-design",
+  "track": "oa",
+  "unit": "build",
+  "title": "Class design that bends",
+  "minutes": 6,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [],
+  "body": "You need just enough structure that the next level is an addition, not a rewrite. Three rules cover most cases.\n\n1. **Nouns with more than one fact become classes.** An order with a status, a total and a time is a class.\n2. **Behavior lives with its data.** If you write \\`expiry <= now\\` in three places, it belongs in a method, \\`isLive(now)\\`.\n3. **The outer class coordinates.** It finds things and enforces rules between them.\n\n## Worked example\n\n\\`\\`\\`java\nclass Hold {\n  final int amount;\n  final int expires;\n  boolean captured;\n  boolean isLive(int now) { return !captured && now < expires; }\n}\n\nclass Account {\n  int balance;\n  final List<Hold> holds = new ArrayList<>();\n  int available(int now) {\n    int held = 0;\n    for (Hold h : holds) if (h.isLive(now)) held += h.amount;\n    return balance - held;\n  }\n}\n\\`\\`\\`\n\nWhen level 4 adds a rule about live holds, there is exactly one line to change.\n\n> In Java, nested \\`private static class\\` definitions keep everything in one file. A \\`record\\` is ideal for data that never changes.",
+  "exercises": [
+    {
+      "id": "oa-class-design-q1",
+      "kind": "multiple-choice",
+      "prompt": "You have written \"time < start + ttl\" in four methods. What should you do before level 4?",
+      "options": [
+        "Leave it, since repeating is faster",
+        "Move it into one method on the class",
+        "Store the result in a boolean field",
+        "Replace ttl with a global constant"
+      ],
+      "answer": 1,
+      "explanation": "One rule, one place. A stored boolean would go out of date as time passes."
+    },
+    {
+      "id": "oa-class-design-q2",
+      "kind": "multiple-choice",
+      "prompt": "When is a Java record a poor fit?",
+      "options": [
+        "When there are two or more fields",
+        "When fields change after creation",
+        "When it is used as a map key",
+        "When it is nested in another class"
+      ],
+      "answer": 1,
+      "explanation": "Records are immutable: their fields are final. They make good keys, because equals and hashCode are written for you."
+    },
+    {
+      "id": "oa-class-design-q3",
+      "kind": "multi-select",
+      "prompt": "Which signs suggest a missing class?",
+      "options": [
+        "A method shorter than five lines",
+        "Two maps with the same keys",
+        "A class with only one public method",
+        "A list whose items are String arrays like [id, amount, time]"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Maps with matching keys are fields of one object. An array with meaning by position is an object without names."
+    },
+    {
+      "id": "oa-class-design-q4",
+      "kind": "find-the-bug",
+      "prompt": "This class should track live holds. Tap the line with a design bug that will show up later.",
+      "code": {
+        "lang": "java",
+        "source": "class Hold {\n  final int amount;\n  final int expires;\n  final boolean live;\n  Hold(int amount, int expires, int now) {\n    this.amount = amount;\n    this.expires = expires;\n    this.live = now < expires;\n  }\n}"
+      },
+      "bugLines": [
+        4,
+        8
+      ],
+      "explanation": "Whether a hold is live depends on the current time, so it cannot be decided once in the constructor. Make it a method that takes the time."
+    },
+    {
+      "id": "oa-class-design-q5",
+      "kind": "short-answer",
+      "prompt": "Level 1 of a parking project has cars and spaces. Which classes would you create, and which one would hold the method that decides whether a car fits?",
+      "modelAnswer": "A `Space` with an id, a size and the car in it, if any; and a `Car` or `Stay` with the plate, the size and the arrival time. `CarPark` holds the spaces and finds the best one.\n\nI would put `fits(size)` on `Space`, because it depends on the space's own size and on whether it is empty.",
+      "checklist": [
+        "Separate class for spaces",
+        "Something that records the car and its arrival time",
+        "Puts the fit check with the data it uses"
+      ],
+      "explanation": "Other splits are fine. What matters is that the rule about fitting exists once, next to the data it reads."
+    }
+  ]
+}

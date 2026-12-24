@@ -1,0 +1,70 @@
+{
+  "id": "oa-unseen-levels",
+  "track": "oa",
+  "unit": "plan",
+  "title": "Plan for levels you cannot see",
+  "minutes": 5,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "oa-read-spec"
+  ],
+  "body": "You cannot know level 3, but you can guess its shape. Progressive projects tend to grow the same way.\n\n| Level | Typical addition | What makes it painful |\n|---|---|---|\n| 1 | Create, read, update | Nothing yet |\n| 2 | Top N, totals, filters | Data scattered over several maps |\n| 3 | Time: expiry, schedules, holds | Methods that assume \"now\" |\n| 4 | Undo, merge, history | State changed in many places |\n\nSo make cheap choices early that all of those will like:\n\n- One class per thing, even if it has two fields today.\n- One method where each kind of change happens.\n- One method that looks a thing up.\n\n## Worked example\n\nLevel 1 of a bank could be a \\`Map<String, Integer>\\` from id to balance. It works, and level 2 then needs a second map for spending, level 3 a third for holds. An \\`Account\\` class with one field costs one extra minute now, and later additions are one new field each.\n\n> Prepare for change by keeping things in one place. Do not build features nobody asked for.",
+  "exercises": [
+    {
+      "id": "oa-unseen-levels-q1",
+      "kind": "multiple-choice",
+      "prompt": "Level 1 needs only a balance per account. Which design ages best?",
+      "options": [
+        "A map from id to an integer balance",
+        "A map from id to an Account object",
+        "Two parallel lists of ids and balances",
+        "A single string holding every balance"
+      ],
+      "answer": 1,
+      "explanation": "New facts about an account become new fields. With a map of integers, each new fact needs another map to keep in step."
+    },
+    {
+      "id": "oa-unseen-levels-q2",
+      "kind": "multiple-choice",
+      "prompt": "Which is planning ahead rather than overbuilding?",
+      "options": [
+        "Adding an interface for storage backends",
+        "Changing balances in one private method",
+        "Writing an undo stack before it is asked for",
+        "Making every method accept a timestamp"
+      ],
+      "answer": 1,
+      "explanation": "One place for changes costs nothing and helps with history, undo and expiry. The others add code for requirements you are only guessing at."
+    },
+    {
+      "id": "oa-unseen-levels-q3",
+      "kind": "multi-select",
+      "prompt": "Level 4 is often \"undo\" or \"history\". Which level 1 habits make that easier?",
+      "options": [
+        "Records are objects rather than loose values",
+        "All balance changes go through one method",
+        "Every method prints what it did",
+        "Comments on every line"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "Undo needs to know every change. If changes happen in one method, recording them is one added line."
+    },
+    {
+      "id": "oa-unseen-levels-q4",
+      "kind": "multiple-choice",
+      "prompt": "You guess that level 3 will add expiry, and it adds priorities instead. What did a good level 1 cost you?",
+      "options": [
+        "A full rewrite of level 2",
+        "Almost nothing",
+        "The time spent on expiry code",
+        "Every earlier test"
+      ],
+      "answer": 1,
+      "explanation": "Good preparation is neutral: tidy data and single points of change help with either. If the wrong guess was expensive, you built a feature instead of a structure."
+    }
+  ]
+}

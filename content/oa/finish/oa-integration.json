@@ -1,0 +1,84 @@
+{
+  "id": "oa-integration",
+  "track": "oa",
+  "unit": "finish",
+  "title": "Integration rounds",
+  "minutes": 6,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "oa-debug"
+  ],
+  "body": "Integration rounds test whether you can work with code and services you did not write. The algorithm is easy. The world is not.\n\n**Read first.** Find the entry point, one example request, and how errors come back. Make one real call before you write any structure.\n\n**Expect these five:**\n\n- **Paging:** keep asking until there is no next page. An empty page is not always the last.\n- **Errors:** a 404 will not fix itself; a 503 might.\n- **Retries:** wait longer each time, and stop after a few.\n- **Duplicates:** if an answer is lost, the action may still have happened. Send an idempotency key.\n- **Odd data:** missing fields, nulls, unusual characters in names.\n\n## Worked example\n\nYou send a payment and the connection breaks. Was the card charged? You cannot know. Sending again might charge twice; giving up might lose the order. With the same idempotency key on both requests, the server recognises the repeat and returns the first result.\n\n> Say what you are doing and why. Interviewers in these rounds are judging how you handle not knowing.",
+  "exercises": [
+    {
+      "id": "oa-integration-q1",
+      "kind": "multi-select",
+      "prompt": "Which answers are worth retrying?",
+      "options": [
+        "A connection that broke",
+        "404 Not Found",
+        "400 Bad Request",
+        "503 Service Unavailable",
+        "429 Too Many Requests"
+      ],
+      "answers": [
+        0,
+        3,
+        4
+      ],
+      "explanation": "The first three can change by waiting. A 400 or 404 will be the same next time, so retrying only adds load."
+    },
+    {
+      "id": "oa-integration-q2",
+      "kind": "multiple-choice",
+      "prompt": "A page of results comes back empty, with a next-page cursor. What should you do?",
+      "options": [
+        "Stop, since there is no more data",
+        "Follow the cursor",
+        "Request the same page again",
+        "Treat it as a server error"
+      ],
+      "answer": 1,
+      "explanation": "Filters are often applied after a page is read, so a page can be empty in the middle. The cursor decides when to stop."
+    },
+    {
+      "id": "oa-integration-q3",
+      "kind": "multiple-choice",
+      "prompt": "Why should the wait double between retries?",
+      "options": [
+        "The connection needs time to warm up",
+        "A struggling server gets room to recover",
+        "It makes the total time predictable",
+        "Servers reject evenly spaced requests"
+      ],
+      "answer": 1,
+      "explanation": "If every client retries at a fixed short interval, the retries become the overload. Adding a little randomness also stops clients from retrying in step."
+    },
+    {
+      "id": "oa-integration-q4",
+      "kind": "short-answer",
+      "prompt": "You are given an unfamiliar repository and asked to add a field to an API client in 45 minutes. What do you do in the first ten?",
+      "modelAnswer": "I read the README and find how to run the tests, then run them to see that they pass.\n\nI find one existing field that is similar, and follow it from the HTTP response to where it is used. I make one real request and look at the raw JSON to confirm the new field's name and type.\n\nThen I write a failing test for the new field, next to the test for the similar one.",
+      "checklist": [
+        "Runs the existing tests first",
+        "Follows one similar example through the code",
+        "Looks at a real response"
+      ],
+      "explanation": "Copying the path of an existing feature is faster and safer than trying to understand the whole codebase."
+    },
+    {
+      "id": "oa-integration-q5",
+      "kind": "multiple-choice",
+      "prompt": "A payment request times out. What makes it safe to send again?",
+      "options": [
+        "Waiting at least thirty seconds",
+        "Using the same idempotency key",
+        "Checking that the amount is small",
+        "Opening a new connection first"
+      ],
+      "answer": 1,
+      "explanation": "The server sees the same key and returns the original result. The other choices do not tell it that this is a repeat."
+    }
+  ]
+}

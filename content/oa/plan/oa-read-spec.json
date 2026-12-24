@@ -1,0 +1,84 @@
+{
+  "id": "oa-read-spec",
+  "track": "oa",
+  "unit": "plan",
+  "title": "Read a spec in three passes",
+  "minutes": 5,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "oa-formats"
+  ],
+  "body": "Most lost points come from misreading, not from hard algorithms. Three quick passes take about three minutes and catch most of it.\n\n1. **Nouns:** underline the things. Account, hold, category. These become classes or maps.\n2. **Verbs:** list the methods with their inputs and outputs. What does each return on success **and on failure**?\n3. **Edges:** circle every word that sets a boundary: at most, before, including, in order, ties.\n\n## Worked example\n\n> Return the ids of the n largest accounts, largest first, then by id. Accounts with a balance of 0 are included.\n\n- Noun: account, with a balance.\n- Verb: returns a list of ids, not accounts and not balances.\n- Edges: ties break by id **ascending**; zero balances count; there may be fewer than n.\n\nThree separate tests are hiding in that one sentence.\n\n> Write the edges as comments above the method before you write any code. They become your checklist.",
+  "exercises": [
+    {
+      "id": "oa-read-spec-q1",
+      "kind": "multiple-choice",
+      "prompt": "A spec says a hold is live \"while time < start + ttl\". A hold placed at 10 with a ttl of 5 is checked at 15. Is it live?",
+      "options": [
+        "Yes, 15 is its last second",
+        "No, it ended at 15",
+        "Only if nothing was captured",
+        "The spec does not say"
+      ],
+      "answer": 1,
+      "explanation": "15 < 10 + 5 is false. \"While <\" excludes the end point. This off-by-one is the most common hidden test in expiry questions."
+    },
+    {
+      "id": "oa-read-spec-q2",
+      "kind": "multi-select",
+      "prompt": "\"Return the n most active users, most active first, then by name. Users with no activity are left out.\" Which cases should you test?",
+      "options": [
+        "A negative amount of activity",
+        "A user with no activity",
+        "A user whose name is a number",
+        "Two users with equal activity",
+        "n larger than the number of users"
+      ],
+      "answers": [
+        1,
+        3,
+        4
+      ],
+      "explanation": "Ties, short lists and the exclusion rule are all stated or implied by the sentence. The other two are not suggested by anything in it."
+    },
+    {
+      "id": "oa-read-spec-q3",
+      "kind": "order-steps",
+      "prompt": "Put the three passes and the first code in order.",
+      "steps": [
+        "List the nouns that become your data",
+        "List the methods with inputs and outputs",
+        "Mark words that set boundaries or order",
+        "Write the edges as comments",
+        "Write the first method"
+      ],
+      "explanation": "Data first, then operations, then boundaries. Edges written down before coding get handled; edges kept in your head get forgotten."
+    },
+    {
+      "id": "oa-read-spec-q4",
+      "kind": "short-answer",
+      "prompt": "A spec reads: \"transfer moves money and returns the sender's new balance. It fails if either account is missing or the sender has too little.\" What would you still want to pin down, and what would you assume if you could not ask?",
+      "modelAnswer": "I would check three things:\n\n- What a failed transfer returns. I would assume null, matching the other methods.\n- Whether a transfer to the same account is allowed. I would treat it as a failure, or as no change, and write a comment.\n- Whether a failed transfer leaves both balances untouched. I would assume so, and validate everything before changing anything.",
+      "checklist": [
+        "Names the failure return value",
+        "Considers a transfer to the same account",
+        "Says nothing changes on failure"
+      ],
+      "explanation": "You usually cannot ask questions in an online assessment. State the assumption in a comment, choose the option most consistent with the rest of the spec, and move on."
+    },
+    {
+      "id": "oa-read-spec-q5",
+      "kind": "multiple-choice",
+      "prompt": "Which phrase most often hides an off-by-one test?",
+      "options": [
+        "\"returns the new balance\"",
+        "\"within the last 60 seconds\"",
+        "\"for an existing user\"",
+        "\"as a list of strings\""
+      ],
+      "answer": 1,
+      "explanation": "Does \"within\" include something exactly 60 seconds old? Look for an exact formula in the spec, or an example that settles it."
+    }
+  ]
+}

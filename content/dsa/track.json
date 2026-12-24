@@ -1,0 +1,13 @@
+{
+  "id": "dsa",
+  "title": "Data structures & algorithms",
+  "blurb": "Concept checks and pattern recognition for LeetCode-style rounds.",
+  "order": 1,
+  "units": [
+    {
+      "id": "concepts",
+      "title": "Core concepts",
+      "blurb": "The ideas behind the most common topics."
+    }
+  ]
+}

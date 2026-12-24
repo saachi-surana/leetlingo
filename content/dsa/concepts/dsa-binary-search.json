@@ -1,0 +1,120 @@
+{
+  "id": "dsa-binary-search",
+  "track": "dsa",
+  "unit": "concepts",
+  "title": "Binary search",
+  "minutes": 5,
+  "order": 4,
+  "version": 1,
+  "prerequisites": [],
+  "skill": "Binary Search",
+  "body": "Binary search does not need an array. It needs a yes/no question whose answer flips exactly once across a range. Find the flip.\n\n## Worked example\n\nYou must ship packages of total weight 60 within 5 days, in order. What is the smallest truck capacity that works?\n\n- \"Does capacity c finish in time?\" is false for small c and true from some point on.\n- Search the range from the heaviest package to 60, testing each midpoint with one O(n) pass.\n\n```java\nwhile (lo < hi) {\n  int mid = lo + (hi - lo) / 2;\n  if (works(mid)) hi = mid;   // mid might be the answer, keep it\n  else lo = mid + 1;          // mid is ruled out\n}\nreturn lo;\n```\n\n> Decide what `lo` and `hi` mean before writing the loop. Most off-by-one errors come from mixing two conventions.",
+  "exercises": [
+    {
+      "id": "binary-search-1",
+      "kind": "multiple-choice",
+      "prompt": "The essential precondition for classic binary search is that the data is:",
+      "options": [
+        "Unique",
+        "Sorted",
+        "Small",
+        "Stored in a hash table"
+      ],
+      "answer": 1,
+      "explanation": "Binary search discards half the range each step by comparing to the middle. That only works if the data is sorted (or otherwise monotonic)."
+    },
+    {
+      "id": "binary-search-2",
+      "kind": "multiple-choice",
+      "prompt": "Binary search on n sorted elements runs in:",
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n log n)"
+      ],
+      "answer": 1,
+      "explanation": "Each comparison halves the remaining search space, so it takes about log₂(n) steps — O(log n).",
+      "keepOrder": true
+    },
+    {
+      "id": "binary-search-3",
+      "kind": "multiple-choice",
+      "prompt": "Why prefer mid = low + (high − low) / 2 over mid = (low + high) / 2?",
+      "options": [
+        "It needs fewer CPU instructions per step",
+        "It avoids overflow when low + high is large",
+        "It rounds to a different, better midpoint",
+        "It keeps working when the data is unsorted"
+      ],
+      "answer": 1,
+      "explanation": "In fixed-width integer languages, low + high can overflow. Computing the offset from low avoids that while giving the same midpoint."
+    },
+    {
+      "id": "binary-search-4",
+      "kind": "multiple-choice",
+      "prompt": "The extra space used by ITERATIVE binary search is:",
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "answer": 0,
+      "explanation": "Iterative binary search keeps just low/high/mid variables — O(1). The recursive version uses O(log n) stack space for the call frames.",
+      "keepOrder": true
+    },
+    {
+      "id": "binary-search-5",
+      "kind": "multiple-choice",
+      "prompt": "To find the FIRST (leftmost) occurrence of a target that may repeat, after a match you should:",
+      "options": [
+        "Return the index immediately",
+        "Keep searching the left half",
+        "Keep searching the right half",
+        "Scan outward from the match in both directions"
+      ],
+      "answer": 1,
+      "explanation": "A match is not necessarily the first. Record it and keep searching left (high = mid − 1) to find any earlier occurrence."
+    },
+    {
+      "id": "binary-search-6",
+      "kind": "multiple-choice",
+      "prompt": "\"Binary search on the answer\" (searching over a range of possible results) requires that:",
+      "options": [
+        "The input array is already sorted",
+        "The feasibility check flips only once",
+        "The answer is always an integer value",
+        "The range holds fewer than a hundred values"
+      ],
+      "answer": 1,
+      "explanation": "You binary-search the answer space when a feasibility check flips exactly once from false to true (or true to false) across candidate answers — that monotonicity is what makes halving valid."
+    },
+    {
+      "id": "binary-search-7",
+      "kind": "multiple-choice",
+      "prompt": "Running binary search on an UNSORTED array will:",
+      "options": [
+        "Still always find the target",
+        "Give correct results but slower",
+        "Produce incorrect/unreliable results",
+        "Automatically sort the array first"
+      ],
+      "answer": 2,
+      "explanation": "Discarding a half assumes the target cannot be there — only valid when sorted. On unsorted data the elimination logic is wrong, so results are unreliable."
+    },
+    {
+      "id": "binary-search-8",
+      "kind": "multiple-choice",
+      "prompt": "A frequent binary-search bug that causes an infinite loop is:",
+      "options": [
+        "Using low <= high as the loop condition",
+        "Updating so the range stops shrinking",
+        "Computing mid again on every iteration",
+        "Returning the index as soon as it is found"
+      ],
+      "answer": 1,
+      "explanation": "If a branch sets low = mid or high = mid without the ±1 (when appropriate), the range can stop shrinking and loop forever. Ensure each step strictly narrows [low, high]."
+    }
+  ]
+}

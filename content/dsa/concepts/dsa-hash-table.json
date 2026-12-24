@@ -1,0 +1,120 @@
+{
+  "id": "dsa-hash-table",
+  "track": "dsa",
+  "unit": "concepts",
+  "title": "Hash tables",
+  "minutes": 5,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [],
+  "skill": "Hash Table",
+  "body": "A hash table trades memory for lookup speed: it computes where a key should live instead of searching for it. Use one when the question you keep asking is \"have I seen this?\" or \"how many of these are there?\"\n\n## Worked example\n\nFind two numbers that add to 14 in `[3, 11, 2, 7, 12]`.\n\nChecking all pairs is O(n²). Walk once instead, and at each number ask whether `14 - x` has already appeared:\n\n1. 3: need 11, not seen. Store 3.\n2. 11: need 3, seen. Done.\n\nYou replaced a search with a lookup, so the pass is O(n).\n\n> The guarantee is average case. Say \"expected O(1)\" in an interview, and mention that sorted order is lost.",
+  "exercises": [
+    {
+      "id": "hash-table-1",
+      "kind": "multiple-choice",
+      "prompt": "What is the AVERAGE-case time to look up a key in a hash table?",
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n log n)"
+      ],
+      "answer": 0,
+      "explanation": "A good hash function spreads keys evenly, so on average a lookup hits the right bucket directly — constant time.",
+      "keepOrder": true
+    },
+    {
+      "id": "hash-table-2",
+      "kind": "multiple-choice",
+      "prompt": "What is the WORST-case lookup time in a hash table?",
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "It is impossible to be worse than O(1)"
+      ],
+      "answer": 2,
+      "explanation": "If every key hashes to the same bucket (pathological collisions), the bucket degrades to a linear scan of all n entries — O(n)."
+    },
+    {
+      "id": "hash-table-3",
+      "kind": "multiple-choice",
+      "prompt": "What is the primary job of a hash function?",
+      "options": [
+        "To keep keys sorted",
+        "To map a key to a bucket index",
+        "To compress the stored values",
+        "To encrypt the keys for security"
+      ],
+      "answer": 1,
+      "explanation": "A hash function turns a key into an integer index into the bucket array. Good ones distribute keys uniformly to minimize collisions."
+    },
+    {
+      "id": "hash-table-4",
+      "kind": "multiple-choice",
+      "prompt": "What is the fastest way to detect whether an array contains any duplicate values?",
+      "options": [
+        "Sort it, then scan neighbours: O(n log n)",
+        "Compare every pair of elements: O(n²)",
+        "Add to a hash set, checking first: O(n)",
+        "Binary search for each element: O(n log n)"
+      ],
+      "answer": 2,
+      "explanation": "A single pass adding each value to a hash set and checking membership first is O(n) time (O(n) extra space). Faster than sorting when space is available."
+    },
+    {
+      "id": "hash-table-5",
+      "kind": "multiple-choice",
+      "prompt": "In the optimal Two Sum solution, what does the hash map store?",
+      "options": [
+        "Every pair of indices already compared",
+        "Each value seen so far, and its index",
+        "The array values sorted in ascending order",
+        "A running total of all elements so far"
+      ],
+      "answer": 1,
+      "explanation": "For each element you check whether (target − current) is already in the map. Storing value→index as you go turns an O(n²) scan into a single O(n) pass."
+    },
+    {
+      "id": "hash-table-6",
+      "kind": "multiple-choice",
+      "prompt": "Which guarantee does a standard hash table NOT provide?",
+      "options": [
+        "Average O(1) insertion",
+        "Iteration in sorted key order",
+        "Average O(1) lookup",
+        "Average O(1) deletion"
+      ],
+      "answer": 1,
+      "explanation": "Hash tables scatter keys by hash value, so iteration order is unspecified. Need sorted order? Use a balanced tree / sorted map (O(log n) ops)."
+    },
+    {
+      "id": "hash-table-7",
+      "kind": "multiple-choice",
+      "prompt": "As a hash table’s load factor (entries ÷ buckets) grows too high, the main effect is:",
+      "options": [
+        "Lookups get faster as buckets fill up",
+        "Collisions grow and lookups slow down",
+        "Keys automatically become sorted by hash",
+        "Memory use per entry drops toward zero"
+      ],
+      "answer": 1,
+      "explanation": "A high load factor packs more keys per bucket, so chains grow and performance degrades. Implementations resize (rehash) past a threshold to keep the load factor low."
+    },
+    {
+      "id": "hash-table-8",
+      "kind": "multiple-choice",
+      "prompt": "What is the space complexity of a hash set holding n distinct elements?",
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "answer": 2,
+      "explanation": "Each element must be stored, so space grows linearly with the number of entries — O(n). That extra space is the trade-off for O(1) average lookups.",
+      "keepOrder": true
+    }
+  ]
+}

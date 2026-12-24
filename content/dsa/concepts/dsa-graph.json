@@ -1,0 +1,120 @@
+{
+  "id": "dsa-graph",
+  "track": "dsa",
+  "unit": "concepts",
+  "title": "Graphs",
+  "minutes": 5,
+  "order": 6,
+  "version": 1,
+  "prerequisites": [],
+  "skill": "Graph",
+  "body": "A graph problem is mostly deciding what the nodes and edges are. After that, a small set of traversals does the work.\n\n- **BFS** visits in rings, so the first time it reaches a node is by a path with the fewest edges.\n- **DFS** goes deep first, which suits connectivity, cycles and ordering.\n- **Dijkstra** is for shortest paths with non-negative weights.\n\n## Worked example\n\nIn a grid, how few moves from S to T, moving up, down, left or right around walls? Cells are nodes, open neighbours are edges, every edge costs 1. That is BFS: push S, mark it visited, expand level by level, and stop when T comes out.\n\n> Mark a node visited when you **add** it to the queue. Marking on removal lets the same node be queued many times.",
+  "exercises": [
+    {
+      "id": "graph-1",
+      "kind": "multiple-choice",
+      "prompt": "Breadth-first search (BFS) explores a graph using which data structure?",
+      "options": [
+        "A stack",
+        "A queue",
+        "A priority queue",
+        "A hash map"
+      ],
+      "answer": 1,
+      "explanation": "BFS visits nodes level by level, so it uses a FIFO queue: enqueue neighbors, dequeue in the order discovered."
+    },
+    {
+      "id": "graph-2",
+      "kind": "multiple-choice",
+      "prompt": "Depth-first search (DFS) is naturally implemented with:",
+      "options": [
+        "A queue",
+        "A stack, often the call stack",
+        "A priority queue keyed by depth",
+        "An array sorted by node id"
+      ],
+      "answer": 1,
+      "explanation": "DFS dives as deep as possible before backtracking, which matches LIFO behavior — an explicit stack, or recursion using the call stack."
+    },
+    {
+      "id": "graph-3",
+      "kind": "multiple-choice",
+      "prompt": "To find the shortest path in an UNWEIGHTED graph, the right tool is:",
+      "options": [
+        "DFS",
+        "BFS",
+        "Dijkstra's algorithm",
+        "Topological sort"
+      ],
+      "answer": 1,
+      "explanation": "In an unweighted graph, BFS reaches every node in the fewest edges, so the first time it visits a node is via a shortest path. Dijkstra is overkill unless edges are weighted."
+    },
+    {
+      "id": "graph-4",
+      "kind": "multiple-choice",
+      "prompt": "Dijkstra's shortest-path algorithm requires that edge weights are:",
+      "options": [
+        "All equal",
+        "Non-negative",
+        "Integers only",
+        "Sorted in advance"
+      ],
+      "answer": 1,
+      "explanation": "Dijkstra assumes that once a node is finalized, no cheaper path exists. A negative edge could later reduce a \"finalized\" distance, breaking it — use Bellman-Ford for negatives."
+    },
+    {
+      "id": "graph-5",
+      "kind": "multiple-choice",
+      "prompt": "The space complexity of an adjacency LIST for a graph with V vertices and E edges is:",
+      "options": [
+        "O(V)",
+        "O(E)",
+        "O(V + E)",
+        "O(V²)"
+      ],
+      "answer": 2,
+      "explanation": "You store every vertex plus a list entry per edge, giving O(V + E). An adjacency MATRIX is O(V²) regardless of edge count — wasteful for sparse graphs.",
+      "keepOrder": true
+    },
+    {
+      "id": "graph-6",
+      "kind": "multiple-choice",
+      "prompt": "Topological sorting is defined only for which kind of graph?",
+      "options": [
+        "Any connected undirected graph",
+        "A directed graph with no cycles",
+        "A graph where every pair is connected",
+        "Any graph with non-negative weights"
+      ],
+      "answer": 1,
+      "explanation": "A topological order requires directions (to know what comes before what) and no cycles (a cycle has no valid ordering). Hence: directed and acyclic — a DAG."
+    },
+    {
+      "id": "graph-7",
+      "kind": "multiple-choice",
+      "prompt": "Both BFS and DFS over an adjacency list run in what time?",
+      "options": [
+        "O(V)",
+        "O(V + E)",
+        "O(V²)",
+        "O(E log V)"
+      ],
+      "answer": 1,
+      "explanation": "Each vertex is visited once and each edge examined a constant number of times, so a full traversal is O(V + E).",
+      "keepOrder": true
+    },
+    {
+      "id": "graph-8",
+      "kind": "multiple-choice",
+      "prompt": "When traversing a graph that may contain cycles, you MUST:",
+      "options": [
+        "Sort the vertices before you start",
+        "Track which nodes were visited",
+        "Use recursion rather than a queue",
+        "Convert the graph into a tree first"
+      ],
+      "answer": 1,
+      "explanation": "Without a visited set, a cycle sends the traversal round forever. Marking nodes visited ensures each is processed once."
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "id": "dsa-two-pointers",
+  "track": "dsa",
+  "unit": "concepts",
+  "title": "Two pointers",
+  "minutes": 5,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [],
+  "skill": "Two Pointers",
+  "body": "Two pointers work when moving one pointer lets you rule out many candidates at once. That needs structure, usually a sorted array.\n\n## Worked example\n\nFind a pair summing to 10 in the sorted array `[1, 3, 4, 8, 9]`.\n\n1. 1 + 9 = 10. Found.\n\nSuppose the target were 12. 1 + 9 = 10 is too small, and 9 is the largest partner 1 will ever have, so 1 can be discarded for good. Move left to 3: 3 + 9 = 12. Found.\n\nEach step eliminates one element, so there are at most n steps.\n\nThe other family moves both pointers the same way: a slow writer behind a fast reader, or the two edges of a sliding window.",
+  "exercises": [
+    {
+      "id": "two-pointers-1",
+      "kind": "multiple-choice",
+      "prompt": "To find a pair summing to a target with pointers at both ends moving inward, the array must first be:",
+      "options": [
+        "Reversed",
+        "Sorted",
+        "Deduplicated",
+        "Converted to a hash set"
+      ],
+      "answer": 1,
+      "explanation": "The opposite-ends technique relies on order: if the sum is too small you move the left pointer right; too big, move right pointer left. That logic only holds on a sorted array."
+    },
+    {
+      "id": "two-pointers-2",
+      "kind": "multiple-choice",
+      "prompt": "Given a SORTED array, finding a pair that sums to a target with two pointers runs in:",
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "answer": 2,
+      "explanation": "Each step moves one pointer, and the two pointers only ever move toward each other, so the array is scanned once — O(n) time, O(1) extra space.",
+      "keepOrder": true
+    },
+    {
+      "id": "two-pointers-3",
+      "kind": "multiple-choice",
+      "prompt": "Which technique detects a cycle in a linked list using O(1) extra space?",
+      "options": [
+        "Store every visited node in a hash set",
+        "Fast and slow pointers (Floyd)",
+        "Sort the nodes by memory address, then scan",
+        "Binary search over the node values"
+      ],
+      "answer": 1,
+      "explanation": "A slow pointer moves one step and a fast pointer two; if they ever meet, there is a cycle. It uses only two pointers — O(1) space — versus O(n) for a visited-set approach."
+    },
+    {
+      "id": "two-pointers-4",
+      "kind": "multiple-choice",
+      "prompt": "To remove duplicates in place from a SORTED array, the usual pattern is:",
+      "options": [
+        "A slow write pointer and a fast read pointer",
+        "Binary search for each duplicate",
+        "A recursive divide-and-conquer split",
+        "A hash map of counts"
+      ],
+      "answer": 0,
+      "explanation": "The fast pointer scans ahead; when it finds a new value, the slow pointer advances and writes it. This compacts unique values to the front in O(n) time, O(1) space."
+    },
+    {
+      "id": "two-pointers-5",
+      "kind": "multiple-choice",
+      "prompt": "The typical EXTRA space used by a two-pointer scan is:",
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "answer": 0,
+      "explanation": "Two-pointer techniques work in place with a fixed number of index variables — constant extra space. That low overhead is a big part of their appeal.",
+      "keepOrder": true
+    },
+    {
+      "id": "two-pointers-6",
+      "kind": "multiple-choice",
+      "prompt": "Merging two already-sorted arrays into one sorted array is most naturally done with:",
+      "options": [
+        "A single pointer plus binary search in the other",
+        "One pointer per array, taking the smaller",
+        "A hash table holding both arrays",
+        "Recursion with memoization on both indices"
+      ],
+      "answer": 1,
+      "explanation": "Keep a pointer in each array, compare the fronts, and copy the smaller while advancing its pointer. This is the merge step of merge sort — O(n + m)."
+    },
+    {
+      "id": "two-pointers-7",
+      "kind": "multiple-choice",
+      "prompt": "On an UNSORTED array, the opposite-ends two-pointer sum trick:",
+      "options": [
+        "Works exactly the same as on a sorted array",
+        "Fails: sort first or use a hash map",
+        "Becomes O(log n) instead of O(n)",
+        "Only fails when some numbers are negative"
+      ],
+      "answer": 1,
+      "explanation": "Moving pointers based on whether the sum is too big or small assumes order. Without sorting, use a hash map for O(n) pair-sum instead."
+    },
+    {
+      "id": "two-pointers-8",
+      "kind": "multiple-choice",
+      "prompt": "A sliding window is best described as which kind of two-pointer pattern?",
+      "options": [
+        "Pointers that start at opposite ends and meet",
+        "Pointers moving the same way around a range",
+        "One pointer that halves its range each step",
+        "Pointers that stay fixed while the data shifts"
+      ],
+      "answer": 1,
+      "explanation": "A window uses a left and right pointer moving the same way; the right expands the window and the left contracts it to maintain a constraint — ideal for subarray/substring problems."
+    }
+  ]
+}

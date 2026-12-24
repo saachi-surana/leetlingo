@@ -47,7 +47,7 @@ export async function doneThisWeek(today: string = localDateString()): Promise<{
       design: count((a) => a.kind === 'design'),
       math: drill('math-'),
       round: drill('round-'),
-      games: drill('market-') + drill('betting-'),
+      games: drill('market-') + drill('betting-') + drill('poker-') + drill('trader-'),
       mock: count((a) => a.kind === 'mock'),
     },
   };

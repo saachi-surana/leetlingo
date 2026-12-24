@@ -7,6 +7,7 @@ import type { DrillResult } from '@/db/drills';
 import type { LessonProgress } from '@/db/lessons';
 import type { OaSession } from '@/db/sessions';
 import type { Attempt } from '@/db/attempts';
+import { TRADER_MOCKS } from '@/lib/traderMocks';
 
 export type Evidence = {
   attempts: readonly Attempt[];
@@ -44,12 +45,14 @@ export const MILESTONES: Milestone[] = [
   },
   { id: 'four-levels', title: 'All four levels in time', how: 'Pass every level of a four-level project within its limit', progress: (e) => best(e.oa.filter((s) => !s.project_id.startsWith('timed-set')).map((s) => s.levels_passed / Math.max(4, s.levels_total))) },
   { id: 'timed-set', title: 'A complete timed set', how: 'Pass all 4 tasks of a timed set in 70 minutes', progress: (e) => best(e.oa.filter((s) => s.project_id.startsWith('timed-set')).map((s) => s.levels_passed / 4)) },
-  { id: 'two-languages', title: 'Two languages', how: 'Pass at least 2 levels of a laptop project in both Java and Python', progress: (e) => share(['java', 'python'].filter((l) => e.oa.some((s) => s.lang === l && s.levels_passed >= 2)).length, 2) },
+  { id: 'two-languages', title: 'Two languages', how: 'Pass at least 2 levels of a laptop project in two of Java, Python and C++', progress: (e) => share(['java', 'python', 'cpp'].filter((l) => e.oa.some((s) => s.lang === l && s.levels_passed >= 2)).length, 2) },
   { id: 'solid-design', title: 'A solid design interview', how: 'Finish a session with every area rated Solid or better', progress: (e) => best(e.design.filter((s) => s.status === 'completed').map((s) => RUBRIC_AREAS.filter((a) => (s.scores[a.id] ?? 0) >= 2).length / RUBRIC_AREAS.length)) },
   { id: 'design-range', title: 'Design range', how: 'Finish 5 different design scenarios', progress: (e) => share(new Set(e.design.filter((s) => s.status === 'completed').map((s) => s.scenario_id)).size, 5) },
   { id: 'reviewer', title: 'Sharp reviewer', how: 'Score 100% on 4 code review sets', progress: (e) => strong(e, 'ai-review-set-', 4, 1) },
   { id: 'math-40', title: 'Trading-floor arithmetic', how: 'Score 40 in the 8-minute math test', progress: (e) => share(best(drill(e, 'math', 'test').map((d) => d.score)), 40) },
   { id: 'probability', title: 'Probability under pressure', how: 'Get 80% in a timed probability round', progress: (e) => share(best(drill(e, 'round', 'probability').map((d) => d.score)), 80) },
   { id: 'discipline', title: 'Disciplined bettor', how: 'Make 20 of 20 sound decisions in the betting game', progress: (e) => best(drill(e, 'betting', 'twenty').map((d) => (d.total ? d.correct / d.total : 0))) },
+  { id: 'pot-odds', title: 'Pays the right price', how: 'Make 10 of 10 right decisions in the pot odds game', progress: (e) => best(drill(e, 'poker', 'pot-odds').map((d) => (d.total ? d.correct / d.total : 0))) },
+  { id: 'trader-mocks', title: 'Updates on the news', how: 'Finish all 5 trader mocks with at most one mistake each', progress: (e) => share(TRADER_MOCKS.filter((m) => drill(e, 'trader', m.id).some((d) => d.total - d.correct <= 1)).length, TRADER_MOCKS.length) },
   { id: 'market-maker', title: 'Consistent market maker', how: 'Finish 5 market-making games with a profit', progress: (e) => share(drill(e, 'market', 'dice').filter((d) => d.score > 0).length, 5) },
 ];

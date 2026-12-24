@@ -146,7 +146,7 @@ function Explain({ hand: h }: { hand: Hand }) {
           ? `You win ${percent(winChance(h))} of the time against the cards this player bets with. The call needs ${dollars(h.bet)} ÷ ${dollars(h.pot + 2 * h.bet)} = ${percent(potOdds(h))}.`
           : h.you >= h.from
             ? 'A bet earns more when worse cards call it, and costs more when better cards do.'
-            : 'With this card, a bet never wins a call by much. It earns when the other player folds.'}
+            : 'Every card that calls you is higher than yours. A bet earns only when the other player folds.'}
       </ThemedText>
       <ThemedText type="small">
         Worth on average: {LABEL[a].toLowerCase()} {dollars(value(h, a))}, {LABEL[b].toLowerCase()} {dollars(value(h, b))}.

@@ -78,3 +78,10 @@ One or two lines each: the decision, then the reason. Newest at the bottom.
 - **The reminder is set for seven days ahead**, then stops. Before, only the next one was set, so skipping a day ended the reminders for good.
 - **Related writes share a transaction** (an answer and its review, a finished lesson and its streak day), so closing the app cannot leave half.
 - **A backup with unreadable JSON or dates is refused** before anything is replaced. One bad row could have broken a screen for good.
+- **The look is study notes:** paper, ink, one blue pen, a yellow highlighter. The pen marks what you chose or reached. The highlighter marks the one thing to do next. Headings and numbers use the rounded system font on iOS.
+- **Setup is one screen.** The old steps are behind "More choices". A daily reminder is offered after the first finished lesson, when it makes sense, not before.
+- **Movement is under a quarter of a second, never blocks a tap, and is off with reduced motion.** `expo-haptics` was added for a small tap on answers. It is part of Expo Go.
+- **A find-the-bug question accepts every line that a fair reviewer could mark.**
+- **C++ is compiled as C++20 with address and undefined behavior checks.** C++20 lets the runner say "add this method" where C++17 would print a compiler error. The learner's code can be plain C++17.
+- **The C++ lessons are a track of their own**, so they can be switched off.
+- **The pot-odds game is not poker.** One card each, ten cards, and a stated habit for the opponent, so every decision has an exact value.

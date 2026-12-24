@@ -30,7 +30,7 @@ it('running setup again changes the tracks and does not open a lesson', async ()
   await fireEvent.press(screen.getByLabelText('Start'));
   await waitFor(() => expect(router.dismissTo).toHaveBeenCalled());
   expect(router.push).not.toHaveBeenCalled();
-  expect((await getConfig())?.active_tracks).toEqual(['quant', 'dsa']);
+  expect((await getConfig())?.active_tracks).toEqual(['quant', 'dsa', 'cpp']);
 });
 
 it('every start names real tracks and a lesson that is open from the beginning', () => {

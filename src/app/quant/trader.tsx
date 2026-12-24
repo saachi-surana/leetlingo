@@ -17,7 +17,7 @@ import { parseNumber } from '@/lib/grading';
 import { feel } from '@/lib/haptics';
 import { TRADER_MOCKS, type TraderMock, type TraderStep } from '@/lib/traderMocks';
 
-const round2 = (n: number) => String(Math.round(n * 100) / 100).replace('-', '−');
+const round2 = (n: number) => n.toFixed(2).replace(/\.00$/, '').replace('-', '−');
 const shown = (s: TraderStep) => (s.kind === 'choice' ? s.options[s.answer] : s.unit === '$' ? `${s.answer < 0 ? '−' : ''}$${round2(Math.abs(s.answer))}` : `${round2(s.answer)}${s.unit ?? ''}`);
 const isRight = (s: TraderStep, given: number) => (s.kind === 'choice' ? given === s.answer : Math.abs(given - s.answer) <= s.tolerance + 1e-9);
 /** People type $12.60 and 44%, and mean 12.6 and 44. */

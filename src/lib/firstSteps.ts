@@ -8,7 +8,7 @@ export type Start = { id: string; title: string; blurb: string; /** Null for all
 
 export const STARTS: Start[] = [
   { id: 'software', title: 'Software interviews', blurb: 'Algorithms, assessments, system design, SQL, AI-assisted rounds and behavioral questions.', tracks: ['dsa', 'oa', 'system-design', 'ai-assisted', 'sql', 'behavioral'], lesson: 'pat-read-constraints' },
-  { id: 'quant', title: 'Quant trading', blurb: 'Probability, expected value, betting and market making from zero, with algorithms beside it.', tracks: ['quant', 'dsa'], lesson: 'quant-count-multiply' },
+  { id: 'quant', title: 'Quant trading', blurb: 'Probability, expected value, betting and market making from zero, with algorithms and C++ beside it.', tracks: ['quant', 'dsa', 'cpp'], lesson: 'quant-count-multiply' },
   { id: 'oa', title: 'Online assessments', blurb: 'Timed projects and sets for your laptop, and the habits that earn points.', tracks: ['oa', 'dsa'], lesson: 'oa-formats' },
   { id: 'all', title: 'Everything', blurb: 'All tracks. Home takes turns between them.', tracks: null, lesson: 'pat-read-constraints' },
 ];

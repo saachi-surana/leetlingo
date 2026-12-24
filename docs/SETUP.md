@@ -13,15 +13,17 @@ npx expo start
 
 Scan the QR code with the phone's camera (iPhone) or Expo Go (Android). The phone
 and computer must be on the same network; if that fails, use
-`npx expo start --tunnel`. Every onboarding step can be skipped.
+`npx expo start --tunnel`. Setup is one screen: choose what you are preparing
+for, and tap Start.
 
 ## 2. Coding on the laptop
 
-Install Python 3.10 or newer, or a JDK 17 or newer. Then:
+Install Python 3.10 or newer, or a JDK 17 or newer. For C++ on a Mac, run
+`xcode-select --install`; ten of the projects have C++ starters. Then:
 
 ```bash
 npm run oa list
-npm run oa start file-store -- --lang python
+npm run oa start file-store -- --lang python   # or java, or cpp
 ```
 
 Use any project name from the list. Edit the file it names in

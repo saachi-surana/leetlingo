@@ -60,6 +60,8 @@ export function newPokerGame(seed: number): PokerGame {
       hands.length % 5 < 3
         ? { kind: 'facing', you, other: 0, pot, bet, from: pick([6, 7, 8]), bluffTo: pick([0, 1, 2, 3]) }
         : { kind: 'acting', you, other: 0, pot, bet, from: pick([5, 6, 7, 8]) };
+    // Nothing to weigh up when a call always or never wins.
+    if (draft.kind === 'facing' && [0, 1].includes(winChance(draft))) continue;
     // Skip near ties, where either move is fine and nothing is learned.
     const [a, b] = moves(draft);
     if (Math.abs(value(draft, a) - value(draft, b)) < 0.4) continue;

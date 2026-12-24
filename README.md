@@ -6,12 +6,13 @@ of it. It works offline, has no accounts, and keeps your data on your phone.
 
 | Track | What you practice |
 | --- | --- |
-| Data structures & algorithms | Patterns, object-oriented design and concurrency lessons, plus daily LeetCode picks aimed at your weak topics |
-| Online assessments | Four-level projects, timed sets and API integrations you code on your laptop in Java or Python |
+| Data structures & algorithms | Patterns from the basics to interval DP and 0-1 BFS, object-oriented design and concurrency lessons, plus daily LeetCode picks aimed at your weak topics |
+| Online assessments | Four-level projects, timed sets, API integrations and bug hunts you code on your laptop in Java or Python, some also in C++ |
 | System design | Building blocks, then guided 45-minute interviews with a rubric |
 | SQL | Joins, NULL, window functions, indexes, and writing queries |
 | Behavioral | Shaping true stories, a private story bank, and answering aloud |
-| Quant trading | Probability, expected value, mental math, market making and bet sizing |
+| Quant trading | Probability, expected value, mental math, market making, bet sizing, pot odds and trader mocks |
+| C++ for Java people | Ownership, the STL for interviews, moves and undefined behavior |
 | Working with AI | Reviewing generated code, writing precise prompts, and rescuing broken projects |
 
 Missed questions come back after 3, 7, 14 and 30 days. An interview plan spreads
@@ -31,7 +32,7 @@ npx expo start
 ```
 
 Scan the QR code. That is all you need for the lessons, drills, plans and mocks.
-For coding on the laptop you also need Python 3 or a JDK (17 or newer):
+For coding on the laptop you also need Python 3, a JDK (17 or newer) or a C++20 compiler:
 
 ```bash
 npm run oa list

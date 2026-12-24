@@ -4,13 +4,15 @@
 import { getLesson, getTracks } from '@/content';
 import { getScenarios } from '@/content/design';
 import { getOaProjects } from '@/content/oa';
+import { MATH_MODES } from '@/lib/mentalMath';
 import { MOCKS, QUANT_ROUNDS } from '@/lib/rounds';
+import { TRADER_MOCKS } from '@/lib/traderMocks';
 
 export type SearchHit = {
   key: string;
   title: string;
   subtitle: string;
-  open: { pathname: '/lesson/[id]' | '/design/[id]' | '/oa/[id]' | '/round'; params: { id: string } };
+  open: { pathname: '/lesson/[id]' | '/design/[id]' | '/oa/[id]' | '/round' | '/quant/trader' | '/quant/poker' | '/quant/market' | '/quant/betting' | '/quant/math'; params: { id: string; mode?: string } };
 };
 
 const fold = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
@@ -30,6 +32,11 @@ function catalog(): Entry[] {
     ...getScenarios().map((s) => add({ key: s.id, title: s.title, subtitle: `Design interview · ${s.summary}`, open: { pathname: '/design/[id]', params: { id: s.id } } })),
     ...getOaProjects().map((p) => add({ key: p.id, title: p.title, subtitle: `Laptop project · ${p.summary}`, open: { pathname: '/oa/[id]', params: { id: p.id } } }, p.levels.map((l) => l.title).join(' '))),
     ...[...MOCKS, ...QUANT_ROUNDS].map((r) => add({ key: r.id, title: r.title, subtitle: `Mock round · ${r.blurb}`, open: { pathname: '/round', params: { id: r.id } } })),
+    ...TRADER_MOCKS.map((m) => add({ key: m.id, title: m.title, subtitle: `Trader mock · ${m.blurb}`, open: { pathname: '/quant/trader', params: { id: m.id } } }, m.setup)),
+    ...MATH_MODES.map((m) => add({ key: `math-${m.id}`, title: `Mental math: ${m.title}`, subtitle: m.blurb, open: { pathname: '/quant/math', params: { id: m.id, mode: m.id } } })),
+    add({ key: 'game-market', title: 'Make a market', subtitle: 'Quant game · Quote two prices on hidden dice', open: { pathname: '/quant/market', params: { id: '' } } }, 'market making spread bid ask'),
+    add({ key: 'game-betting', title: 'Size your bets', subtitle: 'Quant game · 20 bets with known chances', open: { pathname: '/quant/betting', params: { id: '' } } }, 'kelly bet sizing'),
+    add({ key: 'game-poker', title: 'Pot odds', subtitle: 'Quant game · Call, fold, bet or check', open: { pathname: '/quant/poker', params: { id: '' } } }, 'poker expected value bluff'),
   ];
   return entries;
 }

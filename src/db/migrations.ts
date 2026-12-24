@@ -259,6 +259,23 @@ export const MIGRATIONS: Migration[] = [
         );`);
     },
   },
+  {
+    version: 9,
+    name: 'interview stories',
+    up: async (db) => {
+      await db.execAsync(`
+        CREATE TABLE Story (
+          id TEXT PRIMARY KEY NOT NULL,
+          title TEXT NOT NULL,
+          problem TEXT NOT NULL DEFAULT '',
+          actions TEXT NOT NULL DEFAULT '',
+          result TEXT NOT NULL DEFAULT '',
+          learned TEXT NOT NULL DEFAULT '',
+          themes TEXT NOT NULL DEFAULT '[]',
+          updated_at TEXT NOT NULL
+        );`);
+    },
+  },
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;

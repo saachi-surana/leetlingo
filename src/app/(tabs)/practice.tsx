@@ -26,6 +26,7 @@ export default function PracticeScreen() {
         Interviews
       </ThemedText>
       <Row title="Interview plan" subtitle="Week by week to your interview date" onPress={() => router.push('/plan')} />
+      <Row title="Your stories" subtitle="Prepare true stories, and practice telling them" onPress={() => router.push('/stories')} />
       <Row title="Mock interview" subtitle="Several timed parts, one report" onPress={() => router.push('/mock')} />
       <ThemedText type="heading" accessibilityRole="header">
         Online assessments

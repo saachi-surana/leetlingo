@@ -21,6 +21,9 @@ export default function RootLayout() {
         <Stack.Screen name="onboarding" />
         {/* Pushed screens, not tabs: a sixth tab would bring up the iOS "More" list. */}
         <Stack.Screen name="search" options={{ ...pushed, title: 'Search' }} />
+        <Stack.Screen name="stories/index" options={{ ...pushed, title: 'Your stories' }} />
+        <Stack.Screen name="stories/[id]" options={{ ...pushed, title: 'Story' }} />
+        <Stack.Screen name="stories/practice" options={{ ...pushed, title: 'Answer aloud' }} />
         <Stack.Screen name="week" options={{ ...pushed, title: 'This week' }} />
         <Stack.Screen name="plan" options={{ ...pushed, title: 'Interview plan' }} />
         <Stack.Screen name="mock" options={{ ...pushed, title: 'Mock interview' }} />

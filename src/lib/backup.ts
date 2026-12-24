@@ -27,6 +27,7 @@ export const BACKUP_TABLES = [
   'DrillResult',
   'DailyActivity',
   'InterviewPlan',
+  'Story',
 ] as const;
 export type BackupTable = (typeof BACKUP_TABLES)[number];
 

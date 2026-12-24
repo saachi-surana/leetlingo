@@ -10,6 +10,7 @@ of it. It works offline, has no accounts, and keeps your data on your phone.
 | Online assessments | Four-level projects, timed sets and API integrations you code on your laptop in Java or Python |
 | System design | Building blocks, then guided 45-minute interviews with a rubric |
 | SQL | Joins, NULL, window functions, indexes, and writing queries |
+| Behavioral | Shaping true stories, a private story bank, and answering aloud |
 | Quant trading | Probability, expected value, mental math, market making and bet sizing |
 | Working with AI | Reviewing generated code, writing precise prompts, and rescuing broken projects |
 

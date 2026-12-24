@@ -1,0 +1,69 @@
+{
+  "id": "beh-what",
+  "track": "behavioral",
+  "unit": "stories",
+  "title": "What this round measures",
+  "minutes": 4,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [],
+  "skill": "Storytelling",
+  "body": "\"Tell me about a time when…\" is not small talk. The interviewer has a list of qualities to score, and needs **evidence** for each: something that you did, in a real situation.\n\nSo \"I am a good communicator\" scores nothing. \"I wrote a one-page summary, and the two teams agreed on it the same day\" scores, because it can be written down.\n\nThey usually listen for:\n\n- **Ownership:** did you act, or wait?\n- **Judgment:** did you weigh options and know the cost?\n- **Working with others:** did you listen, and could you disagree well?\n- **Learning:** what did you do differently afterward?\n\n## Worked example\n\nQuestion: \"Tell me about a time you had to learn something quickly.\"\n\n- **Weak:** \"I learn quickly. In my classes I often pick up new tools.\"\n- **Better:** names one tool, says why the deadline mattered, what was done first, and what came out.\n\nThe second answer is not longer in spirit. It is one story in place of a claim.\n\n> Never invent a story, and never borrow one. Follow-up questions go three levels deep, and small true stories survive them.",
+  "exercises": [
+    {
+      "id": "beh-what-q1",
+      "kind": "multiple-choice",
+      "prompt": "Which sentence gives an interviewer something to write down?",
+      "options": [
+        "\"I care a lot about quality\"",
+        "\"I wrote the test that caught it\"",
+        "\"We always tested very carefully\"",
+        "\"Quality is everyone's job, really\""
+      ],
+      "answer": 1,
+      "explanation": "It names an action and who did it. The others are opinions, or hide what you did."
+    },
+    {
+      "id": "beh-what-q2",
+      "kind": "multiple-choice",
+      "prompt": "Your only example comes from a course project, not from a job. What do you do?",
+      "options": [
+        "Call it \"a client project\" to sound stronger",
+        "Use it, and be clear that it was a course",
+        "Say that you have no relevant experience",
+        "Describe what you would do in a real job"
+      ],
+      "answer": 1,
+      "explanation": "The behavior is what counts. Dressing it up falls apart at the first follow-up question."
+    },
+    {
+      "id": "beh-what-q3",
+      "kind": "multi-select",
+      "prompt": "Which are evidence, and not just claims?",
+      "options": [
+        "\"I would always put the user first\"",
+        "\"I asked both of them for their numbers\"",
+        "\"I moved the deadline, and told the team why\"",
+        "\"I am known as a very calm person\""
+      ],
+      "answers": [
+        1,
+        2
+      ],
+      "explanation": "Evidence is something that happened. A claim describes you, and \"would\" describes nobody."
+    },
+    {
+      "id": "beh-what-q4",
+      "kind": "multiple-choice",
+      "prompt": "The interviewer cuts in: \"And what did you do yourself?\" What did you most likely do wrong?",
+      "options": [
+        "Spoke for less than a minute",
+        "Said \"we\" for everything",
+        "Gave too much technical detail",
+        "Chose a story that was too old"
+      ],
+      "answer": 1,
+      "explanation": "Give the team its credit once, and then use \"I\" for your own part."
+    }
+  ]
+}

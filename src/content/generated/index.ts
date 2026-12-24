@@ -1841,6 +1841,92 @@ export const TRACKS: Track[] = [
     ]
    }
   ]
+ },
+ {
+  "id": "behavioral",
+  "title": "Behavioral",
+  "blurb": "Tell your own stories clearly, and answer what was asked.",
+  "order": 7,
+  "units": [
+   {
+    "id": "stories",
+    "title": "Your stories",
+    "blurb": "Pick them, shape them, and cut them down.",
+    "lessons": [
+     {
+      "id": "beh-what",
+      "title": "What this round measures",
+      "minutes": 4,
+      "version": 1,
+      "prerequisites": [],
+      "skill": "Storytelling",
+      "exerciseCount": 4
+     },
+     {
+      "id": "beh-shape",
+      "title": "The shape of a good answer",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "beh-what"
+      ],
+      "skill": "Storytelling",
+      "exerciseCount": 4
+     },
+     {
+      "id": "beh-bank",
+      "title": "Build a small story bank",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "beh-shape"
+      ],
+      "skill": "Storytelling",
+      "exerciseCount": 4
+     }
+    ]
+   },
+   {
+    "id": "questions",
+    "title": "The hard questions",
+    "blurb": "Conflict, failure, and why you.",
+    "lessons": [
+     {
+      "id": "beh-conflict",
+      "title": "Disagreement and conflict",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "beh-shape"
+      ],
+      "skill": "Hard questions",
+      "exerciseCount": 4
+     },
+     {
+      "id": "beh-failure",
+      "title": "Failure and weakness",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "beh-conflict"
+      ],
+      "skill": "Hard questions",
+      "exerciseCount": 4
+     },
+     {
+      "id": "beh-why",
+      "title": "You, them, and your questions",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "beh-shape"
+      ],
+      "skill": "Hard questions",
+      "exerciseCount": 4
+     }
+    ]
+   }
+  ]
  }
 ];
 
@@ -1868,6 +1954,12 @@ export const LESSON_LOADERS: Record<string, () => Lesson> = {
   'ai-review-set-6': () => require('../../../content/ai-assisted/reviews/ai-review-set-6.json'),
   'ai-security': () => require('../../../content/ai-assisted/checking/ai-security.json'),
   'ai-when-not': () => require('../../../content/ai-assisted/judgment/ai-when-not.json'),
+  'beh-bank': () => require('../../../content/behavioral/stories/beh-bank.json'),
+  'beh-conflict': () => require('../../../content/behavioral/questions/beh-conflict.json'),
+  'beh-failure': () => require('../../../content/behavioral/questions/beh-failure.json'),
+  'beh-shape': () => require('../../../content/behavioral/stories/beh-shape.json'),
+  'beh-what': () => require('../../../content/behavioral/stories/beh-what.json'),
+  'beh-why': () => require('../../../content/behavioral/questions/beh-why.json'),
   'dsa-array': () => require('../../../content/dsa/concepts/dsa-array.json'),
   'dsa-binary-search': () => require('../../../content/dsa/concepts/dsa-binary-search.json'),
   'dsa-dynamic-programming': () => require('../../../content/dsa/concepts/dsa-dynamic-programming.json'),

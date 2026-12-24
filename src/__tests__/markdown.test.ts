@@ -45,5 +45,7 @@ it('always terminates and keeps text on odd input', () => {
 
 it('parses inline marks', () => {
   expect(parseInline('a **b** `c*d`')).toEqual([{ text: 'a ' }, { text: 'b', bold: true }, { text: ' ' }, { text: 'c*d', code: true }]);
+  expect(parseInline('the *smallest* one')).toEqual([{ text: 'the ' }, { text: 'smallest', italic: true }, { text: ' one' }]);
+  expect(plainText('a*b*c, 4 * x * 2 and SELECT *')).toBe('a*b*c, 4 * x * 2 and SELECT *');
   expect(plainText('2 * 3 ** 4 and `x`')).toBe('2 * 3 ** 4 and x');
 });

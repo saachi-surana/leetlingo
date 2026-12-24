@@ -1,0 +1,23 @@
+{
+  "id": "sql",
+  "title": "SQL",
+  "blurb": "Read and write the queries that interviews ask for.",
+  "order": 6,
+  "units": [
+    {
+      "id": "reading",
+      "title": "Reading queries",
+      "blurb": "Filters, joins, groups and NULL."
+    },
+    {
+      "id": "patterns",
+      "title": "Interview patterns",
+      "blurb": "Top per group, gaps, running totals and second highest."
+    },
+    {
+      "id": "performance",
+      "title": "Correct and fast",
+      "blurb": "Indexes, transactions and safe input."
+    }
+  ]
+}

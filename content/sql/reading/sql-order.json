@@ -1,0 +1,66 @@
+{
+  "id": "sql-order",
+  "track": "sql",
+  "unit": "reading",
+  "title": "The order things happen",
+  "minutes": 5,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [],
+  "skill": "Reading queries",
+  "body": "You write `SELECT` first, but the database works in a different order:\n\n1. **FROM** and **JOIN** build the rows.\n2. **WHERE** drops rows.\n3. **GROUP BY** makes groups.\n4. **HAVING** drops groups.\n5. **SELECT** calculates the columns. Window functions run here.\n6. **ORDER BY** sorts, and **LIMIT** cuts.\n\nMost \"why does this fail?\" questions are answered by this list. You cannot use an aggregate in `WHERE`, because groups do not exist yet.\n\n## Worked example\n\nThese tables are used in the whole track:\n\n**customers**\n\n| id | name | city |\n|---|---|---|\n| 1 | Ada | Oslo |\n| 2 | Ben | Rome |\n| 3 | Cleo | Oslo |\n| 4 | Dan | *NULL* |\n\n**orders**\n\n| id | customer_id | amount | day |\n|---|---|---|---|\n| 10 | 1 | 50 | 2026-01-01 |\n| 11 | 1 | 30 | 2026-01-02 |\n| 12 | 2 | 80 | 2026-01-02 |\n| 13 | 3 | 20 | 2026-01-04 |\n| 14 | 3 | 20 | 2026-01-05 |\n| 15 | *NULL* | 99 | 2026-01-05 |\n\n```sql\nSELECT customer_id, SUM(amount) AS total\nFROM orders\nWHERE amount >= 30\nGROUP BY customer_id\nHAVING SUM(amount) > 60;\n```\n\n`WHERE` keeps orders 10, 11, 12 and 15. The groups are 1 → 80, 2 → 80 and NULL → 99. All three are above 60, so three rows come back. Note that NULL forms a group of its own.\n\n> Filter rows in WHERE, and groups in HAVING. A row filter in WHERE is also faster, since fewer rows reach the grouping.",
+  "exercises": [
+    {
+      "id": "sql-order-q1",
+      "kind": "numeric",
+      "prompt": "Tables: `customers(id, name, city)` = (1, Ada, Oslo), (2, Ben, Rome), (3, Cleo, Oslo), (4, Dan, NULL). `orders(id, customer_id, amount)` = (10, 1, 50), (11, 1, 30), (12, 2, 80), (13, 3, 20), (14, 3, 20), (15, NULL, 99).\n\nHow many rows does this return?",
+      "answer": 2,
+      "tolerance": 0,
+      "explanation": "Orders 10, 11, 13 and 14 are left. Customers 1 and 3 have two each.",
+      "code": {
+        "lang": "sql",
+        "source": "SELECT customer_id\nFROM orders\nWHERE amount < 60\nGROUP BY customer_id\nHAVING COUNT(*) >= 2;"
+      }
+    },
+    {
+      "id": "sql-order-q2",
+      "kind": "order-steps",
+      "prompt": "Put the clauses in the order in which they take effect.",
+      "steps": [
+        "FROM and JOIN",
+        "WHERE",
+        "GROUP BY",
+        "HAVING",
+        "SELECT",
+        "ORDER BY"
+      ],
+      "explanation": "This order explains which names and aggregates each clause can see."
+    },
+    {
+      "id": "sql-order-q3",
+      "kind": "multiple-choice",
+      "prompt": "Why does `WHERE COUNT(*) > 1` fail?",
+      "options": [
+        "COUNT needs a column name, not a star",
+        "Rows are filtered before groups exist",
+        "COUNT may only be used in ORDER BY",
+        "WHERE cannot compare numbers with >"
+      ],
+      "answer": 1,
+      "explanation": "Use HAVING for conditions on groups."
+    },
+    {
+      "id": "sql-order-q4",
+      "kind": "multiple-choice",
+      "prompt": "Both queries give the same totals for Oslo. Which is better, and why?\n\nA: `WHERE city = 'Oslo' GROUP BY city`\n\nB: `GROUP BY city HAVING city = 'Oslo'`",
+      "options": [
+        "B, because groups are cheaper to filter",
+        "A, because fewer rows are grouped",
+        "A, because HAVING ignores text columns",
+        "B, because HAVING can use an index"
+      ],
+      "answer": 1,
+      "explanation": "A drops the other rows early and can use an index on city. B may group everything first and throw most of it away."
+    }
+  ]
+}

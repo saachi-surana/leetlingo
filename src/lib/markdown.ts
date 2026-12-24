@@ -1,6 +1,6 @@
 // The Markdown subset lesson bodies use. See docs/TRACKS.md.
 
-export type Inline = { text: string; bold?: boolean; code?: boolean };
+export type Inline = { text: string; bold?: boolean; italic?: boolean; code?: boolean };
 export type Block =
   | { type: 'heading'; text: string }
   | { type: 'paragraph'; text: string }
@@ -64,14 +64,17 @@ export function parseBlocks(source: string): Block[] {
   return blocks;
 }
 
-/** Split text into plain, **bold** and `code` runs. Unmatched marks stay as is. */
+/** Split text into plain, **bold**, *italic* and `code` runs. Unmatched marks,
+ *  and stars used for multiplying, stay as they are. */
 export function parseInline(text: string): Inline[] {
   const out: Inline[] = [];
-  const re = /`([^`]+)`|\*\*(.+?)\*\*/g;
+  const re = /`([^`]+)`|\*\*(.+?)\*\*|(?<![\w*])\*(?![\s*])([^*\n]*[^*\s])\*(?![\w*])/g;
   let last = 0;
   for (let m = re.exec(text); m; m = re.exec(text)) {
     if (m.index > last) out.push({ text: text.slice(last, m.index) });
-    out.push(m[1] !== undefined ? { text: m[1], code: true } : { text: m[2], bold: true });
+    if (m[1] !== undefined) out.push({ text: m[1], code: true });
+    else if (m[2] !== undefined) out.push({ text: m[2], bold: true });
+    else out.push({ text: m[3], italic: true });
     last = m.index + m[0].length;
   }
   if (last < text.length) out.push({ text: text.slice(last) });

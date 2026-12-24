@@ -1,0 +1,63 @@
+{
+  "id": "sql-gaps",
+  "track": "sql",
+  "unit": "patterns",
+  "title": "Gaps and islands",
+  "minutes": 5,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "sql-running"
+  ],
+  "skill": "Streaks",
+  "body": "\"Find the longest streak of days with a login.\" The trick is worth knowing by heart.\n\nNumber the days in order, and subtract that number from the date. While days follow each other, both grow by one, so the **difference stays the same**. A gap changes it.\n\n## Worked example\n\n| day | row number | day − row number |\n|---|---|---|\n| Jan 1 | 1 | Dec 31 |\n| Jan 2 | 2 | Dec 31 |\n| Jan 4 | 3 | Jan 1 |\n| Jan 5 | 4 | Jan 1 |\n\nTwo groups, so two streaks of two days each. In SQLite:\n\n```sql\nWITH days AS (SELECT DISTINCT day FROM orders),\nmarked AS (\n  SELECT day,\n    date(day, '-' || ROW_NUMBER() OVER (ORDER BY day) || ' days') AS grp\n  FROM days\n)\nSELECT MIN(day) AS first, COUNT(*) AS length\nFROM marked GROUP BY grp\nORDER BY length DESC, first;\n```\n\nRemove duplicates **first**. Two logins on the same day would get two row numbers, and break the streak.\n\n> Date arithmetic is written differently in every database. In an interview, say what the expression does, and that you would look up the syntax.",
+  "exercises": [
+    {
+      "id": "sql-gaps-q1",
+      "kind": "numeric",
+      "prompt": "Logins are on days 3, 4, 5, 8, 9 and 12. How many different values does \"day minus row number\" have?",
+      "answer": 3,
+      "tolerance": 0,
+      "explanation": "3−1, 4−2, 5−3 = 2. Then 8−4, 9−5 = 4. Then 12−6 = 6. Three streaks."
+    },
+    {
+      "id": "sql-gaps-q2",
+      "kind": "multiple-choice",
+      "prompt": "A user logged in twice on one day. Without DISTINCT, what happens?",
+      "options": [
+        "The streak is counted one day too long",
+        "The streak is split at that day",
+        "The second login is ignored anyway",
+        "The query fails with a duplicate error"
+      ],
+      "answer": 1,
+      "explanation": "The second row has the same day but a higher row number, so the difference changes."
+    },
+    {
+      "id": "sql-gaps-q3",
+      "kind": "multiple-choice",
+      "prompt": "You need streaks for every user. What changes in `ROW_NUMBER()`?",
+      "options": [
+        "Add ORDER BY user_id only",
+        "Add PARTITION BY user_id",
+        "Replace it with RANK()",
+        "Add GROUP BY user_id"
+      ],
+      "answer": 1,
+      "explanation": "The numbering must start again for each user. Then group by user and by the difference."
+    },
+    {
+      "id": "sql-gaps-q4",
+      "kind": "order-steps",
+      "prompt": "Order the steps of finding the longest streak.",
+      "steps": [
+        "Remove duplicate days",
+        "Number the days in order",
+        "Subtract the number from the day",
+        "Group by the difference and count",
+        "Take the largest count"
+      ],
+      "explanation": "Each step is a short query, and WITH lets you name them."
+    }
+  ]
+}

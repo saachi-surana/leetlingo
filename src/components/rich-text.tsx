@@ -8,7 +8,7 @@ import { Fonts, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { parseBlocks, parseInline, type Block } from '@/lib/markdown';
 
-/** One run of text with **bold** and `code`. */
+/** One run of text with **bold**, *italic* and `code`. */
 export function InlineText({ text, ...rest }: ThemedTextProps & { text: string }) {
   const theme = useTheme();
   return (
@@ -18,8 +18,8 @@ export function InlineText({ text, ...rest }: ThemedTextProps & { text: string }
           <ThemedText key={i} {...rest} type={rest.type ?? 'body'} style={[rest.style, styles.code, { backgroundColor: theme.backgroundSelected }]}>
             {run.text}
           </ThemedText>
-        ) : run.bold ? (
-          <ThemedText key={i} {...rest} type={rest.type ?? 'body'} style={[rest.style, styles.bold]}>
+        ) : run.bold || run.italic ? (
+          <ThemedText key={i} {...rest} type={rest.type ?? 'body'} style={[rest.style, run.bold ? styles.bold : styles.italic]}>
             {run.text}
           </ThemedText>
         ) : (
@@ -109,6 +109,7 @@ const styles = StyleSheet.create({
   stack: { gap: Spacing.three },
   heading: { marginTop: Spacing.two },
   bold: { fontWeight: 700 },
+  italic: { fontStyle: 'italic' },
   code: { fontFamily: Fonts.mono, fontSize: 14 },
   note: { borderLeftWidth: 4, borderRadius: 8, padding: Spacing.three },
   list: { gap: Spacing.two },

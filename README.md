@@ -9,6 +9,7 @@ of it. It works offline, has no accounts, and keeps your data on your phone.
 | Data structures & algorithms | Pattern lessons, plus daily LeetCode picks aimed at your weak topics |
 | Online assessments | Four-level projects, timed sets and API integrations you code on your laptop in Java or Python |
 | System design | Building blocks, then guided 45-minute interviews with a rubric |
+| SQL | Joins, NULL, window functions, indexes, and writing queries |
 | Quant trading | Probability, expected value, mental math, market making and bet sizing |
 | Working with AI | Reviewing generated code, writing precise prompts, and rescuing broken projects |
 
@@ -17,7 +18,7 @@ everything over the weeks you have. Mock interviews combine several timed parts
 into one report.
 
 All questions, projects and scenarios are original. Quant answers are recomputed
-by a script, and every coding task ships with solutions that pass its own tests.
+by a script, SQL answers are checked against a real database, and every coding task ships with solutions that pass its own tests.
 
 ## Start
 
@@ -46,7 +47,7 @@ npm run check
 ```
 
 This runs types, lint, unit tests, content checks, the laptop runner's tests,
-all quant answers and the Worker tests. Lessons are JSON files, so adding one
+all quant and SQL answers, and the Worker tests. Lessons are JSON files, so adding one
 needs no app code: see [docs/TRACKS.md](docs/TRACKS.md).
 
 | Read | For |

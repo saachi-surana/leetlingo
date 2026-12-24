@@ -44,6 +44,7 @@ const results = await Promise.all([
   run('practice runner', 'node', ['--no-warnings', '--test', 'practice/test/runner.test.mjs']),
   run('practice content', 'node', ['practice/validate.mjs']),
   run('quant answers', 'node', ['scripts/quant/verify.mjs']),
+  run('sql answers', 'node', ['--no-warnings', 'scripts/sql/verify.mjs']),
   run('worker typecheck', bin('tsc', worker), ['--noEmit', '--incremental', '--tsBuildInfoFile', 'node_modules/.cache/worker.tsbuildinfo'], worker),
   run('worker tests', bin('vitest', worker), ['run'], worker),
 ]);

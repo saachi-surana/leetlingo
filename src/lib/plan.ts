@@ -28,7 +28,7 @@ export type Preset = {
   practice: [PracticeKind, number][];
 };
 export const PRESETS: Preset[] = [
-  { id: 'swe', title: 'General software', blurb: 'A bit of everything, led by algorithms', lessons: { dsa: 4, 'system-design': 3, oa: 2, 'ai-assisted': 1 }, practice: [['leetcode', 4], ['mock', 1], ['oa', 0.5], ['design', 0.5]] },
+  { id: 'swe', title: 'General software', blurb: 'A bit of everything, led by algorithms', lessons: { dsa: 4, 'system-design': 3, oa: 2, sql: 1, 'ai-assisted': 1 }, practice: [['leetcode', 4], ['mock', 1], ['oa', 0.5], ['design', 0.5]] },
   { id: 'quant', title: 'Quant trading', blurb: 'Probability, mental math and market making', lessons: { quant: 9, dsa: 1 }, practice: [['math', 5], ['round', 1], ['games', 2], ['leetcode', 1]] },
   { id: 'oa', title: 'Online assessments', blurb: 'Progressive projects and timed sets', lessons: { oa: 5, dsa: 3, 'ai-assisted': 2 }, practice: [['oa', 2], ['leetcode', 3]] },
   { id: 'design', title: 'System design', blurb: 'Building blocks, then full design interviews', lessons: { 'system-design': 8, dsa: 1, 'ai-assisted': 1 }, practice: [['design', 2], ['leetcode', 2], ['mock', 0.5]] },

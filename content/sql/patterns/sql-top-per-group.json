@@ -1,0 +1,76 @@
+{
+  "id": "sql-top-per-group",
+  "track": "sql",
+  "unit": "patterns",
+  "title": "The top row of each group",
+  "minutes": 6,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [
+    "sql-order"
+  ],
+  "skill": "Window functions",
+  "body": "\"The latest order of each customer\" is one of the most common SQL questions. `GROUP BY` can give you the latest *day*, but not the rest of that row.\n\nA **window function** calculates over a group of rows without collapsing them.\n\n- `PARTITION BY` says which rows belong together.\n- `ORDER BY` inside `OVER` says how to rank them.\n\n## Worked example\n\n```sql\nSELECT customer_id, id, amount\nFROM (\n  SELECT o.*, ROW_NUMBER() OVER (\n    PARTITION BY customer_id ORDER BY day DESC\n  ) AS rn\n  FROM orders o\n) ranked\nWHERE rn = 1;\n```\n\nYou need the subquery, because `WHERE` runs before window functions are calculated.\n\nTies decide which function to use. For amounts 90, 80, 80, 70:\n\n- `ROW_NUMBER`: 1, 2, 3, 4. Ties get an arbitrary order.\n- `RANK`: 1, 2, 2, 4. Leaves a gap after a tie.\n- `DENSE_RANK`: 1, 2, 2, 3. No gap.\n\n> Always ask: \"If two rows tie, do you want one or both?\" That question alone earns credit.",
+  "exercises": [
+    {
+      "id": "sql-top-per-group-q1",
+      "kind": "multiple-choice",
+      "prompt": "\"The three highest *different* salaries in each department, and everyone who earns them.\" Which function?",
+      "options": [
+        "ROW_NUMBER",
+        "DENSE_RANK",
+        "RANK",
+        "COUNT"
+      ],
+      "answer": 1,
+      "explanation": "DENSE_RANK numbers the different values 1, 2, 3 without gaps, and keeps everyone who ties."
+    },
+    {
+      "id": "sql-top-per-group-q2",
+      "kind": "numeric",
+      "prompt": "Table `orders(id, customer_id, amount, day)` = (10, 1, 50, Jan 1), (11, 1, 30, Jan 2), (12, 2, 80, Jan 2), (13, 3, 20, Jan 4), (14, 3, 20, Jan 5), (15, NULL, 99, Jan 5).\n\nHow many rows does this return?",
+      "answer": 4,
+      "tolerance": 0,
+      "explanation": "Customer 1 has one top order and customer 2 has one. The two orders of customer 3 tie at 20, so both have rank 1.",
+      "code": {
+        "lang": "sql",
+        "source": "SELECT * FROM (\n  SELECT customer_id, RANK() OVER (\n    PARTITION BY customer_id ORDER BY amount DESC\n  ) AS r\n  FROM orders\n  WHERE customer_id IS NOT NULL\n) t\nWHERE r = 1;"
+      }
+    },
+    {
+      "id": "sql-top-per-group-q3",
+      "kind": "multiple-choice",
+      "prompt": "Why is `WHERE rn = 1` in the outer query and not beside the window function?",
+      "options": [
+        "WHERE cannot compare whole numbers",
+        "WHERE runs before window functions",
+        "Window functions need an outer GROUP BY",
+        "The inner query would return no rows"
+      ],
+      "answer": 1,
+      "explanation": "At the time WHERE filters the rows, `rn` has not been calculated."
+    },
+    {
+      "id": "sql-top-per-group-q4",
+      "kind": "find-the-bug",
+      "prompt": "This should return the newest order of each customer. Tap the faulty line.",
+      "code": {
+        "lang": "sql",
+        "source": "SELECT * FROM (\n  SELECT o.*, ROW_NUMBER() OVER (\n    PARTITION BY id\n    ORDER BY day DESC\n  ) AS rn\n  FROM orders o\n) t\nWHERE rn = 1;"
+      },
+      "bugLines": [
+        3
+      ],
+      "explanation": "Each order is alone in its own partition, so every row is number 1 and all come back. Partition by `customer_id`.",
+      "fix": "    PARTITION BY customer_id"
+    },
+    {
+      "id": "sql-top-per-group-q5",
+      "kind": "numeric",
+      "prompt": "Scores are 50, 50, 40, 30. What does `RANK() OVER (ORDER BY score DESC)` give to the row with 30?",
+      "answer": 4,
+      "tolerance": 0,
+      "explanation": "The two 50s are 1 and 1, then 40 is 3 and 30 is 4. DENSE_RANK would give 3."
+    }
+  ]
+}

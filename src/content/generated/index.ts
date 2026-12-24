@@ -1713,6 +1713,134 @@ export const TRACKS: Track[] = [
     ]
    }
   ]
+ },
+ {
+  "id": "sql",
+  "title": "SQL",
+  "blurb": "Read and write the queries that interviews ask for.",
+  "order": 6,
+  "units": [
+   {
+    "id": "reading",
+    "title": "Reading queries",
+    "blurb": "Filters, joins, groups and NULL.",
+    "lessons": [
+     {
+      "id": "sql-order",
+      "title": "The order things happen",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [],
+      "skill": "Reading queries",
+      "exerciseCount": 4
+     },
+     {
+      "id": "sql-null",
+      "title": "NULL is not a value",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "sql-order"
+      ],
+      "skill": "NULL",
+      "exerciseCount": 5
+     },
+     {
+      "id": "sql-joins",
+      "title": "Joins, and where rows go",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "sql-null"
+      ],
+      "skill": "Joins",
+      "exerciseCount": 5
+     }
+    ]
+   },
+   {
+    "id": "patterns",
+    "title": "Interview patterns",
+    "blurb": "Top per group, gaps, running totals and second highest.",
+    "lessons": [
+     {
+      "id": "sql-top-per-group",
+      "title": "The top row of each group",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "sql-order"
+      ],
+      "skill": "Window functions",
+      "exerciseCount": 5
+     },
+     {
+      "id": "sql-running",
+      "title": "Running totals and changes",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "sql-top-per-group"
+      ],
+      "skill": "Window functions",
+      "exerciseCount": 4
+     },
+     {
+      "id": "sql-gaps",
+      "title": "Gaps and islands",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "sql-running"
+      ],
+      "skill": "Streaks",
+      "exerciseCount": 4
+     },
+     {
+      "id": "sql-write",
+      "title": "Write it yourself",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "sql-null",
+       "sql-joins",
+       "sql-top-per-group"
+      ],
+      "skill": "Writing queries",
+      "exerciseCount": 3
+     }
+    ]
+   },
+   {
+    "id": "performance",
+    "title": "Correct and fast",
+    "blurb": "Indexes, transactions and safe input.",
+    "lessons": [
+     {
+      "id": "sql-indexes",
+      "title": "When an index helps",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "sql-order"
+      ],
+      "skill": "Indexes",
+      "exerciseCount": 4
+     },
+     {
+      "id": "sql-safe",
+      "title": "Transactions and safe input",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "sql-order"
+      ],
+      "skill": "Safety",
+      "exerciseCount": 4
+     }
+    ]
+   }
+  ]
  }
 ];
 
@@ -1858,6 +1986,15 @@ export const LESSON_LOADERS: Record<string, () => Lesson> = {
   'sd-sql-nosql': () => require('../../../content/system-design/data/sd-sql-nosql.json'),
   'sd-stateless': () => require('../../../content/system-design/foundations/sd-stateless.json'),
   'sd-transactions': () => require('../../../content/system-design/data/sd-transactions.json'),
+  'sql-gaps': () => require('../../../content/sql/patterns/sql-gaps.json'),
+  'sql-indexes': () => require('../../../content/sql/performance/sql-indexes.json'),
+  'sql-joins': () => require('../../../content/sql/reading/sql-joins.json'),
+  'sql-null': () => require('../../../content/sql/reading/sql-null.json'),
+  'sql-order': () => require('../../../content/sql/reading/sql-order.json'),
+  'sql-running': () => require('../../../content/sql/patterns/sql-running.json'),
+  'sql-safe': () => require('../../../content/sql/performance/sql-safe.json'),
+  'sql-top-per-group': () => require('../../../content/sql/patterns/sql-top-per-group.json'),
+  'sql-write': () => require('../../../content/sql/patterns/sql-write.json'),
 };
 
 export const SCENARIOS: ScenarioMeta[] = [

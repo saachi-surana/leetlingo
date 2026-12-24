@@ -1,0 +1,54 @@
+{
+  "id": "sql-write",
+  "track": "sql",
+  "unit": "patterns",
+  "title": "Write it yourself",
+  "minutes": 7,
+  "order": 4,
+  "version": 1,
+  "prerequisites": [
+    "sql-null",
+    "sql-joins",
+    "sql-top-per-group"
+  ],
+  "skill": "Writing queries",
+  "body": "In an interview you type into a shared document, often without running anything. A steady method helps:\n\n1. **Say what one row of the result is.** \"One row per customer.\"\n2. **Find the table** that has that row, and join what is missing.\n3. **Filter**, then group, then sort.\n4. **Test by hand** with a NULL, a tie, and something with no matches.\n\n## Worked example\n\n\"The second highest order amount, or NULL if there is none.\"\n\nOne row, one column. \"Second highest\" probably means a *different* amount, so ask. Then:\n\n```sql\nSELECT MAX(amount) AS second\nFROM orders\nWHERE amount < (SELECT MAX(amount) FROM orders);\n```\n\nBy hand: the maximum is 99, and the largest below it is 80. With only one order, nothing is below the maximum, and MAX over no rows is NULL. That is what was asked for.\n\n> `ORDER BY amount DESC LIMIT 1 OFFSET 1` is shorter, but returns *no row* instead of NULL, and is wrong when the highest amount appears twice.",
+  "exercises": [
+    {
+      "id": "sql-write-q1",
+      "kind": "short-answer",
+      "prompt": "Tables: `customers(id, name, city)` and `orders(id, customer_id, amount)`. Write a query: the total amount per city, highest first. Customers without orders count as 0. Leave out customers without a city.",
+      "modelAnswer": "\n```sql\nSELECT c.city, COALESCE(SUM(o.amount), 0) AS total\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nWHERE c.city IS NOT NULL\nGROUP BY c.city\nORDER BY total DESC;\n```",
+      "checklist": [
+        "LEFT JOIN from customers",
+        "COALESCE around the sum",
+        "City filter in WHERE, on the left table"
+      ],
+      "explanation": "A filter on the left table belongs in WHERE. Only filters on the right table have to go into ON."
+    },
+    {
+      "id": "sql-write-q2",
+      "kind": "short-answer",
+      "prompt": "Table: `orders(id, customer_id, amount, day)`. Write a query: each customer's first order, with its id, day and amount. If two are on the same day, take the lower id.",
+      "modelAnswer": "\n```sql\nSELECT customer_id, id, day, amount\nFROM (\n  SELECT o.*, ROW_NUMBER() OVER (\n    PARTITION BY customer_id ORDER BY day, id\n  ) AS rn\n  FROM orders o\n  WHERE customer_id IS NOT NULL\n) t\nWHERE rn = 1;\n```",
+      "checklist": [
+        "ROW_NUMBER with PARTITION BY customer_id",
+        "Ordered by day and then id",
+        "Filter on the row number outside"
+      ],
+      "explanation": "The second sort column settles ties the way the task asks. RANK would return both orders."
+    },
+    {
+      "id": "sql-write-q3",
+      "kind": "short-answer",
+      "prompt": "Table: `orders(id, customer_id, amount, day)`. Write a query: customers who ordered on two calendar days in a row.",
+      "modelAnswer": "\n```sql\nSELECT DISTINCT a.customer_id\nFROM orders a\nJOIN orders b\n  ON b.customer_id = a.customer_id\n AND b.day = date(a.day, '+1 day');\n```\n\nThe date function is SQLite's. In PostgreSQL it is `a.day + 1` for dates.",
+      "checklist": [
+        "Joins orders to itself on the customer",
+        "Compares the day with the day after",
+        "DISTINCT, so that each customer appears once"
+      ],
+      "explanation": "A self-join pairs each order with one from the next day. NULL customers never match, which is what we want."
+    }
+  ]
+}

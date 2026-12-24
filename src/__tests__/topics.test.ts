@@ -1,5 +1,5 @@
 import { canonicalTag, canonicalTags, LEETCODE_TAGS, TOPICS, topicForTag } from '@/constants/topics';
-import { candidateWeight, getDailyPicks } from '@/lib/picker';
+import { candidateWeight, generatePicks } from '@/lib/picker';
 import { setConfig } from '@/db/config';
 import { getWeaknessMap, seedWeaknessFromTopics } from '@/lib/weakness';
 
@@ -27,6 +27,6 @@ describe('topic names', () => {
     const arr = { problem_slug: 'b', difficulty: 'Medium' as const, tags: ['Array'] };
     expect(candidateWeight(dp, map)).toBeCloseTo(0.9);
     expect(candidateWeight(dp, map)).toBeGreaterThan(candidateWeight(arr, map));
-    expect(await getDailyPicks([dp])).toHaveLength(1);
+    expect(await generatePicks([dp])).toHaveLength(1);
   });
 });

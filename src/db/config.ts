@@ -137,6 +137,8 @@ export async function isOnboardingComplete(): Promise<boolean> {
   return config?.onboarding_complete ?? false;
 }
 
+const PICK_SETTINGS: (keyof ConfigUpdate)[] = ['target_companies', 'weak_topics', 'problems_per_day', 'skill_level', 'worker_url'];
+
 // Column serializers — map a ConfigUpdate field to its stored value.
 const SERIALIZERS: {
   [K in keyof ConfigUpdate]-?: (value: ConfigUpdate[K]) => unknown;
@@ -167,6 +169,7 @@ export async function setConfig(update: ConfigUpdate): Promise<void> {
   const keys = Object.keys(update) as (keyof ConfigUpdate)[];
   if (keys.length === 0) return;
 
+  const before = await getConfig();
   const db = await getDb();
   const columns = keys.map((k) => k as string);
   const values = keys.map(
@@ -184,6 +187,9 @@ export async function setConfig(update: ConfigUpdate): Promise<void> {
      ON CONFLICT(id) DO UPDATE SET ${updateAssignments}`,
     ...values,
   );
+
+  // These decide the daily picks, so choose again.
+  if (keys.some((k) => PICK_SETTINGS.includes(k) && JSON.stringify(before?.[k]) !== JSON.stringify(update[k]))) await db.execAsync('DELETE FROM DailyPick');
 
   // Notify subscribers (e.g. Home's daily picks) so a change made on another
   // tab is reflected without relying on native-tab focus events firing.

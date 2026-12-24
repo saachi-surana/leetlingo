@@ -1,277 +1,137 @@
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useEffect } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { getStreakDates, subscribeActivity } from '@/db/activity';
-import { computeStreak, subscribeAttempts } from '@/db/attempts';
-import { getConfig, subscribeConfig } from '@/db/config';
-import { useTheme } from '@/hooks/use-theme';
-import { leetcodeUrl } from '@/lib/leetcode';
-import { getDailyPicks, type DailyPick } from '@/lib/picker';
+import { Button } from '@/components/ui/button';
+import { ProgressBar } from '@/components/ui/progress-bar';
+import { Row } from '@/components/ui/row';
+import { Screen } from '@/components/ui/screen';
+import { Loading, Message } from '@/components/ui/state';
+import { getTracks } from '@/content';
+import { Spacing } from '@/constants/theme';
+import { getActivity, getStreakDates } from '@/db/activity';
+import { computeStreak, getAllAttempts, localDateString } from '@/db/attempts';
+import { getConfig } from '@/db/config';
+import { getProgressMap } from '@/db/lessons';
+import { getDueReviews } from '@/db/review';
+import { useLive } from '@/hooks/use-live';
+import { dailyTotals } from '@/lib/insights';
+import { leetcodeUrl, titleFromSlug } from '@/lib/leetcode';
+import { getDailyPicks } from '@/lib/picker';
 import { syncFromWorker } from '@/lib/sync';
+import { activeTracks, DEFAULT_GOAL_MINUTES, suggestLessons } from '@/lib/today';
+
+async function loadHome() {
+  const today = localDateString();
+  const [config, streakDates, progress, reviews, activity, attempts] = await Promise.all([
+    getConfig(),
+    getStreakDates(),
+    getProgressMap(),
+    getDueReviews(today),
+    getActivity(today),
+    getAllAttempts(),
+  ]);
+  const goal = config?.daily_goal_minutes ?? DEFAULT_GOAL_MINUTES;
+  const totals = dailyTotals(activity, attempts.filter((a) => a.date === today)).get(today);
+  return {
+    streak: computeStreak(streakDates),
+    safeToday: streakDates.includes(today),
+    goal,
+    minutes: Math.round(totals?.minutes ?? 0),
+    reviews: reviews.filter((r) => r.kind === 'exercise').length,
+    lessons: suggestLessons(activeTracks(getTracks(), config?.active_tracks ?? null), progress, goal, today),
+    hasWorker: Boolean(config?.worker_url),
+  };
+}
 
 export default function HomeScreen() {
-  const theme = useTheme();
   const router = useRouter();
-  const [streak, setStreak] = useState<number | null>(null);
-  const [picks, setPicks] = useState<DailyPick[]>([]);
-  // Distinguish "still fetching/syncing the catalog" from "synced but empty" so
-  // Home never leaves the user staring at a blank picks area with no reason.
-  const [picksLoading, setPicksLoading] = useState(true);
-  const [hasWorkerUrl, setHasWorkerUrl] = useState<boolean | null>(null);
-  const mounted = useRef(true);
+  const { data, failed, reload } = useLive(loadHome);
+  // The catalog can take a while on first load, so picks never hold up the rest.
+  const picks = useLive(getDailyPicks as () => ReturnType<typeof getDailyPicks>);
 
-  const refresh = useCallback(() => {
-    getStreakDates()
-      .then((dates) => {
-        if (mounted.current) setStreak(computeStreak(dates));
-      })
-      .catch(() => {
-        if (mounted.current) setStreak(0);
-      });
-    // Whether a Worker URL is configured decides the empty-state message: no URL
-    // means picks can never populate until the user sets one.
-    getConfig()
-      .then((config) => {
-        if (mounted.current) setHasWorkerUrl(Boolean(config?.worker_url));
-      })
-      .catch(() => {
-        if (mounted.current) setHasWorkerUrl(false);
-      });
-    // Picks are drawn from the local catalog (getDailyPicks pulls it from the
-    // Worker on demand); resurface items surface even before it loads. Tapping
-    // one opens it in the system in-app browser. Flag loading so the UI can show
-    // a spinner while the first catalog sync runs.
-    setPicksLoading(true);
-    getDailyPicks()
-      .then((p) => {
-        if (mounted.current) setPicks(p);
-      })
-      .catch(() => {
-        if (mounted.current) setPicks([]);
-      })
-      .finally(() => {
-        if (mounted.current) setPicksLoading(false);
-      });
-  }, []);
-
-  // Recompute when the tab regains focus (tab-tap path), and opportunistically
-  // pull new auto attempts from the Worker — debounced, so frequent focus
-  // events do not hammer it. subscribeAttempts refreshes the streak after any
-  // rows the sync inserts.
-  useFocusEffect(
-    useCallback(() => {
-      refresh();
-      syncFromWorker().catch(() => {});
-    }, [refresh]),
-  );
-
-  // ...and whenever an attempt is logged, since a programmatic return from the
-  // log screen may not emit a focus event on a persistent native tab. Same for
-  // config changes (e.g. skill_level retuned in the Settings tab) — the picks
-  // depend on skill_level, and native-tab focus is unreliable on tab return.
   useEffect(() => {
-    mounted.current = true;
-    const unsubscribeAttempts = subscribeAttempts(refresh);
-    const unsubscribeActivity = subscribeActivity(refresh);
-    const unsubscribeConfig = subscribeConfig(refresh);
-    return () => {
-      mounted.current = false;
-      unsubscribeAttempts();
-      unsubscribeActivity();
-      unsubscribeConfig();
-    };
-  }, [refresh]);
-
-  const days = streak ?? 0;
-  const unit = days === 1 ? 'day' : 'days';
-
-  // Open the problem in the system in-app browser (SFSafariViewController on
-  // iOS / Chrome Custom Tabs on Android). It shares the system cookie jar, so a
-  // logged-in LeetCode session and Cloudflare's Turnstile check work normally —
-  // unlike an embedded WebView, which Cloudflare refuses.
-  const openSolve = useCallback((slug: string) => {
-    WebBrowser.openBrowserAsync(leetcodeUrl(slug)).catch(() => {});
+    syncFromWorker().catch(() => {});
   }, []);
 
+  if (!data) {
+    return (
+      <Screen tab>
+        {failed ? <Message title="Could not load your progress" body="Your data is still on this phone." action="Try again" onAction={reload} /> : <Loading />}
+      </Screen>
+    );
+  }
+
+  const nothingLeft = data.lessons.length === 0 && data.reviews === 0 && (picks.data ?? []).every((p) => p.done);
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <ThemedText type="title" style={styles.streak}>
-            🔥 {streak === null ? '—' : days}
-          </ThemedText>
-          <ThemedText type="subtitle" style={styles.subtitle}>
-            {days === 0 ? 'No streak yet' : `${days} ${unit} streak`}
-          </ThemedText>
-          <ThemedText type="small" themeColor="textSecondary" style={styles.caption}>
-            Finish one lesson or problem today to keep it going.
-          </ThemedText>
-        </ThemedView>
+    <Screen tab>
+      <View style={styles.hero}>
+        <ThemedText type="title" accessibilityLabel={`${data.streak} day streak`}>
+          🔥 {data.streak}
+        </ThemedText>
+        <ThemedText type="heading">{data.streak === 0 ? 'Start a streak today' : `day${data.streak === 1 ? '' : 's'} in a row`}</ThemedText>
+        <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
+          {data.safeToday ? 'Today is counted.' : 'Finish one lesson, drill or problem to count today.'}
+        </ThemedText>
+      </View>
 
-        {picks.length > 0 ? (
-          <ThemedView style={styles.picksSection}>
-            <ThemedText type="smallBold" style={styles.picksHeading}>
-              Today’s picks
-            </ThemedText>
-            {picks.map((p) => (
-              <Pressable
-                key={p.problem_slug}
-                onPress={() => openSolve(p.problem_slug)}
-                accessibilityRole="button"
-                style={({ pressed }) => [
-                  styles.pickRow,
-                  { backgroundColor: theme.backgroundElement, opacity: pressed ? 0.6 : 1 },
-                ]}>
-                <ThemedView style={styles.pickText}>
-                  <ThemedText type="smallBold" numberOfLines={1}>
-                    {p.problem_slug}
-                  </ThemedText>
-                  <ThemedText type="small" themeColor="textSecondary">
-                    {p.difficulty}
-                    {p.reason === 'resurface' ? ' · review' : ''}
-                  </ThemedText>
-                </ThemedView>
-                <ThemedText type="small" themeColor="textSecondary">
-                  Solve ›
-                </ThemedText>
-              </Pressable>
-            ))}
-          </ThemedView>
-        ) : (
-          // Empty picks: say why. Syncing (spinner), no Worker URL (actionable
-          // hint), or synced-but-nothing-due — never a silent blank.
-          <ThemedView style={styles.picksSection}>
-            <ThemedText type="smallBold" style={styles.picksHeading}>
-              Today’s picks
-            </ThemedText>
-            {picksLoading ? (
-              <ThemedView style={styles.picksStatus}>
-                <ActivityIndicator color={theme.accent} />
-                <ThemedText type="small" themeColor="textSecondary">
-                  Loading your problem catalog…
-                </ThemedText>
-              </ThemedView>
-            ) : hasWorkerUrl === false ? (
-              <ThemedText type="small" themeColor="textSecondary">
-                Set your Worker URL in Settings to load the problem catalog and
-                get daily picks.
-              </ThemedText>
-            ) : (
-              <ThemedText type="small" themeColor="textSecondary">
-                No picks due right now. Find a problem below to start one.
-              </ThemedText>
-            )}
-          </ThemedView>
-        )}
-
-        <Pressable
-          onPress={() => router.push('/search')}
-          accessibilityRole="button"
-          style={({ pressed }) => [
-            styles.primaryButton,
-            { backgroundColor: theme.text, opacity: pressed ? 0.6 : 1 },
-          ]}>
-          <ThemedText type="smallBold" style={{ color: theme.background }}>
-            Find a problem
+      <View style={styles.goal}>
+        <View style={styles.goalText}>
+          <ThemedText type="smallBold">Daily goal</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {data.minutes} of {data.goal} min
           </ThemedText>
-        </Pressable>
+        </View>
+        <ProgressBar value={data.minutes / data.goal} label={`Daily goal, ${data.minutes} of ${data.goal} minutes`} />
+      </View>
 
-        <Pressable
-          onPress={() => router.push('/learn')}
-          accessibilityRole="button"
-          style={({ pressed }) => [
-            styles.logButton,
-            { borderColor: theme.text, opacity: pressed ? 0.6 : 1 },
-          ]}>
-          <ThemedText type="smallBold">Learn a concept</ThemedText>
-        </Pressable>
-
-        <Pressable
-          onPress={() => router.push('/log')}
-          accessibilityRole="button"
-          style={({ pressed }) => [
-            styles.logButton,
-            { borderColor: theme.text, opacity: pressed ? 0.6 : 1 },
-          ]}>
-          <ThemedText type="smallBold">Log an attempt</ThemedText>
-        </Pressable>
-      </SafeAreaView>
-    </ThemedView>
+      <ThemedText type="heading" accessibilityRole="header">
+        Today
+      </ThemedText>
+      {data.reviews > 0 ? (
+        <Row
+          title={`Review ${data.reviews} missed question${data.reviews === 1 ? '' : 's'}`}
+          subtitle={`About ${Math.max(1, Math.round(Math.min(data.reviews, 20) * 0.75))} min`}
+          trailing="Start"
+          onPress={() => router.push('/review')}
+        />
+      ) : null}
+      {data.lessons.map(({ track, lesson, resuming }) => (
+        <Row
+          key={lesson.id}
+          title={lesson.title}
+          subtitle={`${track.title} · ${lesson.minutes} min`}
+          trailing={resuming ? 'Resume' : 'Start'}
+          onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: lesson.id } })}
+        />
+      ))}
+      {(picks.data ?? []).map((p) => (
+        <Row
+          key={p.problem_slug}
+          title={titleFromSlug(p.problem_slug)}
+          subtitle={`LeetCode · ${p.difficulty}${p.reason === 'resurface' ? ' · review' : ''}`}
+          trailing={p.done ? 'Done ✓' : 'Solve'}
+          dimmed={p.done}
+          onPress={() => WebBrowser.openBrowserAsync(leetcodeUrl(p.problem_slug)).catch(() => {})}
+        />
+      ))}
+      {data.hasWorker && !picks.data && !picks.failed ? <Loading label="Choosing LeetCode problems" /> : null}
+      {data.hasWorker && picks.failed ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          LeetCode picks could not be loaded. They will be tried again next time.
+        </ThemedText>
+      ) : null}
+      {nothingLeft ? <Message title="All done for today" body="Anything you missed comes back when it is due." /> : null}
+      <Button label="Browse all practice" variant="secondary" onPress={() => router.navigate('/practice')} />
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    flexDirection: 'row',
-    justifyContent: 'center',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    gap: Spacing.two,
-  },
-  streak: {
-    textAlign: 'center',
-  },
-  subtitle: {
-    textAlign: 'center',
-  },
-  caption: {
-    textAlign: 'center',
-  },
-  picksSection: {
-    alignSelf: 'stretch',
-    gap: Spacing.two,
-  },
-  picksHeading: {
-    marginBottom: Spacing.one,
-  },
-  picksStatus: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-  },
-  pickRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: Spacing.three,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.three,
-    borderRadius: Spacing.two,
-  },
-  pickText: {
-    flex: 1,
-    backgroundColor: 'transparent',
-    gap: Spacing.half,
-  },
-  primaryButton: {
-    alignSelf: 'stretch',
-    paddingVertical: Spacing.three,
-    borderRadius: Spacing.two,
-    alignItems: 'center',
-  },
-  logButton: {
-    alignSelf: 'stretch',
-    paddingVertical: Spacing.three,
-    borderRadius: Spacing.two,
-    alignItems: 'center',
-    borderWidth: 1,
-  },
+  hero: { alignItems: 'center', gap: Spacing.one, paddingVertical: Spacing.three },
+  center: { textAlign: 'center' },
+  goal: { gap: Spacing.two },
+  goalText: { flexDirection: 'row', justifyContent: 'space-between' },
 });

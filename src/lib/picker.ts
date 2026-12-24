@@ -1,5 +1,6 @@
 import { canonicalTag } from '@/constants/topics';
 import { getConfig } from '@/db/config';
+import { getDb, inTransaction } from '@/db/schema';
 import type { SkillLevel } from '@/db/config';
 import type { Difficulty } from '@/db/attempts';
 import { getAllAttempts, localDateString, SOLVED_RESULTS } from '@/db/attempts';
@@ -310,7 +311,7 @@ function catalogCandidates(
  * applied when the pool actually carries company data, so a not-yet-synced
  * mapping falls back to weakness-only selection instead of zeroing the pool.
  */
-export async function getDailyPicks(
+export async function generatePicks(
   candidates?: readonly PickerCandidate[],
   today: string = localDateString(),
 ): Promise<DailyPick[]> {
@@ -368,5 +369,41 @@ export async function getDailyPicks(
     targetCompanies,
     dueItems,
     difficultyMix,
+  });
+}
+
+export type TodayPick = DailyPick & { done: boolean };
+
+let generating: Promise<void> | null = null;
+
+/**
+ * Today's picks. Chosen once per day and stored, so the list stays put while
+ * problems are ticked off. Changing a setting that affects picks clears them
+ * (see setConfig).
+ */
+export async function getDailyPicks(today: string = localDateString()): Promise<TodayPick[]> {
+  const db = await getDb();
+  const read = () => db.getAllAsync<{ pick: string }>('SELECT pick FROM DailyPick WHERE date = ? ORDER BY position', today);
+  let rows = await read();
+  if (rows.length === 0) {
+    // Home and Interview can ask at the same moment; choose only once.
+    generating ??= (async () => {
+      const picks = await generatePicks(undefined, today);
+      await inTransaction(db, async () => {
+        await db.execAsync('DELETE FROM DailyPick');
+        for (const [i, p] of picks.entries())
+          await db.runAsync('INSERT INTO DailyPick (date, position, pick) VALUES (?, ?, ?)', today, i, JSON.stringify(p));
+      });
+    })().finally(() => {
+      generating = null;
+    });
+    await generating;
+    rows = await read();
+  }
+  const solved = await db.getAllAsync<{ problem_slug: string }>('SELECT DISTINCT problem_slug FROM Attempt WHERE date = ?', today);
+  const done = new Set(solved.map((s) => s.problem_slug));
+  return rows.map((r) => {
+    const pick = JSON.parse(r.pick) as DailyPick;
+    return { ...pick, done: done.has(pick.problem_slug) };
   });
 }

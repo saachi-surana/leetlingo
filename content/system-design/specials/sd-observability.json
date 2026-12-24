@@ -1,0 +1,58 @@
+{
+  "id": "sd-observability",
+  "track": "system-design",
+  "unit": "specials",
+  "title": "Knowing what is happening",
+  "minutes": 5,
+  "order": 6,
+  "version": 1,
+  "prerequisites": [
+    "sd-ids-time"
+  ],
+  "body": "You cannot fix what you cannot see. Three kinds of signals answer three questions:\n\n- **Metrics:** is something wrong? Numbers over time, cheap to keep.\n- **Traces:** where is it slow? One request followed through every service.\n- **Logs:** what exactly happened? Detailed records of single events.\n\nFor any service, watch four things: **traffic**, **errors**, **latency** (as percentiles), and **saturation**, meaning how full it is.\n\nAn **SLO** is a target, such as \"99.9% of requests succeed, measured over 30 days\". The other 0.1% is your **error budget**. While there is budget left, ship features. When it is spent, fix reliability.\n\n## Worked example\n\nCheckout is slow. Metrics show p99 jumped from 300 ms to 4 seconds at 14:05. A trace of a slow request shows 3.6 seconds in the tax service. Its logs say \"connection pool exhausted\", starting just after a 14:04 deploy. Three signals, one answer.\n\nTo make this work, create a **request id** at the edge, and pass it along in every call and log line.\n\n> Alert on what users feel, such as errors and slowness. High CPU alone is not a reason to wake someone.",
+  "exercises": [
+    {
+      "id": "sd-observability-q1",
+      "kind": "numeric",
+      "prompt": "An SLO is 99.9% success. A service gets 20 million requests in 30 days. How many may fail?",
+      "answer": 20000,
+      "tolerance": 0,
+      "explanation": "0.1% of 20,000,000 is 20,000."
+    },
+    {
+      "id": "sd-observability-q2",
+      "kind": "numeric",
+      "prompt": "How many minutes of complete outage does 99.9% availability allow in 30 days?",
+      "answer": 43.2,
+      "tolerance": 0.3,
+      "explanation": "30 days is 43,200 minutes, and 0.1% of that is 43.2.",
+      "unit": "min"
+    },
+    {
+      "id": "sd-observability-q3",
+      "kind": "multiple-choice",
+      "prompt": "You know requests are slow, but not which of nine services is to blame. What do you look at?",
+      "options": [
+        "A log file",
+        "A trace",
+        "A bigger server",
+        "An uptime page"
+      ],
+      "answer": 1,
+      "explanation": "It shows the time spent in each step of one request, side by side."
+    },
+    {
+      "id": "sd-observability-q4",
+      "kind": "multiple-choice",
+      "prompt": "Which alert is most worth waking someone for?",
+      "options": [
+        "CPU is at 85% on one server",
+        "5% of checkouts are failing",
+        "A nightly report ran twice",
+        "Disk use grew by 1% today"
+      ],
+      "answer": 1,
+      "explanation": "Users are being hurt right now. The others can wait for morning, or need no person at all."
+    }
+  ]
+}

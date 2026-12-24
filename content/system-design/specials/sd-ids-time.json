@@ -1,0 +1,62 @@
+{
+  "id": "sd-ids-time",
+  "track": "system-design",
+  "unit": "specials",
+  "title": "Unique ids and time",
+  "minutes": 5,
+  "order": 5,
+  "version": 1,
+  "prerequisites": [
+    "sd-realtime"
+  ],
+  "body": "**Ids.** A database can number rows 1, 2, 3, but only from one place, and the numbers reveal how many you have. Across many servers, there are two common choices:\n\n- **Random (UUID v4):** 122 random bits. No coordination, and no order.\n- **Time-ordered (UUID v7, Snowflake):** the time first, then a machine number or random bits. Sorting by id sorts by time, and new rows land next to each other in the index.\n\n**Clocks.** Every machine's clock is slightly wrong, and it can jump backwards when corrected. Two events on two servers, 5 ms apart, may carry timestamps in the wrong order. \"The latest timestamp wins\" can therefore throw away the newer write.\n\nIf order truly matters, let one place decide it: a sequence number per chat, or a version on each row.\n\n## Worked example\n\nA Snowflake-style id has 64 bits: 1 unused, 41 for milliseconds, 10 for the machine, 12 for a counter. That allows 2^12 = 4,096 ids per machine per millisecond, on 1,024 machines, for 69 years.\n\n> Use timestamps to show people when something happened. Use sequence numbers to decide what happened first.",
+  "exercises": [
+    {
+      "id": "sd-ids-time-q1",
+      "kind": "numeric",
+      "prompt": "An id has 12 bits for a counter that resets every millisecond. How many ids per second can one machine create?",
+      "answer": 4096000,
+      "tolerance": 0,
+      "explanation": "2^12 = 4,096 per millisecond, times 1,000."
+    },
+    {
+      "id": "sd-ids-time-q2",
+      "kind": "multiple-choice",
+      "prompt": "Why are random UUIDs hard on a B-tree index with many inserts?",
+      "options": [
+        "They often collide with each other",
+        "New rows land all over the index",
+        "They cannot be used as a primary key",
+        "They reveal how many rows exist"
+      ],
+      "answer": 1,
+      "explanation": "Every insert touches a different page. Time-ordered ids keep adding at one end, which stays in memory."
+    },
+    {
+      "id": "sd-ids-time-q3",
+      "kind": "multiple-choice",
+      "prompt": "Two servers write to the same row, and \"latest timestamp wins\". What can go wrong?",
+      "options": [
+        "Both writes are always kept",
+        "A slow clock makes a newer write lose",
+        "The row can never be read again",
+        "The database refuses both writes"
+      ],
+      "answer": 1,
+      "explanation": "Clocks differ by milliseconds or more. Versions, or a single leader per row, give a reliable order."
+    },
+    {
+      "id": "sd-ids-time-q4",
+      "kind": "multiple-choice",
+      "prompt": "In a chat, what is the most reliable way to order messages?",
+      "options": [
+        "The clock on each sender's phone",
+        "A counter per chat, set by the server",
+        "The order the reader opened them in",
+        "The length of each message"
+      ],
+      "answer": 1,
+      "explanation": "Phone clocks can be minutes off. One place handing out 1, 2, 3 for each chat settles it."
+    }
+  ]
+}

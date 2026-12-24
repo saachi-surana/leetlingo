@@ -1,0 +1,70 @@
+{
+  "id": "sd-schema",
+  "track": "system-design",
+  "unit": "data",
+  "title": "Modelling data",
+  "minutes": 6,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "sd-sql-nosql"
+  ],
+  "body": "Start from the questions you must answer, then shape tables to answer them.\n\n**Normalize** first: store each fact once. A user's name lives in `users`, and posts refer to it by id. Changing a name is then one update.\n\n**Denormalize** when a frequent read needs too much work. Copy the name onto each post, or keep a `like_count` column. Reads get cheap; writes must now keep the copies right.\n\n## Worked example\n\nA course sign-up system:\n\n```sql\nstudents(id, name, email UNIQUE)\ncourses(id, title, capacity)\nenrollments(student_id, course_id, created_at,\n            PRIMARY KEY (student_id, course_id))\n```\n\n`enrollments` is a **join table** for a many-to-many relationship. Its primary key does real work: the database itself refuses to enroll a student twice, however many requests race.\n\n\"How many are enrolled in course 9?\" can be a `COUNT`. If that page is hit thousands of times a second, add `courses.enrolled`, and update it in the same transaction as the insert.\n\n> Let the database enforce rules with keys, `UNIQUE` and `NOT NULL`. Checks in application code can lose a race.",
+  "exercises": [
+    {
+      "id": "sd-schema-q1",
+      "kind": "multiple-choice",
+      "prompt": "Two requests try to enroll the same student at the same instant. What reliably prevents a duplicate?",
+      "options": [
+        "Checking for a row before inserting",
+        "A unique key on student and course",
+        "Disabling the button after a click",
+        "Running the two requests on one server"
+      ],
+      "answer": 1,
+      "explanation": "Both requests can check, find nothing, and insert. Only the database sees both writes."
+    },
+    {
+      "id": "sd-schema-q2",
+      "kind": "multiple-choice",
+      "prompt": "Users and groups have a many-to-many relationship. How do you store it?",
+      "options": [
+        "A list of group names on each user",
+        "A table with one row per user and group",
+        "One column per group on the user",
+        "One table for every group"
+      ],
+      "answer": 1,
+      "explanation": "A join table can be indexed from both sides: groups of a user, and users of a group."
+    },
+    {
+      "id": "sd-schema-q3",
+      "kind": "multiple-choice",
+      "prompt": "You add a like_count column to posts. What is the new risk?",
+      "options": [
+        "Posts can no longer be deleted",
+        "It can drift from the real number of likes",
+        "Reads become slower than before",
+        "Users can no longer like a post twice"
+      ],
+      "answer": 1,
+      "explanation": "The fact is now stored twice. Update both in one transaction, or recompute the count regularly."
+    },
+    {
+      "id": "sd-schema-q4",
+      "kind": "multi-select",
+      "prompt": "Which are good reasons to denormalize?",
+      "options": [
+        "A count is read far more than it changes",
+        "A hot page needs a five-table join",
+        "Normalized tables look old-fashioned",
+        "The data changes constantly and is rarely read"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "Copies pay off when reads greatly outnumber writes. With many writes and few reads you pay the cost and get no benefit."
+    }
+  ]
+}

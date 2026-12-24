@@ -1,0 +1,66 @@
+{
+  "id": "sd-interview-shape",
+  "track": "system-design",
+  "unit": "foundations",
+  "title": "How a design interview works",
+  "minutes": 5,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [],
+  "body": "You get a vague request, such as \"design a photo sharing service\", and about 45 minutes. There is no single right answer. The interviewer is watching how you turn something vague into decisions you can defend.\n\nA steady order keeps you from freezing:\n\n1. **Requirements:** what it does, for whom, and what you will leave out.\n2. **Estimates:** just enough arithmetic to know what is hard.\n3. **API and data:** the calls and the main tables.\n4. **High-level design:** boxes, and one request traced through them.\n5. **Deep dive:** the hardest part, in detail.\n6. **Bottlenecks:** what breaks, and what you would do.\n\n## Worked example\n\n\"Design a photo sharing service.\" A weak start is \"I would use Kafka\". A strong start is: \"I will cover uploading photos and viewing a feed, and leave out comments and messaging. Reads will far outnumber writes, so I will design for fast viewing. Is that the right focus?\"\n\nAt intern and new-grad level, nobody expects production experience. They expect clear reasoning, sensible defaults, and honesty about what you do not know.\n\n> Name a choice, one reason for it, and one thing it costs. That sentence shape carries most of the interview.",
+  "exercises": [
+    {
+      "id": "sd-interview-shape-q1",
+      "kind": "multiple-choice",
+      "prompt": "An interviewer says \"design a chat app\" and stops. What is the best first move?",
+      "options": [
+        "Draw a load balancer and three servers",
+        "Agree what the app must and need not do",
+        "Pick a database and explain its strengths",
+        "Ask which technologies the company uses"
+      ],
+      "answer": 1,
+      "explanation": "Without scope, you cannot tell which parts are hard. A one-to-one chat and a 100,000-person channel are different systems."
+    },
+    {
+      "id": "sd-interview-shape-q2",
+      "kind": "order-steps",
+      "prompt": "Put the stages in a workable order.",
+      "steps": [
+        "Agree on requirements",
+        "Estimate the load",
+        "Sketch the API and data",
+        "Draw the high-level design",
+        "Go deep on the hardest part",
+        "Discuss bottlenecks and failures"
+      ],
+      "explanation": "Each stage uses the one before it. Estimates need requirements; the deep dive needs a picture to dive into."
+    },
+    {
+      "id": "sd-interview-shape-q3",
+      "kind": "multiple-choice",
+      "prompt": "Which answer shows a trade-off?",
+      "options": [
+        "\"I would use a cache because it is fast\"",
+        "\"A cache makes reads fast, but they may be stale\"",
+        "\"Caches are an industry best practice\"",
+        "\"We could use a cache or not use one\""
+      ],
+      "answer": 1,
+      "explanation": "It names the benefit and the cost. That lets the interviewer ask whether stale reads are acceptable here, which is a real design conversation."
+    },
+    {
+      "id": "sd-interview-shape-q4",
+      "kind": "multiple-choice",
+      "prompt": "You do not know how a component works internally. What serves you best?",
+      "options": [
+        "Describe it confidently and move on fast",
+        "Say so, and state what you need from it",
+        "Change the subject to a part you know",
+        "Remove it from the design without comment"
+      ],
+      "answer": 1,
+      "explanation": "\"I have not run one, but I need ordered messages and replay\" is a perfectly good requirement. Bluffing falls apart at the first follow-up."
+    }
+  ]
+}

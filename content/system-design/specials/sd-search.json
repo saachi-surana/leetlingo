@@ -1,0 +1,67 @@
+{
+  "id": "sd-search",
+  "track": "system-design",
+  "unit": "specials",
+  "title": "Search",
+  "minutes": 5,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "sd-rate-limiting"
+  ],
+  "body": "`WHERE body LIKE '%coffee%'` reads every row. Search engines use an **inverted index**: for each word, the list of documents that contain it.\n\n| Word | Documents |\n|---|---|\n| coffee | 3, 8, 15 |\n| grinder | 8, 15, 40 |\n\n\"coffee grinder\" is the overlap: 8 and 15. Then **ranking** decides the order. Rare words count for more than common ones, and matches in a title for more than in the text.\n\nBefore indexing, text is cleaned: lower case, split into words, and reduced to a stem, so that \"running\" finds \"run\".\n\n## Worked example\n\n```diagram\nApp\nDatabase {store}\nChange stream {queue}\nSearch index {store}\n---\nApp -> Database: write\nDatabase -> Change stream\nChange stream -> Search index\n```\n\nThe database stays the source of truth, and the index follows it a second or two behind. If the index is lost or its format changes, rebuild it from the database.\n\nWriting to both from the app looks simpler, and drifts apart the first time one write fails.\n\n> Small data does not need a search cluster. Postgres has full-text search that is good enough for a long time.",
+  "exercises": [
+    {
+      "id": "sd-search-q1",
+      "kind": "multiple-choice",
+      "prompt": "An index lists \"red\" in documents 2, 5, 9 and \"shoe\" in 5, 7, 9. Which documents match both words?",
+      "options": [
+        "2 and 7",
+        "5 and 9",
+        "Only 5",
+        "2, 5, 7 and 9"
+      ],
+      "answer": 1,
+      "explanation": "Both words must appear, so take the overlap of the two lists."
+    },
+    {
+      "id": "sd-search-q2",
+      "kind": "multiple-choice",
+      "prompt": "Why does the word \"the\" hardly affect ranking?",
+      "options": [
+        "It is too short to be stored",
+        "It appears in nearly every document",
+        "It is always at the start of a sentence",
+        "Search engines only read nouns"
+      ],
+      "answer": 1,
+      "explanation": "A word found everywhere says nothing about which document you want. Rare words separate them."
+    },
+    {
+      "id": "sd-search-q3",
+      "kind": "multiple-choice",
+      "prompt": "The app writes to the database, then to the search index, and the second write fails. What is the result?",
+      "options": [
+        "The database write is undone as well",
+        "The two disagree until something fixes them",
+        "The search index repairs itself on reading",
+        "Every later search returns an error"
+      ],
+      "answer": 1,
+      "explanation": "There is no shared transaction. Feeding the index from the database's change stream makes it catch up instead."
+    },
+    {
+      "id": "sd-search-q4",
+      "kind": "multiple-choice",
+      "prompt": "A new post appears in search 2 seconds after saving. For most products, this is:",
+      "options": [
+        "A sign of lost data",
+        "Fine",
+        "A reason to drop the index",
+        "A breach of durability"
+      ],
+      "answer": 1,
+      "explanation": "Nothing is lost; it is only delayed. Show the author their own post straight from the database if it matters."
+    }
+  ]
+}

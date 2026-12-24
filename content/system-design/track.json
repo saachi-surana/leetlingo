@@ -1,0 +1,28 @@
+{
+  "id": "system-design",
+  "title": "System design",
+  "blurb": "The building blocks, then guided \"design this\" interviews.",
+  "order": 3,
+  "units": [
+    {
+      "id": "foundations",
+      "title": "Foundations",
+      "blurb": "Scope, numbers, APIs and spreading load."
+    },
+    {
+      "id": "data",
+      "title": "Storing data",
+      "blurb": "Choosing, indexing, copying and splitting a database."
+    },
+    {
+      "id": "flow",
+      "title": "Speed and flow",
+      "blurb": "Caches, queues and doing things exactly once."
+    },
+    {
+      "id": "specials",
+      "title": "Special parts",
+      "blurb": "Search, files, live updates, and staying up."
+    }
+  ]
+}

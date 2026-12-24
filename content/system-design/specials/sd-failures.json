@@ -1,0 +1,78 @@
+{
+  "id": "sd-failures",
+  "track": "system-design",
+  "unit": "specials",
+  "title": "Designing for failure",
+  "minutes": 6,
+  "order": 7,
+  "version": 1,
+  "prerequisites": [
+    "sd-observability"
+  ],
+  "body": "In a large system, something is always broken. Aim to keep a small failure small.\n\n- **Timeouts:** never wait forever. Without one, a slow dependency ties up every thread you have.\n- **Retries with backoff and jitter:** wait 100 ms, 200, 400, plus some randomness. Limit the tries. Only retry what is safe to repeat.\n- **Circuit breaker:** after many failures, stop calling for a while and fail at once. It gives the other side room to recover.\n- **Fallbacks:** show something less good. No recommendations? Show best sellers.\n- **Bulkheads:** separate pools, so one slow feature cannot use up everything.\n\n## Worked example: a retry storm\n\nA request passes through three services to a database, and each service tries 3 times. When the database fails, it gets 3 × 3 × 3 = **27** calls for one user click. A struggling database is now hit 27 times as hard. Retry at one layer only.\n\nRemove single points of failure by asking of each box: \"if this disappears, what happens?\" Then test the answer. A backup that has never been restored is only a hope.\n\n> Slow is worse than down. A dead service fails fast; a slow one drags its callers with it.",
+  "exercises": [
+    {
+      "id": "sd-failures-q1",
+      "kind": "numeric",
+      "prompt": "Four services call each other in a chain, and each of the first three makes up to 2 attempts. How many calls, at most, reach the fourth for one request?",
+      "answer": 8,
+      "tolerance": 0,
+      "explanation": "2 × 2 × 2 = 8."
+    },
+    {
+      "id": "sd-failures-q2",
+      "kind": "multiple-choice",
+      "prompt": "Why add randomness to retry delays?",
+      "options": [
+        "So the delays are easier to log",
+        "So clients do not all retry together",
+        "So each retry uses a new server",
+        "So users cannot predict errors"
+      ],
+      "answer": 1,
+      "explanation": "Clients that failed at the same moment would otherwise return at the same moment, again and again."
+    },
+    {
+      "id": "sd-failures-q3",
+      "kind": "multiple-choice",
+      "prompt": "A recommendations service becomes very slow, and the whole home page hangs. What two things were missing?",
+      "options": [
+        "A larger database and a CDN",
+        "A timeout and a fallback",
+        "A queue and a dead-letter store",
+        "An index and a read replica"
+      ],
+      "answer": 1,
+      "explanation": "Give up after, say, 200 ms, and show popular items. The page should not depend on an optional part."
+    },
+    {
+      "id": "sd-failures-q4",
+      "kind": "multi-select",
+      "prompt": "Which of these can make an outage worse?",
+      "options": [
+        "No timeout on calls",
+        "Showing cached results",
+        "Unlimited retries",
+        "A circuit breaker"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "The first two multiply load and hold resources. The others reduce load and keep something working."
+    },
+    {
+      "id": "sd-failures-q5",
+      "kind": "multiple-choice",
+      "prompt": "What does an open circuit breaker do?",
+      "options": [
+        "Sends calls to every server",
+        "Fails calls at once for a while",
+        "Doubles the timeout each time",
+        "Stores calls until recovery"
+      ],
+      "answer": 1,
+      "explanation": "After the pause it lets a few calls through. If they work, it closes and traffic returns to normal."
+    }
+  ]
+}

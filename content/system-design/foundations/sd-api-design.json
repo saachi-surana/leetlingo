@@ -1,0 +1,79 @@
+{
+  "id": "sd-api-design",
+  "track": "system-design",
+  "unit": "foundations",
+  "title": "Designing an API",
+  "minutes": 6,
+  "order": 4,
+  "version": 1,
+  "prerequisites": [
+    "sd-latency"
+  ],
+  "body": "An API is a promise. Design it from what clients need to do, not from your tables.\n\nFor most services, resources and HTTP methods work well:\n\n| Call | Meaning |\n|---|---|\n| `POST /posts` | Create a post |\n| `GET /posts/42` | Read one |\n| `GET /users/7/posts?limit=20` | List some |\n| `DELETE /posts/42` | Remove it |\n\nThree habits separate a good answer from an average one:\n\n- **Limit every list.** Return a page and a cursor for the next.\n- **Take identity from the login, not the body.** `{ \"userId\": 7 }` in a request lets anyone post as user 7.\n- **Use status codes truthfully.** 400 for a bad request, 401 for not logged in, 403 for not allowed, 404 for missing, 429 for too many.\n\n## Worked example\n\n\"Like a post\" could be `POST /posts/42/likes`. If the phone retries after a lost reply, does the count rise twice? With `PUT /posts/42/likes/me`, the request says \"this like exists\", so sending it twice changes nothing.\n\n> Four or five endpoints are enough in an interview. Spend the time on their edge cases.",
+  "exercises": [
+    {
+      "id": "sd-api-design-q1",
+      "kind": "multiple-choice",
+      "prompt": "Why is PUT /posts/42/likes/me safer than POST /posts/42/likes?",
+      "options": [
+        "PUT requests are encrypted",
+        "Repeating it has no further effect",
+        "PUT requests are always faster",
+        "POST cannot carry a login"
+      ],
+      "answer": 1,
+      "explanation": "PUT is meant to be idempotent: it sets a state. A retry after a lost reply cannot add a second like."
+    },
+    {
+      "id": "sd-api-design-q2",
+      "kind": "multiple-choice",
+      "prompt": "A client sends { \"userId\": 7, \"text\": \"hi\" } to create a post. What is wrong?",
+      "options": [
+        "The text field should be longer",
+        "Anyone can claim to be user 7",
+        "User ids should never be numbers",
+        "Posts should be created with GET"
+      ],
+      "answer": 1,
+      "explanation": "Take the user from the verified session or token. Never trust an identity that the client simply states."
+    },
+    {
+      "id": "sd-api-design-q3",
+      "kind": "multiple-choice",
+      "prompt": "A logged-in user asks to delete another person's post. Which status fits?",
+      "options": [
+        "400",
+        "403",
+        "401",
+        "500"
+      ],
+      "answer": 1,
+      "explanation": "403 means \"I know who you are, and you may not\". 401 means the server does not know who you are. Some services answer 404, to avoid revealing that the post exists."
+    },
+    {
+      "id": "sd-api-design-q4",
+      "kind": "multiple-choice",
+      "prompt": "Offset paging (skip 10000, take 20) gets slow and can repeat items. What is the usual replacement?",
+      "options": [
+        "A larger page size on every request",
+        "A cursor based on the last item seen",
+        "A random order for each request",
+        "Returning every item at once"
+      ],
+      "answer": 1,
+      "explanation": "\"Items older than (time, id)\" jumps straight to the right place through an index, and new posts at the top do not shift the pages."
+    },
+    {
+      "id": "sd-api-design-q5",
+      "kind": "short-answer",
+      "prompt": "Design the calls for a link shortener: creating a short link and following one. Include the error cases.",
+      "modelAnswer": "`POST /links` with `{ \"url\": \"https://...\" }` returns 201 and `{ \"code\": \"aB3x\", \"shortUrl\": \"...\" }`. It returns 400 if the URL is not valid, and 429 if this user creates too many.\n\n`GET /{code}` returns 302 with a `Location` header, or 404 if the code is unknown or expired.\n\nI would choose 302 over 301, because browsers remember a 301 and later visits would not be counted.",
+      "checklist": [
+        "A create call that returns the code",
+        "A redirect with a status code",
+        "At least two error cases"
+      ],
+      "explanation": "The 301 or 302 question is a favorite follow-up. Permanent redirects reduce load; temporary ones let you count clicks and change the target."
+    }
+  ]
+}

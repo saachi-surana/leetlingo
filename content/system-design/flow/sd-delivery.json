@@ -1,0 +1,66 @@
+{
+  "id": "sd-delivery",
+  "track": "system-design",
+  "unit": "flow",
+  "title": "Delivery guarantees",
+  "minutes": 5,
+  "order": 7,
+  "version": 1,
+  "prerequisites": [
+    "sd-idempotency"
+  ],
+  "body": "A worker takes a job, does it, and says \"done\". It can crash at any point, so a queue must pick a promise.\n\n- **At most once:** say \"done\" first, then work. A crash loses the job.\n- **At least once:** work first, then say \"done\". A crash repeats the job.\n- **Exactly once:** each job has its effect one time.\n\nOver a network, a queue cannot make a crash between \"worked\" and \"said done\" disappear. What systems call exactly-once is **at-least-once delivery plus idempotent work**: the message may arrive twice, and the second has no effect.\n\nSome messages fail every time, because the data is bad. Retrying them forever blocks the rest. After a few tries, move them to a **dead-letter queue**, raise an alert, and carry on.\n\n## Worked example\n\nA job says \"add 10 points to user 7\". Delivered twice, it adds 20. Rewrite it as \"award 10 points for order 552 to user 7\", with a unique constraint on the order, and a repeat does nothing.\n\n> Assume every message can arrive twice and out of order. Then design the handler so that neither matters.",
+  "exercises": [
+    {
+      "id": "sd-delivery-q1",
+      "kind": "multiple-choice",
+      "prompt": "A worker sends an email, then crashes before saying \"done\". Under at-least-once, what happens?",
+      "options": [
+        "The email is never sent",
+        "The email is sent again",
+        "The queue detects the email and skips it",
+        "The job goes straight to the dead letters"
+      ],
+      "answer": 1,
+      "explanation": "The queue only knows it got no confirmation. Record sent emails by message id if a repeat matters."
+    },
+    {
+      "id": "sd-delivery-q2",
+      "kind": "multiple-choice",
+      "prompt": "Losing a message is fine, but repeating one is not. Which promise fits?",
+      "options": [
+        "At least once",
+        "At most once",
+        "Exactly once in order",
+        "At least once with dead letters"
+      ],
+      "answer": 1,
+      "explanation": "Confirm first, then work. Losing an occasional metrics sample is a typical case."
+    },
+    {
+      "id": "sd-delivery-q3",
+      "kind": "multiple-choice",
+      "prompt": "One malformed message has failed 400 times and holds up its partition. What is missing?",
+      "options": [
+        "A larger worker with more memory and CPU",
+        "A limit on tries, then a dead-letter queue",
+        "A faster network between queue and worker",
+        "A second partition with the same messages"
+      ],
+      "answer": 1,
+      "explanation": "Set it aside after a few tries, so the rest can move. A person can inspect it later."
+    },
+    {
+      "id": "sd-delivery-q4",
+      "kind": "short-answer",
+      "prompt": "A job credits a customer's wallet when a refund is approved. The queue may deliver it twice. How do you make it safe?",
+      "modelAnswer": "I would give each refund a unique id and carry it in the message.\n\nThe handler runs one transaction: insert a row into `wallet_entries` with a unique constraint on `refund_id`, then add the amount to the balance. If the insert fails because the row exists, it stops and confirms the message.\n\nI confirm the message only after the transaction commits.",
+      "checklist": [
+        "A unique id for the refund, not for the delivery",
+        "The check and the credit in one transaction",
+        "Confirms after the commit"
+      ],
+      "explanation": "The unique constraint turns \"did I already do this?\" into something the database answers reliably, even when two workers race."
+    }
+  ]
+}

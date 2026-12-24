@@ -1,0 +1,63 @@
+{
+  "id": "sd-cdn",
+  "track": "system-design",
+  "unit": "flow",
+  "title": "Content delivery networks",
+  "minutes": 5,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "sd-cache-problems"
+  ],
+  "body": "A **CDN** is a worldwide set of caches. A user's request goes to a nearby **edge** server. If it has the file, it answers in a few milliseconds; if not, it fetches the file from your **origin** and keeps a copy.\n\n```diagram\nUser in Sydney {client}\nEdge in Sydney\nOrigin in Virginia\n---\nUser in Sydney -> Edge in Sydney: 10 ms\nEdge in Sydney -> Origin in Virginia: only on a miss\n```\n\nIt suits files that are the same for many people: images, video, scripts, public pages. It does two jobs, cutting distance and taking load off your servers.\n\n**Updating files** is the catch. Clearing every edge is slow. The clean solution is to never change a file: name it by its content, such as `app.3f9a2c.js`, and let it be cached for a year. A new version has a new name.\n\n## Worked example\n\nA video service serves 40 Gb/s. With 95% served by the edges, the origin sends 2 Gb/s. That is the difference between a few servers and a building full.\n\n> Private files can use a CDN too, through links that are signed and expire after a few minutes.",
+  "exercises": [
+    {
+      "id": "sd-cdn-q1",
+      "kind": "numeric",
+      "prompt": "A site serves 60 TB a day, and the CDN answers 97% of it. How many TB a day does the origin send?",
+      "answer": 1.8,
+      "tolerance": 0.01,
+      "explanation": "3% of 60 TB is 1.8 TB.",
+      "unit": "TB"
+    },
+    {
+      "id": "sd-cdn-q2",
+      "kind": "multiple-choice",
+      "prompt": "You replace logo.png, but users see the old one for days. What is the best lasting fix?",
+      "options": [
+        "Ask users to clear their browser",
+        "Give each version its own file name",
+        "Turn off caching for all images",
+        "Move the file to a faster server"
+      ],
+      "answer": 1,
+      "explanation": "A new name is a new file to every cache in the world. Old copies can then live forever without harm."
+    },
+    {
+      "id": "sd-cdn-q3",
+      "kind": "multiple-choice",
+      "prompt": "Which response is a poor fit for a shared CDN cache?",
+      "options": [
+        "A product photo",
+        "A page showing your account balance",
+        "The site's style sheet",
+        "A public press release"
+      ],
+      "answer": 1,
+      "explanation": "It differs per person and is private. If it were cached by address alone, someone else could be shown it."
+    },
+    {
+      "id": "sd-cdn-q4",
+      "kind": "multiple-choice",
+      "prompt": "Besides speed for users, what does a CDN give you?",
+      "options": [
+        "Stronger consistency between databases",
+        "Far less traffic at your origin",
+        "Transactions across several regions",
+        "Automatic backups of your database"
+      ],
+      "answer": 1,
+      "explanation": "It also absorbs sudden spikes for popular files."
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "id": "sd-indexing",
+  "track": "system-design",
+  "unit": "data",
+  "title": "Indexes",
+  "minutes": 6,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "sd-schema"
+  ],
+  "body": "Without an index, finding a row means reading the whole table. An **index** is a sorted copy of some columns that points to the rows. It is usually a B-tree, a very wide and shallow search tree: a billion rows are about four or five steps away.\n\nIndexes are not free. Every insert must update each index, and they take space.\n\n**Column order matters.** An index on `(user_id, created_at)` is sorted by user, then by time within each user. It helps:\n\n- `WHERE user_id = 7`\n- `WHERE user_id = 7 ORDER BY created_at DESC LIMIT 20`\n\nIt does not help `WHERE created_at > ...` alone, just as a phone book sorted by surname does not help you find every \"Maria\".\n\n## Worked example\n\nA feed query takes 900 ms over 50 million posts. Its filter is on `user_id`, and it sorts by time. With an index on `user_id` only, the database finds that user's 40,000 posts and sorts them. With `(user_id, created_at)`, it reads the first 20 entries and stops: a few milliseconds.\n\n> Put the columns you test for equality first, then the one you sort or range over.",
+  "exercises": [
+    {
+      "id": "sd-indexing-q1",
+      "kind": "multiple-choice",
+      "prompt": "Which index best serves: WHERE city = ? AND price < ? ORDER BY price?",
+      "options": [
+        "(price, city)",
+        "(city, price)",
+        "(price)",
+        "(city)"
+      ],
+      "answer": 1,
+      "explanation": "Equality first, then the range. All entries for one city sit together, already sorted by price."
+    },
+    {
+      "id": "sd-indexing-q2",
+      "kind": "multiple-choice",
+      "prompt": "An index exists on (last_name, first_name). Which query cannot use it well?",
+      "options": [
+        "WHERE last_name = ?",
+        "WHERE first_name = ?",
+        "WHERE last_name = ? AND first_name = ?",
+        "ORDER BY last_name"
+      ],
+      "answer": 1,
+      "explanation": "Entries are sorted by last name first, so matching first names are scattered through the whole index."
+    },
+    {
+      "id": "sd-indexing-q3",
+      "kind": "multiple-choice",
+      "prompt": "A table takes 20,000 inserts a second and has nine indexes. What is the likely problem?",
+      "options": [
+        "Reads cannot use more than one index",
+        "Every insert updates nine indexes",
+        "The table can no longer be backed up",
+        "Indexes prevent rows from being deleted"
+      ],
+      "answer": 1,
+      "explanation": "Each index is another structure to update. Drop the ones no query uses."
+    },
+    {
+      "id": "sd-indexing-q4",
+      "kind": "multiple-choice",
+      "prompt": "A column holds only \"active\" or \"inactive\", split evenly. Why might the database ignore an index on it?",
+      "options": [
+        "Text columns cannot be indexed",
+        "It would still have to read half the table",
+        "The index would be larger than the disk",
+        "Indexes need at least three values"
+      ],
+      "answer": 1,
+      "explanation": "Jumping between index and rows for half the table is slower than reading the table straight through. Indexes shine when they narrow things down a lot."
+    },
+    {
+      "id": "sd-indexing-q5",
+      "kind": "numeric",
+      "prompt": "A B-tree node holds about 200 keys. Roughly how many levels are needed to reach any of 1.6 billion rows (200^4 = 1.6 billion)?",
+      "answer": 4,
+      "tolerance": 0,
+      "explanation": "Each level multiplies reach by 200, so four levels cover 200^4 = 1.6 billion. That is why indexed lookups stay fast as tables grow."
+    }
+  ]
+}

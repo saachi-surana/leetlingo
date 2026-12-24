@@ -1,0 +1,70 @@
+{
+  "id": "sd-sharding",
+  "track": "system-design",
+  "unit": "data",
+  "title": "Sharding",
+  "minutes": 6,
+  "order": 6,
+  "version": 1,
+  "prerequisites": [
+    "sd-replication"
+  ],
+  "body": "When one machine cannot hold the data or take the writes, split the data across several. Each piece is a **shard**, and the **shard key** decides where a row lives.\n\nA good key has three properties:\n\n- **Spreads evenly**, with no giant value.\n- **Matches your main query**, so it touches one shard.\n- **Rarely changes.**\n\n## Worked example: a messaging app\n\n| Key | \"Show this chat\" | Spread |\n|---|---|---|\n| `message_id` | Asks every shard | Even |\n| `sender_id` | Asks every sender's shard | Fairly even |\n| `chat_id` | One shard | Good, except for huge chats |\n| Day | One shard per day | All new writes hit one shard |\n\n`chat_id` wins. The day key looks tidy and is the classic mistake: today's shard does all the work.\n\nSharding costs you easy joins, easy transactions across shards, and easy unique constraints. So first try indexes, caching, replicas and a bigger machine.\n\nA **hot key**, such as a celebrity's page, overloads its shard whatever you do. Cache it, or split that one key into several parts.\n\n> State the query first and the shard key second. The key is only good relative to a query.",
+  "exercises": [
+    {
+      "id": "sd-sharding-q1",
+      "kind": "multiple-choice",
+      "prompt": "Orders are sharded by order date. What goes wrong?",
+      "options": [
+        "Old orders cannot be read",
+        "All new orders land on one shard",
+        "Two orders can share an id",
+        "Every shard holds every order"
+      ],
+      "answer": 1,
+      "explanation": "The current day takes all the writes while the others idle. Shard by customer or order id instead."
+    },
+    {
+      "id": "sd-sharding-q2",
+      "kind": "multiple-choice",
+      "prompt": "The main query is \"all posts by a user, newest first\". Which shard key fits?",
+      "options": [
+        "post_id",
+        "user_id",
+        "created_at",
+        "country"
+      ],
+      "answer": 1,
+      "explanation": "One user's posts sit together, so the query goes to one shard. Sharding by post_id would scatter them."
+    },
+    {
+      "id": "sd-sharding-q3",
+      "kind": "multi-select",
+      "prompt": "What becomes harder after sharding?",
+      "options": [
+        "A unique email across all users",
+        "Adding more storage in total",
+        "Joining rows on different shards",
+        "Reading one row by its shard key"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Anything that needs to see several shards at once now needs coordination."
+    },
+    {
+      "id": "sd-sharding-q4",
+      "kind": "multiple-choice",
+      "prompt": "One celebrity's shard gets 100 times the traffic of the others. What is the best first step?",
+      "options": [
+        "Move every user to a new shard key",
+        "Cache that account's data",
+        "Add an index on user_id",
+        "Turn off replication for that shard"
+      ],
+      "answer": 1,
+      "explanation": "A cache absorbs reads of one very popular item. Re-keying everything for a few hot keys is out of proportion."
+    }
+  ]
+}

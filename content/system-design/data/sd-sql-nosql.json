@@ -1,0 +1,70 @@
+{
+  "id": "sd-sql-nosql",
+  "track": "system-design",
+  "unit": "data",
+  "title": "SQL or NoSQL",
+  "minutes": 6,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [
+    "sd-estimation"
+  ],
+  "body": "Choose by how you will read and write, not by fashion.\n\n**Relational (SQL)** databases store rows with a fixed shape, join tables, and offer transactions. They are the default when data is connected or must be correct together.\n\n**NoSQL** covers several families:\n\n| Family | Good at | Example use |\n|---|---|---|\n| Key-value | One lookup by key | Sessions |\n| Document | A whole object at once | Product pages |\n| Wide-column | Huge write volume by key | Event history |\n| Graph | Following relationships | Fraud rings |\n\nMany NoSQL stores spread over machines easily, because they give up joins and often limit transactions to one item. You design tables around each query, and store some data twice.\n\n## Worked example\n\n- **Orders and payments:** money and stock must change together. SQL.\n- **Sensor readings:** a million writes a second, always read by device and time. Wide-column.\n- **User sessions:** get and set by token, expiring after a day. Key-value.\n\nOne product can use all three. Each extra store is another thing to run and to keep in step, so begin with one.\n\n> \"Postgres, because the data is relational and the volume fits on one machine\" beats \"NoSQL, because it scales\".",
+  "exercises": [
+    {
+      "id": "sd-sql-nosql-q1",
+      "kind": "multiple-choice",
+      "prompt": "You need to move money between two accounts so that both change or neither does. What do you want?",
+      "options": [
+        "A key-value store with fast writes",
+        "A transaction across both rows",
+        "A graph of all the accounts",
+        "A cache in front of the balances"
+      ],
+      "answer": 1,
+      "explanation": "This is exactly what relational transactions are for."
+    },
+    {
+      "id": "sd-sql-nosql-q2",
+      "kind": "multiple-choice",
+      "prompt": "An app writes 800,000 readings a second and only reads \"device X, last hour\". Which family fits?",
+      "options": [
+        "Graph",
+        "Wide-column",
+        "Relational on one machine",
+        "Document with full-text search"
+      ],
+      "answer": 1,
+      "explanation": "Writes spread by device, and rows for a device sit together in time order. One relational machine cannot take that write rate."
+    },
+    {
+      "id": "sd-sql-nosql-q3",
+      "kind": "multi-select",
+      "prompt": "What do you usually give up with a key-value store?",
+      "options": [
+        "Queries on fields other than the key",
+        "Storing data on more than one machine",
+        "Fast lookups by key",
+        "Joins between tables"
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "It is excellent at one access pattern. Anything else needs another copy of the data, or another store."
+    },
+    {
+      "id": "sd-sql-nosql-q4",
+      "kind": "multiple-choice",
+      "prompt": "An interviewer asks \"why not NoSQL?\" for a 50 GB dataset with many relationships. What is the best answer?",
+      "options": [
+        "NoSQL databases lose data",
+        "It fits one machine, and joins help here",
+        "NoSQL cannot store relationships",
+        "SQL databases are always faster"
+      ],
+      "answer": 1,
+      "explanation": "Answer with your own numbers and access patterns. The other claims are false as stated."
+    }
+  ]
+}

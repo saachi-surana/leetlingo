@@ -1,0 +1,57 @@
+{
+  "id": "sd-rate-limiting",
+  "track": "system-design",
+  "unit": "specials",
+  "title": "Rate limiting",
+  "minutes": 6,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [
+    "sd-caching"
+  ],
+  "body": "A rate limiter protects a service from too many requests, whether from an attacker or a buggy script. Refused requests get status **429**, ideally with a header saying when to try again.\n\nThree common methods:\n\n- **Fixed window:** count per minute. Simple, but a client can send its full limit at 0:59 and again at 1:00.\n- **Sliding window:** count the last 60 seconds exactly, or estimate it from two windows. Smoother.\n- **Token bucket:** tokens drip in at a steady rate, up to a maximum. Each request takes one. It allows short bursts and caps the average.\n\n## Worked example\n\nA bucket holds 10 tokens and gains 2 a second. A client that has been idle can send 10 at once, then 2 a second. After a pause of 3 seconds it has 6 tokens.\n\nWith many servers, the count must be shared, usually in Redis with an atomic increment. If each of 5 servers counts alone, a limit of 100 becomes as much as 500.\n\nAnd if Redis is down? Most services choose to **let requests through**, since refusing everyone turns a small problem into an outage. A login page might choose the opposite.\n\n> Say what you limit by: user, API key or address. Many people can share one address.",
+  "exercises": [
+    {
+      "id": "sd-rate-limiting-q1",
+      "kind": "numeric",
+      "prompt": "A token bucket holds 20 tokens and gains 4 a second. It is empty. How many requests can be sent at once after 3 seconds?",
+      "answer": 12,
+      "tolerance": 0,
+      "explanation": "3 × 4 = 12 tokens, which is below the maximum of 20."
+    },
+    {
+      "id": "sd-rate-limiting-q2",
+      "kind": "numeric",
+      "prompt": "A fixed window allows 100 requests a minute, counted from the start of each minute. What is the most a client can send within 2 seconds?",
+      "answer": 200,
+      "tolerance": 0,
+      "explanation": "100 in the last second of one minute, and 100 in the first second of the next."
+    },
+    {
+      "id": "sd-rate-limiting-q3",
+      "kind": "multiple-choice",
+      "prompt": "Each of 4 servers keeps its own count for a limit of 50. What is the real limit?",
+      "options": [
+        "Exactly 50",
+        "Up to 200",
+        "About 12",
+        "Unlimited"
+      ],
+      "answer": 1,
+      "explanation": "A client spread across all four gets 50 at each. Share the counter, or divide the limit between servers."
+    },
+    {
+      "id": "sd-rate-limiting-q4",
+      "kind": "multiple-choice",
+      "prompt": "The shared counter is unreachable. Why might an online shop let requests through?",
+      "options": [
+        "The limit was too low anyway",
+        "Refusing everyone would be worse",
+        "Requests are free to process",
+        "Attackers never notice an outage"
+      ],
+      "answer": 1,
+      "explanation": "This is failing open. For password guesses, failing closed may be the safer choice."
+    }
+  ]
+}

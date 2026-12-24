@@ -1,0 +1,62 @@
+{
+  "id": "sd-replication",
+  "track": "system-design",
+  "unit": "data",
+  "title": "Replication",
+  "minutes": 6,
+  "order": 5,
+  "version": 1,
+  "prerequisites": [
+    "sd-transactions"
+  ],
+  "body": "Replication keeps copies of the same data on several machines. It buys two things: the data survives a failure, and more machines can serve reads.\n\n```diagram\nApp servers\nLeader {store}\nReplica 1 {store} | Replica 2 {store}\n---\nApp servers -> Leader: writes\nLeader -> Replica 1\nLeader -> Replica 2\n```\n\nIn the usual setup, one **leader** takes all writes and streams them to **replicas**, which serve reads.\n\n- **Asynchronous:** the leader does not wait. It is fast, but a replica may lag, and a crash can lose the last few writes.\n- **Synchronous:** the leader waits for at least one replica. Safer, and slower.\n\n## Worked example\n\nA user edits their profile, the page reloads, and the old name appears. The write went to the leader; the read went to a replica 300 ms behind. Fixes: read your own recent changes from the leader for a few seconds, or have the client remember a version and wait for a replica that has it.\n\nIf the leader dies, a replica is promoted: **failover**. The danger is a **split brain**, where the old leader returns and both accept writes. Systems avoid it by requiring a majority to agree on who leads.\n\n> Replicas multiply reads, not writes. Every replica still applies every write.",
+  "exercises": [
+    {
+      "id": "sd-replication-q1",
+      "kind": "multiple-choice",
+      "prompt": "Writes are the bottleneck. What do read replicas do for you?",
+      "options": [
+        "They split the writes between them",
+        "Very little, since each applies every write",
+        "They make every write faster",
+        "They remove the need for a leader"
+      ],
+      "answer": 1,
+      "explanation": "Replicas help reads and safety. To spread writes, you split the data: sharding."
+    },
+    {
+      "id": "sd-replication-q2",
+      "kind": "multiple-choice",
+      "prompt": "A user saves a change and does not see it after a reload. What is the most likely cause?",
+      "options": [
+        "The transaction was rolled back",
+        "The read hit a replica that is behind",
+        "The index was not used",
+        "The leader rejected the write"
+      ],
+      "answer": 1,
+      "explanation": "This is replication lag. The usual promise to offer is \"read your own writes\"."
+    },
+    {
+      "id": "sd-replication-q3",
+      "kind": "multiple-choice",
+      "prompt": "With asynchronous replication, the leader loses power. What might happen?",
+      "options": [
+        "All data since the last backup is lost",
+        "The latest confirmed writes are lost",
+        "Every replica stops serving reads",
+        "The replicas delete their copies"
+      ],
+      "answer": 1,
+      "explanation": "Whatever had not reached a replica is gone if that replica takes over. Synchronous replication to one replica closes this gap."
+    },
+    {
+      "id": "sd-replication-q4",
+      "kind": "numeric",
+      "prompt": "A majority of 5 nodes must agree before a write counts. How many nodes can fail while writes continue?",
+      "answer": 2,
+      "tolerance": 0,
+      "explanation": "A majority of 5 is 3, so 2 can be down. This is why clusters have an odd number of nodes: 6 nodes also survive only 2 failures."
+    }
+  ]
+}

@@ -9,7 +9,7 @@
   "prerequisites": [
     "oa-triage"
   ],
-  "body": "A failing test tells you what differs. Your job is to shrink the distance between \"it fails\" and \"this line is wrong\".\n\n1. **Read the message fully.** Expected 40, got 100 is a clue: 60 is missing, and a hold of 60 exists.\n2. **Reproduce it small.** Cut the test to the fewest calls that still fail.\n3. **Predict, then print.** Say what a value should be before you print it.\n4. **Fix the cause.** If you cannot explain why the fix works, you have not found it.\n\n## Worked example\n\n\\`available\\` returns 100 at time 40, and the test expected 100 only from time 40 **on**. At 39 you also return 100. Printing the hold shows \\`expires = 39\\`: the constructor stored \\`start + ttl - 1\\`. The display was fine; the creation was wrong.\n\n> Suspect the newest code first. It passed before you changed it.",
+  "body": "A failing test tells you what differs. Your job is to shrink the distance between \"it fails\" and \"this line is wrong\".\n\n1. **Read the message fully.** Expected 40, got 100 is a clue: 60 is missing, and a hold of 60 exists.\n2. **Reproduce it small.** Cut the test to the fewest calls that still fail.\n3. **Predict, then print.** Say what a value should be before you print it.\n4. **Fix the cause.** If you cannot explain why the fix works, you have not found it.\n\n## Worked example\n\n`available` returns 100 at time 40, and the test expected 100 only from time 40 **on**. At 39 you also return 100. Printing the hold shows `expires = 39`: the constructor stored `start + ttl - 1`. The display was fine; the creation was wrong.\n\n> Suspect the newest code first. It passed before you changed it.",
   "exercises": [
     {
       "id": "oa-debug-q1",

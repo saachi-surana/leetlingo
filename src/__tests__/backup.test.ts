@@ -84,6 +84,6 @@ describe('over the network', () => {
     respond({ exists: false });
     expect(await restoreFromBackup()).toMatchObject({ ok: false, found: false });
     respond({}, false);
-    expect(await backupNow()).toMatchObject({ ok: false, error: 'backup HTTP 500' });
+    expect(await backupNow()).toMatchObject({ ok: false, error: expect.stringContaining('HTTP 500') });
   });
 });

@@ -84,12 +84,13 @@ function BlockView({ block }: { block: Block }) {
 
 function Table({ head, rows }: { head: string[]; rows: string[][] }) {
   const theme = useTheme();
-  // Columns are sized by their longest cell, then the table scrolls sideways.
+  // Columns are sized by their longest cell. A narrow table shares out the rest
+  // of the width, and a wide one scrolls sideways.
   const widths = head.map((h, c) => Math.min(220, Math.max(64, 9 * Math.max(1.1 * plainText(h).length, ...rows.map((r) => plainText(r[c] ?? '').length)) + 28)));
   const all = [head, ...rows];
   return (
-    <ScrollView horizontal style={[styles.table, { borderColor: theme.border }]}>
-      <View>
+    <ScrollView horizontal style={[styles.table, { borderColor: theme.border }]} contentContainerStyle={styles.fill}>
+      <View style={styles.fill}>
         {all.map((row, r) => (
           <View
             key={r}
@@ -119,6 +120,7 @@ const styles = StyleSheet.create({
   number: { minWidth: 28 },
   itemText: { flex: 1 },
   table: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 8, flexGrow: 0 },
+  fill: { flexGrow: 1 },
   tableRow: { flexDirection: 'row' },
-  cell: { paddingHorizontal: 12, paddingVertical: Spacing.two },
+  cell: { flexGrow: 1, flexShrink: 0, paddingHorizontal: 12, paddingVertical: Spacing.two },
 });

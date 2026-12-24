@@ -60,7 +60,23 @@ function sealedBox() {
   return [mean(all), mean(all.filter((x) => x <= 60)), profit(all, 60), best([50, 75, 0, 67].map((b) => profit(all, b))), profit(high, 60), best([60, 80, 100, 50].map((b) => profit(high, b)))];
 }
 
-const computed: Record<string, () => number[]> = { 'three-dice': threeDice, 'which-coin': whichCoin, 'red-deck': redDeck, 'someone-knows': someoneKnows, 'sealed-box': sealedBox };
+function rollAgain() {
+  const faces = range(1, 6);
+  const rolls = (n: number): number => (n === 0 ? 0 : mean(faces.map((x) => Math.max(x, rolls(n - 1)))));
+  let paid = 0; // the value of a game where each roll costs 1, improved until it stands still
+  for (let i = 0; i < 1000; i++) paid = -1 + mean(faces.map((x) => Math.max(x, paid)));
+  return [rolls(1), rolls(2), rolls(3), best([4, rolls(2), -1]), best([rolls(1), -1, 4]), paid];
+}
+
+function twoPlaces() {
+  const trade = (buy: number, sell: number) => sell - buy - 0.2;
+  const sure = trade(50.4, 50.9);
+  const northFirst = 0.8 * sure + 0.2 * trade(50.4, 50.0);
+  const southFirst = 0.8 * sure;
+  return [best([trade(50.4, 50.3), trade(50.7, 50.0), 0]), sure, northFirst, best([southFirst, northFirst, northFirst - 0.01]), southFirst, 0.4 * (0.75 * sure + 0.25 * trade(50.7, 50.9))];
+}
+
+const computed: Record<string, () => number[]> = { 'three-dice': threeDice, 'which-coin': whichCoin, 'red-deck': redDeck, 'someone-knows': someoneKnows, 'sealed-box': sealedBox, 'roll-again': rollAgain, 'two-places': twoPlaces };
 
 it.each(TRADER_MOCKS.map((m) => [m.id, m] as const))('%s: every answer agrees with an independent computation', (id, mock) => {
   const values = computed[id]();

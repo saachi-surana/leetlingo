@@ -82,4 +82,32 @@ export const TRADER_MOCKS: TraderMock[] = [
       { kind: 'choice', news: 'Offers must be in tens.', ask: 'Which offer earns the most?', options: ['$60', '$80', '$100', '$50'], answer: 1, why: 'An offer b wins with chance (b − 40)/60 and then earns 30 − b/4. That gives 5 at 60, 6.67 at 80 and 5 at 100.' },
     ],
   },
+  {
+    id: 'roll-again',
+    title: 'Roll again?',
+    blurb: 'What a choice is worth, and when to stop',
+    setup: 'You roll a die. After each roll you may stop, and are paid that number in dollars, or roll again if you have rolls left. Only the roll you stop on counts.',
+    steps: [
+      { kind: 'number', news: 'You have one roll.', ask: 'What is the game worth?', answer: 3.5, tolerance: 0.01, unit: '$', why: 'The average of 1 to 6.' },
+      { kind: 'number', news: 'You may now roll up to two times.', ask: 'What is the game worth?', answer: 4.25, tolerance: 0.01, unit: '$', why: 'A second roll is worth 3.50, so stop on 4, 5 or 6. That is half the time, and 5 on average. (5 + 3.50)/2 = 4.25.' },
+      { kind: 'number', news: 'You may now roll up to three times.', ask: 'What is the game worth?', answer: 14 / 3, tolerance: 0.02, unit: '$', why: 'Two more rolls are worth 4.25, so stop only on 5 or 6. 1/3 × 5.50 + 2/3 × 4.25 = 4.67.' },
+      { kind: 'choice', news: 'Your first roll is a 4. Two rolls are left.', ask: 'What do you do?', options: ['Stop, because 4 is above the average roll', 'Roll again', 'It makes no difference'], answer: 1, why: 'The two rolls that are left are worth 4.25 together. Compare with what you can still do, not with an average roll.' },
+      { kind: 'choice', news: 'The second roll is a 4 again. One roll is left.', ask: 'What do you do now?', options: ['Roll again', 'It makes no difference', 'Stop'], answer: 2, why: 'One roll is worth only 3.50. The same 4 is now good enough, because you have fewer chances left.' },
+      { kind: 'number', news: 'A new game: roll as often as you like, but every roll costs $1, the first one too.', ask: 'What is the game worth, after costs?', answer: 3, tolerance: 0.01, unit: '$', why: 'Stop on 4 or more. That pays 5 on average and takes 2 rolls on average: 5 − 2 = 3. Waiting for a 5 takes 3 rolls and gives 5.50 − 3 = 2.50.' },
+    ],
+  },
+  {
+    id: 'two-places',
+    title: 'One contract, two places',
+    blurb: 'A sure profit, until one side of it fails',
+    setup: 'The same contract trades in two places, North and South. You pay a fee of $0.10 for each trade that goes through. A quote of 50 at 51 means that you can sell at 50 and buy at 51.',
+    steps: [
+      { kind: 'choice', news: 'North is 50.00 at 50.40. South is 50.30 at 50.70.', ask: 'Is there a sure profit?', options: ['Yes, buy in North and sell in South', 'Yes, buy in South and sell in North', 'No'], answer: 2, why: 'The best you can do is buy at 50.40 and sell at 50.30. The quotes overlap.' },
+      { kind: 'number', news: 'South moves to 50.90 at 51.20. North stays.', ask: 'What do you earn on one contract if both trades go through?', answer: 0.3, tolerance: 0.001, unit: '$', why: '50.90 − 50.40 = 0.50, less two fees of 0.10.' },
+      { kind: 'number', news: 'You buy in North first, then sell in South. 1 time in 5 the bid in South is gone by then, and you sell in North again at 50.00.', ask: 'What is one attempt worth on average?', answer: 0.12, tolerance: 0.005, unit: '$', why: 'It works 4 times in 5, for 0.30. Otherwise you lose 0.40 and two fees, 0.60. 0.8 × 0.30 − 0.2 × 0.60 = 0.12.' },
+      { kind: 'choice', news: 'The offer in North is always still there. Only the bid in South disappears.', ask: 'How do you improve this?', options: ['Sell in South first, then buy in North', 'Trade ten contracts at a time', 'Buy in North earlier'], answer: 0, why: 'Do the uncertain part first. If the bid is gone, you have done nothing and lost nothing.' },
+      { kind: 'number', news: 'You now sell in South first, and buy in North only if that worked.', ask: 'What is one attempt worth on average?', answer: 0.24, tolerance: 0.005, unit: '$', why: '0.8 × 0.30, and a failure costs nothing.' },
+      { kind: 'number', news: 'Others have noticed. The bid in South is now there only 2 times in 5. When you do sell there, the offer in North has moved up to 50.70 in 1 case of 4.', ask: 'What is one attempt worth now?', answer: 0.09, tolerance: 0.004, unit: '$', why: 'After a sale, you earn 0.30 three times in four and 0 otherwise: 0.225. 0.4 × 0.225 = 0.09. A good trade fades as others find it.' },
+    ],
+  },
 ];

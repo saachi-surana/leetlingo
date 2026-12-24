@@ -20,7 +20,7 @@ export const ESTIMATES: Estimate[] = [
   { id: 'two-20', ask: 'What is 2 to the power of 20?', value: 1_048_576, how: '2¹⁰ is about a thousand, so 2²⁰ is about a million, and 2.4% more for each thousand.' },
   { id: 'three-12', ask: 'What is 3 to the power of 12?', value: 531_441, how: '3⁴ = 81, so 81³. 80³ is 512,000, and the true number is about 4% higher.' },
   { id: 'seventeen-4', ask: 'What is 17 to the power of 4?', value: 83_521, how: '17² = 289. Then 289², a little under 290² = 84,100.' },
-  { id: 'letters-4', ask: 'How many codes of 4 letters are there, with 26 letters to choose from?', value: 456_976, how: '26² = 676. Then 676², a little under 680² = 462,400.' },
+  { id: 'letters-4', ask: 'How many codes of 4 letters are there, with 26 letters to choose from? Letters may repeat.', value: 456_976, how: '26² = 676. Then 676², a little under 680² = 462,400.' },
   { id: 'nine-factorial', ask: 'What is 9 factorial?', value: 362_880, how: '6! = 720. Then 7 × 8 × 9 = 504, and 720 × 500 = 360,000.' },
   { id: 'e-10', ask: 'What is e to the power of 10? (e = 2.718…)', value: Math.exp(10), how: 'e³ is about 20, so e⁹ is about 8,000, and one more e makes 22,000.' },
   { id: 'root-2m', ask: 'What is the square root of 2,000,000?', value: Math.sqrt(2e6), how: 'The root of a million is 1,000, and the root of 2 is 1.414.' },

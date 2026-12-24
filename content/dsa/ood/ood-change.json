@@ -41,7 +41,7 @@
     {
       "id": "ood-change-q3",
       "kind": "find-the-bug",
-      "prompt": "A square is a special rectangle, so this looks natural. Tap the line that breaks code written for `Rectangle`.",
+      "prompt": "A square is a special rectangle, so this looks natural. Tap a line that breaks code written for `Rectangle`.",
       "code": {
         "lang": "java",
         "source": "class Rectangle {\n    protected int w, h;\n    void setWidth(int w) { this.w = w; }\n    void setHeight(int h) { this.h = h; }\n    int area() { return w * h; }\n}\nclass Square extends Rectangle {\n    @Override void setWidth(int w) { this.w = w; this.h = w; }\n    @Override void setHeight(int h) { this.w = h; this.h = h; }\n}"

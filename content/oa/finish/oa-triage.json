@@ -28,7 +28,7 @@
         "Submit everything and stop early"
       ],
       "answer": 0,
-      "explanation": "You have most of the points already. The next task likely offers more per minute than hunting an unknown failure."
+      "explanation": "If tests are scored separately, you already have most of the points. The next task likely offers more per minute than hunting an unknown failure."
     },
     {
       "id": "oa-triage-q3",

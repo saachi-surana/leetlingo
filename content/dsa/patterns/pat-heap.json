@@ -8,7 +8,7 @@
   "version": 1,
   "prerequisites": [],
   "skill": "Heap",
-  "body": "**Signal:** the k largest, smallest, closest or most frequent. Or repeatedly taking the next smallest from something that keeps changing: merging sorted lists, scheduling, the median of a stream.\n\nFor the **k largest**, keep a **min**-heap of size k. Its top is the weakest of the current winners, the one to beat.\n\n## Worked example\n\n```java\nPriorityQueue<Integer> best = new PriorityQueue<>();  // smallest on top\nfor (int x : a) {\n    best.add(x);\n    if (best.size() > k) best.poll();\n}\n```\n\nThe cost is O(n log k) time and O(k) memory. Sorting costs O(n log n) and needs all data at once. For a stream that does not fit in memory, only the heap works.\n\n> A heap gives you the smallest quickly. It does not give you a sorted list, and it cannot find or remove an arbitrary element quickly.",
+  "body": "**Signal:** the k largest, smallest, closest or most frequent. Or repeatedly taking the next smallest from something that keeps changing: merging sorted lists, scheduling, the median of a stream.\n\nFor the **k largest**, keep a **min**-heap of size k. Its top is the weakest of the current winners, the one to beat.\n\n## Worked example\n\n```java\nPriorityQueue<Integer> best = new PriorityQueue<>();  // smallest on top\nfor (int x : a) {\n    best.add(x);\n    if (best.size() > k) best.poll();\n}\n```\n\nThe cost is O(n log k) time and O(k) memory. An ordinary in-memory sort costs O(n log n) and needs all the data at once. It also works on a stream that does not fit in memory, because it only ever holds about k elements.\n\n> A heap gives you the smallest quickly. It does not give you a sorted list, and it cannot find or remove an arbitrary element quickly.",
   "exercises": [
     {
       "id": "pat-heap-q1",
@@ -26,7 +26,7 @@
     {
       "id": "pat-heap-q2",
       "kind": "multiple-choice",
-      "prompt": "n is 10⁶ and k is 10. About how many heap comparisons per element, at worst, does the size-k heap need, compared with a heap of all n?",
+      "prompt": "n is 10⁶ and k is 10. About how many levels can one insert or removal pass through, at worst, in a size-k heap, compared with a heap of all n?",
       "options": [
         "About 10 levels instead of 20",
         "The same number, but on less memory",

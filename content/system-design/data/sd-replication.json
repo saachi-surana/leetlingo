@@ -48,7 +48,7 @@
         "The latest confirmed writes are lost"
       ],
       "answer": 3,
-      "explanation": "Whatever had not reached a replica is gone if that replica takes over. Synchronous replication to one replica closes this gap."
+      "explanation": "Whatever had not reached a replica is gone if that replica takes over. Synchronous replication to one replica closes this gap, as long as that replica is the one promoted."
     },
     {
       "id": "sd-replication-q4",

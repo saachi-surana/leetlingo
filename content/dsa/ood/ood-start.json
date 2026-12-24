@@ -26,7 +26,7 @@
     {
       "id": "ood-start-q2",
       "kind": "multiple-choice",
-      "prompt": "Where does the method that finds a free spot belong?",
+      "prompt": "You are designing a parking garage. Where does the method that finds a free spot belong?",
       "options": [
         "On the class that knows which spots are free",
         "On the car, since the car needs the spot",
@@ -52,7 +52,7 @@
     {
       "id": "ood-start-q4",
       "kind": "multiple-choice",
-      "prompt": "`enter` takes the time as a parameter and does not call `Instant.now()`. Why?",
+      "prompt": "In a parking garage design, `enter(plate, size, now)` records when a car arrives. It takes the time as a parameter and does not call `Instant.now()`. Why?",
       "options": [
         "Calling the clock is too slow for a gate",
         "The clock can only be read from `main`",

@@ -15,7 +15,7 @@
     {
       "id": "ai-review-diff-q1",
       "kind": "order-steps",
-      "prompt": "Order these review questions from first to last.",
+      "prompt": "Order these review questions from first to last. Settle the scope of the change before its failures, and ordinary failures before attacks.",
       "steps": [
         "Does it do what was asked?",
         "What else did it change?",
@@ -23,7 +23,7 @@
         "Is it safe with hostile input?",
         "Is the style consistent?"
       ],
-      "explanation": "Style comes last. Perfectly formatted code for the wrong task is worth nothing."
+      "explanation": "First check that it is the right change and only that change, then how it fails by accident, then how it fails under attack. Style comes last: perfectly formatted code for the wrong task is worth nothing."
     },
     {
       "id": "ai-review-diff-q2",

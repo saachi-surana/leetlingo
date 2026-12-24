@@ -116,7 +116,7 @@
         "Fast access by index over a fixed-size collection"
       ],
       "answer": 3,
-      "explanation": "Arrays shine at O(1) index access on a stable-size collection. Middle inserts favor linked lists; membership favors hash sets; sorted-under-inserts favors trees/heaps."
+      "explanation": "Arrays shine at O(1) index access on a stable-size collection. Inserts and removals next to a node you already hold favor linked lists; membership favors hash sets; staying sorted under many inserts favors balanced trees."
     }
   ]
 }

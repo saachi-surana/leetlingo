@@ -62,7 +62,7 @@
         "Backtracking over assignments"
       ],
       "answer": 1,
-      "explanation": "For a given time, count the pages: each printer makes ⌊time / speed⌋. More time never means fewer pages."
+      "explanation": "For a given time, count the pages: each printer makes ⌊time / seconds per page⌋. More time never means fewer pages."
     },
     {
       "id": "pat-drill-1-q5",

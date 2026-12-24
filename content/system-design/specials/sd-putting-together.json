@@ -9,7 +9,7 @@
   "prerequisites": [
     "sd-failures"
   ],
-  "body": "Here is one small design from start to finish, at the depth expected of an intern. **Design a paste service**: save some text, get a link, open the link.\n\n**Requirements.** Create and read pastes, with optional expiry. No editing. A saved paste must not be lost. Reading should be fast.\n\n**Estimates.** 1 million new pastes a day is 10 a second. With 10 reads per paste, 100 reads a second. At 10 KB each, 10 GB a day, or 3.6 TB a year. So traffic is small, and storage is what grows.\n\n**API.** `POST /pastes` returns a code. `GET /pastes/{code}` returns the text.\n\n**Data.** Text goes to object storage. The database keeps `code` (primary key), `created_at` and `expires_at`.\n\n```diagram\nBrowser {client}\nCDN\nAPI servers\nDatabase {store} | Object storage {store}\n---\nBrowser -> CDN\nCDN -> API servers: on a miss\nAPI servers -> Database: details\nAPI servers -> Object storage: text\n```\n\n**Deep dive: codes.** Seven characters from 62 give 3.5 trillion codes. Pick one at random, insert it, and retry if the key exists. Collisions are rare, and the primary key makes them harmless.\n\n**Bottlenecks.** A paste can go viral: the CDN handles that. The database is a single point of failure: add a replica and automatic failover.\n\n> Notice what is missing: no sharding, no Kafka. The numbers did not call for them, and saying so earns credit.",
+  "body": "Here is one small design from start to finish, at the depth expected of an intern. **Design a paste service**: save some text, get a link, open the link.\n\n**Requirements.** Create and read pastes, with optional expiry. No editing. A saved paste must not be lost. Reading should be fast.\n\n**Estimates.** 1 million new pastes a day is about 10 a second. With 10 reads per paste, about 100 reads a second. At 10 KB each, 10 GB a day, or 3.6 TB a year. So traffic is small, and storage is what grows.\n\n**API.** `POST /pastes` returns a code. `GET /pastes/{code}` returns the text.\n\n**Data.** Text goes to object storage. The database keeps `code` (primary key), `created_at` and `expires_at`.\n\n```diagram\nBrowser {client}\nCDN\nAPI servers\nDatabase {store} | Object storage {store}\n---\nBrowser -> CDN\nCDN -> API servers: on a miss\nAPI servers -> Database: details\nAPI servers -> Object storage: text\n```\n\n**Deep dive: codes.** Seven characters from 62 give 3.5 trillion codes. Pick one at random, insert the row, and retry if the key exists. Store the text only after the insert succeeds, so a collision cannot overwrite another paste. Collisions are rare, and the primary key makes them harmless.\n\n**Bottlenecks.** A paste can go viral: the CDN handles that, as long as its copy expires no later than the paste does. The database is a single point of failure: add a replica and automatic failover.\n\n> Notice what is missing: no sharding, no Kafka. The numbers did not call for them, and saying so earns credit.",
   "exercises": [
     {
       "id": "sd-putting-together-q1",
@@ -49,7 +49,7 @@
     {
       "id": "sd-putting-together-q4",
       "kind": "short-answer",
-      "prompt": "The interviewer says: \"Now users want to see how many times each paste was read.\" Extend the design.",
+      "prompt": "Your design for a paste service (save text, get a link) has a CDN in front of API servers, a database for each paste's details, and object storage for the text. The interviewer says: \"Now users want to see how many times each paste was read.\" Extend the design.",
       "modelAnswer": "Reads are served by the CDN, so the API does not see most of them. I would count from the CDN's logs, or have the page send a small \"viewed\" request.\n\nExact, instant counts are not needed. I would put the events in a queue, add them up every minute, and update a `views` column in batches. A viral paste then causes one update a minute, not thousands a second.\n\nThe cost is that the number is a minute or so behind.",
       "checklist": [
         "Notices that the CDN hides reads",
@@ -61,7 +61,7 @@
     {
       "id": "sd-putting-together-q5",
       "kind": "order-steps",
-      "prompt": "Order the parts of this answer as you would present them.",
+      "prompt": "You are asked to design a paste service: save text, get a short link with a code. Order the parts of your answer as you would present them. Creating the codes is your deep dive, after the overall design.",
       "steps": [
         "What it must do, and what it will not",
         "Requests a second and storage",

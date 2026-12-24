@@ -55,7 +55,7 @@
         "Stairs left, and the number of 2-steps so far"
       ],
       "answer": 2,
-      "explanation": "Only the last step limits the next one. Stairs alone is too little, and the others carry more than you need."
+      "explanation": "Only the last step limits the next one. Stairs left alone does not say whether a 2 is allowed, and neither does the number of 2-steps: 1+1+2 and 1+2+1 both have one, but only the second may take a 2 next. The full list works but carries far more than you need."
     },
     {
       "id": "pat-search-or-dp-q5",

@@ -10,7 +10,7 @@
     "con-locks"
   ],
   "skill": "Concurrency",
-  "body": "Interviewers like to see that you reach for the library first:\n\n- **ExecutorService:** a fixed number of threads that work through tasks. One thread per task falls over at 50,000 tasks.\n- **BlockingQueue:** passes work between threads. `put` waits when it is full, and `take` waits when it is empty. A full queue slows the producer down, which is called **backpressure**.\n- **Semaphore:** at most n at the same time, for example 5 calls to a slow service.\n- **CountDownLatch:** wait until n things have happened.\n\n## Worked example\n\nDownload 200 pages, with at most 8 at a time, and collect the results:\n\n```java\ntry (var pool = Executors.newFixedThreadPool(8)) {\n    List<Future<Page>> futures = new ArrayList<>();\n    for (String url : urls) futures.add(pool.submit(() -> download(url)));\n    for (Future<Page> f : futures) pages.add(f.get());\n}\n```\n\n`f.get()` waits for the result, and throws if the task failed. If you never call it, errors disappear silently. The `try` closes the pool at the end (Java 19 and newer).\n\n**How many threads?** For work that computes, about one per processor core. For work that mostly waits for a network, more: while one waits, another can run.\n\n> A queue without a limit does not solve overload. It hides it, until the memory is full.",
+  "body": "Interviewers like to see that you reach for the library first:\n\n- **ExecutorService:** runs tasks for you, often on a fixed number of threads. One ordinary (platform) thread per task falls over at 50,000 tasks. Virtual threads (Java 21 and newer) are cheap enough for one per task, if the tasks mostly wait.\n- **BlockingQueue:** passes work between threads. `put` waits when it is full, and `take` waits when it is empty. A full queue slows the producer down, which is called **backpressure**.\n- **Semaphore:** at most n at the same time, for example 5 calls to a slow service.\n- **CountDownLatch:** wait until n things have happened.\n\n## Worked example\n\nDownload 200 pages, with at most 8 at a time, and collect the results:\n\n```java\ntry (var pool = Executors.newFixedThreadPool(8)) {\n    List<Future<Page>> futures = new ArrayList<>();\n    for (String url : urls) futures.add(pool.submit(() -> download(url)));\n    for (Future<Page> f : futures) pages.add(f.get());\n}\n```\n\n`f.get()` waits for the result, and throws if the task failed. If you never call it, errors disappear silently. The `try` closes the pool at the end (Java 19 and newer).\n\n**How many threads?** For work that computes, about one per processor core. For work that mostly waits for a network, more: while one waits, another can run.\n\n> A queue without a limit does not solve overload. It hides it, until the memory is full.",
   "exercises": [
     {
       "id": "con-tools-q1",
@@ -23,7 +23,7 @@
     {
       "id": "con-tools-q2",
       "kind": "multiple-choice",
-      "prompt": "A producer makes 1,000 items a second, and the consumer handles 800. What does a queue limited to 5,000 items do?",
+      "prompt": "A producer adds 1,000 items a second with `put`, and the consumer handles 800. What does a `BlockingQueue` limited to 5,000 items do?",
       "options": [
         "It lets the consumer catch up over time",
         "It fills up, and then slows the producer",

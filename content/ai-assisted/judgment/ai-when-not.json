@@ -11,7 +11,7 @@
     "ai-review-diff"
   ],
   "skill": "Judgment",
-  "body": "The assistant is a tool with a cost: you must describe, wait, read and verify. Sometimes that is more than doing it.\n\n**Do it yourself when:**\n\n- it is a small change that you fully understand\n- you cannot judge whether the answer is right\n- the thinking **is** the task: choosing the data model, naming the trade-off\n- you are meant to be learning it\n\n**Use it when:**\n\n- the work is long, and easy to check: tests from your list, converting formats, repetitive code\n- you know what you want, and forgot the syntax\n- you want a second opinion: \"what cases did I miss?\"\n\n## Worked example\n\n\"Choose between a queue and a direct call\" is a decision that needs your requirements. You can ask for arguments on both sides. But if you cannot defend the choice without the chat window, you have not made one.\n\n> A good test: could I tell a right answer from a wrong one? If not, learn first, and generate later.",
+  "body": "The assistant is a tool with a cost: you must describe, wait, read and verify. Sometimes that is more than doing it.\n\n**Do not hand it over when:**\n\n- it is a small change that you fully understand\n- you cannot judge whether the answer is right\n- the thinking **is** the task: choosing the data model, naming the trade-off\n- you are meant to be learning it\n\n**Use it when:**\n\n- the work is long, and easy to check: tests from your list, converting formats, repetitive code\n- you know what you want, and forgot the syntax\n- you want a second opinion: \"what cases did I miss?\"\n\n## Worked example\n\n\"Choose between a queue and a direct call\" is a decision that needs your requirements. You can ask for arguments on both sides. But if you cannot defend the choice without the chat window, you have not made one.\n\n> A good test: could I tell a right answer from a wrong one? If not, learn first, and generate later.",
   "exercises": [
     {
       "id": "ai-when-not-q1",
@@ -55,7 +55,7 @@
     {
       "id": "ai-when-not-q4",
       "kind": "multi-select",
-      "prompt": "Which are signs that you are relying on it too much?",
+      "prompt": "Which are signs that you are relying on an AI assistant too much?",
       "options": [
         "You use it to list missing cases",
         "You reject half of what it suggests",

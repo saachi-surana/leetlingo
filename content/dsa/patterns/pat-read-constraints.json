@@ -63,7 +63,7 @@
       "kind": "multi-select",
       "prompt": "Which words in a problem tell you that sorting the input would destroy information you need?",
       "options": [
-        "\"consecutive days\"",
+        "\"consecutive elements\"",
         "\"any three items\"",
         "\"the k largest\"",
         "\"contiguous\"",
@@ -74,7 +74,7 @@
         3,
         4
       ],
-      "explanation": "\"Contiguous\", \"consecutive\" and \"subarray\" depend on the original order. Any three items, or the k largest, only depend on which values are present."
+      "explanation": "\"Contiguous\", \"consecutive elements\" and \"subarray\" depend on the original order. Any three items, or the k largest, only depend on which values are present."
     }
   ]
 }

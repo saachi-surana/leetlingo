@@ -10,7 +10,7 @@
     "ai-context"
   ],
   "skill": "Prompting",
-  "body": "Ask for tests, and choose the cases yourself. If the assistant writes both the code and the tests, the same misunderstanding ends up in both, and everything is green.\n\nA good order:\n\n1. **You** list the cases, in words: normal, edges, errors.\n2. The assistant turns them into test code.\n3. You read the expected values. Are they right?\n4. Then ask for the implementation.\n5. Break the code on purpose. Does a test fail?\n\n## Worked example\n\nTask: \"a discount of 10% for orders of $100 or more.\"\n\nThe assistant writes `if (total > 100)`, and a test with $150. It passes. Your own list had \"exactly $100\", and that test fails at once. One wrong symbol, found in a minute.\n\nBeware of tests that only repeat the code: `assertEquals(calculate(5), calculate(5))` always passes, and says nothing.\n\n> A test is only useful if you know what would make it fail.",
+  "body": "Ask for tests, and choose the cases yourself. If the assistant writes both the code and the tests, the same misunderstanding can end up in both, and everything is still green.\n\nA good order:\n\n1. **You** list the cases, in words: normal, edges, errors.\n2. The assistant turns them into test code.\n3. You read the expected values. Are they right?\n4. Then ask for the implementation.\n5. Break the code on purpose. Does a test fail?\n\n## Worked example\n\nTask: \"a discount of 10% for orders of $100 or more.\"\n\nThe assistant writes `if (total > 100)`, and a test with $150. It passes. Your own list had \"exactly $100\", and that test fails at once. One wrong symbol, found in a minute.\n\nBeware of tests that only repeat the code: `assertEquals(calculate(5), calculate(5))` always passes, and says nothing.\n\n> A test is only useful if you know what would make it fail.",
   "exercises": [
     {
       "id": "ai-ask-tests-q1",
@@ -44,7 +44,7 @@
     {
       "id": "ai-ask-tests-q3",
       "kind": "multiple-choice",
-      "prompt": "You change < to <= in the code, and every test still passes. What have you learned?",
+      "prompt": "Shipping is free from $50. You change `total < 50` to `total <= 50` in the code that charges shipping, and every test still passes. What have you learned?",
       "options": [
         "No test covers the boundary",
         "The change makes no difference",
@@ -57,7 +57,7 @@
     {
       "id": "ai-ask-tests-q4",
       "kind": "order-steps",
-      "prompt": "Put these steps in the most useful order.",
+      "prompt": "You work test-first with an AI assistant. Put these steps in the most useful order.",
       "steps": [
         "List the cases in words",
         "Have them written as tests",

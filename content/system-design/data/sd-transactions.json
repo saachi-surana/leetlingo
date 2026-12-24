@@ -14,7 +14,7 @@
     {
       "id": "sd-transactions-q1",
       "kind": "find-the-bug",
-      "prompt": "Two requests can both pass the check. Tap the line that is not safe.",
+      "prompt": "Two requests can both pass the check on line 3. Tap a database call that is not safe here.",
       "code": {
         "lang": "python",
         "source": "def buy(event_id):\n    left = db.query(\"SELECT remaining FROM events WHERE id = ?\", event_id)\n    if left > 0:\n        db.execute(\"UPDATE events SET remaining = ? WHERE id = ?\", left - 1, event_id)\n        return \"confirmed\"\n    return \"sold out\""
@@ -49,7 +49,7 @@
         "When the database has no indexes"
       ],
       "answer": 2,
-      "explanation": "You pay nothing until a conflict, then you retry. With constant conflicts, most of the work is thrown away, and a lock is better."
+      "explanation": "You pay almost nothing until a conflict, then you retry. With constant conflicts, most of the work is thrown away, and a lock is better."
     },
     {
       "id": "sd-transactions-q4",

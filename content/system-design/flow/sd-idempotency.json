@@ -9,7 +9,7 @@
   "prerequisites": [
     "sd-pubsub"
   ],
-  "body": "A client sends \"charge $20\" and the reply never arrives. Did it happen? The client cannot know. If it retries, it might charge twice.\n\nAn operation is **idempotent** if doing it twice has the same effect as doing it once. \"Set the status to shipped\" is. \"Add 20\" is not.\n\nTo make an unsafe operation safe, the client sends a unique **idempotency key**. The server records the key with the result, in the same transaction as the work:\n\n1. Key not seen: do the work, and store the key and the answer.\n2. Key seen and finished: return the stored answer.\n3. Key seen and still running: say \"in progress\".\n\n## Worked example\n\n```sql\nBEGIN;\nINSERT INTO requests (key) VALUES ('k-91');  -- fails if it exists\nUPDATE accounts SET balance = balance - 20 WHERE id = 7;\nCOMMIT;\n```\n\nIf the insert hits the unique constraint, the charge was already made. Checking for the key first and inserting later would leave a gap for two simultaneous retries.\n\n> The client creates the key once per **intention**, before the first try, and reuses it for every retry. A new key per attempt protects nothing.",
+  "body": "A client sends \"charge $20\" and the reply never arrives. Did it happen? The client cannot know. If it retries, it might charge twice.\n\nAn operation is **idempotent** if doing it twice has the same effect as doing it once. \"Set the status to shipped\" is. \"Add 20\" is not.\n\nTo make an unsafe operation safe, the client sends a unique **idempotency key**. The server records the key with the result, in the same transaction as the work:\n\n1. Key not seen: do the work, and store the key and the answer.\n2. Key seen and finished: return the stored answer.\n3. Key being saved by another request: wait for it to finish, then return its answer.\n\n## Worked example\n\n```sql\nBEGIN;\nINSERT INTO requests (key, result) VALUES ('k-91', 'charged 20');  -- fails if the key exists\nUPDATE accounts SET balance = balance - 20 WHERE id = 7;\nCOMMIT;\n```\n\nIf the insert hits the unique constraint, the charge was already made. Checking for the key first and inserting later would leave a gap for two simultaneous retries.\n\n> The client creates the key once per **intention**, before the first try, and reuses it for every retry. A new key per attempt protects nothing.",
   "exercises": [
     {
       "id": "sd-idempotency-q1",
@@ -63,9 +63,10 @@
       },
       "bugLines": [
         2,
+        4,
         5
       ],
-      "explanation": "Both requests can check before either inserts, and both then charge. Insert the key first, under a unique constraint, and only the winner goes on."
+      "explanation": "Both requests can check before either inserts, and both then charge. Insert the key first, under a unique constraint, so only the winner goes on. Pass the same key to the payment provider too, so a retry after a crash is safe."
     }
   ]
 }

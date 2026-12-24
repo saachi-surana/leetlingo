@@ -44,7 +44,7 @@
     {
       "id": "ai-precise-prompt-q3",
       "kind": "multiple-choice",
-      "prompt": "Why state \"Java 17, standard library only\"?",
+      "prompt": "Why state \"Java 17, standard library only\" in a request to an AI assistant?",
       "options": [
         "It makes the answer appear faster",
         "Newer versions are less reliable",

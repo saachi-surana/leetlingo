@@ -9,7 +9,7 @@
   "prerequisites": [
     "oa-python-tools"
   ],
-  "body": "Level 3 often adds timestamps. There are two ways to handle things that expire.\n\n- **Lazy:** store the expiry time, and check it whenever you read.\n- **Eager:** at the start of each call, remove everything that has expired.\n\nLazy is less code when each item is looked up on its own. Eager is safer when you report on many items at once, since no report can forget the check. Mixing them is where bugs live.\n\n## Worked example\n\nA key set at time 10 with a ttl of 5 exists at 14 and is gone at 15.\n\n```java\nprivate Entry find(String key) {\n  Entry e = entries.get(key);\n  if (e != null && e.expires <= now) {\n    entries.remove(key);\n    return null;\n  }\n  return e;\n}\n```\n\nEvery other method calls `find`, never `entries.get`. That one habit makes expiry correct everywhere.\n\n> When old methods have no time parameter, keep a `now` field holding the latest time seen, and have them use it.",
+  "body": "Level 3 often adds timestamps. There are two ways to handle things that expire.\n\n- **Lazy:** store the expiry time, and check it whenever you read.\n- **Eager:** at the start of each call, remove everything that has expired.\n\nLazy is less code when each item is looked up on its own. Eager is safer when you report on many items at once, since no report can forget the check. Mixing them is where bugs live.\n\n## Worked example\n\nA key set at time 10 with a ttl of 5 exists at 14 and is gone at 15.\n\n```java\nprivate Entry find(String key) {\n  Entry e = entries.get(key);\n  if (e != null && e.expires <= now) {\n    entries.remove(key);\n    return null;\n  }\n  return e;\n}\n```\n\nEvery method that looks up one key calls `find`, never `entries.get`. Methods that count or list items should first run `entries.values().removeIf(e -> e.expires <= now)`. Do not call `find` while looping over the map, because it removes entries.\n\n> When old methods have no time parameter, keep a `now` field holding the latest time seen, and have them use it.",
   "exercises": [
     {
       "id": "oa-time-q1",
@@ -48,7 +48,7 @@
     {
       "id": "oa-time-q4",
       "kind": "find-the-bug",
-      "prompt": "This removes expired items. Tap the line that throws an exception.",
+      "prompt": "This should remove expired items, but it can throw an exception. Tap the line that causes it.",
       "code": {
         "lang": "java",
         "source": "void purge(int now) {\n  for (String key : entries.keySet()) {\n    if (entries.get(key).expires <= now) {\n      entries.remove(key);\n    }\n  }\n}"
@@ -56,7 +56,7 @@
       "bugLines": [
         4
       ],
-      "explanation": "Removing from a map while looping over it throws ConcurrentModificationException. Use entries.values().removeIf(e -> e.expires <= now)."
+      "explanation": "Removing from a map while looping over it makes the loop's next step throw `ConcurrentModificationException`. Use `entries.values().removeIf(e -> e.expires <= now)`."
     }
   ]
 }

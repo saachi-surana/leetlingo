@@ -80,7 +80,7 @@
     {
       "id": "pat-drill-3-q6",
       "kind": "multiple-choice",
-      "prompt": "An array holds each of the numbers 1 to n, except that one is missing and none repeats. Find it with constant memory.",
+      "prompt": "An unsorted array holds each of the numbers 1 to n, except that one is missing and none repeats. Find it in O(n) time and constant extra memory, without changing the array.",
       "options": [
         "Sort, then look for the gap",
         "Hash set of the numbers seen",

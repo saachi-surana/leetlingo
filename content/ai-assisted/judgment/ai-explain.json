@@ -10,7 +10,7 @@
     "ai-when-not"
   ],
   "skill": "Judgment",
-  "body": "Interviewers cannot see your thoughts, only the screen. Silence while text appears looks like waiting for a machine. Say what you are doing:\n\n- **Before asking:** \"I want the conflict check first, since everything depends on it.\"\n- **While reading:** \"It sorts by start time. Good. I want to see what happens when two touch.\"\n- **When rejecting:** \"This loads all rows into memory. With a million bookings that hurts, so I will ask for a query instead.\"\n- **When unsure:** \"I do not know this method. Let me check the documentation.\"\n\nA useful shape for any decision: **what I chose, what else I considered, why, and what it costs.**\n\n## Worked example\n\n\"I am keeping the bookings in a sorted list, not a tree. We expect a few hundred per room, so inserting is cheap, and the code stays short. With hundreds of thousands I would switch.\"\n\nFour sentences, and the interviewer knows that you know both options, looked at the numbers, and see the limit.\n\n> Narrate decisions, not keystrokes. \"Now I am typing a loop\" helps nobody.",
+  "body": "Interviewers cannot see your thoughts, only the screen. Silence while text appears looks like waiting for a machine. Say what you are doing:\n\n- **Before asking:** \"I want the conflict check first, since everything depends on it.\"\n- **While reading:** \"It sorts by start time. Good. I want to see what happens when two touch.\"\n- **When rejecting:** \"This loads all rows into memory. With a million bookings that hurts, so I will ask for a query instead.\"\n- **When unsure:** \"I do not know this method. Let me check the documentation.\"\n\nA useful shape for any decision: **what I chose, what else I considered, why, and what it costs.**\n\n## Worked example\n\n\"I am keeping the bookings in a sorted list, not a tree. We expect a few hundred per room, so inserting is cheap, and the code stays short. With hundreds of thousands I would switch.\"\n\nThree sentences, and the interviewer knows that you know both options, looked at the numbers, and see the limit.\n\n> Narrate decisions, not keystrokes. \"Now I am typing a loop\" helps nobody.",
   "exercises": [
     {
       "id": "ai-explain-q1",
@@ -41,7 +41,7 @@
     {
       "id": "ai-explain-q3",
       "kind": "short-answer",
-      "prompt": "Explain aloud why you would store dates as text in the form \"2026-03-09\" in a small app's database, and what it costs.",
+      "prompt": "Explain aloud why you would store dates as text in the form \"2026-03-09\" in a small app's database, what else you considered, and what your choice costs.",
       "modelAnswer": "I chose text in the form year-month-day. I also considered a timestamp number.\n\nFor whole days, the text sorts correctly, is easy to read when debugging, and has no time zone that could shift a day.\n\nThe cost is that arithmetic, such as \"days between\", needs a conversion, and nothing stops invalid text unless I check it. If I needed exact moments, I would store a timestamp in UTC.",
       "checklist": [
         "Names the choice and an alternative",
@@ -57,7 +57,7 @@
       "steps": [
         "What I chose",
         "What else I considered",
-        "Why this one fits here",
+        "Why mine fits better than those",
         "What it costs, and when I would change it"
       ],
       "explanation": "Lead with the choice, so the listener knows what the reasons are for."

@@ -9,7 +9,7 @@
   "prerequisites": [
     "sd-replication"
   ],
-  "body": "When one machine cannot hold the data or take the writes, split the data across several. Each piece is a **shard**, and the **shard key** decides where a row lives.\n\nA good key has three properties:\n\n- **Spreads evenly**, with no giant value.\n- **Matches your main query**, so it touches one shard.\n- **Rarely changes.**\n\n## Worked example: a messaging app\n\n| Key | \"Show this chat\" | Spread |\n|---|---|---|\n| `message_id` | Asks every shard | Even |\n| `sender_id` | Asks every sender's shard | Fairly even |\n| `chat_id` | One shard | Good, except for huge chats |\n| Day | One shard per day | All new writes hit one shard |\n\n`chat_id` wins. The day key looks tidy and is the classic mistake: today's shard does all the work.\n\nSharding costs you easy joins, easy transactions across shards, and easy unique constraints. So first try indexes, caching, replicas and a bigger machine.\n\nA **hot key**, such as a celebrity's page, overloads its shard whatever you do. Cache it, or split that one key into several parts.\n\n> State the query first and the shard key second. The key is only good relative to a query.",
+  "body": "When one machine cannot hold the data or take the writes, split the data across several. Each piece is a **shard**, and the **shard key** decides where a row lives.\n\nA good key has three properties:\n\n- **Spreads evenly**, with no giant value.\n- **Matches your main query**, so it touches one shard.\n- **Rarely changes.**\n\n## Worked example: a messaging app\n\n| Key | \"Show this chat\" | Spread |\n|---|---|---|\n| `message_id` | Asks every shard | Even |\n| `sender_id` | Asks every sender's shard | Fairly even |\n| `chat_id` | One shard | Good, except for huge chats |\n| Day | One shard per day | All new writes hit one shard |\n\n`chat_id` wins. The day key looks tidy and is the classic mistake: today's shard does all the work.\n\nSharding costs you easy joins, easy transactions across shards, and easy unique constraints. So first try indexes, caching, replicas and a bigger machine.\n\nA **hot key**, such as a celebrity's page, can overload its shard even when the other keys are spread evenly. Cache it if the load is reads, or split that one key into several parts.\n\n> State the query first and the shard key second. The key is only good relative to a query.",
   "exercises": [
     {
       "id": "sd-sharding-q1",
@@ -22,7 +22,7 @@
         "All new orders land on one shard"
       ],
       "answer": 3,
-      "explanation": "The current day takes all the writes while the others idle. Shard by customer or order id instead."
+      "explanation": "The current day takes all the writes while the others idle. Shard by customer id, or by a hash of the order id, instead."
     },
     {
       "id": "sd-sharding-q2",
@@ -56,7 +56,7 @@
     {
       "id": "sd-sharding-q4",
       "kind": "multiple-choice",
-      "prompt": "One celebrity's shard gets 100 times the traffic of the others. What is the best first step?",
+      "prompt": "One celebrity's shard gets 100 times the read traffic of the others. What is the best first step?",
       "options": [
         "Cache that account's data",
         "Move every user to a new shard key",

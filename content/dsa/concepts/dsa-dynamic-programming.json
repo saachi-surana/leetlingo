@@ -87,7 +87,7 @@
         "It cannot be reduced any further"
       ],
       "answer": 2,
-      "explanation": "Each row depends only on the previous row, so you can keep just one 1D array of size W and update it (iterating weights in the right direction) — O(W) space."
+      "explanation": "Each row depends only on the previous row, so one 1D array of W + 1 entries is enough. For each item, loop the capacity from W down to the item's weight; going upward could use the same item twice. Space drops to O(W)."
     },
     {
       "id": "dynamic-programming-7",

@@ -35,7 +35,7 @@
         "It is impossible to be worse than O(1)"
       ],
       "answer": 2,
-      "explanation": "If every key hashes to the same bucket (pathological collisions), the bucket degrades to a linear scan of all n entries — O(n)."
+      "explanation": "If every key hashes to the same bucket (pathological collisions), the bucket degrades to a linear scan of all n entries — O(n). Java's `HashMap` (8+) turns large buckets into red-black trees, so there it is O(log n) for `Comparable` keys, but O(n) is the general answer."
     },
     {
       "id": "hash-table-3",

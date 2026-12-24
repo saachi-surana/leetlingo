@@ -16,7 +16,7 @@
       "prompt": "To find how long each day waits for a warmer one, you scan from the left and pop every cooler day before pushing the new one. What is always true of the temperatures on the stack, from bottom to top?",
       "options": [
         "They never decrease",
-        "They are in the order of their waiting time",
+        "They are all different",
         "They never increase",
         "They are all lower than the current one"
       ],

@@ -35,7 +35,7 @@
         "Document with full-text search"
       ],
       "answer": 0,
-      "explanation": "Writes spread by device, and rows for a device sit together in time order. One relational machine cannot take that write rate."
+      "explanation": "Writes spread by device, and rows for a device sit together in time order. One relational machine would struggle to sustain that write rate."
     },
     {
       "id": "sd-sql-nosql-q3",

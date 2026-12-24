@@ -25,11 +25,10 @@
     {
       "id": "sd-interview-shape-q2",
       "kind": "order-steps",
-      "prompt": "Put the stages in a workable order.",
+      "prompt": "Put the stages of a design interview in order. The estimate should shape the design, and failures come last.",
       "steps": [
         "Agree on requirements",
         "Estimate the load",
-        "Sketch the API and data",
         "Draw the high-level design",
         "Go deep on the hardest part",
         "Discuss bottlenecks and failures"

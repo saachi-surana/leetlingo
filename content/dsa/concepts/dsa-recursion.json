@@ -92,7 +92,7 @@
     {
       "id": "recursion-7",
       "kind": "multiple-choice",
-      "prompt": "Naive recursion becomes INEFFICIENT (exponential) specifically when it:",
+      "prompt": "Naive recursion, as in the simple Fibonacci function, does far more work than needed when it:",
       "options": [
         "Has more than one base case to check",
         "Uses too little of the available stack",

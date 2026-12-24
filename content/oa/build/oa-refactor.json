@@ -48,7 +48,7 @@
         "Ask for more time in a comment"
       ],
       "answer": 1,
-      "explanation": "Eight minutes is already a tenth of the assessment. A smaller step from a known good state is faster than debugging a pile of changes."
+      "explanation": "Eight minutes is already about a tenth of a 90-minute assessment. A smaller step from a known good state is faster than debugging a pile of changes."
     },
     {
       "id": "oa-refactor-q4",

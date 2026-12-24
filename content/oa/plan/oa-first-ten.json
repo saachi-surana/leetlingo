@@ -9,7 +9,7 @@
   "prerequisites": [
     "oa-unseen-levels"
   ],
-  "body": "A steady opening prevents most disasters. Here is a budget for a 90-minute project.\n\n- **0 to 3:** read the whole of level 1 using the three passes.\n- **3 to 5:** write the class names, fields and method signatures.\n- **5 to 6:** make every method return its failure value, and run the tests. You want to see them fail for the right reason.\n- **6 to 10:** implement the simplest method, run the tests, repeat.\n\n## Worked example\n\nYou skip the empty run and write level 1 in one go. Twelve minutes later nothing compiles, and you do not know whether the problem is your code, the class name or the input format. An empty run at minute 5 would have answered the last two.\n\n> Run the tests before you have written anything. It proves the setup works while a failure is still cheap.",
+  "body": "A steady opening prevents most disasters. Here is a budget for a 90-minute project.\n\n- **0 to 3:** read the whole of level 1 using the three passes.\n- **3 to 5:** write the class names, fields and method signatures.\n- **5 to 6:** make every method return its failure value, and run the tests. You want to see them fail for the right reason.\n- **6 to 10:** implement the simplest method, run the tests, repeat.\n\n## Worked example\n\nYou skip the empty run and write level 1 in one go. Twelve minutes later nothing compiles, and you do not know whether the problem is your code, the class name or the input format. An empty run at minute 5 would have answered the last two.\n\n> Run the tests before you have written any logic. It proves the setup works while a failure is still cheap.",
   "exercises": [
     {
       "id": "oa-first-ten-q1",
@@ -49,7 +49,7 @@
     {
       "id": "oa-first-ten-q4",
       "kind": "multiple-choice",
-      "prompt": "At minute 25 you have level 1 passing and level 2 half done. How does that compare with an even split?",
+      "prompt": "A 90-minute project has 4 levels. You planned 10 minutes to read and plan, 8 at the end to check, and an even split of the rest. At minute 37 you have level 1 passing and level 2 half done. How are you doing?",
       "options": [
         "Far behind, so skip to level 3",
         "Far ahead, so add extra features",
@@ -57,7 +57,7 @@
         "Too late to finish level 2"
       ],
       "answer": 2,
-      "explanation": "With 10 minutes of planning and 18 per level, level 1 would end at 28. You cannot skip levels in a progressive project anyway."
+      "explanation": "The even split is 18 minutes a level. Planning ends at 10, level 1 at 28, and level 2 is half done at 37. You usually cannot skip levels in a progressive project anyway."
     }
   ]
 }

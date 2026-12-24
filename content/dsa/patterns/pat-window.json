@@ -61,12 +61,12 @@
     {
       "id": "pat-window-q5",
       "kind": "order-steps",
-      "prompt": "Order the steps of finding the *shortest* run with a sum of at least `target` (all values positive).",
+      "prompt": "`left` and `right` both start at 0, and the window is empty. Order the steps of finding the *shortest* run with a sum of at least `target` (all values positive).",
       "steps": [
         "Add the element at `right`",
         "While the sum is at least `target`, record the length",
         "Still in that loop, remove the element at `left` and advance it",
-        "Move `right` forward"
+        "Move `right` forward and start again, until the array ends"
       ],
       "explanation": "For \"shortest\", record while the window is legal and shrink as far as it stays legal. For \"longest\", shrink only when illegal."
     }

@@ -22,7 +22,7 @@
         "The spec does not say"
       ],
       "answer": 0,
-      "explanation": "15 < 10 + 5 is false. \"While <\" excludes the end point. This off-by-one is the most common hidden test in expiry questions."
+      "explanation": "15 < 10 + 5 is false. \"While <\" excludes the end point. This off-by-one is a common hidden test in expiry questions."
     },
     {
       "id": "oa-read-spec-q2",
@@ -45,7 +45,7 @@
     {
       "id": "oa-read-spec-q3",
       "kind": "order-steps",
-      "prompt": "Put the three passes and the first code in order.",
+      "prompt": "You read a spec from the broadest idea to the finest detail, then start coding. Put these steps in order.",
       "steps": [
         "List the nouns that become your data",
         "List the methods with inputs and outputs",

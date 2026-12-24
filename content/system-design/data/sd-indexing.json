@@ -66,7 +66,7 @@
     {
       "id": "sd-indexing-q5",
       "kind": "numeric",
-      "prompt": "A B-tree node holds about 200 keys. Roughly how many levels are needed to reach any of 1.6 billion rows (200^4 = 1.6 billion)?",
+      "prompt": "A B-tree node holds about 200 keys. Roughly how many levels are needed to reach any of 1.6 billion rows?",
       "answer": 4,
       "tolerance": 0,
       "explanation": "Each level multiplies reach by 200, so four levels cover 200^4 = 1.6 billion. That is why indexed lookups stay fast as tables grow."

@@ -28,7 +28,7 @@
     {
       "id": "pat-drill-2-q2",
       "kind": "multiple-choice",
-      "prompt": "Two people split n treats, taking turns from either end of a row. Both play perfectly. How many more points does the first get?",
+      "prompt": "A row of n treats is worth different numbers of points. Two people take turns, each taking one treat from either end. Both play perfectly. How many more points does the first get?",
       "options": [
         "Dynamic programming over intervals",
         "Greedy: take the larger end",

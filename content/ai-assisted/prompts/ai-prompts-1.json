@@ -1,0 +1,81 @@
+{
+  "id": "ai-prompts-1",
+  "track": "ai-assisted",
+  "unit": "prompts",
+  "title": "Prompt practice 1",
+  "minutes": 20,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [
+    "ai-context"
+  ],
+  "skill": "Prompting",
+  "body": "Write a real prompt for each task, as if you were about to send it. Then compare it with the checklist and a strong example.\n\nThe tasks are described loosely on purpose, the way a colleague would mention them. Turning them into something that can be checked is the exercise.\n\n> Decide the open questions yourself. Do not pass them on silently.",
+  "exercises": [
+    {
+      "id": "ai-prompts-1-q1",
+      "kind": "short-answer",
+      "prompt": "Write the prompt you would send for this task. \"We need something that checks whether a password is strong enough.\" You use Java 17.",
+      "modelAnswer": "Write a Java 17 method `static List<String> problems(String password)` that returns the reasons a password is rejected, or an empty list if it is fine.\n\nRules: at least 12 characters; not only digits; not in a given `Set<String>` of common passwords (add this as a second parameter), compared without regard to case.\n\nExamples:\n- `\"short\"` gives `[\"too short\"]`\n- `\"123456789012\"` gives `[\"only digits\"]`\n\nReturn all problems, not only the first. Never print or log the password. Standard library only. Then list any edge cases I have not covered.",
+      "checklist": [
+        "A signature, and what it returns",
+        "Rules that can be checked",
+        "At least one example",
+        "Something about not logging the password, or about listing all problems"
+      ],
+      "explanation": "\"Strong enough\" had to become rules. If you wrote \"make sure it is secure\", the assistant would have chosen them for you."
+    },
+    {
+      "id": "ai-prompts-1-q2",
+      "kind": "short-answer",
+      "prompt": "Write the prompt you would send for this task. \"The export is slow for large customers. Can you speed it up?\" You have the export function, and you measured that 90% of the time goes into one database call per order.",
+      "modelAnswer": "This Python function exports a customer's orders. For 5,000 orders it takes 40 seconds, and profiling shows 90% in `get_items(order_id)`, which runs one query per order.\n\nChange it to load the items for all orders with as few queries as possible, at most 500 ids per query. Keep the output exactly the same, including the order of rows. Do not change the function's signature.\n\nHere are the function, `get_items`, and the two tables: [code]\n\nExplain how I can verify that the output is unchanged.",
+      "checklist": [
+        "Includes the measurement",
+        "Says what must stay the same",
+        "Points at the cause, not only the symptom",
+        "Asks for, or states, a way to verify"
+      ],
+      "explanation": "\"Make it faster\" invites a rewrite. A measured cause and fixed output keep the change small."
+    },
+    {
+      "id": "ai-prompts-1-q3",
+      "kind": "short-answer",
+      "prompt": "Write the prompt you would send for this task. \"Write tests for this function that calculates shipping costs.\" Free from $50, otherwise $5, plus $3 for each kilogram above 2 kg. Heavy orders pay the weight fee even when shipping is free.",
+      "modelAnswer": "Write JUnit 5 tests for `static int shippingCents(int orderCents, int grams)`.\n\nRules: a base of 500, or 0 when `orderCents >= 5000`. Plus 300 for each started kilogram above 2,000 grams, always.\n\nCover exactly these cases, with expected values:\n- 4999, 1000 → 500\n- 5000, 1000 → 0\n- 4999, 2000 → 500\n- 4999, 2001 → 800\n- 5000, 3001 → 600\n- 0, 0 → 500\n\nOne test per case, named after the rule it checks. Do not write the implementation. Tell me if any of my expected values contradict the rules.",
+      "checklist": [
+        "Lists cases with expected values",
+        "Includes exact boundaries (50.00 and 2 kg)",
+        "Settles what a part of a kilogram costs",
+        "Asks for the tests only"
+      ],
+      "explanation": "You work out the expected values, so the tests check your understanding and not the assistant's."
+    },
+    {
+      "id": "ai-prompts-1-q4",
+      "kind": "short-answer",
+      "prompt": "Write the prompt you would send for this task. \"Our app shows 'undefined' in the greeting for some users.\" You have the component's code, and a user record in which it happens.",
+      "modelAnswer": "In this React component, the greeting shows \"Hello, undefined\" for some users.\n\nIt happens for this record: `{ \"id\": 7, \"name\": null, \"email\": \"a@x.io\" }`. For users with a name it is correct.\n\nExpected: \"Hello, Ana\" with a name, and \"Hello\" without one, also when the name is an empty string or only spaces.\n\nHere is the component: [code]. First explain the cause in one or two sentences. Then show the smallest change that fixes it. Do not restructure the component.",
+      "checklist": [
+        "The input that causes it",
+        "Actual and expected behavior",
+        "Asks for the cause before the fix",
+        "Limits the size of the change"
+      ],
+      "explanation": "Asking for the cause first tells you whether the fix treats the problem or only hides it."
+    },
+    {
+      "id": "ai-prompts-1-q5",
+      "kind": "short-answer",
+      "prompt": "Write the prompt you would send for this task. \"Turn this 200-line function into something readable.\" It has no tests.",
+      "modelAnswer": "This Python function works in production, and has no tests. I want to make it readable without changing what it does.\n\nStep 1, now: list what the function does as a sequence of steps, name its inputs, outputs and side effects, and propose 8 to 10 test cases that would pin down its current behavior, including odd behavior. Do not change any code yet.\n\nAfter I have those tests passing, I will ask you to extract one function at a time.\n\n[code]",
+      "checklist": [
+        "Puts tests before changes",
+        "Says that behavior must not change",
+        "Works in steps, not all at once",
+        "Asks about side effects"
+      ],
+      "explanation": "Without tests, \"readable\" and \"still correct\" cannot both be promised. The first request is about understanding."
+    }
+  ]
+}

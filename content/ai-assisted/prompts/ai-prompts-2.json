@@ -1,0 +1,81 @@
+{
+  "id": "ai-prompts-2",
+  "track": "ai-assisted",
+  "unit": "prompts",
+  "title": "Prompt practice 2",
+  "minutes": 20,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "ai-prompts-1"
+  ],
+  "skill": "Prompting",
+  "body": "Five more, with more room for judgment. For some of them, part of a good prompt is what you tell the assistant **not** to do.\n\n> Read your prompt once as someone who does not know the project. What would they have to guess?",
+  "exercises": [
+    {
+      "id": "ai-prompts-2-q1",
+      "kind": "short-answer",
+      "prompt": "Write the prompt you would send for this task. \"Add caching to the product page.\" The page reads from a database, prices change a few times a day, and wrong prices annoy customers.",
+      "modelAnswer": "Add caching for product data in this Java service.\n\nFacts: reads are about 200 a second, and writes about 50 a day, all through `ProductService.update`. A stale price is acceptable for at most 60 seconds.\n\nDo this: cache by product id, in memory, with a 60-second limit and at most 10,000 entries; remove an entry when `update` saves it; also cache \"not found\" for 10 seconds.\n\nThere are three servers, so a removal on one does not reach the others. I accept that because of the 60 seconds.\n\nUse Caffeine, which is already in the project. Show only `ProductService`, and tests for expiry with a fake clock. [code]",
+      "checklist": [
+        "How stale data may be",
+        "When entries are removed",
+        "A limit on size",
+        "Names the tools already in the project"
+      ],
+      "explanation": "\"Add caching\" hides the only question that matters: how wrong may it be, and for how long?"
+    },
+    {
+      "id": "ai-prompts-2-q2",
+      "kind": "short-answer",
+      "prompt": "Write the prompt you would send for this task. \"We should probably validate the form input on the server.\" It is a registration form with name, email and age.",
+      "modelAnswer": "Write server-side validation for a registration request in Python: `validate(data: dict) -> dict[str, str]`, returning field name to message, or an empty dict.\n\nRules:\n- `name`: required, 1 to 100 characters after trimming; accept any script and punctuation, so do not restrict to A to Z.\n- `email`: required; exactly one `@` with something on both sides; at most 254 characters. We confirm it by sending a mail, so do not use a complicated pattern.\n- `age`: optional; a whole number from 13 to 120. The text \"42\" is accepted.\n- Unknown fields are ignored.\n\nReport all problems at once. No new dependencies. Include tests for each rule at its limits.",
+      "checklist": [
+        "A rule for each field",
+        "Says which are optional",
+        "Avoids rejecting real names or emails",
+        "Says how errors are returned"
+      ],
+      "explanation": "Generated validation is often too strict. Saying what must be **accepted** is as important as what must be refused."
+    },
+    {
+      "id": "ai-prompts-2-q3",
+      "kind": "short-answer",
+      "prompt": "Write the prompt you would send for this task. \"Can you compare two ways to store our chat messages?\" You want help deciding, and will make the decision yourself.",
+      "modelAnswer": "Help me compare two options. Do not pick a winner.\n\nContext: group chats of up to 200 people, 2,000 messages a second at peak, 20 TB after a year. The main read is \"the latest 50 messages in a group\". Messages are rarely edited. The team knows Postgres well, and has never run Cassandra.\n\nOption A: Postgres, partitioned by group. Option B: Cassandra, with the group as partition key.\n\nFor each: how the main read works, what breaks first as we grow, what running it demands of a team of four, and one way we might regret it in a year. Then list the facts that I have not given you and that could change the decision.",
+      "checklist": [
+        "Gives the numbers and the main read",
+        "Mentions the team",
+        "Asks for costs, not only advantages",
+        "Asks what is missing"
+      ],
+      "explanation": "Asking which facts could change the answer is often the most useful part of the reply."
+    },
+    {
+      "id": "ai-prompts-2-q4",
+      "kind": "short-answer",
+      "prompt": "Write the prompt you would send for this task. \"Convert this Java class to Python.\" The class is used for money calculations.",
+      "modelAnswer": "Convert this Java class to Python 3.12, for use in a payments service.\n\nIt must behave identically. Pay attention to: `int` arithmetic that rounds toward zero (Python's `//` rounds down for negative numbers); `BigDecimal` with HALF_UP rounding (use `decimal.Decimal`, never `float`); and `null`, which should become `None` and be refused in the same places.\n\nUse type hints and snake_case. Do not add features.\n\nThen give me a table of 10 inputs, including negative amounts and exact halves, for which the two versions are most likely to differ, so that I can run both and compare.",
+      "checklist": [
+        "Says that behavior must be identical",
+        "Names a real difference between the languages",
+        "Warns against floating point for money",
+        "Has a plan to compare both versions"
+      ],
+      "explanation": "Knowing where languages differ is your contribution. An assistant converts the syntax easily, and the rounding silently."
+    },
+    {
+      "id": "ai-prompts-2-q5",
+      "kind": "short-answer",
+      "prompt": "Write the prompt you would send for this task. \"Generate some sample data so we can test the dashboard.\" The dashboard shows orders per day, with customer names.",
+      "modelAnswer": "Write a Python script that creates sample orders for testing a dashboard, as a CSV with `order_id,customer,created_at,cents`.\n\n- 2,000 orders over the last 90 days, about 50 customers\n- a fixed random seed, so that every run gives the same file\n- weekends with about half as many orders; one day with none; one day with ten times as many\n- amounts from 0 to 500,000 cents, including a few of exactly 0\n- customer names that are invented, including one very long, one with an apostrophe and one with accents\n- some orders just before and just after midnight UTC\n\nDo not base it on real customer data. Print the total per day at the end, so that I can compare it with the dashboard.",
+      "checklist": [
+        "Is repeatable, with a seed",
+        "Includes awkward cases on purpose",
+        "Invented data, not real customers",
+        "A way to check the dashboard against it"
+      ],
+      "explanation": "Smooth random data makes every dashboard look right. The awkward cases are the reason to generate it."
+    }
+  ]
+}

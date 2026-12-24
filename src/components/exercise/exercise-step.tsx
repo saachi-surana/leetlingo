@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import type { Exercise } from '@/content/types';
 import { MinTouch, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { displayOrder, parseNumber, type Response, type SelfGrade } from '@/lib/grading';
+import { displayOrder, needsPrecision, parseNumber, type Response, type SelfGrade } from '@/lib/grading';
 import { feel } from '@/lib/haptics';
 import type { ExerciseResult } from '@/lib/lessonSession';
 
@@ -81,7 +81,7 @@ function Answer({ exercise, seed, result, onAnswer, hideFeedback }: Pick<StepPro
     case 'multi-select':
       return <MultiSelect exercise={exercise} seed={seed} result={result} onAnswer={onAnswer} hideFeedback={hideFeedback} />;
     case 'numeric':
-      return <NumberAnswer unit={exercise.unit} result={result} onAnswer={onAnswer} />;
+      return <NumberAnswer unit={exercise.unit} precise={needsPrecision(exercise)} result={result} onAnswer={onAnswer} />;
     case 'order-steps':
       return <OrderSteps exercise={exercise} seed={seed} result={result} onAnswer={onAnswer} />;
     case 'find-the-bug':
@@ -179,7 +179,7 @@ function MultiSelect({ exercise, seed, result, onAnswer, hideFeedback }: PartPro
   );
 }
 
-function NumberAnswer({ unit, result, onAnswer }: { unit?: string; result: ExerciseResult | undefined; onAnswer: (r: Response) => void }) {
+function NumberAnswer({ unit, precise, result, onAnswer }: { unit?: string; precise: boolean; result: ExerciseResult | undefined; onAnswer: (r: Response) => void }) {
   const theme = useTheme();
   const [draft, setDraft] = useState('');
   const text = result?.response.kind === 'number' ? result.response.text : draft;
@@ -208,7 +208,7 @@ function NumberAnswer({ unit, result, onAnswer }: { unit?: string; result: Exerc
       {!result ? (
         <>
           <ThemedText type="small" themeColor="textSecondary">
-            {draft.trim() && !valid ? 'Enter a number, a fraction like 5/36, or a percentage.' : 'Decimals, fractions and percentages all work.'}
+            {draft.trim() && !valid ? 'Enter a number, a fraction like 5/36, or a percentage.' : precise ? 'Decimals, fractions and percentages all work. Give at least 3 decimals, or an exact fraction.' : 'Decimals, fractions and percentages all work.'}
           </ThemedText>
           <Button label="Check" disabled={!valid} onPress={submit} />
         </>

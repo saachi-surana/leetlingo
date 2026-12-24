@@ -1,5 +1,5 @@
 import type { Exercise } from '@/content/types';
-import { displayOrder, grade, parseNumber } from '@/lib/grading';
+import { displayOrder, grade, needsPrecision, parseNumber } from '@/lib/grading';
 
 const base = { id: 'x', prompt: 'p', explanation: 'e' };
 
@@ -81,4 +81,12 @@ describe('displayOrder', () => {
     const steps: Exercise = { ...base, kind: 'order-steps', steps: ['a', 'b', 'c'] };
     for (let s = 0; s < 200; s++) expect(displayOrder(steps, s)).not.toEqual([0, 1, 2]);
   });
+});
+
+it('says when two decimals are not enough', () => {
+  const e = (answer: number, tolerance: number) => ({ kind: 'numeric', id: 'x', prompt: 'x', explanation: 'x', answer, tolerance }) as Extract<Exercise, { kind: 'numeric' }>;
+  expect(needsPrecision(e(0.81757, 0.0006))).toBe(true);
+  expect(needsPrecision(e(0.25, 0.0006))).toBe(false);
+  expect(needsPrecision(e(6.2837, 0.01))).toBe(false);
+  expect(needsPrecision(e(12, 0))).toBe(false);
 });

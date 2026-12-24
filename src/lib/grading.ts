@@ -83,3 +83,9 @@ export function displayOrder(exercise: Exercise, seed: number): number[] {
   if (exercise.kind === 'order-steps' && order.every((v, i) => v === i)) order.push(order.shift()!);
   return order;
 }
+
+/** Whether a right answer rounded to 2 decimals would be marked wrong. The
+ *  learner has to be told, or loses a point for rounding. */
+export function needsPrecision(e: Extract<Exercise, { kind: 'numeric' }>): boolean {
+  return Math.abs(Math.round(e.answer * 100) / 100 - e.answer) > e.tolerance;
+}

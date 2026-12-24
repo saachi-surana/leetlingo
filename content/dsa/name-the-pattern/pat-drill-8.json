@@ -61,11 +61,11 @@
       "options": [
         "By deadline, doing each task that still fits",
         "By deadline, with a min-heap of rewards",
-        "By reward, doing the best paid task first of all",
+        "By reward, each task on the earliest free day",
         "0/1 knapsack over the days"
       ],
       "answer": 1,
-      "explanation": "Take tasks in order of deadline. When there are more tasks than days, drop the one with the smallest reward, which the heap finds. Without dropping, a poor early task can block a rich one, and the knapsack needs up to 10¹⁰ steps."
+      "explanation": "Take tasks in order of deadline. When there are more tasks than days, drop the one with the smallest reward, which the heap finds. Without dropping, a poor early task can block a rich one. By reward on the earliest free day fails too: a task worth 10 due on day 2 takes day 1, and a task worth 9 due on day 1 is lost. The knapsack needs up to 10¹⁰ steps."
     },
     {
       "id": "pat-drill-8-q5",
@@ -78,7 +78,7 @@
         "Dijkstra with the maximum as path cost"
       ],
       "answer": 3,
-      "explanation": "A path is as bad as its highest cell, and a longer path never gets a lower maximum, so Dijkstra stays valid. The sum prefers short paths over a peak. The DP misses paths that must go up or left around a mountain."
+      "explanation": "A path is as bad as its highest cell, and adding a cell to a path never lowers its maximum, so Dijkstra stays valid. The sum prefers short paths over a peak. The DP misses paths that must go up or left around a mountain."
     },
     {
       "id": "pat-drill-8-q6",
@@ -104,7 +104,7 @@
         "Bitmask over the people"
       ],
       "answer": 2,
-      "explanation": "For each person you need two values: the best for their part of the tree with them, and without them. Taking every second level fails, because the best guests can be two or more levels apart in some branches and not in others."
+      "explanation": "For each person you need two values: the best for their part of the tree with them, and without them. Taking every second level fails: in a chain with fun 10, 1, 1, 10, each half gives 11, but the first and the last person together give 20."
     },
     {
       "id": "pat-drill-8-q8",
@@ -124,7 +124,7 @@
       "kind": "multiple-choice",
       "prompt": "A list of 10⁹ numbers on a slow server first rises strictly and then falls strictly. Find the highest value with at most 100 reads.",
       "options": [
-        "Binary search for the highest value",
+        "Binary search that compares the middle with a target value",
         "Two pointers that move inward",
         "Binary search on the slope",
         "Read every ten millionth number"

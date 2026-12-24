@@ -29,7 +29,7 @@
     {
       "id": "quant-set-hard-1-q2",
       "kind": "numeric",
-      "prompt": "5% of metal parts are cracked. Each scan of a cracked part raises an alarm with probability 0.9, independently. Among the parts that are not cracked, 8% have a harmless scratch that raises an alarm on every scan. A part with neither raises an alarm with probability 0.1 on each scan, independently. A random part is scanned twice and raises an alarm both times. What is the probability that it is cracked?",
+      "prompt": "5% of metal parts are cracked. Each scan of a cracked part raises an alarm with probability 0.9, independently. Among the parts that are not cracked, 8% have a harmless scratch that raises an alarm on every scan. Every other part raises an alarm with probability 0.1 on each scan, independently. A random part is scanned twice and raises an alarm both times. What is the probability that it is cracked?",
       "answer": 0.3233791121047589,
       "tolerance": 0.0006,
       "explanation": "Two alarms from a cracked part: 0.05 × 0.9² = 0.0405. From a scratched part: 0.95 × 0.08 × 1 = 0.076. From the rest: 0.95 × 0.92 × 0.1² = 0.00874. So 0.0405/0.12524 = 0.323. False alarms that repeat make a second scan worth much less than it seems.",
@@ -82,7 +82,7 @@
     {
       "id": "quant-set-hard-1-q6",
       "kind": "numeric",
-      "prompt": "You and an opponent each hold 2 cards from one 52-card deck. You hold one ace and one king. The opponent raises with a pair of aces, a pair of kings, a pair of queens, or one ace and one king, and never with anything else. The opponent raises. What is the probability that they hold a pair of aces or a pair of kings?",
+      "prompt": "You and an opponent each hold 2 cards from one 52-card deck. You hold one ace and one king. The opponent always raises with a pair of aces, a pair of kings, a pair of queens, or one ace and one king, and never with anything else. The opponent raises. What is the probability that they hold a pair of aces or a pair of kings?",
       "answer": 0.2857142857142857,
       "tolerance": 0.0006,
       "explanation": "Three aces, three kings and four queens are left. That gives 3 pairs of aces, 3 pairs of kings, 6 pairs of queens and 3 × 3 = 9 hands with one ace and one king. So 6 of 21 hands: 2/7.",

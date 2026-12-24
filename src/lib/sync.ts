@@ -91,7 +91,11 @@ async function runSync(loud: boolean): Promise<SyncResult> {
   }
 
   const attempts = Array.isArray(payload.attempts) ? payload.attempts : [];
-  if (attempts.length === 0) return { pulled: 0, inserted: 0, skipped: false };
+  if (attempts.length === 0) {
+    // Lessons and drills are worth a backup on days without a solve too.
+    void maybeAutoBackup();
+    return { pulled: 0, inserted: 0, skipped: false };
+  }
 
   const existing = await getExistingSubmissionIds();
   const storedIds: string[] = [];

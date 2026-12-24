@@ -12,6 +12,7 @@ import { getScenario, interviewerPrompt, type Scenario } from '@/content/design'
 import { Radius, Spacing } from '@/constants/theme';
 import { getDeviceState, setDeviceState } from '@/db/sessions';
 import { useTheme } from '@/hooks/use-theme';
+import { confirm } from '@/lib/confirm';
 import { askInterviewer, explainAiError, type Turn } from '@/lib/ai';
 
 /** The Worker refuses longer conversations. */
@@ -71,6 +72,8 @@ function Chat({ scenario }: { scenario: Scenario }) {
     );
   };
 
+  const startOver = () => confirm({ title: 'Start over?', message: 'This conversation is deleted. This cannot be undone.', action: 'Delete' }, () => store([]));
+
   if (!turns) return <Screen><Loading /></Screen>;
   const waiting = turns.at(-1)?.role === 'candidate';
   const full = turns.length >= MAX_TURNS;
@@ -128,7 +131,7 @@ function Chat({ scenario }: { scenario: Scenario }) {
         ) : null}
         {!busy && waiting ? <Button label="Send again" onPress={() => send(turns)} /> : null}
         {full ? <ThemedText type="small">This conversation has reached its limit. Start a new one to continue.</ThemedText> : null}
-        {turns.length > 0 && !busy ? <Button label="Start over" variant="plain" onPress={() => store([])} /> : null}
+        {turns.length > 0 && !busy ? <Button label="Start over" variant="plain" onPress={startOver} /> : null}
       </Screen>
   );
 }

@@ -92,6 +92,18 @@ async function ensureAndroidChannel(): Promise<void> {
   }
 }
 
+/** Whether notifications are allowed, asking first if the user was never asked. Never throws. */
+export async function askForNotifications(): Promise<boolean> {
+  try {
+    // Android shows the prompt only once a channel exists.
+    await ensureAndroidChannel();
+    const { status } = await Notifications.getPermissionsAsync();
+    return status === 'granted' || (await Notifications.requestPermissionsAsync()).status === 'granted';
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Cancel the currently scheduled reminder, if any. Safe to call anytime — used
  * on its own when the user clears notif_time, and internally before every
@@ -124,8 +136,8 @@ export async function scheduleDailyReminder(): Promise<string | null> {
     await cancelDailyReminder();
     if (!time) return null;
 
-    // Local notifications need permission too; do not prompt here (onboarding
-    // owns the prompt) — only schedule when already granted.
+    // Local notifications need permission too; do not prompt here (setup and
+    // Settings do) — only schedule when already granted.
     const { status } = await Notifications.getPermissionsAsync();
     if (status !== 'granted') return null;
 

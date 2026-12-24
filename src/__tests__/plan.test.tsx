@@ -22,6 +22,8 @@ import { getRound, MOCKS } from '@/lib/rounds';
 import { searchText, searchTitles } from '@/lib/search';
 import { addDays } from '@/lib/spacedRepetition';
 
+// Needs a real navigator; leave-guard.test.tsx covers it.
+jest.mock('@/hooks/use-confirm-leave', () => ({ useConfirmLeave: () => () => jest.requireMock('expo-router').router.back() }));
 const { __setParams, router } = jest.requireMock('expo-router');
 beforeEach(() => resetDbForTests());
 

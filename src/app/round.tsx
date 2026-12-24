@@ -12,6 +12,7 @@ import { Screen } from '@/components/ui/screen';
 import { Message } from '@/components/ui/state';
 import { Spacing } from '@/constants/theme';
 import { saveDrill } from '@/db/drills';
+import { useConfirmLeave } from '@/hooks/use-confirm-leave';
 import { formatClock } from '@/hooks/use-countdown';
 import { grade, type Response } from '@/lib/grading';
 import { recordExerciseAnswer } from '@/lib/lessonProgress';
@@ -51,6 +52,12 @@ function Round({ spec }: { spec: RoundSpec }) {
   /** What is answered and saved so far. Read by handlers, so a double tap counts once. */
   const answered = useRef<Results>({});
   const ended = useRef(false);
+  useConfirmLeave(run !== null && !done, {
+    title: 'Leave this round?',
+    message: 'It will not be scored. The clock keeps running while you decide.',
+    action: 'Leave',
+    cancel: 'Keep going',
+  });
   const several = spec.sections.length > 1;
 
   const startSection = (r: Run) => {
@@ -67,6 +74,7 @@ function Round({ spec }: { spec: RoundSpec }) {
     ended.current = false;
     setResults({});
     setDone(false);
+    setFailed(false);
     startSection({ seed, items: spec.sections.map((s) => s.build(rng)), startedAt: Date.now(), section: 0, endsAt: null });
   };
 

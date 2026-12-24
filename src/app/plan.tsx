@@ -30,7 +30,7 @@ async function loadPlan() {
   const today = localDateString();
   const [plan, progress, done, config] = await Promise.all([getPlan(), getProgressMap(), doneThisWeek(today), getConfig()]);
   if (!plan) return { today, plan: null, interviewDate: config?.interview_date ?? null, company: config?.target_companies?.[0] ?? '' };
-  const choices = { preset: plan.preset, date: plan.date, minutesPerDay: plan.minutes_per_day };
+  const choices = { preset: plan.preset, date: plan.date, minutesPerDay: plan.minutes_per_day, from: localDateString(new Date(plan.created_at)), done: done.practice };
   const built = buildPlan(choices, getTracks(), progress, today);
   return { today, plan, built, done, enough: built.leftOver > 0 ? minutesToFinish(choices, getTracks(), progress, today) : null };
 }

@@ -15,7 +15,7 @@ of it. It works offline, has no accounts, and keeps your data on your phone.
 | C++ for Java people | Ownership, the STL for interviews, moves and undefined behavior |
 | Working with AI | Reviewing generated code, writing precise prompts, and rescuing broken projects |
 
-Missed questions come back after 3, 7, 14 and 30 days. An interview plan spreads
+Missed questions come back after 3 days, and once more a week later. An interview plan spreads
 everything over the weeks you have. Mock interviews combine several timed parts
 into one report.
 

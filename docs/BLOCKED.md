@@ -50,6 +50,9 @@ npx wrangler login
 First time only: copy `wrangler.toml.example` to `wrangler.toml`, run
 `npx wrangler kv namespace create LEETLINGO_KV`, and paste the id it prints.
 
+If you have a `wrangler.toml` already, copy the `crons` line from the example
+into it. It has a second schedule now, and without it late reminders are missed.
+
 Make a token, and keep it for the last step:
 
 ```bash

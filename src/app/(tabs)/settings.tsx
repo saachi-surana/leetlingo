@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState, type ReactNode } from 'react';
-import { Alert, StyleSheet, Switch, TextInput, View, type TextInputProps } from 'react-native';
+import { Alert, Platform, StyleSheet, Switch, TextInput, View, type TextInputProps } from 'react-native';
 
 import { ChipGroup, SelectChip } from '@/components/onboarding-ui';
 import { ThemedText } from '@/components/themed-text';
@@ -18,12 +18,14 @@ import { syncFromWorker } from '@/lib/sync';
 import { getWorkerToken, isSafeAddress, MIN_TOKEN_LENGTH, setWorkerToken } from '@/lib/workerClient';
 import { registerWithWorker } from '@/lib/streakReport';
 import { activeTracks, DEFAULT_GOAL_MINUTES, GOAL_OPTIONS } from '@/lib/today';
-import { parseHHMM, scheduleDailyReminder } from '@/notifications/schedule';
+import { askForNotifications, parseHHMM, scheduleDailyReminder } from '@/notifications/schedule';
 
 const SKILL_LEVELS: SkillLevel[] = ['Beginner', 'Intermediate', 'Advanced'];
 const PER_DAY = [1, 2, 3, 5];
 type Form = Pick<ConfigUpdate, 'active_tracks' | 'daily_goal_minutes' | 'streak_leetcode_only' | 'skill_level' | 'problems_per_day' | 'ai_enabled'>;
 type Job = 'save' | 'sync' | 'backup' | 'restore' | 'export' | 'import';
+
+const NOTIFICATIONS_OFF = " Notifications are off for Expo Go, so the reminder will not come. Turn them on in the iPhone's Settings.";
 
 export default function SettingsScreen() {
   const theme = useTheme();
@@ -37,6 +39,8 @@ export default function SettingsScreen() {
   const [job, setJob] = useState<Job | null>(null);
   const [status, setStatus] = useState<Status | null>(null);
   const running = useRef(false);
+  /** The text fields as last loaded or saved. A field that differs is being edited. */
+  const stored = useRef({ url: '', username: '', reminder: '' });
 
   const load = useCallback(() => {
     getConfig()
@@ -49,9 +53,12 @@ export default function SettingsScreen() {
           problems_per_day: c?.problems_per_day ?? 3,
           ai_enabled: c?.ai_enabled ?? false,
         });
-        setWorkerUrl(c?.worker_url ?? '');
-        setUsername(c?.leetcode_username ?? '');
-        setReminder(c?.notif_time ?? '');
+        const was = stored.current;
+        const next = { url: c?.worker_url ?? '', username: c?.leetcode_username ?? '', reminder: c?.notif_time ?? '' };
+        setWorkerUrl((v) => (v.trim() === was.url ? next.url : v));
+        setUsername((v) => (v.trim() === was.username ? next.username : v));
+        setReminder((v) => (v.trim() === was.reminder ? next.reminder : v));
+        stored.current = next;
       })
       .catch((e) => setStatus({ text: `Could not load settings. ${e}`, bad: true }));
     getWorkerToken().then(
@@ -94,7 +101,8 @@ export default function SettingsScreen() {
     }
   };
 
-  const saveText = async () => {
+  /** Save the text fields. Returns a warning to add to the result, or ''. */
+  const saveText = async (): Promise<string> => {
     const time = reminder.trim();
     if (time && !parseHHMM(time)) throw new Error('Enter the reminder as HH:MM, such as 19:00, or leave it blank.');
     const url = workerUrl.trim();
@@ -106,35 +114,40 @@ export default function SettingsScreen() {
       setHasToken(true);
       setToken('');
     }
-    await setConfig({ worker_url: url || null, leetcode_username: username.trim() || null, notif_time: time || null });
+    const name = username.trim();
+    await setConfig({ worker_url: url || null, leetcode_username: name || null, notif_time: time || null });
+    stored.current = { url, username: name, reminder: time };
+    const blocked = time !== '' && Platform.OS !== 'web' && !(await askForNotifications());
     await scheduleDailyReminder();
-    return url;
+    return blocked ? NOTIFICATIONS_OFF : '';
   };
 
   const onSave = () =>
     run('save', async () => {
-      const url = await saveText();
-      if (!url) return 'Saved.';
+      const warning = await saveText();
+      if (!workerUrl.trim()) return `Saved.${warning}`;
       await registerWithWorker();
       const count = await ensureProblemsSynced(true);
-      return count > 0 ? `Saved. ${count} LeetCode problems ready.` : 'Saved, but the problem list could not be loaded. Check the Worker URL.';
+      return (count > 0 ? `Saved. ${count} LeetCode problems ready.` : 'Saved, but the problem list could not be loaded. Check the Worker URL.') + warning;
     });
 
   const onSync = () =>
     run('sync', async () => {
-      await saveText();
+      const warning = await saveText();
+      await registerWithWorker({ onlyIfChanged: true });
       const r = await syncFromWorker(true);
       if (r.skipped) throw new Error('Set your Worker URL first.');
-      return r.inserted === 0 ? 'Up to date.' : `Added ${r.inserted} new solve${r.inserted === 1 ? '' : 's'}.`;
+      return (r.inserted === 0 ? 'Up to date.' : `Added ${r.inserted} new solve${r.inserted === 1 ? '' : 's'}.`) + warning;
     });
 
   const onBackup = () =>
     run('backup', async () => {
-      await saveText();
+      const warning = await saveText();
+      await registerWithWorker({ onlyIfChanged: true });
       const r = await backupNow();
       if (r.skipped) throw new Error('Set your Worker URL first.');
       if (!r.ok) throw new Error(`Backup failed: ${r.error ?? 'unknown error'}`);
-      return 'Backed up.';
+      return `Backed up.${warning}`;
     });
 
   const onRestore = () =>
@@ -164,7 +177,7 @@ export default function SettingsScreen() {
     });
 
   const replaceWith = (snapshot: BackupSnapshot) =>
-    Alert.alert('Replace everything on this phone?', `The file${snapshot.created_at ? ` is from ${snapshot.created_at.slice(0, 10)} and` : ''} holds ${countRows(snapshot)} record${countRows(snapshot) === 1 ? '' : 's'}. All practice data here is replaced. This cannot be undone.`, [
+    Alert.alert('Replace everything on this phone?', `The file${snapshot.created_at ? ` is from ${localDateString(new Date(snapshot.created_at))} and` : ''} holds ${countRows(snapshot)} record${countRows(snapshot) === 1 ? '' : 's'}. All practice data here is replaced. This cannot be undone.`, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Replace',

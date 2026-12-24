@@ -6,6 +6,7 @@ import { callWorker, workerBase } from '@/lib/workerClient';
 import { scheduleDailyReminder } from '@/notifications/schedule';
 
 const REPORTED = 'streak-reported';
+const REGISTERED = 'worker-registered';
 
 /**
  * Tell the Worker once that today is counted, so its reminder stays quiet. Uses
@@ -33,17 +34,29 @@ export function watchStreak(): () => void {
   return () => stops.forEach((stop) => stop());
 }
 
-/** Send the Worker what it needs for polling and reminders. */
-export async function registerWithWorker(): Promise<void> {
+/** Send the Worker what it needs for polling and reminders. The time zone is the
+ *  phone's own, so a trip does not put solves on the wrong day. */
+export async function registerWithWorker({ onlyIfChanged = false } = {}): Promise<void> {
   const c = await getConfig();
   if (!c?.leetcode_username) return; // the Worker falls back to its own setting
-  await callWorker('/register', {
-    body: {
-      leetcode_username: c.leetcode_username,
-      push_token: c.push_token,
-      target_companies: c.target_companies,
-      notif_time: c.notif_time,
-      timezone: c.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
-    },
-  });
+  const body = {
+    leetcode_username: c.leetcode_username,
+    push_token: c.push_token,
+    target_companies: c.target_companies,
+    notif_time: c.notif_time,
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+  };
+  const sent = JSON.stringify([c.worker_url, body]);
+  if (onlyIfChanged && (await getDeviceState<string>(REGISTERED)) === sent) return;
+  await callWorker('/register', { body });
+  await setDeviceState(REGISTERED, sent);
+}
+
+/** The same in the background: after a trip, or a change that was not sent. */
+export async function keepRegistered(): Promise<void> {
+  try {
+    if (await workerBase()) await registerWithWorker({ onlyIfChanged: true });
+  } catch {
+    // Offline. Tried again when the app is opened next.
+  }
 }

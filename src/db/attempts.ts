@@ -110,6 +110,20 @@ export async function getExistingSubmissionIds(): Promise<Set<string>> {
   return new Set(rows.map((r) => r.leetcode_submission_id));
 }
 
+/** The first attempt from one source at a problem on one local date. */
+export async function getAttemptOn(problemSlug: string, date: string, source: AttemptSource): Promise<Attempt | null> {
+  const db = await getDb();
+  const row = await db.getFirstAsync<AttemptRow>('SELECT * FROM Attempt WHERE problem_slug = ? AND date = ? AND source = ? ORDER BY rowid LIMIT 1', problemSlug, date, source);
+  return row ? toAttempt(row) : null;
+}
+
+/** Change what is known about an attempt. */
+export async function updateAttempt(a: Attempt): Promise<void> {
+  const db = await getDb();
+  await db.runAsync('UPDATE Attempt SET result = ?, time_spent_sec = ?, hints_used = ?, leetcode_submission_id = ? WHERE id = ?', a.result, a.time_spent_sec, a.hints_used, a.leetcode_submission_id, a.id);
+  notifyAttemptsChanged();
+}
+
 /** How many attempts exist for a problem on one local date. */
 export async function countAttemptsOn(problemSlug: string, date: string): Promise<number> {
   const db = await getDb();

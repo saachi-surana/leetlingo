@@ -2,13 +2,14 @@ import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Platform, StyleSheet } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
 
 import { OnboardingScreen } from '@/components/onboarding-ui';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { getConfig, setConfig } from '@/db/config';
+import { askForNotifications } from '@/notifications/schedule';
 
 // Expo Go dropped remote-push support in SDK 53+;
 // calling getExpoPushTokenAsync there crashes the native runtime, so we never
@@ -24,41 +25,22 @@ type PushResult = { granted: boolean; token: string | null };
  * still be granted (e.g. in Expo Go).
  */
 async function registerForPush(): Promise<PushResult> {
+  if (!(await askForNotifications())) return { granted: false, token: null };
+
+  // In Expo Go, stop at local permission — no remote push token.
+  if (IS_EXPO_GO) return { granted: true, token: null };
+
   try {
-    // Android needs a channel before the permission prompt appears / a token
-    // can be issued (SDK 57 notifications guide).
-    if (Platform.OS === 'android') {
-      await Notifications.setNotificationChannelAsync('default', {
-        name: 'Daily reminders',
-        importance: Notifications.AndroidImportance.DEFAULT,
-      });
-    }
-
-    const { status: existing } = await Notifications.getPermissionsAsync();
-    let status = existing;
-    if (status !== 'granted') {
-      ({ status } = await Notifications.requestPermissionsAsync());
-    }
-    if (status !== 'granted') return { granted: false, token: null };
-
-    // In Expo Go, stop at local permission — no remote push token.
-    if (IS_EXPO_GO) return { granted: true, token: null };
-
-    try {
-      const projectId =
-        Constants?.expoConfig?.extra?.eas?.projectId ?? Constants?.easConfig?.projectId;
-      const token = await Notifications.getExpoPushTokenAsync(
-        projectId ? { projectId } : undefined,
-      );
-      return { granted: true, token: token.data };
-    } catch {
-      // Token fetch contacts Expo's servers and can fail offline — permission
-      // was still granted, so don't treat this as a hard failure.
-      return { granted: true, token: null };
-    }
+    const projectId =
+      Constants?.expoConfig?.extra?.eas?.projectId ?? Constants?.easConfig?.projectId;
+    const token = await Notifications.getExpoPushTokenAsync(
+      projectId ? { projectId } : undefined,
+    );
+    return { granted: true, token: token.data };
   } catch {
-    // Any native/permission failure: complete onboarding without push.
-    return { granted: false, token: null };
+    // Token fetch contacts Expo's servers and can fail offline — permission
+    // was still granted, so don't treat this as a hard failure.
+    return { granted: true, token: null };
   }
 }
 
@@ -72,22 +54,22 @@ export default function NotificationsStep() {
     try {
       const existing = await getConfig();
       let pushToken: string | null = null;
+      let granted = false;
       if (enablePush) {
-        const result = await registerForPush();
-        pushToken = result.token;
+        ({ granted, token: pushToken } = await registerForPush());
         // Only warn on an outright permission denial. Granted-without-token
         // (the normal Expo Go case) is fine — local reminders still work.
-        if (!result.granted) {
+        if (!granted) {
           Alert.alert(
             'Notifications off',
-            'Reminders are disabled. You can enable them later in Settings.',
+            "To get reminders, allow notifications for Expo Go in the iPhone's Settings, then set a time in LeetLingo's Settings.",
           );
         }
       }
       await setConfig({
         ...(pushToken ? { push_token: pushToken } : {}),
-        // Without a time no reminder is ever scheduled.
-        ...(enablePush && !existing?.notif_time ? { notif_time: '19:00' } : {}),
+        // Without a time no reminder is ever scheduled. Without permission a time would promise one that never comes.
+        ...(granted && !existing?.notif_time ? { notif_time: '19:00' } : {}),
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         onboarding_complete: true,
       });

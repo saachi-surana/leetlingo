@@ -9,6 +9,7 @@ import { Screen } from '@/components/ui/screen';
 import { Loading, Message } from '@/components/ui/state';
 import { getScenario, RUBRIC_AREAS, RUBRIC_SCALE } from '@/content/design';
 import { Spacing } from '@/constants/theme';
+import { localDateString } from '@/db/attempts';
 import { getDesignSession, totalScore, totalSeconds, type DesignSession } from '@/db/design';
 
 export default function DesignSessionScreen() {
@@ -34,7 +35,7 @@ export default function DesignSessionScreen() {
         {totalScore(session)}/{RUBRIC_AREAS.length * 3}
       </ThemedText>
       <ThemedText type="body" themeColor="textSecondary">
-        {Math.round(totalSeconds(session) / 60)} minutes on {session.started_at.slice(0, 10)}. Counts toward your streak.
+        {Math.round(totalSeconds(session) / 60)} minutes on {localDateString(new Date(session.started_at))}. Counts toward your streak.
       </ThemedText>
       {RUBRIC_AREAS.map((a) => (
         <View key={a.id} style={styles.score}>

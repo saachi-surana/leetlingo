@@ -87,3 +87,8 @@ One or two lines each: the decision, then the reason. Newest at the bottom.
 - **The pot-odds game is not poker.** One card each, ten cards, and a stated habit for the opponent, so every decision has an exact value.
 - **The SDK was not upgraded, although the App Store's Expo Go no longer opens SDK 57.** The plan forbids it. The upgrade was tested in a temporary copy instead, and is ready as `docs/sdk-58.patch`. Code that behaves differently in 58 was written to work in both.
 - **Running setup again keeps earlier choices** unless something is tapped.
+- **Two right answers in a row clear a review**, as the tests have always said. The README promised steps of 14 and 30 days that were never reached, so the README was changed, not the rule. Longer steps would mean more reviews a day: your call.
+- **One solve is one attempt.** If you log a problem and LeetCode reports it too, the two are merged, and your word on hints wins.
+- **A plan counts its weeks from the day it was made**, so practice that is due every other week gets its turn, and undone practice stays visible until Sunday.
+- **Restoring a backup keeps newer synced solves.** The Worker deletes a solve once the phone has it, so replacing them would lose them for good.
+- **The Worker has two schedules:** LeetCode every 3 hours, and the reminder every 15 minutes. With only the old one, late reminders never went out.

@@ -16,6 +16,7 @@ import {
   seedWeaknessFromTopics,
 } from '@/lib/weakness';
 import {
+  getAllResurfaceItems,
   getDueResurfaceItems,
   type ResurfaceItem,
 } from '@/lib/spacedRepetition';
@@ -337,11 +338,10 @@ export async function generatePicks(
   const attempts = await getAllAttempts();
 
   let weaknessMap = await getWeaknessMap();
-  if (Object.keys(weaknessMap).length === 0 && (config?.weak_topics.length ?? 0) > 0) {
-    if (attempts.length === 0) {
-      await seedWeaknessFromTopics(config!.weak_topics);
-      weaknessMap = await getWeaknessMap();
-    }
+  // An answered question may have scored a topic already. That one is kept.
+  if (attempts.length === 0 && (config?.weak_topics.length ?? 0) > 0) {
+    await seedWeaknessFromTopics(config!.weak_topics);
+    weaknessMap = await getWeaknessMap();
   }
 
   // Difficulty mix is capped by self-rated skill level. A Beginner is held to
@@ -363,13 +363,16 @@ export async function generatePicks(
   const poolHasCompanyData = pool.some((c) => (c.companies?.length ?? 0) > 0);
   const targetCompanies = poolHasCompanyData ? configuredCompanies : [];
 
-  return pickDaily(pool, {
-    count: config?.problems_per_day ?? 3,
-    weaknessMap,
-    targetCompanies,
-    dueItems,
-    difficultyMix,
-  });
+  // Something new each day. Problems in the review queue come back when due, and
+  // solved ones only when nothing else is left.
+  const count = config?.problems_per_day ?? 3;
+  const queued = new Set((await getAllResurfaceItems()).map((i) => i.problem_slug));
+  const solved = new Set(attempts.filter((a) => SOLVED_RESULTS.includes(a.result)).map((a) => a.problem_slug));
+  const open = pool.filter((c) => !queued.has(c.problem_slug));
+  const options = { weaknessMap, targetCompanies, difficultyMix };
+  const picks = pickDaily(open.filter((c) => !solved.has(c.problem_slug)), { ...options, count, dueItems });
+  if (picks.length < count) picks.push(...pickDaily(open.filter((c) => solved.has(c.problem_slug)), { ...options, count: count - picks.length }));
+  return picks;
 }
 
 export type TodayPick = DailyPick & { done: boolean };

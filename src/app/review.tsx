@@ -34,6 +34,7 @@ export default function ReviewScreen() {
   const router = useRouter();
   const [items, setItems] = useState<Item[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
   const [index, setIndex] = useState(0);
   const [result, setResult] = useState<ExerciseResult>();
   const [correct, setCorrect] = useState(0);
@@ -67,9 +68,15 @@ export default function ReviewScreen() {
       </Screen>
     );
   }
+  const saveWarning = saveFailed ? (
+    <ThemedText type="small" themeColor="danger" accessibilityLiveRegion="polite">
+      Some of this review could not be saved.
+    </ThemedText>
+  ) : null;
   if (index >= items.length) {
     return (
       <Screen>
+        {saveWarning}
         <ThemedText type="title">{`${correct}/${items.length}`}</ThemedText>
         <ThemedText type="heading">Review done</ThemedText>
         <ThemedText type="body" themeColor="textSecondary">
@@ -88,7 +95,7 @@ export default function ReviewScreen() {
     setResult({ response, correct: right });
     if (right) setCorrect((c) => c + 1);
     const seconds = Math.min(300, Math.round((Date.now() - stepStarted.current) / 1000));
-    recordExerciseAnswer(lesson, exercise, right, { seconds }).catch(() => setFailed(true));
+    recordExerciseAnswer(lesson, exercise, right, { seconds }).catch(() => setSaveFailed(true));
   };
   const onNext = () => {
     if (at.current.index !== index) return;
@@ -98,12 +105,13 @@ export default function ReviewScreen() {
     setIndex(index + 1);
     if (index + 1 === items.length) {
       const seconds = Math.min(items.length * 300, (Date.now() - started.current) / 1000);
-      logActivity({ kind: 'drill', track: lesson.track, ref_id: 'review', seconds }).catch(() => setFailed(true));
+      logActivity({ kind: 'drill', track: lesson.track, ref_id: 'review', seconds }).catch(() => setSaveFailed(true));
     }
   };
   return (
     <Screen key={exercise.id}>
       <Stack.Screen options={{ title: 'Review' }} />
+      {saveWarning}
       <ProgressBar value={(index + (result ? 1 : 0)) / items.length} label="Review progress" />
       <ThemedText type="small" themeColor="textSecondary">
         {locateLesson(lesson.id)?.track.title} · {lesson.title}

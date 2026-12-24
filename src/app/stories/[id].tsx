@@ -9,6 +9,7 @@ import { Screen } from '@/components/ui/screen';
 import { Loading, Message } from '@/components/ui/state';
 import { MinTouch, Radius, Spacing } from '@/constants/theme';
 import { deleteStory, EMPTY_STORY, getStories, saveStory, type StoryDraft } from '@/db/stories';
+import { useConfirmLeave } from '@/hooks/use-confirm-leave';
 import { useLive } from '@/hooks/use-live';
 import { useTheme } from '@/hooks/use-theme';
 import { THEMES } from '@/lib/behavioral';
@@ -34,18 +35,20 @@ export default function StoryScreen() {
 
 function Editor({ initial }: { initial: StoryDraft }) {
   const theme = useTheme();
-  const router = useRouter();
   const [draft, setDraft] = useState(initial);
   const [busy, setBusy] = useState(false);
+  const leave = useConfirmLeave(JSON.stringify(draft) !== JSON.stringify(initial), {
+    title: 'Discard changes?',
+    message: 'What you typed has not been saved.',
+    action: 'Discard',
+    cancel: 'Keep editing',
+  });
   const run = (work: () => Promise<unknown>, problem: string) => {
     setBusy(true);
-    work().then(
-      () => router.back(),
-      (e) => {
-        setBusy(false);
-        Alert.alert(problem, String(e));
-      },
-    );
+    work().then(leave, (e) => {
+      setBusy(false);
+      Alert.alert(problem, String(e));
+    });
   };
   const remove = () =>
     Alert.alert('Delete this story?', 'This cannot be undone.', [

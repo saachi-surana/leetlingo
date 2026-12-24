@@ -15,6 +15,8 @@ import { adjustLevel, isRight, makeQuestion, MATH_MODES, MATH_TYPES, MAX_LEVEL, 
 import { MOCKS, QUANT_ROUNDS } from '@/lib/rounds';
 import { seededRandom } from '@/lib/shuffle';
 
+// Needs a real navigator; leave-guard.test.tsx covers it.
+jest.mock('@/hooks/use-confirm-leave', () => ({ useConfirmLeave: () => () => jest.requireMock('expo-router').router.back() }));
 const { __setParams } = jest.requireMock('expo-router');
 beforeEach(() => resetDbForTests());
 

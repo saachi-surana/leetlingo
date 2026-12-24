@@ -18,7 +18,7 @@ import { getActivity, getStreakDates } from '@/db/activity';
 import { getAllAttempts, localDateString } from '@/db/attempts';
 import { getConfig } from '@/db/config';
 import { getProgressMap } from '@/db/lessons';
-import { getPlan } from '@/db/plan';
+import { doneThisWeek, getPlan } from '@/db/plan';
 import { getDueReviews } from '@/db/review';
 import { useLive } from '@/hooks/use-live';
 import { dailyTotals } from '@/lib/insights';
@@ -57,7 +57,7 @@ async function loadHome() {
   // While an interview is ahead, its plan sets the goal and the lessons.
   const ahead = plan && plan.date > today ? plan : null;
   const goal = ahead?.minutes_per_day ?? config?.daily_goal_minutes ?? DEFAULT_GOAL_MINUTES;
-  const built = ahead ? buildPlan({ preset: ahead.preset, date: ahead.date, minutesPerDay: goal }, getTracks(), progress, today) : null;
+  const built = ahead ? buildPlan({ preset: ahead.preset, date: ahead.date, minutesPerDay: goal, from: localDateString(new Date(ahead.created_at)), done: (await doneThisWeek(today)).practice }, getTracks(), progress, today) : null;
   const totals = dailyTotals(activity, attempts.filter((a) => a.date === today)).get(today);
   const lessons = built
     ? planLessons(built, progress, goal / 2).map(({ track, lesson }) => ({ track: getTrack(track)!, lesson, resuming: lessonState(lesson, progress) === 'in-progress', planned: true }))
@@ -95,7 +95,8 @@ export default function HomeScreen() {
     );
   }
 
-  const nothingLeft = data.lessons.length === 0 && data.reviews === 0 && data.designAreas === 0 && (picks.data ?? []).every((p) => p.done);
+  const picksDone = !picks.failed && (picks.data?.every((p) => p.done) ?? false);
+  const nothingLeft = data.lessons.length === 0 && data.reviews === 0 && data.designAreas === 0 && picksDone;
   // The highlighter marks one thing only: what to do next.
   const first = data.reviews > 0 ? 'review' : data.designAreas > 0 ? 'design' : data.lessons[0]?.lesson.id;
   return (

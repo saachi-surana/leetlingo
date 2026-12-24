@@ -8,6 +8,7 @@ import { Screen } from '@/components/ui/screen';
 import { Loading, Message } from '@/components/ui/state';
 import { DESIGN_STEPS, getScenario, getScenarios, RUBRIC_AREAS } from '@/content/design';
 import { Spacing } from '@/constants/theme';
+import { localDateString } from '@/db/attempts';
 import { getDesignSessions, totalScore } from '@/db/design';
 import { getDueReviews } from '@/db/review';
 import { useLive } from '@/hooks/use-live';
@@ -62,7 +63,7 @@ export default function DesignScreen() {
             <Row
               key={s.id}
               title={getScenario(s.scenario_id)?.title ?? s.scenario_id}
-              subtitle={`${s.started_at.slice(0, 10)} · ${Object.keys(s.notes).length} of ${DESIGN_STEPS.length} steps with notes`}
+              subtitle={`${localDateString(new Date(s.started_at))} · ${Object.keys(s.notes).length} of ${DESIGN_STEPS.length} steps with notes`}
               trailing={`${totalScore(s)}/${RUBRIC_AREAS.length * 3}`}
               onPress={() => router.push({ pathname: '/design/session/[id]', params: { id: s.id } })}
             />

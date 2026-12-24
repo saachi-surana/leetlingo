@@ -10,6 +10,8 @@ import { buildSnapshot, applySnapshot } from '@/lib/backup';
 import { pickQuestion, QUESTIONS, THEMES } from '@/lib/behavioral';
 import { seededRandom } from '@/lib/shuffle';
 
+// Needs a real navigator; leave-guard.test.tsx covers it.
+jest.mock('@/hooks/use-confirm-leave', () => ({ useConfirmLeave: () => () => jest.requireMock('expo-router').router.back() }));
 const { __setParams } = jest.requireMock('expo-router');
 beforeEach(() => resetDbForTests());
 afterEach(() => jest.restoreAllMocks());

@@ -5,7 +5,7 @@ import { AppState } from 'react-native';
 import AppTabs from '@/components/app-tabs';
 import { isOnboardingComplete } from '@/db/config';
 import { syncFromWorker } from '@/lib/sync';
-import { watchStreak } from '@/lib/streakReport';
+import { keepRegistered, watchStreak } from '@/lib/streakReport';
 import { scheduleDailyReminder } from '@/notifications/schedule';
 
 export default function TabsLayout() {
@@ -34,6 +34,7 @@ export default function TabsLayout() {
   useEffect(() => {
     if (ready !== true) return;
     syncFromWorker().catch(() => {});
+    void keepRegistered();
     // Keeps both reminders quiet once today is counted.
     const stop = watchStreak();
     // Back from another app, perhaps from solving a problem. The reminders are
@@ -42,6 +43,7 @@ export default function TabsLayout() {
       if (state !== 'active') return;
       syncFromWorker().catch(() => {});
       scheduleDailyReminder().catch(() => {});
+      void keepRegistered();
     });
     return () => {
       stop();

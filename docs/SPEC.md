@@ -31,7 +31,8 @@ laptop (npm run oa)
 - **Lessons.** Track > unit > lesson > exercise. Seven exercise kinds. A lesson
   can be left and resumed. Prerequisites lock later lessons.
 - **Review.** A missed exercise or a weak design area enters a queue and comes
-  back after 3, 7, 14 and 30 days. A miss starts it over.
+  back after 3 days, and again 7 days later. Two right answers in a row, each
+  when due, clear it. A miss starts it over.
 - **LeetCode.** Weakness per topic is `0.7 * old + 0.3 * penalty` (could not
   solve 1.0, needed hints 0.5, solved 0.2, optimal 0.05). Daily picks weigh weak
   topics, difficulty by level, and problems due for review. They are stored per

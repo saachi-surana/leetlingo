@@ -1,7 +1,8 @@
 import { getDb } from '@/db/schema';
 import { localDateString, type AttemptResult } from '@/db/attempts';
 
-/** Interval ladder in days: 3d -> 7d -> 14d -> 30d. */
+/** Interval ladder in days. Two clean solves clear an item, so for now only the
+ *  first two steps are reached. */
 export const STAGE_DAYS = [3, 7, 14, 30] as const;
 
 /** Consecutive clean solves that remove an item from the queue. */
@@ -137,7 +138,9 @@ export async function recordResurfaceSolve(
     'SELECT * FROM ResurfaceQueue WHERE problem_slug = ?',
     problemSlug,
   );
-  if (!row) return;
+  // As for questions: a solve only counts once the review is due. This also
+  // ignores an older solve that arrives late.
+  if (!row || row.due_date > today) return;
 
   const outcome = advanceOnCleanSolve(toItem(row), today);
   if (outcome.action === 'remove') {

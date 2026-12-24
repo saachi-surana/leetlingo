@@ -91,9 +91,11 @@ function Drill({ mode, past, onAgain }: { mode: MathMode; past: Past; onAgain: (
   }, [endsAt, done]);
 
   const submit = () => {
-    if (!question || text === '' || text === '-') return;
+    // Null for unfinished input, such as "-", "." or "5/".
+    const value = parseNumber(text);
+    if (!question || value === null) return;
     const seconds = (Date.now() - asked.current) / 1000;
-    const correct = isRight(question, parseNumber(text));
+    const correct = isRight(question, value);
     levels.current = { ...levels.current, [question.type]: adjustLevel(levels.current[question.type] ?? START_LEVEL, correct, seconds) };
     const all = [...answers, { type: question.type, correct, seconds }];
     setAnswers(all);

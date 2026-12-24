@@ -35,7 +35,16 @@ export const PRESETS: Preset[] = [
 ];
 export const getPreset = (id: string): Preset => PRESETS.find((p) => p.id === id) ?? PRESETS[0];
 
-export type PlanChoices = { preset: string; date: string; minutesPerDay: number };
+export type PlanChoices = {
+  preset: string;
+  date: string;
+  minutesPerDay: number;
+  /** The day the plan was made. Weeks are counted from it, so that something due
+   *  every other week gets its turn. Today when left out. */
+  from?: string;
+  /** Practice finished since Monday. */
+  done?: Partial<Record<PracticeKind, number>>;
+};
 export type PlanWeek = {
   /** First and last day, both included. The last week ends the day before. */
   start: string;
@@ -82,40 +91,63 @@ export function buildPlan(choices: PlanChoices, tracks: readonly Track[], progre
   const taperFrom = addDays(choices.date, -TAPER_DAYS);
   // Fractions such as "every other week" carry over until they make a whole one.
   const owed = new Map<PracticeKind, number>();
+  // Weeks in a row in which a kind was due and did not fit.
+  const missed = new Map<PracticeKind, number>();
 
-  for (let start = today; start < choices.date; ) {
+  for (let start = choices.from && choices.from < today ? choices.from : today; start < choices.date; ) {
     const weekday = (new Date(`${start}T12:00:00`).getDay() + 6) % 7; // Monday is 0
     const sunday = addDays(start, 6 - weekday);
     const lastDay = addDays(choices.date, -1);
     const end = sunday < lastDay ? sunday : lastDay;
+    // Practice is planned for the whole week, whatever day it is, or a session
+    // that is still undone would vanish from the plan as the week goes on.
     const days = dayNumber(end) - dayNumber(start) + 1;
     const newDays = Math.max(0, Math.min(days, dayNumber(taperFrom) - dayNumber(start)));
     const capacity = days * choices.minutesPerDay;
 
     let practiceLeft = newDays === 0 ? capacity : capacity * PRACTICE_SHARE;
-    const practice: PlanWeek['practice'] = [];
+    let practice: PlanWeek['practice'] = [];
     // Whatever has waited longest goes first, so a long session such as an OA
     // is not squeezed out every week by short ones.
     const due = preset.practice.map(([kind, perWeek]) => ({ kind, perWeek, due: (owed.get(kind) ?? 0) + (perWeek * days) / 7 }));
-    due.sort((x, y) => Math.floor(y.due / y.perWeek) - Math.floor(x.due / x.perWeek));
+    due.sort((x, y) => (missed.get(y.kind) ?? 0) - (missed.get(x.kind) ?? 0));
     for (const d of due) {
       const { minutes } = PRACTICE[d.kind];
-      const count = Math.max(0, Math.min(Math.floor(d.due + 0.25), Math.floor(practiceLeft / minutes + 0.2)));
+      let count = Math.max(0, Math.min(Math.floor(d.due + 0.25), Math.floor(practiceLeft / minutes + 0.2)));
+      // With little time a day, a laptop session is longer than the share for
+      // practice. After waiting for a turn it gets most of a week.
+      const long = count === 0 && practice.length === 0 && missed.has(d.kind) && minutes <= capacity;
+      if (long) count = 1;
       // What was skipped is not piled up beyond one session.
-      owed.set(d.kind, Math.min(d.due - count, Math.max(1, d.perWeek)));
+      owed.set(d.kind, long ? 0 : Math.min(d.due - count, Math.max(1, d.perWeek)));
+      if (count > 0) missed.delete(d.kind);
+      else if (d.due >= 0.75) missed.set(d.kind, (missed.get(d.kind) ?? 0) + 1);
       if (count > 0) practice.push({ kind: d.kind, count });
       practiceLeft -= count * minutes;
     }
 
-    let lessonMinutes = Math.min(newDays * choices.minutesPerDay, capacity - practice.reduce((n, p) => n + p.count * PRACTICE[p.kind].minutes, 0));
+    const nextWeek = addDays(end, 1);
+    if (nextWeek <= today) {
+      start = nextWeek; // over: it only decides what is owed now
+      continue;
+    }
+    const current = start <= today;
+    if (current) practice = practice.map((p) => ({ ...p, count: p.count - (choices.done?.[p.kind] ?? 0) })).filter((p) => p.count > 0);
+    const from = current ? today : start;
+    const daysLeftInWeek = dayNumber(end) - dayNumber(from) + 1;
+    const newDaysLeft = Math.max(0, Math.min(daysLeftInWeek, dayNumber(taperFrom) - dayNumber(from)));
+    const rest = daysLeftInWeek * choices.minutesPerDay;
+    // Late in a week, undone practice must not push out every lesson.
+    const forLessons = Math.max(from > start ? rest * (1 - PRACTICE_SHARE) : 0, rest - practice.reduce((n, p) => n + p.count * PRACTICE[p.kind].minutes, 0));
+    let lessonMinutes = Math.min(newDaysLeft * choices.minutesPerDay, forLessons);
     const lessons: PlanWeek['lessons'] = [];
     while (queue.length > 0 && lessonMinutes >= queue[0].lesson.minutes / 2) {
       const item = queue.shift()!;
       lessons.push(item);
       lessonMinutes -= item.lesson.minutes;
     }
-    weeks.push({ start, end, lessons, practice, taper: newDays === 0 });
-    start = addDays(end, 1);
+    weeks.push({ start: from, end, lessons, practice, taper: newDaysLeft === 0 });
+    start = nextWeek;
   }
   return { daysLeft, weeks, leftOver: queue.length };
 }

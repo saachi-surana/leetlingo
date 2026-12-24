@@ -91,6 +91,14 @@ export async function applySnapshot(snapshot: BackupSnapshot): Promise<Record<Ba
       // Column names come from our own schema, never from the snapshot.
       const info = await db.getAllAsync<{ name: string }>(`PRAGMA table_info(${table})`);
       const rows = asRows(snapshot.tables[table]);
+      if (table === 'Attempt') {
+        // The Worker forgets a solve once this phone has it, so a solve that is
+        // newer than the backup exists nowhere else.
+        const known = new Set(rows.map((r) => r.leetcode_submission_id));
+        const synced = await db.getAllAsync<Row>("SELECT * FROM Attempt WHERE source = 'auto' AND leetcode_submission_id IS NOT NULL");
+        const ids = new Set(rows.map((r) => r.id));
+        rows.push(...synced.filter((r) => !known.has(r.leetcode_submission_id) && !ids.has(r.id)));
+      }
       await db.execAsync(`DELETE FROM ${table}`);
       // Rows of one table nearly always have the same columns, so a statement
       // is prepared once and reused: a year of practice is 16,000 rows.
@@ -212,9 +220,10 @@ export async function maybeAutoBackup(): Promise<void> {
       const existing = await callWorker<{ exists?: boolean }>(path, { timeoutMs: 60_000 });
       if (existing.exists !== false) return;
     }
-    await backupNow();
+    if (!(await backupNow()).ok) lastAutoBackupAt = 0;
   } catch {
     // Offline or refused. The next sync tries again.
+    lastAutoBackupAt = 0;
   }
 }
 

@@ -1,0 +1,10 @@
+# example
+cleaned ["..",".#"] "FRFRFF" -> 2
+# no moves still cleans the start
+cleaned ["."] "" -> 1
+# a lap of the room
+cleaned ["...","...","..."] "FFRFFRFFRFF" -> 8
+# turning in a circle
+cleaned ["...."] "LLLLF" -> 2
+# walls all around
+cleaned [".#","#."] "FRFRFRF" -> 1

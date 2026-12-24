@@ -1,0 +1,12 @@
+# example
+freeTime ["13:00-14:00","09:00-10:30"] -> ["10:30-13:00","14:00-17:00"]
+# a free day
+freeTime [] -> ["09:00-17:00"]
+# a full day
+freeTime ["08:00-12:00","12:00-18:30"] -> []
+# a long meeting hides a short one
+freeTime ["10:00-15:00","11:00-12:00"] -> ["09:00-10:00","15:00-17:00"]
+# meetings outside hours do not matter
+freeTime ["07:00-08:59","17:00-18:00"] -> ["09:00-17:00"]
+# meetings crossing the edges
+freeTime ["08:30-09:15","16:45-17:30"] -> ["09:15-16:45"]

@@ -1,0 +1,11 @@
+# example
+longestBalanced "WWRWRRW" -> 6
+# never balanced
+longestBalanced "WWW" -> 0
+longestBalanced "" -> 0
+# the best stretch is in the middle
+longestBalanced "WWWWRRWW" -> 4
+# all of it
+longestBalanced "RWWR" -> 4
+# the best stretch is at the end
+longestBalanced "RRRRWRWW" -> 6

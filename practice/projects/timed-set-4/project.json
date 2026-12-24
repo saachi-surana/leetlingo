@@ -1,0 +1,31 @@
+{
+  "id": "timed-set-4",
+  "number": 104,
+  "kind": "set",
+  "title": "Timed set 4",
+  "summary": "Laps, ciphers, robots and playlists",
+  "minutes": 70,
+  "className": "Task1",
+  "levels": [
+    {
+      "title": "Fastest lap",
+      "points": 200,
+      "className": "Task1"
+    },
+    {
+      "title": "Keyword cipher",
+      "points": 250,
+      "className": "Task2"
+    },
+    {
+      "title": "Cleaning robot",
+      "points": 300,
+      "className": "Task3"
+    },
+    {
+      "title": "Fresh playlist",
+      "points": 250,
+      "className": "Task4"
+    }
+  ]
+}

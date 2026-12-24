@@ -1,0 +1,12 @@
+# example
+fill "Hi {0}, meet {1} and {9}" ["Ana","{0}"] -> "Hi Ana, meet {0} and {9}"
+# repeated and adjacent
+fill "{0}{0}{1}" ["a","b"] -> "aab"
+# braces that are not placeholders
+fill "{x} {} {{0}} {-1}" ["v"] -> "{x} {} {v} {-1}"
+# an unfinished placeholder
+fill "end {0" ["v"] -> "end {0"
+# no values
+fill "{0}" [] -> "{0}"
+# two digits
+fill "{10}{1}" ["0","1","2","3","4","5","6","7","8","9","ten"] -> "ten1"

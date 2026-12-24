@@ -50,10 +50,10 @@ function jobsFor(project, lang) {
   }
   check('starter', project.starter(lang), groups.slice(0, 1), (r) => (r[0].failures.length === 0 ? ['already passes level 1'] : []));
   for (let n = 1; n <= project.levels.length; n++) {
-    check(`level ${n} solution`, project.solution(lang, n), groups.slice(0, n), mustPass);
-    if (n < project.levels.length) {
-      check(`level ${n} solution`, project.solution(lang, n), [groups[n]], (r) => (r[0].failures.length === 0 ? [`already passes level ${n + 1}, so that level tests nothing new`] : []));
-    }
+    check(`level ${n} solution`, project.solution(lang, n), groups.slice(0, n + 1), (r) => [
+      ...mustPass(r.slice(0, n)),
+      ...(r[n] && r[n].failures.length === 0 ? [`already passes level ${n + 1}, so that level tests nothing new`] : []),
+    ]);
   }
   return jobs;
 }
@@ -105,4 +105,4 @@ if (errors.length > 0) {
   console.error(`\n${errors.length} problem(s) in practice/`);
   process.exit(1);
 }
-console.log(`practice: ${total} checks passed, ${skipped} unchanged project(s) skipped, languages: ${languages.join(', ')}`);
+console.log(`practice: ${total} solutions and starters checked, ${skipped} unchanged project(s) skipped, languages: ${languages.join(', ')}`);

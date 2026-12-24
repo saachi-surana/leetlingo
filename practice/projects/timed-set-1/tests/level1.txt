@@ -1,0 +1,10 @@
+# example
+longestStreak [5,8,9,3,8] 8 -> 2
+# no days
+longestStreak [] 5 -> 0
+# never reached
+longestStreak [1,2,3] 4 -> 0
+# the run reaches the last day
+longestStreak [9,1,9,9,9] 9 -> 3
+# every day of many
+longestStreak @repeat:7:200000 7 -> 200000

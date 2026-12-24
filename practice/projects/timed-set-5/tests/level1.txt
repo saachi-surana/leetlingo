@@ -1,0 +1,10 @@
+# example
+valleys [5,2,2,6,1,3] -> 2
+# the edges are not valleys
+valleys [1,5,1] -> 0
+valleys [4,4,4] -> 0
+valleys [] -> 0
+# a flat step on the way down is not a valley
+valleys [9,5,5,1,7] -> 1
+# deep and shallow both count
+valleys [3,2,3,0,3] -> 2

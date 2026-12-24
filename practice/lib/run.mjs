@@ -98,7 +98,7 @@ function problem(reply, call, expected) {
  * case and its address replaces $BASE.
  */
 export async function runGroups(lang, dir, groups, { server, timeoutMs = CALL_TIMEOUT_MS } = {}) {
-  const program = LANGUAGES[lang].prepare(dir);
+  const program = await LANGUAGES[lang].prepare(dir);
   if (program.error) return { compileError: program.error };
   let session = new Session(program, timeoutMs);
   const results = [];

@@ -1,0 +1,10 @@
+# example
+islands [[5,1,5],[1,1,5],[5,1,1]] 1 -> 3
+# all under water
+islands [[1,2],[3,4]] 4 -> 0
+# all dry
+islands [[1,2],[3,4]] 0 -> 1
+# corners do not join
+islands [[9,0],[0,9]] 5 -> 2
+# a ring is one island
+islands [[9,9,9],[9,0,9],[9,9,9]] 5 -> 1

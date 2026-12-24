@@ -1,0 +1,10 @@
+# example
+encode "Hi, Zed" bc -> "Ik, Age"
+# a key of a changes nothing
+encode "Same! 123" a -> "Same! 123"
+# wrapping keeps the case
+encode "zZ" b -> "aA"
+# the key is longer than the text
+encode "ab" "zyxw" -> "zz"
+# empty text
+encode "" abc -> ""

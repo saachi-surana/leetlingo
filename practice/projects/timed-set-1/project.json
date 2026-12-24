@@ -1,0 +1,31 @@
+{
+  "id": "timed-set-1",
+  "number": 101,
+  "kind": "set",
+  "title": "Timed set 1",
+  "summary": "Warm-up: runs, strings, painting and pairs",
+  "minutes": 70,
+  "className": "Task1",
+  "levels": [
+    {
+      "title": "Longest goal streak",
+      "points": 200,
+      "className": "Task1"
+    },
+    {
+      "title": "Shorten the middle",
+      "points": 250,
+      "className": "Task2"
+    },
+    {
+      "title": "Painted wall",
+      "points": 300,
+      "className": "Task3"
+    },
+    {
+      "title": "Temperature pairs",
+      "points": 250,
+      "className": "Task4"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+# example
+teamSizes 4 [[1,0,1],[2,0],[1,1,2],[2,0],[2,3]] -> [2,3,1]
+# no questions
+teamSizes 3 [[1,0,1]] -> []
+# merging twice changes nothing
+teamSizes 3 [[1,0,1],[1,1,0],[2,1]] -> [2]
+# merging with yourself
+teamSizes 2 [[1,1,1],[2,1]] -> [1]
+# merging two larger teams
+teamSizes 6 [[1,0,1],[1,2,3],[1,4,5],[1,1,2],[2,3],[1,5,0],[2,4]] -> [4,6]

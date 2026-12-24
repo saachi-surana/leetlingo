@@ -1,5 +1,5 @@
 import { LESSON_LOADERS, TRACKS } from './generated';
-import type { Exercise, Lesson, LessonMeta, Track, Unit } from './types';
+import type { Lesson, LessonMeta, Track, Unit } from './types';
 
 export * from './types';
 
@@ -24,16 +24,7 @@ export function locateLesson(id: string): LessonPlace | undefined {
   return places.get(id);
 }
 
-/** Lessons of a track in the order they should be taken. */
-export function trackLessons(track: Track): LessonMeta[] {
-  return track.units.flatMap((u) => u.lessons);
-}
-
 /** Load one lesson. Metro evaluates its JSON on first use, then caches it. */
 export function getLesson(id: string): Lesson | undefined {
   return LESSON_LOADERS[id]?.();
-}
-
-export function getExercise(lessonId: string, exerciseId: string): Exercise | undefined {
-  return getLesson(lessonId)?.exercises.find((e) => e.id === exerciseId);
 }

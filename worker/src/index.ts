@@ -1,4 +1,4 @@
-// LeetLingo Worker (SPEC sections 3 & 6). Fetch handler serves the app
+// LeetLingo Worker. Fetch handler serves the app
 // (/register, /sync-pull, /sync-ack, /company-tags); scheduled handler polls
 // LeetCode for new accepted submissions, classifies them, queues them for
 // /sync-pull, and sends the daily nag push.
@@ -35,10 +35,10 @@ const KV = {
 } as const;
 
 // Runtime percentile at/above which an accepted submission is 'optimal'
-// (SPEC section 5).
+//.
 const OPTIMAL_PERCENTILE = 90;
 
-const COMPANY_TAGS_TTL_SEC = 7 * 24 * 60 * 60; // 7 days (SPEC section 6d)
+const COMPANY_TAGS_TTL_SEC = 7 * 24 * 60 * 60; // 7 days
 const PROBLEMS_TTL_SEC = 7 * 24 * 60 * 60; // 7 days — the catalog rarely changes
 
 type StoredConfig = {
@@ -125,7 +125,7 @@ function localTimeNow(timezone: string | null): string {
 }
 
 // ---------------------------------------------------------------------------
-// Expo Push (SPEC section 6e/6f). Free, no auth token required for basic sends.
+// Expo Push. Free, no auth token required for basic sends.
 // ---------------------------------------------------------------------------
 
 async function sendExpoPush(pushToken: string, title: string, body: string): Promise<void> {
@@ -141,7 +141,7 @@ async function sendExpoPush(pushToken: string, title: string, body: string): Pro
 }
 
 // ---------------------------------------------------------------------------
-// Submission classification (SPEC section 5). optimal iff runtime percentile
+// Submission classification. optimal iff runtime percentile
 // >= 90; otherwise solved. needed_hints / couldnt_solve are never auto-set.
 // ---------------------------------------------------------------------------
 
@@ -211,7 +211,7 @@ async function pollNewSubmissions(env: Env): Promise<AutoAttempt[]> {
 }
 
 // ---------------------------------------------------------------------------
-// Daily nag (SPEC section 6e). If it is at/past notif_time locally and no
+// Daily nag. If it is at/past notif_time locally and no
 // optimal|solved submission exists for today, push once per local day.
 // ---------------------------------------------------------------------------
 

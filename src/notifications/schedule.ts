@@ -1,5 +1,5 @@
-// Local notification scheduling (SPEC build order step 9). A client-side
-// fallback/supplement to the Worker's server push (SPEC 6e): schedule a local
+// Local notification scheduling. A client-side
+// fallback/supplement to the Worker's server push: schedule a local
 // reminder at the user's configured notif_time, but only when no optimal/solved
 // attempt is already recorded locally for today.
 //
@@ -137,7 +137,7 @@ export async function scheduleDailyReminder(): Promise<string | null> {
     return fire.toISOString();
   } catch {
     // Any native/permission/API failure: leave the app running without a local
-    // reminder. The Worker push (SPEC 6e) remains the guaranteed nudge.
+    // reminder. The Worker push remains the guaranteed nudge.
     return null;
   }
 }

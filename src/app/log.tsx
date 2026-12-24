@@ -145,6 +145,7 @@ export default function LogScreen() {
           </Field>
 
           <Pressable
+            accessibilityRole="button"
             onPress={onSave}
             disabled={saving}
             style={({ pressed }) => [

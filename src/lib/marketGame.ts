@@ -30,8 +30,6 @@ export function fairValue(g: MarketGame): number {
   const shown = shownDice(g);
   return shown.reduce((a, b) => a + b, 0) + 3.5 * (DICE - shown.length);
 }
-/** Standard deviation of what is still hidden. */
-export const uncertainty = (g: MarketGame) => Math.sqrt((35 / 12) * (DICE - g.log.length));
 
 export function quoteProblem(q: { bid: number | null; ask: number | null }): string | null {
   if (q.bid === null || q.ask === null) return 'Enter both prices.';

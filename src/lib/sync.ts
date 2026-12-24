@@ -1,4 +1,4 @@
-// Worker sync (SPEC section 6c). Pulls auto-classified Attempt rows the
+// Worker sync. Pulls auto-classified Attempt rows the
 // Cloudflare Worker has queued (GET /sync-pull), inserts the new ones into
 // local SQLite with source='auto', then confirms the inserted submission ids
 // (POST /sync-ack) so the Worker drops them from its pending queue.

@@ -2,7 +2,7 @@ import type { AttemptResult } from '@/db/attempts';
 import { canonicalTag, canonicalTags } from '@/constants/topics';
 import { getDb, inTransaction } from '@/db/schema';
 
-/** Penalty per result (SPEC section 5). Higher = weaker signal. */
+/** Penalty per result. Higher = weaker signal. */
 export const PENALTY: Record<AttemptResult, number> = {
   couldnt_solve: 1.0,
   needed_hints: 0.5,
@@ -21,7 +21,7 @@ export type TopicWeakness = {
 };
 
 /**
- * Pure weakness update (SPEC section 5): 0.7*prev + 0.3*penalty. `prev` is the
+ * Pure weakness update: 0.7*prev + 0.3*penalty. `prev` is the
  * tag's current score, or DEFAULT_WEAKNESS when the tag has no history yet.
  */
 export function nextWeaknessScore(prev: number, result: AttemptResult): number {
@@ -110,8 +110,7 @@ export async function getWeaknessMap(): Promise<Record<string, number>> {
 }
 
 /**
- * Recalculate and persist weakness for every tag on a new attempt (SPEC
- * section 5). Reads current scores for just the attempt's tags, applies the
+ * Recalculate and persist weakness for every tag on a new attempt. Reads current scores for just the attempt's tags, applies the
  * pure recompute, and upserts the results.
  */
 export async function updateWeaknessForAttempt(
@@ -183,7 +182,7 @@ export async function updateWeaknessForQuiz(
 
 /**
  * Seed weakness scores from onboarding weak_topics on day 1, before any real
- * attempt history exists (SPEC section 5 / build order step 3). The listed
+ * attempt history exists. The listed
  * tags are treated as pre-weighted high. Only inserts tags that are not
  * already present, so it is a safe no-op after history accrues.
  */

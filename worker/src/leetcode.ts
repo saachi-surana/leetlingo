@@ -1,4 +1,4 @@
-// All LeetCode GraphQL access is isolated here (SPEC section 8): the public
+// All LeetCode GraphQL access is isolated here: the public
 // recent-submissions query, the authenticated runtime-percentile lookup, and
 // the premium company-tags query. These undocumented endpoints can change
 // without notice — keep the blast radius to this one file.
@@ -273,7 +273,7 @@ export async function fetchAllProblems(env: Env, pageSize = 500): Promise<Catalo
 
 // ---------------------------------------------------------------------------
 // Authenticated: runtime percentile for a submission. Needed to classify
-// optimal vs solved (SPEC section 5). REQUIRES a valid session cookie.
+// optimal vs solved. REQUIRES a valid session cookie.
 // ASSUMPTION: `submissionDetails(submissionId:)` exposes `runtimePercentile`.
 // Field name reverse-engineered from LeetCode's submission page; the exact
 // name (runtimePercentile vs runtimeDistribution) is UNVERIFIED and is the

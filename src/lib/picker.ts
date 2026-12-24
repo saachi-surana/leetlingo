@@ -21,7 +21,7 @@ import {
 } from '@/lib/spacedRepetition';
 
 /** A problem that could be picked. `companies` is optional metadata used only
- *  for the target-company filter (SPEC section 5 step 3). */
+ *  for the target-company filter. */
 export type PickerCandidate = {
   problem_slug: string;
   tags: string[];
@@ -32,7 +32,7 @@ export type PickerCandidate = {
 /** A chosen problem plus why it was picked. */
 export type DailyPick = PickerCandidate & { reason: 'resurface' | 'weakness' };
 
-/** Relative target proportions per difficulty (SPEC section 5 difficulty mix).
+/** Relative target proportions per difficulty.
  *  Biased toward Medium for interview prep; resolved to integer quotas via
  *  largest-remainder over the requested count. */
 export const DEFAULT_DIFFICULTY_MIX: Record<Difficulty, number> = {
@@ -169,7 +169,7 @@ function weightedPick(weights: number[], rng: () => number): number {
 }
 
 /**
- * Pure daily selection (SPEC section 5, 4-step):
+ * Pure daily selection:
  *   1. Due resurface items first.
  *   2. Fill the rest by weighted-random over weakness score.
  *   3. Candidates filtered by target companies (when set).

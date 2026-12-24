@@ -11,7 +11,7 @@ import { getDb } from '@/db/schema';
 export type SkillLevel = 'Beginner' | 'Intermediate' | 'Advanced';
 
 /**
- * App configuration, populated by the onboarding wizard (SPEC section 4).
+ * App configuration, populated by the onboarding wizard.
  * Persisted as a single row (id = 1). JSON-array columns (target_companies,
  * weak_topics) are stored as strings and parsed on read.
  */

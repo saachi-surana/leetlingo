@@ -38,7 +38,7 @@ export default function DreamCompanyStep() {
   async function next() {
     if (!company) return;
     try {
-      // Config stores target_companies as a JSON array (SPEC section 4) even
+      // Config stores target_companies as a JSON array even
       // though onboarding picks a single dream company here.
       await setConfig({ target_companies: [company] });
       go();

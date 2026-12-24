@@ -1,4 +1,4 @@
-// Interview mode (SPEC section 8 / build order step 8). Pick a problem, run a
+// Interview mode. Pick a problem, run a
 // countdown timer, surface a "hint available" state after a threshold, then log
 // the outcome through the same 4-state result flow as the log screen. Purely
 // additive — reuses addAttempt and the fixed TOPICS list.
@@ -452,6 +452,7 @@ function SetupView({
       </Field>
 
       <Pressable
+        accessibilityRole="button"
         onPress={onStart}
         style={({ pressed }) => [
           styles.primaryButton,
@@ -519,6 +520,7 @@ function SessionView({
       {phase === 'running' && !timeUp && (
         <>
           <Pressable
+            accessibilityRole="button"
             onPress={onOpenLeetCode}
             style={({ pressed }) => [
               styles.primaryButton,
@@ -532,6 +534,7 @@ function SessionView({
             The timer keeps running while you solve. Come back to log the outcome.
           </ThemedText>
           <Pressable
+            accessibilityRole="button"
             onPress={onEndEarly}
             style={({ pressed }) => [
               styles.outlineButton,

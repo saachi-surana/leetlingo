@@ -1,6 +1,7 @@
 // Well-known LeetCode problems, so picks and search work before a Worker has
 // loaded the full list. Names and links only; the problems are on leetcode.com.
-// Written by hand and not checked against the live site: number|title|difficulty|topics.
+// Checked on 2026-12-24 against a public copy of the problem list, not against
+// the live site: number|title|difficulty|topics.
 
 const TAGS: Record<string, string> = {
   ar: 'Array', st: 'String', ht: 'Hash Table', tp: 'Two Pointers', sw: 'Sliding Window', bs: 'Binary Search', ll: 'Linked List', sk: 'Stack', qu: 'Queue',

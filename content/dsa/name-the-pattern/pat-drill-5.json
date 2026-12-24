@@ -1,0 +1,149 @@
+{
+  "id": "pat-drill-5",
+  "track": "dsa",
+  "unit": "name-the-pattern",
+  "title": "Name the pattern 5",
+  "minutes": 8,
+  "order": 5,
+  "version": 1,
+  "prerequisites": [
+    "pat-read-constraints",
+    "adv-mst",
+    "adv-dp-interval",
+    "adv-deque"
+  ],
+  "skill": "Choosing an approach",
+  "body": "Ten short problems, old and new patterns mixed. Decide how you would attack each one before you look at the options, and say your reason aloud.\n\nAssume about one second of running time, so roughly 10⁸ simple steps. More than one option may give the right result: pick the one that is **right and fast enough**.\n\nLook for the words that rule things out: *in a row*, *each at most once*, *known in advance*, *may be negative*.",
+  "exercises": [
+    {
+      "id": "pat-drill-5-q1",
+      "kind": "multiple-choice",
+      "prompt": "A game board has 100,000 cells in a row. Each turn you move 1 to 50,000 cells forward and collect the points of the cell you land on. Points can be negative. What is the best total when you reach the last cell? The program may run for about one second.",
+      "options": [
+        "DP with a monotonic deque",
+        "DP that looks at all cells in reach",
+        "Always jump to the best cell in reach",
+        "Sliding window with the highest sum"
+      ],
+      "answer": 0,
+      "explanation": "The best total for a cell depends on the best total among the last 50,000 cells: a moving maximum. Looking at all of them is right, but takes billions of steps. Jumping to the best cell can skip several smaller gains on the way."
+    },
+    {
+      "id": "pat-drill-5-q2",
+      "kind": "multiple-choice",
+      "prompt": "A park has 5,000 lamps and 40,000 possible cable runs, each with a price. All lamps must hang on one network. How do you spend the least in total?",
+      "options": [
+        "Dijkstra from the power source",
+        "Take the cheapest run at each lamp",
+        "Sort the runs, then union-find",
+        "BFS from the power source"
+      ],
+      "answer": 2,
+      "explanation": "Connecting everything at the lowest *total* is a minimum spanning tree. Dijkstra makes each single way from the source cheap, not the sum of all cables. The cheapest run at each lamp can leave separate islands."
+    },
+    {
+      "id": "pat-drill-5-q3",
+      "kind": "multiple-choice",
+      "prompt": "A search service covers 100,000 names of up to 20 letters. Users type 50,000 letters per second in total. After each letter, the user sees how many names begin with the text so far.",
+      "options": [
+        "Hash set of all full names",
+        "Trie with a count in each node",
+        "Scan of all names after each letter",
+        "Sliding window over the letters"
+      ],
+      "answer": 1,
+      "explanation": "One more letter means one step down in the trie, and the count is already there. A hash set of full names knows nothing about beginnings. A scan of all names for each letter would be 5 billion comparisons per second."
+    },
+    {
+      "id": "pat-drill-5-q4",
+      "kind": "multiple-choice",
+      "prompt": "200 machines each wrote a log that is sorted by time, 10⁹ lines in total. Memory holds about 10⁶ lines. Write one file sorted by time.",
+      "options": [
+        "Load all lines, then sort them",
+        "Append log after log, then remove duplicates",
+        "Hash map from time to line",
+        "Min-heap with the next line of each log"
+      ],
+      "answer": 3,
+      "explanation": "Each log is already sorted, so the next line overall is one of 200 candidates. The heap holds only those. Loading everything does not fit in memory and ignores the existing order."
+    },
+    {
+      "id": "pat-drill-5-q5",
+      "kind": "multiple-choice",
+      "prompt": "Dance steps last 2, 3 or 5 beats. How many different step sequences fill exactly 10,000 beats, modulo a prime? Doing 2 then 3 is different from 3 then 2. The program may run for about one second.",
+      "options": [
+        "DP: steps outside, beats inside",
+        "Backtracking over all sequences",
+        "Greedy from the longest step",
+        "DP: beats outside, steps inside"
+      ],
+      "answer": 3,
+      "explanation": "The order counts, so for each number of beats every step may come last. With the steps in the outer loop, 2 + 3 and 3 + 2 are counted as one. Backtracking would list an enormous number of sequences."
+    },
+    {
+      "id": "pat-drill-5-q6",
+      "kind": "multiple-choice",
+      "prompt": "In a game, 500 towns are joined by 3,000 one-way paths. Most paths cost gold, and some give you gold. No round trip ever gains gold. Find the cheapest way from the start to every town.",
+      "options": [
+        "Bellman-Ford",
+        "Dijkstra that finishes each town once",
+        "Add a constant to each path, then Dijkstra",
+        "BFS that counts paths"
+      ],
+      "answer": 0,
+      "explanation": "Paths that give gold are negative costs, and 500 × 3,000 steps are few. Dijkstra may finish a town before a cheaper way with a gain is found. A constant punishes routes with more paths."
+    },
+    {
+      "id": "pat-drill-5-q7",
+      "kind": "multiple-choice",
+      "prompt": "You have the price of a stock for 100,000 days. For each run of days in a row, take its lowest price. What is the sum over all runs? The program may run for about one second.",
+      "options": [
+        "Sliding window for each length",
+        "Monotonic stack that counts runs per price",
+        "Min-heap of all prices",
+        "Prefix sums of the prices"
+      ],
+      "answer": 1,
+      "explanation": "Ask for each price in how many runs it is the lowest: the nearest lower prices on both sides decide that. A window for each length is right, but takes O(n²), 5 billion steps."
+    },
+    {
+      "id": "pat-drill-5-q8",
+      "kind": "multiple-choice",
+      "prompt": "14 couriers and 14 parcels: a table gives the cost for each pair. Each courier takes exactly one parcel. What is the lowest total cost? The program may run for about one second.",
+      "options": [
+        "Try every order of the parcels",
+        "Take the cheapest pair that is left",
+        "DP over the set of parcels given out",
+        "0/1 knapsack over the total cost"
+      ],
+      "answer": 2,
+      "explanation": "14 is small enough for 2¹⁴ sets, and the size of the set tells you which courier is next. All orders are 14!, about 87 billion. The cheapest pair first can force a very expensive last pair."
+    },
+    {
+      "id": "pat-drill-5-q9",
+      "kind": "multiple-choice",
+      "prompt": "A scale needs exactly 3 different weights out of 3,000. Their total should come as close as possible to T. The program may run for about one second.",
+      "options": [
+        "Three nested loops over the weights",
+        "Sort, fix one, two pointers for the rest",
+        "Hash set of the sums of all pairs",
+        "Take the largest weight that still fits, three times"
+      ],
+      "answer": 1,
+      "explanation": "After sorting, two pointers find the best pair for each first weight: about 4.5 million steps in total. Three loops try 4.5 billion triples. A hash set answers \"is there exactly this sum\", not \"which is closest\"."
+    },
+    {
+      "id": "pat-drill-5-q10",
+      "kind": "multiple-choice",
+      "prompt": "A drone can film or recharge each hour. The value of filming differs from hour to hour and is always positive. It can film at most 2 hours in a row. What is the best total over 1,000,000 hours?",
+      "options": [
+        "Skip the least valuable hour in each block of three",
+        "Sliding window of three hours",
+        "0/1 knapsack over the hours",
+        "DP with the current streak as the state"
+      ],
+      "answer": 3,
+      "explanation": "What you may do next depends only on the streak: 0, 1 or 2 hours. Fixed blocks of three fail, because streaks do not have to follow the block borders. No total weight is limited, so it is not a knapsack."
+    }
+  ]
+}

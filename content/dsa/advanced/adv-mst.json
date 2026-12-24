@@ -1,0 +1,83 @@
+{
+  "id": "adv-mst",
+  "track": "dsa",
+  "unit": "advanced",
+  "title": "Minimum spanning trees",
+  "minutes": 6,
+  "order": 5,
+  "version": 1,
+  "prerequisites": [
+    "adv-union-find",
+    "adv-dijkstra"
+  ],
+  "skill": "Graph",
+  "body": "**Signal:** connect *everything* at the lowest **total** cost. Nobody asks about the way from one place to another.\n\n**Kruskal:** sort the edges by cost, and take each one that joins two different groups. Why is it safe? Suppose the cheapest edge between a group and the rest is left out. Some other edge must join that group to the rest. Swap it for the cheapest one, and the total does not go up.\n\n## Worked example\n\n`Groups` is union-find. Its `union` returns false if both ends are already joined.\n\n```java\nlong cheapestNetwork(int n, int[][] edges) {   // {a, b, cost}\n    Arrays.sort(edges, Comparator.comparingInt(e -> e[2]));\n    Groups groups = new Groups(n);\n    long total = 0;\n    int used = 0;\n    for (int[] e : edges)\n        if (groups.union(e[0], e[1])) {\n            total += e[2];\n            used++;\n        }\n    return used == n - 1 ? total : -1;         // -1: not connected\n}\n```\n\nSorting dominates: O(E log E). Prim's algorithm grows one tree with a heap and suits dense graphs.\n\n## It is not a shortest-path tree\n\nTake A–B 3, B–C 3 and A–C 4. The spanning tree uses A–B and B–C, for a total of 6. From A to C the tree needs 6, but the direct edge costs 4.\n\nWhat the tree does promise: between any two nodes, the **largest single edge** on the way is as small as possible.\n\n> \"Lowest total to connect all\" is a spanning tree. \"Cheapest from A\" is Dijkstra.",
+  "exercises": [
+    {
+      "id": "adv-mst-q1",
+      "kind": "numeric",
+      "prompt": "Possible cables and prices: A–B 4, A–C 1, B–C 2, B–D 5, C–D 8, D–E 3, C–E 7. What is the lowest total price that connects all five places?",
+      "answer": 11,
+      "tolerance": 0,
+      "explanation": "Take A–C 1, B–C 2 and D–E 3. A–B 4 joins nothing new, so skip it. B–D 5 connects the rest: 1 + 2 + 3 + 5 = 11."
+    },
+    {
+      "id": "adv-mst-q2",
+      "kind": "find-the-bug",
+      "prompt": "This should return the lowest total cost that connects all nodes of a connected, undirected graph. `g[u]` holds pairs {neighbor, cost}. Tap the faulty line.",
+      "code": {
+        "lang": "java",
+        "source": "long cheapestNetwork(List<int[]>[] g) {\n    boolean[] in = new boolean[g.length];\n    PriorityQueue<int[]> heap =\n        new PriorityQueue<>(Comparator.comparingInt(e -> e[1]));\n    heap.add(new int[]{0, 0});\n    long total = 0;\n    while (!heap.isEmpty()) {\n        int[] top = heap.poll();\n        if (in[top[0]]) continue;\n        in[top[0]] = true;\n        total += top[1];\n        for (int[] e : g[top[0]])\n            if (!in[e[0]])\n                heap.add(new int[]{e[0], top[1] + e[1]});\n    }\n    return total;\n}"
+      },
+      "bugLines": [
+        14
+      ],
+      "explanation": "This is Prim mixed up with Dijkstra. To add a node to the network you pay for one edge, not for the whole way from the start.",
+      "fix": "heap.add(new int[]{e[0], e[1]});"
+    },
+    {
+      "id": "adv-mst-q3",
+      "kind": "multi-select",
+      "prompt": "An undirected graph is connected, has at least 3 nodes, and all edge costs are different. What is always true of its minimum spanning tree?",
+      "options": [
+        "It contains the cheapest edge of the graph",
+        "It never contains the most expensive edge",
+        "Adding 10 to every cost does not change which edges are in it",
+        "It contains a cheapest route between any two nodes",
+        "There is only one such tree"
+      ],
+      "answers": [
+        0,
+        2,
+        4
+      ],
+      "explanation": "With different costs the tree is unique and starts with the cheapest edge. It always has n − 1 edges, so adding 10 to each changes no comparison. The most expensive edge is needed if it is the only link to some node. Cheapest routes may use edges outside the tree."
+    },
+    {
+      "id": "adv-mst-q4",
+      "kind": "multiple-choice",
+      "prompt": "You built a minimum spanning tree of all roads, where the cost of a road is its steepness. A truck drives from X to Y along the tree. What is guaranteed?",
+      "options": [
+        "No route from X to Y uses fewer roads",
+        "No route from X to Y has a gentler steepest road",
+        "No route from X to Y has a lower total steepness",
+        "No other route from X to Y exists"
+      ],
+      "answer": 1,
+      "explanation": "If a route with a gentler steepest road existed, one of its roads could replace the steepest one in the tree and lower the total. Sums and road counts carry no such promise."
+    },
+    {
+      "id": "adv-mst-q5",
+      "kind": "multiple-choice",
+      "prompt": "Each village needs internet. It can buy its own satellite dish, or be joined by cable to a village that has internet. Dishes and cables have different prices. How do you find the lowest total?",
+      "options": [
+        "Buy the cheapest dish, then join the other villages with the cheapest cables",
+        "Buy a dish wherever it costs less than the cheapest cable to that village",
+        "Add a \"sky\" node, joined to each village at its dish price",
+        "Run Dijkstra from the village that has the cheapest dish"
+      ],
+      "answer": 2,
+      "explanation": "With the extra node, a dish is just another edge, and a minimum spanning tree weighs all choices together. One dish may not be enough, and comparing dish and cable village by village can leave a group with no dish at all."
+    }
+  ]
+}

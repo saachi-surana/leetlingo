@@ -1,0 +1,149 @@
+{
+  "id": "pat-drill-8",
+  "track": "dsa",
+  "unit": "name-the-pattern",
+  "title": "Name the pattern 8",
+  "minutes": 8,
+  "order": 8,
+  "version": 1,
+  "prerequisites": [
+    "pat-read-constraints",
+    "adv-mst",
+    "adv-dp-interval",
+    "adv-deque"
+  ],
+  "skill": "Choosing an approach",
+  "body": "Ten short problems, old and new patterns mixed. Decide how you would attack each one before you look at the options, and say your reason aloud.\n\nAssume about one second of running time, so roughly 10⁸ simple steps. More than one option may give the right result: pick the one that is **right and fast enough**.\n\nLook for the words that rule things out: *in a row*, *each at most once*, *known in advance*, *may be negative*.",
+  "exercises": [
+    {
+      "id": "pat-drill-8-q1",
+      "kind": "multiple-choice",
+      "prompt": "300 cities are joined by one-way roads with lengths. Afterwards you get 1,000,000 questions for the shortest distance between two cities. The program may run for about one second.",
+      "options": [
+        "Floyd-Warshall once, then lookups",
+        "Dijkstra for each question",
+        "BFS from each city, once",
+        "Minimum spanning tree, then walk along it"
+      ],
+      "answer": 0,
+      "explanation": "300³ is 27 million steps, and after that each answer is one lookup. A Dijkstra for each question repeats the same work a million times. BFS counts roads, not lengths, and a spanning tree does not keep shortest routes."
+    },
+    {
+      "id": "pat-drill-8-q2",
+      "kind": "multiple-choice",
+      "prompt": "A server log has 1,000,000 requests in order, each marked OK or failed. What is the longest run in a row with at most 20 failures?",
+      "options": [
+        "Longest run without failures, extended on both sides",
+        "Monotonic stack of the failures",
+        "Sliding window that counts failures",
+        "Max-heap of the runs between failures"
+      ],
+      "answer": 2,
+      "explanation": "Growing a run never lowers its number of failures, so the left end only moves forward. The longest run without failures may have many failures close to it, while a better run lies elsewhere. A heap picks long runs that are not neighbors."
+    },
+    {
+      "id": "pat-drill-8-q3",
+      "kind": "multiple-choice",
+      "prompt": "100,000 packets have sizes in whole kilobytes. How many runs of packets in a row have a total that divides by 1,000 without remainder? The program may run for about one second.",
+      "options": [
+        "Window that shrinks when the sum passes 1,000",
+        "Sort the packets by remainder",
+        "Two nested loops over start and end",
+        "Prefix remainders in a count table"
+      ],
+      "answer": 3,
+      "explanation": "A run fits exactly when the prefix sums at both ends leave the same remainder. The total can be any multiple, not only 1,000, so there is no limit at which a window should shrink. Two loops need 5 billion steps."
+    },
+    {
+      "id": "pat-drill-8-q4",
+      "kind": "multiple-choice",
+      "prompt": "100,000 tasks take one day each. Each has a deadline (a day number) and a reward, paid only if it is done in time. You do one task per day. What is the most you can earn? The program may run for about one second.",
+      "options": [
+        "By deadline, doing each task that still fits",
+        "By deadline, with a min-heap of rewards",
+        "By reward, doing the best paid task first of all",
+        "0/1 knapsack over the days"
+      ],
+      "answer": 1,
+      "explanation": "Take tasks in order of deadline. When there are more tasks than days, drop the one with the smallest reward, which the heap finds. Without dropping, a poor early task can block a rich one, and the knapsack needs up to 10¹⁰ steps."
+    },
+    {
+      "id": "pat-drill-8-q5",
+      "kind": "multiple-choice",
+      "prompt": "A map has 1,000 × 1,000 cells with heights. You walk from one corner to the opposite one, in four directions. The *highest* cell on the way should be as low as possible.",
+      "options": [
+        "Dijkstra with the sum of heights as path cost",
+        "DP from the top left, only right and down",
+        "BFS for the fewest steps",
+        "Dijkstra with the maximum as path cost"
+      ],
+      "answer": 3,
+      "explanation": "A path is as bad as its highest cell, and a longer path never gets a lower maximum, so Dijkstra stays valid. The sum prefers short paths over a peak. The DP misses paths that must go up or left around a mountain."
+    },
+    {
+      "id": "pat-drill-8-q6",
+      "kind": "multiple-choice",
+      "prompt": "You have 1,000,000 temperatures in order. What is the longest run in a row in which the highest and the lowest differ by at most d? The time must be O(n).",
+      "options": [
+        "Sliding window with two monotonic deques",
+        "Sliding window with the highest and lowest in two variables",
+        "Sort, then move two pointers over the values",
+        "Two monotonic stacks for the next higher and next lower value"
+      ],
+      "answer": 0,
+      "explanation": "A run that breaks the limit stays broken when it grows, so a window fits. When the highest value leaves, you need the next highest, and a variable cannot give it. Sorting breaks \"in a row\", and the nearest higher value says nothing about the limit d."
+    },
+    {
+      "id": "pat-drill-8-q7",
+      "kind": "multiple-choice",
+      "prompt": "A company with 100,000 people is a tree of managers. Each person has a fun value above zero. Nobody comes to the party together with their direct manager. What is the highest total fun?",
+      "options": [
+        "The better half: odd or even levels",
+        "Invite the person with the most fun first",
+        "DP on the tree: person in or out",
+        "Bitmask over the people"
+      ],
+      "answer": 2,
+      "explanation": "For each person you need two values: the best for their part of the tree with them, and without them. Taking every second level fails, because the best guests can be two or more levels apart in some branches and not in others."
+    },
+    {
+      "id": "pat-drill-8-q8",
+      "kind": "multiple-choice",
+      "prompt": "15 packages must be delivered. Each trip carries at most W kilograms, and every package fits alone. What is the fewest trips? The program may run for about one second.",
+      "options": [
+        "Heaviest first, into the first trip with room",
+        "DP over subsets of the packages",
+        "Fill one trip as full as possible, then repeat",
+        "Sort, then pair the heaviest with the lightest"
+      ],
+      "answer": 1,
+      "explanation": "With 15 packages there are 32,768 sets, and trying all parts of all sets takes 14 million steps. The greedy rules are good guesses, but each can need one trip too many. A trip may also hold more than two packages."
+    },
+    {
+      "id": "pat-drill-8-q9",
+      "kind": "multiple-choice",
+      "prompt": "A list of 10⁹ numbers on a slow server first rises strictly and then falls strictly. Find the highest value with at most 100 reads.",
+      "options": [
+        "Binary search for the highest value",
+        "Two pointers that move inward",
+        "Binary search on the slope",
+        "Read every ten millionth number"
+      ],
+      "answer": 2,
+      "explanation": "Read two neighbors: if they rise, the peak is to the right, else it is to the left or here. About 60 reads are enough. The value itself is unknown, so there is nothing to search for, and two pointers read far too much."
+    },
+    {
+      "id": "pat-drill-8-q10",
+      "kind": "multiple-choice",
+      "prompt": "Put 100,000 words into groups, so that two words are in one group exactly when they use the same letters equally often. The program may run for about one second.",
+      "options": [
+        "Hash map with the sorted letters as key",
+        "Compare each word with every other word",
+        "Sort the words, then compare neighbors",
+        "Trie of the words"
+      ],
+      "answer": 0,
+      "explanation": "Words with the same letters become equal after sorting *their letters*, so the map puts them together. Sorting the list of words puts words with the same beginning next to each other, which is something else. A trie also works by beginnings."
+    }
+  ]
+}

@@ -15,6 +15,11 @@
       "blurb": "The signals in a problem that point to a technique."
     },
     {
+      "id": "advanced",
+      "title": "Advanced patterns",
+      "blurb": "Harder graphs, DP and data structures, and the ways they go wrong."
+    },
+    {
       "id": "name-the-pattern",
       "title": "Name the pattern",
       "blurb": "Short original problems. Pick the approach before writing any code."

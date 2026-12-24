@@ -1,0 +1,72 @@
+{
+  "id": "adv-stack-areas",
+  "track": "dsa",
+  "unit": "advanced",
+  "title": "Monotonic stack: areas and contributions",
+  "minutes": 7,
+  "order": 10,
+  "version": 1,
+  "prerequisites": [
+    "pat-monotonic"
+  ],
+  "skill": "Stack",
+  "body": "\"Next smaller\" is rarely the question itself. It is the tool for a better one: **in which range is this element the minimum?** When an element leaves the stack, you know both borders. The new element is the first one to its right that is not larger, and the element below it on the stack is the nearest smaller one to its left.\n\n- **Areas:** the largest rectangle with height `a[mid]` has the width `right - left - 1`.\n- **Contributions:** instead of a minimum for each subarray, count the subarrays for each minimum. There are `(mid - left) * (right - mid)` of them.\n\n## Worked example\n\nAdd up the minimum of every contiguous subarray, for n = 10⁵.\n\n```java\nlong sumOfMinimums(int[] a) {\n    int n = a.length;\n    long total = 0;\n    Deque<Integer> open = new ArrayDeque<>();   // values rising\n    for (int i = 0; i <= n; i++) {\n        while (!open.isEmpty()\n               && (i == n || a[open.peek()] >= a[i])) {\n            int mid = open.pop();\n            int left = open.isEmpty() ? -1 : open.peek();\n            total += (long) a[mid] * (mid - left) * (i - mid);\n        }\n        open.push(i);\n    }\n    return total;\n}\n```\n\nThere are about 5 billion subarrays, but each index is pushed and popped only once: O(n).\n\n**Equal values** need care. Here an equal value on the right ends the range, and an equal value on the left does not. So among equal minimums, exactly one, the last, gets the subarray.\n\n> For \"sum over all subarrays of …\", ask: \"How many subarrays does one element decide?\"",
+  "exercises": [
+    {
+      "id": "adv-stack-areas-q1",
+      "kind": "numeric",
+      "prompt": "`a = [4, 2, 5, 3]`. Take the minimum of each of the 10 contiguous subarrays. What is the sum of these minimums?",
+      "answer": 27,
+      "tolerance": 0,
+      "explanation": "4 is the minimum of 1 subarray, 5 of 1, 3 of 2 and 2 of 6. The sum is 4 + 5 + 6 + 12 = 27."
+    },
+    {
+      "id": "adv-stack-areas-q2",
+      "kind": "numeric",
+      "prompt": "`a = [5, 3, 6, 4, 2, 7]`. In how many contiguous subarrays is 3 the minimum?",
+      "answer": 6,
+      "tolerance": 0,
+      "explanation": "The subarray can start at 5 or 3, and can end at 3, 6 or 4. The 2 stops it on the right. That makes 2 × 3 = 6."
+    },
+    {
+      "id": "adv-stack-areas-q3",
+      "kind": "find-the-bug",
+      "prompt": "Bars of width 1 stand side by side. This should return the area of the largest rectangle that fits inside them. Tap the faulty line.",
+      "code": {
+        "lang": "java",
+        "source": "int largestArea(int[] h) {\n    Deque<Integer> open = new ArrayDeque<>();\n    int best = 0;\n    for (int i = 0; i <= h.length; i++) {\n        int cur = i == h.length ? 0 : h[i];\n        while (!open.isEmpty() && h[open.peek()] >= cur) {\n            int height = h[open.pop()];\n            int left = open.isEmpty() ? -1 : open.peek();\n            best = Math.max(best, height * (i - left));\n        }\n        open.push(i);\n    }\n    return best;\n}"
+      },
+      "bugLines": [
+        9
+      ],
+      "explanation": "Both borders are lower bars and lie outside the rectangle. Between `left` and `i` there are i − left − 1 bars. A single bar of height 5 would otherwise give 10.",
+      "fix": "best = Math.max(best, height * (i - left - 1));"
+    },
+    {
+      "id": "adv-stack-areas-q4",
+      "kind": "multiple-choice",
+      "prompt": "You add up the minimums of all subarrays. For each element you find the nearest *strictly* smaller element on both sides and multiply the two distances. What happens for `[2, 2]`?",
+      "options": [
+        "The subarray with both elements is not counted",
+        "The result is right, because the values are equal",
+        "The subarray with both elements is counted twice",
+        "Each element on its own is counted twice"
+      ],
+      "answer": 2,
+      "explanation": "Neither 2 stops the other, so both claim the whole subarray. The result is 8 instead of 6. Use \"smaller\" on one side and \"smaller or equal\" on the other."
+    },
+    {
+      "id": "adv-stack-areas-q5",
+      "kind": "multiple-choice",
+      "prompt": "The spread of a subarray is its maximum minus its minimum. You need the sum of the spreads of all subarrays, for n = 10⁵. What works?",
+      "options": [
+        "Sum of all maximums minus sum of all minimums",
+        "A sliding window with a deque for each window length",
+        "Sort the array, then add up neighboring differences",
+        "Prefix sums of the differences between neighbors"
+      ],
+      "answer": 0,
+      "explanation": "A sum of differences is the difference of two sums. Each of them takes one pass with a stack, so O(n). A window for each length takes O(n²), and sorting destroys the subarrays."
+    }
+  ]
+}

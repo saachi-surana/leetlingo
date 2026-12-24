@@ -1,0 +1,88 @@
+{
+  "id": "adv-feasibility",
+  "track": "dsa",
+  "unit": "advanced",
+  "title": "Binary search on the answer: prove it",
+  "minutes": 8,
+  "order": 14,
+  "version": 1,
+  "prerequisites": [
+    "pat-answer-search"
+  ],
+  "skill": "Binary Search",
+  "body": "You know the pattern: guess the answer, check it, halve the range. Interviewers then ask *why it is correct*. Four points cover it.\n\n## Worked example\n\nHooks are at fixed positions on a wall. Hang `count` lamps so that the smallest gap between two lamps is as large as possible.\n\n```java\nint widestGap(int[] pos, int count) {   // sorted, 2 <= count <= n\n    int lo = 0, hi = pos[pos.length - 1] - pos[0];\n    while (lo < hi) {\n        int mid = lo + (hi - lo + 1) / 2;    // round up\n        if (fits(pos, count, mid)) lo = mid;\n        else hi = mid - 1;\n    }\n    return lo;\n}\n\nboolean fits(int[] pos, int count, int gap) {\n    int placed = 1, last = pos[0];\n    for (int p : pos)\n        if (p - last >= gap) {\n            placed++;\n            last = p;\n        }\n    return placed >= count;\n}\n```\n\n1. **One switch.** If a layout has gaps of at least g, the same layout has gaps of at least g − 1. So the checks read yes, yes, …, no, no.\n2. **The check is exact.** Greedy uses the first hook, then always the next one that is far enough. Take any valid layout and move each lamp to greedy's choice. No lamp moves right, so there is still room for the next. If greedy fails, every layout fails.\n3. **The bounds are safe.** Gap 0 always works, and the full width is never too small. The loop never tests `lo` itself, so `lo` must be known to work.\n4. **Nothing overflows.** Positions from 0 to 10⁹ keep `p - last` inside an int. Sums and counts often need `long`.\n\nThe cost is O(n log(width)).\n\n> Most wrong solutions fail at point 2 or 4, not in the search loop. Test the check on its own, with a small brute force.",
+  "exercises": [
+    {
+      "id": "adv-feasibility-q1",
+      "kind": "numeric",
+      "prompt": "Hooks are at the positions 1, 2, 8, 12 and 17. You hang 3 lamps so that the smallest gap between two neighboring lamps is as large as possible. How large is it?",
+      "answer": 7,
+      "tolerance": 0,
+      "explanation": "Lamps at 1, 8 and 17 have gaps of 7 and 9. A gap of 8 fails: after 1, the next possible hook is 12, and then 17 is only 5 away."
+    },
+    {
+      "id": "adv-feasibility-q2",
+      "kind": "find-the-bug",
+      "prompt": "Machine i makes one part every `secs[i]` seconds. This should return the least time in which all machines together make `parts` parts. There are up to 100,000 machines, and all values go up to 10⁹. `min` returns the smallest element. For large inputs the result is wrong. Tap the faulty line.",
+      "code": {
+        "lang": "java",
+        "source": "long leastTime(int[] secs, int parts) {\n    long lo = 0, hi = (long) min(secs) * parts;\n    while (lo < hi) {\n        long mid = lo + (hi - lo) / 2;\n        int made = 0;\n        for (int s : secs) made += mid / s;\n        if (made >= parts) hi = mid;\n        else lo = mid + 1;\n    }\n    return lo;\n}"
+      },
+      "bugLines": [
+        5,
+        6
+      ],
+      "explanation": "At the first guess, the machines can make as many as 5 × 10¹³ parts, far more than an int can hold. Java gives no warning, because `made += …` casts the result back to int by itself. Declaring `made` as a long fixes both lines.",
+      "fix": "long made = 0;"
+    },
+    {
+      "id": "adv-feasibility-q3",
+      "kind": "multi-select",
+      "prompt": "The array has whole numbers and at least one element. For which checks is there a single switch as x = 1, 2, 3, … grows (once the result changes, it never changes back)?",
+      "options": [
+        "At least k elements are at most x",
+        "The array can be cut into x runs of equal length",
+        "The array can be cut into at most k runs, each with a sum of at most x (all values positive)",
+        "Some run of exactly x elements has a sum of at least S (values may be negative)"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Raising a limit x only allows more, so those two checks go from no to yes once. Six elements can be cut into 1, 2, 3 or 6 equal runs, but not into 4 or 5. With negative values, a run of 1 may reach S, a run of 2 may fail, and a run of 3 may reach it again."
+    },
+    {
+      "id": "adv-feasibility-q4",
+      "kind": "numeric",
+      "prompt": "The answer is a whole number from 0 to 10¹⁸. Each check halves the range that is left. At most how many checks do you need?",
+      "answer": 60,
+      "tolerance": 0,
+      "explanation": "2⁵⁹ is about 5.8 × 10¹⁷, which is too small, and 2⁶⁰ is about 1.15 × 10¹⁸. So even a huge range needs only about 60 passes over the input."
+    },
+    {
+      "id": "adv-feasibility-q5",
+      "kind": "multiple-choice",
+      "prompt": "You look for the *largest* x that works, using `lo = mid` when a check succeeds and `hi = mid - 1` when it fails, while `lo < hi`. What must be true before the loop starts?",
+      "options": [
+        "`hi` does not work, or the loop never ends",
+        "`lo` works, or you check the result afterwards",
+        "`lo` and `hi` both work, or the loop is skipped",
+        "`hi - lo` is a power of two, or a value is missed"
+      ],
+      "answer": 1,
+      "explanation": "If every check fails, the loop ends at the first `lo` without ever testing it. So `lo` has to be a value that surely works. `hi` only has to be large enough."
+    },
+    {
+      "id": "adv-feasibility-q6",
+      "kind": "short-answer",
+      "prompt": "Hooks are at fixed positions. You hang lamps so that the smallest gap is as large as possible, using binary search on the gap and a greedy check. The interviewer asks: \"Why is that correct?\" Explain it in a few sentences.",
+      "modelAnswer": "If lamps can be hung with gaps of at least g, the same layout is valid for every smaller g, so the results switch from yes to no once and binary search finds the switch. The check is exact: greedy uses the first hook and then always the nearest one that is far enough. Compared with any valid layout, each greedy lamp is never further right, so there is always at least as much room left. If greedy cannot place all lamps, no layout can. The search range starts at a gap that always works and ends at the full width.",
+      "checklist": [
+        "Says that a smaller gap is always easier, so there is one switch",
+        "Argues that greedy never does worse than any other layout",
+        "Mentions bounds that surely contain the answer"
+      ],
+      "explanation": "The first two points are separate claims. Many candidates prove that there is one switch and forget to show that the check itself is right."
+    }
+  ]
+}

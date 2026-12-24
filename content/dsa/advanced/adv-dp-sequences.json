@@ -1,0 +1,72 @@
+{
+  "id": "adv-dp-sequences",
+  "track": "dsa",
+  "unit": "advanced",
+  "title": "DP on two sequences",
+  "minutes": 8,
+  "order": 8,
+  "version": 1,
+  "prerequisites": [
+    "pat-search-or-dp"
+  ],
+  "skill": "Dynamic Programming",
+  "body": "**Signal:** two strings or lists, order must be kept, and you compare, align or transform them. Both have at most a few thousand elements.\n\nThe state is a pair of **prefixes**: `len[i][j]` is the answer for the first i elements of a and the first j of b. Row 0 and column 0 stand for an empty prefix, which makes the base cases easy.\n\n## Worked example\n\nFind a longest common subsequence, and return the text itself, not only its length.\n\n```java\nString common(String a, String b) {\n    int n = a.length(), m = b.length();\n    int[][] len = new int[n + 1][m + 1];\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= m; j++)\n            len[i][j] = a.charAt(i - 1) == b.charAt(j - 1)\n                ? len[i - 1][j - 1] + 1\n                : Math.max(len[i - 1][j], len[i][j - 1]);\n\n    StringBuilder out = new StringBuilder();\n    int i = n, j = m;\n    while (i > 0 && j > 0) {\n        if (a.charAt(i - 1) == b.charAt(j - 1)) {\n            out.append(a.charAt(i - 1));\n            i--;\n            j--;\n        } else if (len[i - 1][j] >= len[i][j - 1]) i--;\n        else j--;\n    }\n    return out.reverse().toString();\n}\n```\n\nThe second half **walks back** from the last cell. At each cell it asks which neighbor the value came from. It repeats the same tests as the first half, so no extra table is needed. The walk takes O(n + m) steps after O(n·m) for the table.\n\nEach row needs only the row above. If you want just the length, two rows are enough. But then the way back is gone.\n\n> Edit distance uses the same table with other rules: 0 or 1 for the diagonal step, 1 for a step from above or from the left. Its first row and column count up 0, 1, 2, …",
+  "exercises": [
+    {
+      "id": "adv-dp-sequences-q1",
+      "kind": "numeric",
+      "prompt": "How long is the longest common subsequence of BOARD and BROAD?",
+      "answer": 4,
+      "tolerance": 0,
+      "explanation": "B, O, A, D appears in both in this order. All 5 letters are not possible, because the R stands after the A in one word and before the O in the other."
+    },
+    {
+      "id": "adv-dp-sequences-q2",
+      "kind": "numeric",
+      "prompt": "You may insert, delete or replace one letter at a time. What is the fewest steps from PLANET to PLATE?",
+      "answer": 2,
+      "tolerance": 0,
+      "explanation": "Replace N with T, which gives PLATET, then delete the last T. One step is not enough: the words differ by one in length, so it would have to be a deletion, and no single deletion gives PLATE."
+    },
+    {
+      "id": "adv-dp-sequences-q3",
+      "kind": "find-the-bug",
+      "prompt": "This should return the fewest inserts, deletes and replacements that turn `a` into `b`. Tap the faulty line.",
+      "code": {
+        "lang": "java",
+        "source": "int edits(String a, String b) {\n    int n = a.length(), m = b.length();\n    int[][] d = new int[n + 1][m + 1];\n    for (int i = 0; i <= n; i++) d[i][0] = i;\n    for (int j = 0; j <= m; j++) d[0][j] = 0;\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= m; j++) {\n            int swap = a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1;\n            int other = Math.min(d[i - 1][j], d[i][j - 1]) + 1;\n            d[i][j] = Math.min(d[i - 1][j - 1] + swap, other);\n        }\n    return d[n][m];\n}"
+      },
+      "bugLines": [
+        5
+      ],
+      "explanation": "Turning an empty string into the first j letters of `b` takes j inserts. With zeros, letters at the start of `b` cost nothing.",
+      "fix": "for (int j = 0; j <= m; j++) d[0][j] = j;"
+    },
+    {
+      "id": "adv-dp-sequences-q4",
+      "kind": "multiple-choice",
+      "prompt": "You compute the longest common subsequence of two texts, but keep only the last two rows of the table. What have you lost?",
+      "options": [
+        "The correct length when letters repeat",
+        "The way back that rebuilds the subsequence",
+        "The option to stop at the first mismatch",
+        "The O(n·m) bound on the running time"
+      ],
+      "answer": 1,
+      "explanation": "The length needs only the row above. To rebuild the text you walk back through all rows, so they must be stored, or computed again."
+    },
+    {
+      "id": "adv-dp-sequences-q5",
+      "kind": "multiple-choice",
+      "prompt": "Two lists each contain the numbers 1 to 100,000 exactly once, in different orders. You want the length of their longest common subsequence. What is fast enough?",
+      "options": [
+        "Fill the prefix table, but keep only two rows in memory",
+        "Walk both lists with two pointers and skip mismatches",
+        "Count the values that stand at the same index in both",
+        "Map to positions, then a longest increasing subsequence"
+      ],
+      "answer": 3,
+      "explanation": "Replace each number in the first list by its position in the second. A common subsequence is then an increasing one, found in O(n log n). The table has 10¹⁰ cells, and two rows save memory, not time."
+    }
+  ]
+}

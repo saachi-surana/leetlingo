@@ -1,0 +1,77 @@
+{
+  "id": "adv-dp-states",
+  "track": "dsa",
+  "unit": "advanced",
+  "title": "State machine DP",
+  "minutes": 7,
+  "order": 6,
+  "version": 1,
+  "prerequisites": [
+    "pat-search-or-dp"
+  ],
+  "skill": "Dynamic Programming",
+  "body": "**Signal:** you go through days or positions once, and a rule about the *recent past* limits what you may do now: hold or not hold, a rest day, at most two in a row.\n\nDraw the modes you can be in and the arrows between them. The DP keeps one best value per mode, and each day it follows every arrow once.\n\n## Worked example\n\nYou may hold at most one item. Each day you buy, sell or wait. After a sale you must wait one full day before you buy again. Three modes are enough: **hold**, **sold** (today) and **free**.\n\n```java\nint bestProfit(int[] price) {\n    int hold = Integer.MIN_VALUE / 2;       // impossible at first\n    int sold = Integer.MIN_VALUE / 2;\n    int free = 0;\n    for (int p : price) {\n        int newHold = Math.max(hold, free - p);   // keep or buy\n        int newSold = hold + p;                   // sell today\n        int newFree = Math.max(free, sold);       // wait\n        hold = newHold;\n        sold = newSold;\n        free = newFree;\n    }\n    return Math.max(free, sold);\n}\n```\n\n- hold comes from hold, or from free by buying.\n- sold comes only from hold.\n- free comes from free, or from sold after one day.\n\nThere is no arrow from sold to hold. That missing arrow *is* the rest day. The cost is O(n) time and O(1) memory.\n\nTwo details matter. Impossible modes start at a very low number, not at 0. And today's values are computed from yesterday's, so use new variables before you overwrite.\n\n> Ask: \"Which two histories look the same from here on?\" Those share a mode. Every rule that breaks the sameness adds one.",
+  "exercises": [
+    {
+      "id": "adv-dp-states-q1",
+      "kind": "numeric",
+      "prompt": "Prices on four days: `1, 4, 2, 7`. You hold at most one item. After a sale you must wait one full day before you buy again. What is the highest total profit?",
+      "answer": 6,
+      "tolerance": 0,
+      "explanation": "Buy at 1 and sell at 7. Without the rest day, 1→4 and 2→7 would give 8, but day 3 comes directly after the sale on day 2."
+    },
+    {
+      "id": "adv-dp-states-q2",
+      "kind": "numeric",
+      "prompt": "Prices on five days: `3, 8, 4, 2, 9`. You start with 0 and hold at most one item. After a sale you must wait one full day before you buy again. Let `hold` be the best balance you can have while holding an item. What is `hold` at the end of day 4?",
+      "answer": 3,
+      "tolerance": 0,
+      "explanation": "Buy at 3 and sell at 8, which gives 5. Day 3 is the rest day. Buy at 2 on day 4: 5 − 2 = 3. Holding the first item all the time would give only −3."
+    },
+    {
+      "id": "adv-dp-states-q3",
+      "kind": "find-the-bug",
+      "prompt": "You hold at most one item, start with none, and pay `fee` for each sale. This should return the highest profit. Tap the faulty line.",
+      "code": {
+        "lang": "java",
+        "source": "int bestProfit(int[] price, int fee) {\n    int hold = 0;\n    int free = 0;\n    for (int p : price) {\n        int newHold = Math.max(hold, free - p);\n        int newFree = Math.max(free, hold + p - fee);\n        hold = newHold;\n        free = newFree;\n    }\n    return free;\n}"
+      },
+      "bugLines": [
+        2
+      ],
+      "explanation": "`hold = 0` means that you own an item before day 1 and paid nothing for it. The first sale then looks like pure profit. An impossible mode must start so low that no maximum picks it.",
+      "fix": "int hold = Integer.MIN_VALUE / 2;"
+    },
+    {
+      "id": "adv-dp-states-q4",
+      "kind": "multi-select",
+      "prompt": "Each day you buy, sell or wait, and you hold at most one item. The DP state is the day and whether you hold an item. Which new rules force you to add something to the state?",
+      "options": [
+        "After a sale, no purchase on the next day",
+        "Each sale costs a fixed fee",
+        "At most 3 purchases in total",
+        "No purchases on Mondays",
+        "An item must be sold within 5 days"
+      ],
+      "answers": [
+        0,
+        2,
+        4
+      ],
+      "explanation": "The rest day, the number of purchases so far and the age of the item all depend on the past. A fee is charged at the moment of the sale, and the day already tells you whether it is Monday."
+    },
+    {
+      "id": "adv-dp-states-q5",
+      "kind": "multiple-choice",
+      "prompt": "A machine earns a different positive amount each day. It may run at most 2 days in a row, then it needs a day off. You want the highest total over 10⁵ days. What does the DP remember for each day?",
+      "options": [
+        "How many days it has run in total",
+        "Which earlier days it has run",
+        "Whether it ran on the day before",
+        "How many days in a row it has just run: 0, 1 or 2"
+      ],
+      "answer": 3,
+      "explanation": "Only the current streak limits tomorrow. Knowing only about the day before cannot tell a streak of 1 from a streak of 2. The total and the full list carry more than you need."
+    }
+  ]
+}

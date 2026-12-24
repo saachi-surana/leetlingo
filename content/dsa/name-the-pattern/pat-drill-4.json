@@ -1,0 +1,149 @@
+{
+  "id": "pat-drill-4",
+  "track": "dsa",
+  "unit": "name-the-pattern",
+  "title": "Name the pattern 4",
+  "minutes": 8,
+  "order": 4,
+  "version": 1,
+  "prerequisites": [
+    "pat-read-constraints",
+    "adv-mst",
+    "adv-dp-interval",
+    "adv-deque"
+  ],
+  "skill": "Choosing an approach",
+  "body": "Ten short problems, old and new patterns mixed. Decide how you would attack each one before you look at the options, and say your reason aloud.\n\nAssume about one second of running time, so roughly 10⁸ simple steps. More than one option may give the right result: pick the one that is **right and fast enough**.\n\nLook for the words that rule things out: *in a row*, *each at most once*, *known in advance*, *may be negative*.",
+  "exercises": [
+    {
+      "id": "pat-drill-4-q1",
+      "kind": "multiple-choice",
+      "prompt": "A delivery app knows 20,000 crossings and 60,000 one-way streets, each with a travel time. Once per trip, the driver may use a pass that halves the time of one street. Find the quickest trip from A to B. The program may run for about one second.",
+      "options": [
+        "Dijkstra, then halve the slowest street on that route",
+        "Dijkstra over (crossing, pass used)",
+        "BFS over (crossing, pass used)",
+        "One Dijkstra for each street that could be halved"
+      ],
+      "answer": 1,
+      "explanation": "\"Once per trip\" is a fact about the past, so it belongs in the state. Halving a street afterwards fails, because the pass can make a different route the best. Trying all 60,000 streets is right but far too slow."
+    },
+    {
+      "id": "pat-drill-4-q2",
+      "kind": "multiple-choice",
+      "prompt": "A sensor has taken 1,000,000 readings. For every block of 5,000 readings in a row, print the lowest one. The total time must be O(n).",
+      "options": [
+        "One variable that holds the lowest reading",
+        "Min-heap that keeps the 5,000 lowest readings",
+        "Prefix minimums",
+        "Monotonic deque"
+      ],
+      "answer": 3,
+      "explanation": "The block moves, so the lowest reading can leave it, and then you need the next lowest. A single variable or a prefix minimum cannot forget old readings. The heap keeps the lowest of all readings, not those of the block."
+    },
+    {
+      "id": "pat-drill-4-q3",
+      "kind": "multiple-choice",
+      "prompt": "A beam has 300 marked places where it must be cut. Each cut costs the length of the piece that is being cut. You choose the order. What is the lowest total cost?",
+      "options": [
+        "DP over intervals",
+        "Always cut the piece nearest to its middle",
+        "Heap: in reverse, join the two shortest pieces",
+        "DP over the set of cuts already made"
+      ],
+      "answer": 0,
+      "explanation": "After any cut, the two sides are separate problems, so the state is a range of the beam. With 300 cuts, O(n³) is easy. The heap may join pieces that are not neighbors, and there are 2³⁰⁰ sets of cuts."
+    },
+    {
+      "id": "pat-drill-4-q4",
+      "kind": "multiple-choice",
+      "prompt": "A door logs a badge number each time someone enters or leaves. At the end of the day, everybody has entered and left once, except one person who is still inside. The log has 10⁷ numbers in mixed order. You may read it once and keep only a few bytes.",
+      "options": [
+        "Hash set: add on entry, remove on exit",
+        "Sort, then compare neighbors",
+        "XOR of all badge numbers",
+        "Fast and slow pointers"
+      ],
+      "answer": 2,
+      "explanation": "Every other number appears exactly twice, and equal numbers cancel out under XOR. The hash set gives the right result, but can hold millions of numbers. Sorting needs more than a few bytes as well."
+    },
+    {
+      "id": "pat-drill-4-q5",
+      "kind": "multiple-choice",
+      "prompt": "There are 40 crates, and each weighs up to 10¹² grams. Is there a set of crates that weighs exactly T?",
+      "options": [
+        "Meet in the middle: two halves of 20",
+        "0/1 knapsack over the weight",
+        "All subsets with a bitmask",
+        "Sort, then two pointers from both ends"
+      ],
+      "answer": 0,
+      "explanation": "Each half has 2²⁰ subsets, about a million, and you look for two sums that add up to T. A knapsack array would need a cell for each gram. All 2⁴⁰ subsets are a trillion. Two pointers only find pairs of crates."
+    },
+    {
+      "id": "pat-drill-4-q6",
+      "kind": "multiple-choice",
+      "prompt": "Support staff find out that two accounts belong to the same person and link them. In between, they ask \"same person?\" for any two accounts. There are 1,000,000 such events in mixed order, and each must be answered at once. The program may run for about one second.",
+      "options": [
+        "DFS from one account at each question",
+        "One BFS before the first event",
+        "Topological sort",
+        "Union-find"
+      ],
+      "answer": 3,
+      "explanation": "Links only ever merge groups, and the questions come in between. A DFS at each question repeats almost all of the work, and a single BFS at the start does not know the later links."
+    },
+    {
+      "id": "pat-drill-4-q7",
+      "kind": "multiple-choice",
+      "prompt": "A warehouse floor is a grid of 2,000 × 2,000 cells, some of them blocked. There are 500 chargers. For every free cell, find the number of steps to the nearest charger. The program may run for about one second.",
+      "options": [
+        "One BFS from each charger, keeping the minimum",
+        "One BFS that starts at all chargers",
+        "Row and column distance to each charger",
+        "Dijkstra from each free cell"
+      ],
+      "answer": 1,
+      "explanation": "Only the *nearest* charger counts, so all of them can share one search. A BFS for each charger is right, but takes 2 billion cell visits. Row and column distance ignores the blocked cells."
+    },
+    {
+      "id": "pat-drill-4-q8",
+      "kind": "multiple-choice",
+      "prompt": "100,000 parcels pass on a belt in a fixed order. You may take some off the belt. What is the largest number that can stay so that the weights strictly rise from first to last? The program may run for about one second.",
+      "options": [
+        "DP that compares each parcel with all earlier ones",
+        "Sliding window that grows while the weights rise",
+        "Increasing subsequence with binary search",
+        "Sort by weight, then remove duplicates"
+      ],
+      "answer": 2,
+      "explanation": "You remove parcels but keep the order: that is the longest increasing subsequence, O(n log n). Comparing with all earlier parcels is right, but needs about 5 billion steps. A window only finds parcels that are already next to each other."
+    },
+    {
+      "id": "pat-drill-4-q9",
+      "kind": "multiple-choice",
+      "prompt": "A budget app lists 500,000 payments in order of time, each above zero. What is the longest run of payments in a row with a total of at most B? Use O(1) extra memory.",
+      "options": [
+        "Sliding window",
+        "Prefix sums with a hash map",
+        "Sort, then take the smallest payments",
+        "Monotonic stack"
+      ],
+      "answer": 0,
+      "explanation": "All payments are positive, so a run that is over the budget stays over when it grows. That is what lets the left end move forward for good. The hash map finds exact totals and needs memory. Sorting breaks \"in a row\"."
+    },
+    {
+      "id": "pat-drill-4-q10",
+      "kind": "multiple-choice",
+      "prompt": "A hotel gives you 200,000 bookings at once, each with a first day, a last day and a number of rooms. Days run from 1 to 1,000,000. For each day, how many rooms are booked? The program may run for about one second.",
+      "options": [
+        "Add the rooms to every day of each booking",
+        "Binary search on the number of rooms",
+        "Union-find on overlapping bookings",
+        "Difference array with a running sum"
+      ],
+      "answer": 3,
+      "explanation": "All bookings are known before the first question, so note only the change on the first day and on the day after the last, then add up once. Long bookings make the direct way up to 2 × 10¹¹ steps."
+    }
+  ]
+}

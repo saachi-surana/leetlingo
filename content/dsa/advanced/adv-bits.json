@@ -1,0 +1,91 @@
+{
+  "id": "adv-bits",
+  "track": "dsa",
+  "unit": "advanced",
+  "title": "Bit tricks and Java surprises",
+  "minutes": 8,
+  "order": 15,
+  "version": 1,
+  "prerequisites": [
+    "pat-read-constraints",
+    "pat-search-or-dp"
+  ],
+  "skill": "Bit Manipulation",
+  "body": "With n up to about 20, an int can stand for a **set**: bit i says whether item i is in it.\n\n- Add item i: `mask | (1 << i)`. Test it: `(mask >> i & 1) == 1`.\n- Lowest set bit: `mask & -mask`. Remove it: `mask & (mask - 1)`.\n- XOR: `x ^ x` is 0 and `x ^ 0` is x, in any order. Pairs cancel out.\n\n## Worked example\n\nWhat is the fewest trips for all packages, if each trip carries at most `cap`?\n\n```java\nint fewestTrips(int[] w, int cap) {     // every w[i] <= cap\n    int full = (1 << w.length) - 1;\n    int[] load = new int[full + 1], trips = new int[full + 1];\n    for (int mask = 1; mask <= full; mask++) {\n        int low = mask & -mask;          // lowest set bit\n        load[mask] = load[mask ^ low]\n            + w[Integer.numberOfTrailingZeros(low)];\n        trips[mask] = Integer.MAX_VALUE;\n        for (int sub = mask; sub > 0; sub = (sub - 1) & mask)\n            if (load[sub] <= cap)\n                trips[mask] = Math.min(trips[mask],\n                    trips[mask ^ sub] + 1);\n    }\n    return trips[full];\n}\n```\n\nThe inner loop visits every non-empty **subset of a mask** once. Over all masks that is about 3ⁿ steps, not 4ⁿ, because each item is outside the mask, in the mask only, or in both. For n = 15 that is 14 million.\n\n## Java surprises\n\n- For an int, only the last 5 bits of the shift count are used. `1 << 32` is **1**, not 0. For a long it is the last 6 bits.\n- `1 << 40` is computed as an int, even if you store it in a long. Write `1L << 40`.\n- `>>` copies the sign bit, `>>>` fills with zeros. `-1 >> 1` is −1, but `-1 >>> 1` is 2,147,483,647.\n- `==` binds tighter than `&`, so `mask & 1 == 0` does not compile. Use parentheses.\n\n> n ≤ 20 in the constraints is a strong hint at masks. Say the count aloud: \"2²⁰ is a million.\"",
+  "exercises": [
+    {
+      "id": "adv-bits-q1",
+      "kind": "numeric",
+      "prompt": "What is the value of `1 << 33` in Java?",
+      "answer": 2,
+      "tolerance": 0,
+      "explanation": "For an int, only the last 5 bits of the shift count are used. 33 becomes 1, and 1 << 1 is 2. `1L << 33` gives 8,589,934,592."
+    },
+    {
+      "id": "adv-bits-q2",
+      "kind": "find-the-bug",
+      "prompt": "A `long` is used as a set of numbers from 0 to 63. This should list its members. Tap the faulty line.",
+      "code": {
+        "lang": "java",
+        "source": "List<Integer> members(long mask) {\n    List<Integer> out = new ArrayList<>();\n    for (int i = 0; i < 64; i++) {\n        if ((mask & (1 << i)) != 0) out.add(i);\n    }\n    return out;\n}"
+      },
+      "bugLines": [
+        4
+      ],
+      "explanation": "`1 << i` is an int, so from i = 32 on it starts again at bit 0. And `1 << 31` is negative, so as a long it has all the upper bits set. Use `1L`.",
+      "fix": "if ((mask & (1L << i)) != 0) out.add(i);"
+    },
+    {
+      "id": "adv-bits-q3",
+      "kind": "multiple-choice",
+      "prompt": "What does `-8 >>> 1` give in Java?",
+      "options": [
+        "−4",
+        "4",
+        "2,147,483,644",
+        "−2,147,483,644"
+      ],
+      "answer": 2,
+      "explanation": "`>>>` moves a zero into the sign bit, so the result is a large positive number: (2³² − 8) / 2. The arithmetic shift `-8 >> 1` gives −4."
+    },
+    {
+      "id": "adv-bits-q4",
+      "kind": "numeric",
+      "prompt": "`x` is 52. What is `x & -x`?",
+      "answer": 4,
+      "tolerance": 0,
+      "explanation": "52 is 110100 in binary. `x & -x` keeps only the lowest set bit, which is 100, or 4."
+    },
+    {
+      "id": "adv-bits-q5",
+      "kind": "multi-select",
+      "prompt": "a and b are Java ints. Which statements are always true?",
+      "options": [
+        "If `a ^ b` is 0, then a equals b",
+        "`a ^ b` equals `a + b`",
+        "`a ^ b ^ b` equals a",
+        "`a ^ b` is never larger than the larger of a and b",
+        "`(a & b) + (a | b)` equals `a + b`"
+      ],
+      "answers": [
+        0,
+        2,
+        4
+      ],
+      "explanation": "XOR is 0 only where all bits agree, and doing it twice cancels out. XOR is addition without carries, so 1 ^ 1 is 0 and not 2, and 1 ^ 2 is 3, which is larger than both. AND counts the shared bits and OR counts all of them, so together they give the sum, even when it overflows."
+    },
+    {
+      "id": "adv-bits-q6",
+      "kind": "multiple-choice",
+      "prompt": "For each of the 2¹⁵ masks of 15 items, a loop visits all subsets of that mask. About how many steps is that in total?",
+      "options": [
+        "500,000",
+        "33,000",
+        "1 billion",
+        "14 million"
+      ],
+      "answer": 3,
+      "explanation": "Each item has three cases: not in the mask, in the mask only, or in the mask and in the subset. That gives 3¹⁵ = 14,348,907. One billion would be 4¹⁵, all pairs of masks."
+    }
+  ]
+}

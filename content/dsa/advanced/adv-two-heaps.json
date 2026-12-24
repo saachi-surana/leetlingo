@@ -1,0 +1,82 @@
+{
+  "id": "adv-two-heaps",
+  "track": "dsa",
+  "unit": "advanced",
+  "title": "Two heaps and lazy deletion",
+  "minutes": 7,
+  "order": 13,
+  "version": 1,
+  "prerequisites": [
+    "pat-heap"
+  ],
+  "skill": "Heap (Priority Queue)",
+  "body": "A heap shows you one end. For the **middle**, use two: a max-heap for the smaller half and a min-heap for the larger half. The median is at the tops.\n\n```java\nPriorityQueue<Integer> low =           // smaller half, largest on top\n    new PriorityQueue<>(Comparator.reverseOrder());\nPriorityQueue<Integer> high =          // larger half, smallest on top\n    new PriorityQueue<>();\n\nvoid add(int x) {\n    low.add(x);\n    high.add(low.poll());\n    if (high.size() > low.size()) low.add(high.poll());\n}\n```\n\nEvery new value passes through `low` into `high`, so both halves stay correct even if x belongs to the other side. With an odd count, the median is `low.peek()`. With an even count, it is the average of both tops.\n\n## Lazy deletion\n\nNow values also *leave*, for example in a moving window. `PriorityQueue.remove(Object)` searches the whole heap: O(n). Instead, write down that a value is gone, and throw it away only when it reaches the top:\n\n```java\nint top(PriorityQueue<Integer> heap, Map<Integer, Integer> gone) {\n    while (gone.getOrDefault(heap.peek(), 0) > 0)\n        gone.merge(heap.poll(), -1, Integer::sum);\n    return heap.peek();                // assumes a live entry\n}\n```\n\nEach entry is added once and polled once, so n operations cost O(n log n) in total.\n\nTwo traps:\n\n- `heap.size()` now also counts dead entries. Keep your own count of live ones to balance the halves.\n- Clean the top **before** you read or compare it.\n\n> Lazy deletion is the same trick as skipping stale entries in Dijkstra. Say so. It shows that you see the pattern and not only the problem.",
+  "exercises": [
+    {
+      "id": "adv-two-heaps-q1",
+      "kind": "numeric",
+      "prompt": "A max-heap holds the smaller half of all values, and a min-heap holds the larger half. With an odd count, the max-heap has one more. You add 7, 2, 9, 4, 5 and 1. What is now on top of the max-heap?",
+      "answer": 4,
+      "tolerance": 0,
+      "explanation": "Sorted: 1, 2, 4, 5, 7, 9. The smaller half is 1, 2, 4, and its largest value is on top. The median would be (4 + 5) / 2 = 4.5."
+    },
+    {
+      "id": "adv-two-heaps-q2",
+      "kind": "find-the-bug",
+      "prompt": "`best()` should return a player with the highest current score. Old heap entries are skipped. It works in small tests, but fails when scores are in the thousands. Tap the faulty line.",
+      "code": {
+        "lang": "java",
+        "source": "Map<String, Integer> score = new HashMap<>();\nPriorityQueue<Map.Entry<String, Integer>> heap =\n    new PriorityQueue<>((a, b) -> b.getValue().compareTo(a.getValue()));\n\nvoid set(String player, int points) {\n    score.put(player, points);\n    heap.add(Map.entry(player, points));\n}\n\nString best() {                    // at least one player exists\n    while (heap.peek().getValue() != score.get(heap.peek().getKey()))\n        heap.poll();\n    return heap.peek().getKey();\n}"
+      },
+      "bugLines": [
+        11
+      ],
+      "explanation": "`!=` compares two `Integer` objects, not their values. Java shares objects for −128 to 127, so small scores work. For larger ones, even the current entry looks old, and the heap runs empty.",
+      "fix": "while (!heap.peek().getValue().equals(score.get(heap.peek().getKey())))"
+    },
+    {
+      "id": "adv-two-heaps-q3",
+      "kind": "multi-select",
+      "prompt": "A `java.util.PriorityQueue` holds n elements. Which operations take O(log n) or less?",
+      "options": [
+        "`add(x)`",
+        "`remove(x)` for any element x",
+        "`peek()`",
+        "`contains(x)`",
+        "`poll()`"
+      ],
+      "answers": [
+        0,
+        2,
+        4
+      ],
+      "explanation": "`peek` is O(1), and `add` and `poll` move one element along one path of the tree. `contains` and `remove(x)` first search the whole array, which is O(n)."
+    },
+    {
+      "id": "adv-two-heaps-q4",
+      "kind": "multiple-choice",
+      "prompt": "For the median of a sliding window you use two heaps and mark removed values instead of deleting them. You balance the halves by comparing `low.size()` with `high.size()`. What is wrong?",
+      "options": [
+        "The sizes take O(n) time to compute",
+        "The sizes are only updated by `poll`",
+        "The sizes still include removed values",
+        "The sizes may differ by at most one"
+      ],
+      "answer": 2,
+      "explanation": "A marked value stays inside until it reaches the top. The real halves can then be uneven while the sizes look equal. Count the live values of each half yourself."
+    },
+    {
+      "id": "adv-two-heaps-q5",
+      "kind": "multiple-choice",
+      "prompt": "A heap with lazy deletion reports the minimum of the last k values in a stream of n values. How many entries can the heap hold at worst?",
+      "options": [
+        "About n, because old entries can stay below the top",
+        "About k, because only k values are in the window",
+        "About 2k, because each value is stored twice",
+        "About log n, because that is the height of the heap"
+      ],
+      "answer": 0,
+      "explanation": "Old entries leave only when they reach the top. If the values keep falling, the newest one is always on top and nothing is ever thrown away. The total time is still O(n log n)."
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "id": "adv-union-find",
+  "track": "dsa",
+  "unit": "advanced",
+  "title": "Union-find done right",
+  "minutes": 7,
+  "order": 4,
+  "version": 1,
+  "prerequisites": [
+    "pat-graph-choice"
+  ],
+  "skill": "Graph",
+  "body": "Union-find keeps groups that only ever **merge**. Each group is a tree, and its root is the group's name. Two improvements keep the trees flat:\n\n- **Union by size:** hang the smaller tree under the larger root. The height then stays at most log₂ n.\n- **Path compression:** while searching for the root, shorten the path for next time.\n\nTogether, m operations cost O(m · α(n)), where α(n) is at most 4 for any input you will meet.\n\n## Worked example\n\n```java\nclass Groups {\n    int[] parent, size;\n    int count;\n    Groups(int n) {\n        parent = new int[n];\n        size = new int[n];\n        count = n;\n        for (int i = 0; i < n; i++) { parent[i] = i; size[i] = 1; }\n    }\n    int find(int x) {\n        while (parent[x] != x) {\n            parent[x] = parent[parent[x]];   // shorten the path\n            x = parent[x];\n        }\n        return x;\n    }\n    boolean union(int a, int b) {\n        int ra = find(a), rb = find(b);\n        if (ra == rb) return false;\n        if (size[ra] < size[rb]) { int t = ra; ra = rb; rb = t; }\n        parent[rb] = ra;\n        size[ra] += size[rb];\n        count--;\n        return true;\n    }\n}\n```\n\n`union` returns false when both were already in one group. In an undirected graph, that edge closes a cycle.\n\n## What it cannot do\n\nIt ignores direction, it gives no paths or distances, and it cannot split a group. If links are *removed* and you know the whole list in advance, read it **backwards**: every removal becomes a union.\n\n> Keep facts about a group (its size, sum or minimum) at the root, and update them only when two roots merge.",
+  "exercises": [
+    {
+      "id": "adv-union-find-q1",
+      "kind": "numeric",
+      "prompt": "There are 10 computers, numbered 1 to 10. You add the cables 1–2, 3–4, 2–4, 5–6, 1–3, 7–8 and 8–5. How many separate groups are there now?",
+      "answer": 4,
+      "tolerance": 0,
+      "explanation": "The groups are {1, 2, 3, 4}, {5, 6, 7, 8}, {9} and {10}. Of the 7 cables, 1–3 joins nothing new, so 6 merges lower the count from 10 to 4."
+    },
+    {
+      "id": "adv-union-find-q2",
+      "kind": "find-the-bug",
+      "prompt": "This merges the groups of `a` and `b`. `find` returns the root of a group and is correct. Tap the faulty line.",
+      "code": {
+        "lang": "java",
+        "source": "boolean union(int a, int b) {\n    int ra = find(a), rb = find(b);\n    if (ra == rb) return false;\n    if (size[ra] < size[rb]) return union(b, a);\n    parent[b] = ra;\n    size[ra] += size[rb];\n    count--;\n    return true;\n}"
+      },
+      "bugLines": [
+        5
+      ],
+      "explanation": "Only `b` moves, and the rest of its old group stays behind under `rb`. Two groups merge when one *root* points to the other.",
+      "fix": "parent[rb] = ra;"
+    },
+    {
+      "id": "adv-union-find-q3",
+      "kind": "numeric",
+      "prompt": "You use union by size, but no path compression. There are 1,000 nodes. What is the largest possible number of steps from a node up to its root?",
+      "answer": 9,
+      "tolerance": 0,
+      "explanation": "A node moves one level deeper only when its tree joins one at least as large, so the size at least doubles. Depth 9 needs 512 nodes and depth 10 needs 1,024."
+    },
+    {
+      "id": "adv-union-find-q4",
+      "kind": "multiple-choice",
+      "prompt": "A network has 100,000 computers. Its 200,000 cables fail one by one, in an order you know in advance. After each failure you need the number of separate groups. What is the best plan?",
+      "options": [
+        "Search the network again after each failure",
+        "Reset the parent of one end after each failure",
+        "Read the failures backwards and add cables",
+        "Sort the cables by how often they are used"
+      ],
+      "answer": 2,
+      "explanation": "Union-find cannot split a group. Read from the end, each failure becomes a new cable, which is one union. A new search each time takes 200,000 times O(V + E)."
+    },
+    {
+      "id": "adv-union-find-q5",
+      "kind": "multi-select",
+      "prompt": "You have union-find with union by size and a counter. Which questions does it answer in nearly constant time?",
+      "options": [
+        "Are a and b in the same group?",
+        "How many links are on the shortest path from a to b?",
+        "How many members does the group of a have?",
+        "How many groups are left?",
+        "Which links lead from a to b?"
+      ],
+      "answers": [
+        0,
+        2,
+        3
+      ],
+      "explanation": "It stores the root of each node, the size at each root, and a count that drops at each merge. The tree inside does not follow the real links, so it says nothing about paths."
+    },
+    {
+      "id": "adv-union-find-q6",
+      "kind": "multiple-choice",
+      "prompt": "You use union-find to look for cycles in a *directed* graph: if both ends of an edge are already in one group, you report a cycle. Which graph gives a false alarm?",
+      "options": [
+        "A→B, A→C, B→D, C→D",
+        "A→B, B→C, C→A",
+        "A→B, B→C, C→D",
+        "A→B, C→D, E→F"
+      ],
+      "answer": 0,
+      "explanation": "A→B, A→C, B→D, C→D has two ways from A to D, but no way back. Without directions it looks like a loop. A→B, B→C, C→A is a real cycle. The other two raise no alarm."
+    }
+  ]
+}

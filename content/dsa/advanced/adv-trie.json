@@ -1,0 +1,75 @@
+{
+  "id": "adv-trie",
+  "track": "dsa",
+  "unit": "advanced",
+  "title": "Tries, and when a set is enough",
+  "minutes": 6,
+  "order": 12,
+  "version": 1,
+  "prerequisites": [
+    "dsa-hash-table"
+  ],
+  "skill": "Trie",
+  "body": "A trie stores words as paths from a root, one letter per edge. Words with the same beginning share their path.\n\n**Signal:** many words, and questions about how they *begin*, asked letter by letter.\n\n## Worked example\n\n```java\nclass Trie {\n    Trie[] next = new Trie[26];\n    boolean word;           // a word ends here\n    int below;              // words that pass through here\n\n    void add(String s) {\n        Trie t = this;\n        for (char c : s.toCharArray()) {\n            if (t.next[c - 'a'] == null)\n                t.next[c - 'a'] = new Trie();\n            t = t.next[c - 'a'];\n            t.below++;\n        }\n        t.word = true;\n    }\n\n    int withPrefix(String p) {      // p is not empty\n        Trie t = this;\n        for (char c : p.toCharArray()) {\n            t = t.next[c - 'a'];\n            if (t == null) return 0;\n        }\n        return t.below;\n    }\n}\n```\n\nBoth methods cost O(length), no matter how many words there are.\n\n## Do you need one?\n\n- \"Is this a word?\" A hash set of words is enough.\n- \"Does any word begin with this?\" A hash set of all prefixes is enough, and it is five lines of code. For a word of length L it stores 1 + 2 + … + L letters, which is fine for short words.\n- \"How many words begin with this?\" A hash map from prefix to count is enough.\n- **Use a trie** when you move one letter at a time (searching a letter board, autocomplete), when words are long, when a pattern has wildcards, or when you choose between branches, as in the largest XOR of two numbers.\n\nEach node above holds an array of 26 references. With millions of nodes, use a small map for the children instead.\n\n> In an interview, name the simple option first: \"A set of prefixes would do. I would move to a trie if the words were long.\"",
+  "exercises": [
+    {
+      "id": "adv-trie-q1",
+      "kind": "numeric",
+      "prompt": "You add the words car, card, care, cat and dog to an empty trie. How many nodes does it have, not counting the root?",
+      "answer": 9,
+      "tolerance": 0,
+      "explanation": "c, a, r, d, e and t for the first four words, then d, o, g. The three words that begin with \"car\" share three nodes."
+    },
+    {
+      "id": "adv-trie-q2",
+      "kind": "find-the-bug",
+      "prompt": "This should tell whether `s` was added to the trie as a complete word. In each node, `word` is true if a word ends there. Tap the faulty line.",
+      "code": {
+        "lang": "java",
+        "source": "boolean contains(Trie root, String s) {\n    Trie t = root;\n    for (char c : s.toCharArray()) {\n        t = t.next[c - 'a'];\n        if (t == null) return false;\n    }\n    return true;\n}"
+      },
+      "bugLines": [
+        7
+      ],
+      "explanation": "Reaching a node only proves that some word begins with `s`. If only \"card\" was added, this says that \"car\" is a word.",
+      "fix": "return t.word;"
+    },
+    {
+      "id": "adv-trie-q3",
+      "kind": "multi-select",
+      "prompt": "A hash set holds every prefix of every word in a dictionary, including the full words, and nothing else. Which questions can you answer with one lookup?",
+      "options": [
+        "Does any word begin with \"inter\"?",
+        "Is \"inter\" itself a word?",
+        "How many words begin with \"inter\"?",
+        "Can the letters picked so far still grow into a word, or are they one already?"
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "The set only knows whether a prefix exists. It cannot tell a full word from a mere beginning, and it does not count. A second set or a map of counts would add that."
+    },
+    {
+      "id": "adv-trie-q4",
+      "kind": "numeric",
+      "prompt": "You put all non-empty prefixes of one 20-letter word into a hash set of strings. How many letters are stored in total?",
+      "answer": 210,
+      "tolerance": 0,
+      "explanation": "1 + 2 + … + 20 = 20 × 21 / 2 = 210. A trie needs 20 nodes. The gap grows with the square of the length, so for short words the set is fine."
+    },
+    {
+      "id": "adv-trie-q5",
+      "kind": "multiple-choice",
+      "prompt": "You have 100,000 whole numbers below 2³⁰ and want the largest XOR of any two. What works?",
+      "options": [
+        "Sort the numbers, then XOR each pair of neighbors",
+        "XOR the largest number with the smallest one",
+        "XOR the largest number with each of the others",
+        "Trie of bits: prefer the opposite bit at each level"
+      ],
+      "answer": 3,
+      "explanation": "A difference in a high bit is worth more than all lower bits together, so go from the top bit down and take the opposite branch if it exists: 30 steps per number. Neighbors after sorting give the *smallest* XOR. For 4, 3 and 7 the best pair is 4 and 3, without the largest number."
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "id": "adv-dijkstra",
+  "track": "dsa",
+  "unit": "advanced",
+  "title": "Dijkstra, and when it breaks",
+  "minutes": 8,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [
+    "pat-graph-choice",
+    "pat-heap"
+  ],
+  "skill": "Graph",
+  "body": "Dijkstra takes the closest open node from a heap and treats its distance as **final**. That is safe only because no edge has a negative cost: every other way to that node goes through something at least as far away.\n\n## Worked example\n\n```java\nlong[] shortest(List<int[]>[] g, int src) {   // g[u]: {v, cost}\n    long[] dist = new long[g.length];\n    Arrays.fill(dist, Long.MAX_VALUE);\n    dist[src] = 0;\n    PriorityQueue<long[]> heap =\n        new PriorityQueue<>(Comparator.comparingLong(e -> e[0]));\n    heap.add(new long[]{0, src});\n    while (!heap.isEmpty()) {\n        long[] top = heap.poll();\n        int u = (int) top[1];\n        if (top[0] > dist[u]) continue;       // stale entry\n        for (int[] e : g[u]) {\n            long d = top[0] + e[1];\n            if (d < dist[e[0]]) {\n                dist[e[0]] = d;\n                heap.add(new long[]{d, e[0]});\n            }\n        }\n    }\n    return dist;\n}\n```\n\nJava's `PriorityQueue` cannot lower the key of an entry. So we add a second entry, and skip the old one when it comes out. Each edge adds at most one entry, which gives O(E log E) time.\n\n## When it breaks\n\n- **Negative costs.** A finished node could still get cheaper. A version that never reopens a node returns wrong distances. The code above does reopen nodes, but can then need exponential time, and it never ends if it reaches a negative cycle. Use Bellman-Ford, O(V·E).\n- **Extra rules**, such as \"at most 3 flights\" or \"one coupon\". The cheapest way to a node is no longer always the best one to continue from. Put the rule into the state: (node, flights used).\n\n> Say why it is correct in one sentence: \"When a node leaves the heap, nothing still in the heap can lead to a cheaper way, because costs never go below zero.\"",
+  "exercises": [
+    {
+      "id": "adv-dijkstra-q1",
+      "kind": "find-the-bug",
+      "prompt": "This should return the cheapest distance from `src` to every node. No cost is negative. `g[u]` holds pairs {neighbor, cost}. Tap the faulty line.",
+      "code": {
+        "lang": "java",
+        "source": "long[] shortest(List<int[]>[] g, int src) {\n    long[] dist = new long[g.length];\n    Arrays.fill(dist, Long.MAX_VALUE);\n    dist[src] = 0;\n    PriorityQueue<long[]> heap =\n        new PriorityQueue<>(Comparator.comparingLong(e -> e[0]));\n    heap.add(new long[]{0, src});\n    while (!heap.isEmpty()) {\n        long[] top = heap.poll();\n        int u = (int) top[1];\n        if (top[0] > dist[u]) continue;\n        for (int[] e : g[u]) {\n            long d = top[0] + e[1];\n            if (dist[e[0]] == Long.MAX_VALUE) {\n                dist[e[0]] = d;\n                heap.add(new long[]{d, e[0]});\n            }\n        }\n    }\n    return dist;\n}"
+      },
+      "bugLines": [
+        14
+      ],
+      "explanation": "This keeps the first distance found for a node, as BFS does. With different costs, a later way can be cheaper, so the test must compare distances.",
+      "fix": "if (d < dist[e[0]]) {"
+    },
+    {
+      "id": "adv-dijkstra-q2",
+      "kind": "numeric",
+      "prompt": "One-way roads: S→A costs 7, S→B 2, B→A 3, A→C 1, B→C 8. You run Dijkstra from S with a heap that adds a new entry at every improvement and never removes old ones. You run until the heap is empty. How many entries come out stale (worse than the distance already known)?",
+      "answer": 2,
+      "tolerance": 0,
+      "explanation": "The entries are S0, B2, A7, A5, C10 and C6. B improves A from 7 to 5, and A improves C from 10 to 6. The old entries A7 and C10 come out later and are skipped."
+    },
+    {
+      "id": "adv-dijkstra-q3",
+      "kind": "multiple-choice",
+      "prompt": "Some roads have a negative cost, the lowest being −4, and there is no negative cycle. A teammate adds 4 to every road, runs Dijkstra, and returns the route it finds. Why can this route be wrong?",
+      "options": [
+        "Dijkstra does not accept roads that cost 0",
+        "The order of equal distances in the heap changes",
+        "Routes with more roads are raised by more",
+        "Adding 4 can create a new negative cycle"
+      ],
+      "answer": 2,
+      "explanation": "A route with 5 roads gets +20 and a route with 2 roads gets +8, so their order can flip. Bellman-Ford handles negative costs directly."
+    },
+    {
+      "id": "adv-dijkstra-q4",
+      "kind": "multi-select",
+      "prompt": "You keep one cheapest distance per node and never reopen a finished node. In which cases can this Dijkstra return a wrong answer?",
+      "options": [
+        "The trip may use at most 3 flights",
+        "The graph has cycles, and every cost is positive",
+        "Some roads pay you money",
+        "Some roads cost exactly 0",
+        "One coupon makes a single road free"
+      ],
+      "answers": [
+        0,
+        2,
+        4
+      ],
+      "explanation": "A flight limit and a coupon make the state more than the node: a dearer way to a city may have more flights or the coupon left. A road that pays you is a negative cost. Cycles and zero costs are harmless."
+    },
+    {
+      "id": "adv-dijkstra-q5",
+      "kind": "multiple-choice",
+      "prompt": "A road network has 2,000 towns, and every pair of towns is joined by a road. Costs are zero or more. Which method has the best worst-case bound for the distances from one town?",
+      "options": [
+        "Dijkstra that scans an array for the next town",
+        "Dijkstra with a binary heap",
+        "Bellman-Ford with early stopping",
+        "Floyd-Warshall on the whole table"
+      ],
+      "answer": 0,
+      "explanation": "There are about 2 million roads. The array scan costs O(V²), about 4 million steps. A binary heap costs O(E log V), more when E is close to V²/2. Bellman-Ford is O(V·E) and Floyd-Warshall is O(V³)."
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "id": "adv-deque",
+  "track": "dsa",
+  "unit": "advanced",
+  "title": "Monotonic deque",
+  "minutes": 7,
+  "order": 11,
+  "version": 1,
+  "prerequisites": [
+    "pat-monotonic",
+    "pat-window"
+  ],
+  "skill": "Sliding Window",
+  "body": "**Signal:** the maximum or minimum of a *moving* window. A sum can be updated when an element leaves. A maximum cannot: if the maximum leaves, you need the next best.\n\nKeep only elements that can still win. If a newer element is at least as large, the older one never matters again, because it also leaves the window first. What remains falls from front to back, and the front is the maximum.\n\n## Worked example\n\n```java\nint[] windowMax(int[] a, int k) {        // 1 <= k <= a.length\n    int[] out = new int[a.length - k + 1];\n    Deque<Integer> dq = new ArrayDeque<>();   // values falling\n    for (int i = 0; i < a.length; i++) {\n        if (!dq.isEmpty() && dq.peekFirst() <= i - k)\n            dq.pollFirst();                   // left the window\n        while (!dq.isEmpty() && a[dq.peekLast()] <= a[i])\n            dq.pollLast();                    // beaten by a[i]\n        dq.addLast(i);\n        if (i >= k - 1) out[i - k + 1] = a[dq.peekFirst()];\n    }\n    return out;\n}\n```\n\nEach index enters once and leaves once: O(n) in total, with at most k entries at a time. A heap also works, but costs a log factor.\n\n## Two other uses\n\n- **DP with a window:** `best[i] = a[i] + max(best[i-k..i-1])`. The deque holds indices of `best` and turns O(n·k) into O(n).\n- **Two deques** track maximum and minimum, for \"the longest run in which they differ by at most d\".\n\n> A stack answers \"who is the next larger one?\". A deque answers \"who is the largest right now?\". The difference is that old elements also leave at the front.",
+  "exercises": [
+    {
+      "id": "adv-deque-q1",
+      "kind": "numeric",
+      "prompt": "`a = [9, 4, 6, 5, 2, 7]`, window size 4. A deque holds indices whose values fall from front to back. A new value first removes all values from the back that are not larger. Indices outside the window leave at the front. How many indices are in the deque right after the fifth value (2) is added?",
+      "answer": 3,
+      "tolerance": 0,
+      "explanation": "The window is 4, 6, 5, 2. The 9 has left at the front, and the 4 was removed when the 6 came. The deque holds the indices of 6, 5 and 2."
+    },
+    {
+      "id": "adv-deque-q2",
+      "kind": "find-the-bug",
+      "prompt": "This should return the maximum of each window of `k` elements in a row (1 ≤ k ≤ n). Tap the faulty line.",
+      "code": {
+        "lang": "java",
+        "source": "int[] windowMax(int[] a, int k) {\n    int[] out = new int[a.length - k + 1];\n    Deque<Integer> dq = new ArrayDeque<>();\n    for (int i = 0; i < a.length; i++) {\n        if (!dq.isEmpty() && dq.peekFirst() < i - k)\n            dq.pollFirst();\n        while (!dq.isEmpty() && a[dq.peekLast()] <= a[i])\n            dq.pollLast();\n        dq.addLast(i);\n        if (i >= k - 1) out[i - k + 1] = a[dq.peekFirst()];\n    }\n    return out;\n}"
+      },
+      "bugLines": [
+        5
+      ],
+      "explanation": "The window that ends at i starts at i − k + 1, so index i − k is already outside. The code keeps it for one step too long.",
+      "fix": "if (!dq.isEmpty() && dq.peekFirst() <= i - k)"
+    },
+    {
+      "id": "adv-deque-q3",
+      "kind": "multiple-choice",
+      "prompt": "Find the length of the shortest contiguous run with a sum of at least K. Values may be negative, and n is 10⁵. What works?",
+      "options": [
+        "A sliding window that shrinks while the sum is at least K",
+        "Binary search on the length, checking all runs of that length",
+        "Prefix sums with a hash map from each sum to its index",
+        "Prefix sums with a monotonic deque"
+      ],
+      "answer": 3,
+      "explanation": "With negative values the window can shrink too early or too late, and a longer run is not always at least as good, so binary search has no single switch. A hash map finds exact sums only. The deque keeps the start points that can still be best."
+    },
+    {
+      "id": "adv-deque-q4",
+      "kind": "multi-select",
+      "prompt": "You track the maximum of a sliding window that moves to the right. A new value x enters on the right. Which older entries can you drop for good?",
+      "options": [
+        "Entries smaller than x",
+        "Entries larger than x that are still in the window",
+        "Entries equal to x",
+        "Entries that have left the window"
+      ],
+      "answers": [
+        0,
+        2,
+        3
+      ],
+      "explanation": "An older entry that is not larger than x leaves the window before x does, so x covers for it. A larger one inside the window is still needed."
+    },
+    {
+      "id": "adv-deque-q5",
+      "kind": "multiple-choice",
+      "prompt": "You move along 10⁵ cells, and each step goes 1 to 50,000 cells forward. Every cell you land on adds its points, which may be negative. For the best total you use `best[i] = a[i] + max(best[i-k..i-1])`. How do you get the maximum quickly?",
+      "options": [
+        "A running maximum of all the values in `best` so far",
+        "A monotonic deque over the last k values of `best`",
+        "A prefix sum over all the values in `best` so far",
+        "A monotonic stack with the next larger value of `a`"
+      ],
+      "answer": 1,
+      "explanation": "The maximum must forget cells that are more than k steps back. A running maximum keeps them forever. Scanning k values for each cell would take billions of steps."
+    }
+  ]
+}

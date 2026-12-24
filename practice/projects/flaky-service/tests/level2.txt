@@ -1,0 +1,16 @@
+# recovers after two failures
+new $BASE
+celsius flaky-2 -> 20
+# the third retry works
+new $BASE
+celsius flaky-3 -> 20
+# gives up after four requests
+new $BASE
+celsius flaky-9 -> null
+# does not repeat a refused request
+new $BASE
+celsius bad-name -> null
+celsius atlantis -> null
+# a broken connection is retried
+new $BASE
+celsius cut-1 -> 21

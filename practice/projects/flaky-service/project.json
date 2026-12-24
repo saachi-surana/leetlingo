@@ -1,0 +1,23 @@
+{
+  "id": "flaky-service",
+  "number": 202,
+  "kind": "integration",
+  "title": "Flaky service",
+  "summary": "Retry the right errors, wait, and give up politely",
+  "minutes": 60,
+  "className": "WeatherClient",
+  "levels": [
+    {
+      "title": "Tell errors apart",
+      "points": 150
+    },
+    {
+      "title": "Retry what may recover",
+      "points": 200
+    },
+    {
+      "title": "Listen to the server",
+      "points": 300
+    }
+  ]
+}

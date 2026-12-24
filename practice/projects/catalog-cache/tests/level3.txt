@@ -1,0 +1,19 @@
+# memory covers an outage
+new $BASE
+price shaky -> 300
+price shaky -> 300
+stale -> ["shaky"]
+# the service gets a rest, then is asked again
+new $BASE
+price shaky -> 300
+price shaky -> 300
+price shaky -> 300
+price shaky -> 300
+stale -> ["shaky"]
+price shaky -> 350
+stale -> []
+# stale items are listed in order and healthy ones left out
+new $BASE
+basket ["shaky","down","tea"] -> 770
+basket ["shaky","down","tea"] -> 770
+stale -> ["down","shaky"]

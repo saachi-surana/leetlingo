@@ -1,0 +1,22 @@
+# the second look downloads nothing
+new $BASE
+price tea -> 400
+price tea -> 400
+basket ["tea"] -> 400
+downloads -> 1
+# a changed item is downloaded again
+new $BASE
+price rising -> 100
+price rising -> 200
+price rising -> 200
+downloads -> 2
+# an item that disappears is forgotten
+new $BASE
+price leaving -> 5
+price leaving -> null
+price leaving -> 6
+# items not for sale are remembered too
+new $BASE
+price poster -> null
+price poster -> null
+downloads -> 1

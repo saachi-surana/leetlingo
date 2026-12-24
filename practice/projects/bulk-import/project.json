@@ -1,0 +1,23 @@
+{
+  "id": "bulk-import",
+  "number": 205,
+  "kind": "integration",
+  "title": "Bulk import",
+  "summary": "Tokens that expire, batches and partial failures",
+  "minutes": 60,
+  "className": "Importer",
+  "levels": [
+    {
+      "title": "Log in and send",
+      "points": 150
+    },
+    {
+      "title": "Tokens and rejects",
+      "points": 200
+    },
+    {
+      "title": "Resume after a failure",
+      "points": 300
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+# a token expires in the middle
+new $BASE
+importAll ["a@x.io","b@x.io","c@x.io","expire@x.io"] -> 4
+rejected -> []
+# rejects are kept in sending order
+new $BASE
+importAll ["bad-1","ok@x.io","bad-2","bad-3"] -> 1
+rejected -> ["bad-1:invalid","bad-2:invalid","bad-3:invalid"]
+# repeats are dropped, whatever their case
+new $BASE
+importAll ["A@x.io","a@X.io","b@x.io"] -> 2
+importAll ["B@x.io","c@x.io"] -> 1

@@ -1,0 +1,13 @@
+# the answer is lost once after charging
+new $BASE
+pay lost-1 500 -> p1
+# an error before charging
+new $BASE
+pay error-2 500 -> p1
+# three failures give up
+new $BASE
+pay error-9 500 -> null
+# separate orders stay separate
+new $BASE
+pay lost-1 500 -> p1
+pay o2 500 -> p2

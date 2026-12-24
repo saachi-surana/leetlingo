@@ -1,0 +1,21 @@
+# adds up every page
+new $BASE
+customerTotal ana -> 5400
+# cancelled orders do not count
+new $BASE
+customerTotal bo -> 10
+# an empty page in the middle
+new $BASE
+customerTotal cy -> 3
+# nobody
+new $BASE
+customerTotal zed -> 0
+largestOrders zed 3 -> []
+# names need encoding
+new $BASE
+customerTotal "Tom & Co" -> 42
+# largest first across pages
+new $BASE
+largestOrders ana 2 -> ["A2","A1"]
+largestOrders ana 9 -> ["A2","A1","A3"]
+largestOrders cy 5 -> ["C1","C2","C3"]

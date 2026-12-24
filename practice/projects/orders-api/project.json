@@ -1,0 +1,19 @@
+{
+  "id": "orders-api",
+  "number": 201,
+  "kind": "integration",
+  "title": "Orders API",
+  "summary": "Parse nested JSON and follow every page",
+  "minutes": 60,
+  "className": "OrdersClient",
+  "levels": [
+    {
+      "title": "One order",
+      "points": 150
+    },
+    {
+      "title": "All of a customer",
+      "points": 200
+    }
+  ]
+}

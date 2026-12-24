@@ -1,0 +1,18 @@
+# waits as long as asked
+new $BASE
+celsius busy-300 -> 22
+requests -> 2
+# gives up when the wait is too long
+new $BASE
+celsius busy-5000 -> null
+requests -> 1
+# falls back to the last good answer
+new $BASE
+celsius fading -> 23
+celsius fading -> 23
+requests -> 5
+# but not for a city that is gone
+new $BASE
+celsius leaving -> 24
+celsius leaving -> null
+requests -> 2

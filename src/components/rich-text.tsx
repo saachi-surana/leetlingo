@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { CodeBlock } from '@/components/code-block';
+import { DiagramView } from '@/components/diagram';
 import { ThemedText, type ThemedTextProps } from '@/components/themed-text';
 import { Fonts, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -75,6 +76,8 @@ function BlockView({ block }: { block: Block }) {
       return <Table head={block.head} rows={block.rows} />;
     case 'code':
       return <CodeBlock source={block.source} />;
+    case 'diagram':
+      return <DiagramView source={block.source} />;
   }
 }
 

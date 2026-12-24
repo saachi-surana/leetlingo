@@ -7,7 +7,8 @@ export type Block =
   | { type: 'list'; ordered: boolean; items: string[] }
   | { type: 'note'; text: string }
   | { type: 'table'; head: string[]; rows: string[][] }
-  | { type: 'code'; lang: string; source: string };
+  | { type: 'code'; lang: string; source: string }
+  | { type: 'diagram'; source: string };
 
 const LIST = /^(?:-|(\d+)\.)\s+(.*)$/;
 const cells = (line: string) =>
@@ -29,7 +30,8 @@ export function parseBlocks(source: string): Block[] {
       const body: string[] = [];
       for (i++; i < lines.length && !lines[i].startsWith('```'); i++) body.push(lines[i]);
       i++;
-      blocks.push({ type: 'code', lang, source: body.join('\n') });
+      const source = body.join('\n');
+      blocks.push(lang === 'diagram' ? { type: 'diagram', source } : { type: 'code', lang, source });
     } else if (/^#{1,3} /.test(line)) {
       blocks.push({ type: 'heading', text: line.replace(/^#+ /, '').trim() });
       i++;

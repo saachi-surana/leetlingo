@@ -12,15 +12,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { TOPICS } from '@/constants/topics';
+import { canonicalTag, TOPICS, topicForTag } from '@/constants/topics';
 import {
-  addAttempt,
   localDateString,
   type AttemptResult,
   type Difficulty,
 } from '@/db/attempts';
 import { searchProblems, type Problem } from '@/db/problems';
 import { leetcodeUrl } from '@/lib/leetcode';
+import { recordAttempt } from '@/lib/recordAttempt';
 import { getDailyPicks, type DailyPick } from '@/lib/picker';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -196,7 +196,7 @@ export default function InterviewScreen() {
 
   function applySuggestion(pick: DailyPick) {
     setSlug(pick.problem_slug);
-    setTags(new Set(pick.tags));
+    setTags(new Set(pick.tags.map((t) => topicForTag(t) ?? t)));
     setDifficulty(pick.difficulty);
   }
 
@@ -205,7 +205,7 @@ export default function InterviewScreen() {
   // the results list afterward so the choice is visible.
   function applyProblem(p: Problem) {
     setSlug(p.slug);
-    setTags(new Set(p.tags));
+    setTags(new Set(p.tags.map((t) => topicForTag(t) ?? t)));
     setDifficulty(p.difficulty);
     setSearch('');
     setSearchResults([]);
@@ -245,10 +245,10 @@ export default function InterviewScreen() {
     setSaving(true);
     try {
       const elapsedSec = durationMin * 60 - remainingSec;
-      await addAttempt({
+      await recordAttempt({
         problem_slug: slug.trim(),
-        // Preserve TOPICS order rather than Set insertion order.
-        tags: TOPICS.filter((t) => tags.has(t)),
+        // Keeps catalog tags that have no chip, such as "Design".
+        tags: [...tags].map(canonicalTag),
         difficulty,
         result,
         source: 'manual',

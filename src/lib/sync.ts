@@ -8,12 +8,12 @@
 
 import { getConfig } from '@/db/config';
 import {
-  addAttempt,
   getExistingSubmissionIds,
   type AttemptResult,
   type Difficulty,
 } from '@/db/attempts';
 import { maybeAutoBackup } from '@/lib/backup';
+import { recordAttempt } from '@/lib/recordAttempt';
 
 /** Attempt row shape the Worker returns from /sync-pull (see worker AutoAttempt). */
 type WorkerAttempt = {
@@ -111,7 +111,7 @@ async function runSync(): Promise<SyncResult> {
 
     const result: AttemptResult = a.result === 'optimal' ? 'optimal' : 'solved';
     try {
-      await addAttempt({
+      await recordAttempt({
         problem_slug: a.problem_slug,
         tags: Array.isArray(a.tags) ? a.tags : [],
         difficulty: normalizeDifficulty(a.difficulty),

@@ -8,12 +8,12 @@ import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { TOPICS } from '@/constants/topics';
 import {
-  addAttempt,
   localDateString,
   type AttemptResult,
   type Difficulty,
 } from '@/db/attempts';
 import { useTheme } from '@/hooks/use-theme';
+import { recordAttempt } from '@/lib/recordAttempt';
 
 const DIFFICULTIES: Difficulty[] = ['Easy', 'Medium', 'Hard'];
 const RESULTS: { value: AttemptResult; label: string }[] = [
@@ -66,7 +66,7 @@ export default function LogScreen() {
     }
     setSaving(true);
     try {
-      await addAttempt({
+      await recordAttempt({
         problem_slug: trimmedSlug,
         // Preserve the fixed list order rather than Set insertion order.
         tags: TOPICS.filter((t) => tags.has(t)),

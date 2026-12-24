@@ -10,7 +10,7 @@
 // wiring; the catalogs re-sync from the Worker on their own).
 
 import { getConfig } from '@/db/config';
-import { getDb } from '@/db/schema';
+import { getDb, inTransaction } from '@/db/schema';
 
 // Raw row shapes as stored in SQLite (JSON columns stay strings, flags 0/1).
 type AttemptRow = {
@@ -202,7 +202,7 @@ export async function restoreFromBackup(): Promise<RestoreResult> {
 
   const db = await getDb();
   try {
-    await db.withTransactionAsync(async () => {
+    await inTransaction(db, async () => {
       await db.execAsync(`
         DELETE FROM Attempt;
         DELETE FROM QuizAttempt;

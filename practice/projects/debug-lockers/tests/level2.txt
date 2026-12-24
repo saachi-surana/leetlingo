@@ -1,0 +1,43 @@
+# two couriers at once
+new 3 1 1
+duringNextOpening p2 bo S 2030-05-01T12:00
+dropOff p1 ana S 2030-05-01T12:00 -> 1
+locker p1 -> 1
+locker p2 -> 2
+free S -> 1
+# one locker for two couriers
+new 1 0 0
+duringNextOpening p2 bo S 2030-05-01T12:00
+dropOff p1 ana S 2030-05-01T12:00 -> 1
+locker p2 -> null
+free S -> 0
+# two sizes at once
+new 1 0 2
+duringNextOpening p2 bo L 2030-05-01T12:00
+dropOff p1 ana L 2030-05-01T12:00 -> 2
+locker p2 -> 3
+free L -> 0
+free S -> 1
+# a jammed door frees the locker
+new 1 0 0
+jamNextDoor
+dropOff p1 ana S 2030-05-01T12:00 -> null
+locker p1 -> null
+free S -> 1
+dropOff p1 ana S 2030-05-01T12:05 -> 1
+free S -> 0
+# another courier while a door jams
+new 2 0 0
+jamNextDoor
+duringNextOpening p2 bo S 2030-05-01T12:00
+dropOff p1 ana S 2030-05-01T12:00 -> null
+locker p2 -> 2
+free S -> 1
+dropOff p3 cy S 2030-05-01T12:05 -> 1
+# one after the other
+new 2 0 0
+dropOff p1 ana S 2030-05-01T12:00 -> 1
+dropOff p2 bo S 2030-05-01T12:01 -> 2
+dropOff p3 cy S 2030-05-01T12:02 -> null
+pickUp p1 ana 2030-05-01T13:00 -> 0
+dropOff p3 cy S 2030-05-01T14:00 -> 1

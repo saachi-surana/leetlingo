@@ -1,0 +1,19 @@
+# several pages, ordered by sku
+new $BASE
+parts -> []
+importAll -> 5
+parts -> ["A10:Axle:700","A2:Air pump:1500","B7:Brake pad:450","C1:Chain:1900","D4:Dynamo:3200"]
+# an empty page in the middle
+new $BASE
+importAll -> 5
+parts -> ["A10:Axle:700","A2:Air pump:1500","B7:Brake pad:450","C1:Chain:1900","D4:Dynamo:3200"]
+# nothing on offer
+new $BASE
+importAll -> 0
+parts -> []
+# parts that are gone
+new $BASE
+importAll -> 5
+parts -> ["A10:Axle:700","A2:Air pump:1500","B7:Brake pad:450","C1:Chain:1900","D4:Dynamo:3200"]
+importAll -> 5
+parts -> ["A10:Axle:700","A2:Air pump:1500","C1:Chain:1900","D4:Dynamo:3200","E5:Eye bolt:90"]

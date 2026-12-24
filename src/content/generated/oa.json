@@ -771,6 +771,40 @@
   ]
  },
  {
+  "id": "parts-sync",
+  "number": 211,
+  "kind": "integration",
+  "title": "Parts catalogue",
+  "summary": "Stay in step with a supplier: import, changes, expired tokens, dry run",
+  "minutes": 75,
+  "languages": [
+   "java",
+   "python"
+  ],
+  "levels": [
+   {
+    "title": "Import everything",
+    "points": 200,
+    "spec": "A bike shop keeps a local copy of the catalogue of its supplier. The supplier has an API. The constructor gets its base address. The copy lives in memory, in your object, and is empty at first.\n\n`GET /parts` returns the first page, and `GET /parts?cursor=...` the page after that cursor:\n\n```json\n{\n  \"parts\": [{ \"sku\": \"B7\", \"name\": \"Brake pad\", \"price\": 450 }],\n  \"next\": \"p/B7+=\",\n  \"token\": \"t/12&=\"\n}\n```\n\n- `next` is the cursor of the next page. It is null on the last page. A page can have no parts and still have a `next`.\n- A cursor can contain any character, so encode it in the address.\n- You do not need `token` before level 2.\n- Every request succeeds for now.\n\n`importAll` reads all pages and replaces the whole local copy with what it has read. A part that the supplier no longer offers must be gone after that. It returns the number of parts in the copy.\n\n`parts` returns the local copy as `\"sku:name:price\"`, ordered by sku. It sends no request. Skus are upper-case letters and digits. Everywhere in this project, compare them as plain text, so `A10` comes before `A2`.\n\n```java\nint importAll()\nList<String> parts()\n```\n\n```python\ndef import_all(self) -> int\ndef parts(self) -> list[str]\n```"
+   },
+   {
+    "title": "Only what changed",
+    "points": 250,
+    "spec": "The full import is slow, so the supplier also has a list of changes. `GET /changes?since=...` returns the changes after a token, oldest first:\n\n```json\n{\n  \"changes\": [\n    { \"type\": \"upsert\", \"part\": { \"sku\": \"B7\", \"name\": \"Brake pad\", \"price\": 480 } },\n    { \"type\": \"delete\", \"sku\": \"C1\" }\n  ],\n  \"token\": \"t/14&=\",\n  \"more\": true\n}\n```\n\n- An `upsert` is a new part, or a new version of a known one. It always has the whole part.\n- A `delete` can be about a part that you do not have. Ignore it then.\n- The `token` of this answer marks the position after its changes. If `more` is true, ask again with that token. If it is false, keep the token for the next `sync`.\n- A token can contain any character too.\n\nThe first token comes from the import. Each page of `/parts` shows the catalogue at the moment of its request, and its `token` marks that moment. The supplier can change a part while you read. If its page was already read, you have the old version. So go on from the token of the **first** page: then `/changes` delivers everything that happened since the import began. Some of it may already be in your copy, and that does no harm.\n\n`sync` reads all new changes and applies them in their order. It returns how many changes it has read, including those that made no difference. If there was no import yet, `sync` does what `importAll` does, returns the same number, and does not ask for changes.\n\n`importAll` can also be called again later. The next `sync` then goes on from the token of the newest import.\n\n```java\nint sync()\n```\n\n```python\ndef sync(self) -> int\n```"
+   },
+   {
+    "title": "The token has expired",
+    "points": 250,
+    "spec": "The shop now writes its own notes on parts. The supplier knows nothing about them.\n\n- `note` sets the note of a part, and replaces an earlier one. It returns false if the part is not in the local copy.\n- `notes` returns all notes as `\"sku:text\"`, ordered by sku.\n- A new version of a part keeps its note. When a part leaves the local copy, its note is deleted. If the part comes back in a later change, it has no note.\n\nThe supplier keeps its changes only for some time. If a token is too old, `/changes` answers **410**. This can also happen in the middle, after some pages of changes. Those pages count as applied, so a note that was deleted with them does not come back.\n\n`sync` then does a full import, like `importAll`, and returns the number of parts in the copy. After every full import, the notes of all parts that are still offered must be there, and the notes of all others must be gone. The next `sync` goes on from the token of this import.\n\n```java\nboolean note(String sku, String text)\nList<String> notes()\n```\n\n```python\ndef note(self, sku: str, text: str) -> bool\ndef notes(self) -> list[str]\n```"
+   },
+   {
+    "title": "Rate limits and a dry run",
+    "points": 300,
+    "spec": "Now requests can fail.\n\n- On **429**, the `Retry-After` header says how many whole **seconds** to wait. Wait at least that long, and send the same request again. Send each request at most **3** times. If the third answer is a 429 too, the request has failed.\n- Any other status that is not 200 is a failure at once, without a second try. The only exception is the 410 of `/changes`, which still means what it did in level 3.\n\nIf a request fails, the method stops and returns null:\n\n- A full import that fails changes nothing: the parts, the notes and the token stay as they were just before it began.\n- When `sync` fails while it reads changes, the pages that came before stay applied. The next `sync` goes on after the last applied page, and returns only the number of changes that it has read itself.\n\nThe shop also wants a dry run. `preview` returns what a `sync` would change right now, without changing the parts, the notes or the token. It sends the same requests as `sync` would, with the same rules, so it also does a full import when `sync` would do one. It compares the copy as it is with the copy as it would be at the end:\n\n- `\"add B7\"` for a part that is only there at the end\n- `\"change B7\"` for a part whose name or price is different at the end\n- `\"remove B7\"` for a part that is no longer there at the end\n\nThere is one entry for each such part, ordered by sku. Parts that are the same at the end are not listed, whatever happened in between. If a request fails, `preview` returns null.\n\nThe waits in the tests are at most one second each.\n\n```java\nInteger importAll()\nInteger sync()\nList<String> preview()\n```\n\n```python\ndef import_all(self) -> int | None\ndef sync(self) -> int | None\ndef preview(self) -> list[str] | None\n```"
+   }
+  ]
+ },
+ {
   "id": "ai-expense-split",
   "number": 301,
   "kind": "ai-review",
@@ -1037,6 +1071,40 @@
     "title": "\"96 euros for two people\"",
     "points": 350,
     "spec": "> A couple wanted two kayaks for day 11. The shop said 96.00, but it should be 16.00! I restarted the system and asked again, and it said 16.00. So I told them that we had a problem with the power. In the afternoon another customer got a wrong price, again for a kayak. It never happens in the morning, when the first customer asks. We have never had it with the group discount, so that part must be fine.\n\n**What should happen:** every quote is right, whatever was asked before. Quotes are still remembered."
+   }
+  ]
+ },
+ {
+  "id": "debug-lockers",
+  "number": 407,
+  "kind": "debug",
+  "title": "Parcel lockers",
+  "summary": "Four bug reports in a small codebase of several files",
+  "minutes": 60,
+  "languages": [
+   "java",
+   "python"
+  ],
+  "levels": [
+   {
+    "title": "\"Nobody pays over New Year\"",
+    "points": 200,
+    "spec": "A station has parcel lockers of three sizes, `S`, `M` and `L`. Couriers drop off parcels, and customers pick them up. The constructor gets the number of lockers of each size. The lockers are numbered from 1: first all small ones, then the medium ones, then the large ones.\n\nYou take over working code in several files, with bugs in it. `Station` is the class that everybody calls. Each level is a report from a user or a colleague. Reproduce it first, find the cause, and then make the smallest change that repairs it. Keep the methods of `Station` as they are: others depend on them.\n\n> Hi, Support here. Something is odd at the turn of the year. A parcel came on 27 December and was picked up on 4 January, and the customer paid nothing. It was not on the list for the removal tour either. Then the opposite: a parcel came on 30 December, and on the next morning it was already on the list! The driver nearly took it away. I checked November and the end of February, and all of that was right.\n\n**What should happen:** a parcel can be picked up for free until the end of the third day after the day of the drop-off. A parcel from 27 December, at any time of the day, is free until 30 December at 23:59. After that, each calendar day that has begun costs 150 cents, up to 900 cents in total. So a pick-up at 0:01 on 31 December costs 150.\n\n- `dropOff` returns the number of the locker. It takes the free locker with the lowest number in the smallest size that fits. If all lockers of that size are taken, it tries the larger sizes. It returns null if no locker is free, if the door jams, or if a parcel with this id is already here.\n- `pickUp` returns the late fee in cents. It returns null, and changes nothing, if the parcel is not here or this person may not have it.\n- `overdue` returns the ids of all parcels whose free time is over, in alphabetical order.\n- `locker` returns where a parcel is, or null. `free` returns how many lockers of exactly this size are free.\n- The customer of a parcel and the helpers may pick it up. `addHelper` names a helper for all later parcels of a customer, and `allow` names one for a single parcel. `allow` returns false if the parcel is not here.\n- `jamNextDoor` and `duringNextOpening` only simulate the world outside, for the tests. The next level explains them.\n\nTimes look like `2030-12-27T18:05`, and are all local.\n\n```java\nStation(int small, int medium, int large)\nInteger dropOff(String parcel, String customer, String size, String time)\nInteger pickUp(String parcel, String person, String time)\nList<String> overdue(String time)\nInteger locker(String parcel)\nint free(String size)\nvoid addHelper(String customer, String person)\nboolean allow(String parcel, String person)\nvoid jamNextDoor()\nvoid duringNextOpening(String parcel, String customer, String size, String time)\n```\n\n```python\ndef __init__(self, small: int, medium: int, large: int) -> None\ndef drop_off(self, parcel: str, customer: str, size: str, time: str) -> int | None\ndef pick_up(self, parcel: str, person: str, time: str) -> int | None\ndef overdue(self, time: str) -> list[str]\ndef locker(self, parcel: str) -> int | None\ndef free(self, size: str) -> int\ndef add_helper(self, customer: str, person: str) -> None\ndef allow(self, parcel: str, person: str) -> bool\ndef jam_next_door(self) -> None\ndef during_next_opening(self, parcel: str, customer: str, size: str, time: str) -> None\n```"
+   },
+   {
+    "title": "\"Strange shoes in my locker\"",
+    "points": 300,
+    "spec": "> I opened my locker, and there were two parcels in it: mine, and one with shoes for a person I do not know. It was the Friday before the holidays, and there was a queue of couriers at both screens. My neighbour works in the station's office. According to him, half of the lockers were empty that day. He has tried it himself ten times, one parcel after the other, and it was always right.\n\n**What should happen:** a station has two screens, so two drop-offs can run at the same time, each in its own thread. From the moment a door is told to open for a drop-off, that locker is taken. No other drop-off may get it or open its door.\n\n- If the door jams, the drop-off returns null, and the locker is free again.\n- A door can take a minute to open. A drop-off at the other screen must not wait for that.\n\nFor the tests, `jamNextDoor` makes the next door jam. `duringNextOpening` prepares a second drop-off. It runs in another thread while the next door is opening, and that door waits until the second drop-off is done. So the tests do not depend on luck. The code for this is in `Doors`, and it is right."
+   },
+   {
+    "title": "\"He saw his own present\"",
+    "points": 200,
+    "spec": "> My son's birthday present came to the station. My mother should also be able to fetch his new school books, so I allowed her for that one parcel. And then she came home with the present as well! She even asked me which of the two was the surprise. I only allowed her for the books, I am completely sure. I never named any helpers in my profile.\n\n**What should happen:** `allow` counts for this one parcel, and for nothing else.\n\n`addHelper` counts for all parcels of the customer that are dropped off **later**. A parcel that is already in the station keeps the helpers it has."
+   },
+   {
+    "title": "\"Turned away, but it is empty\"",
+    "points": 300,
+    "spec": "> Hello, I run the station at the harbour. This morning, a courier with a large box was turned away, \"no locker free\". I went there and looked: two of our three large lockers were empty! The screen in the office says that no large one is free, but it says that we have more small ones free than we ever bought. I switched the station off and on, and everything was right again. That worked in October too, but after the next busy week it comes back. In quiet weeks it never happens.\n\n**What should happen:** `dropOff` and `free` follow the rules of level 1, however long the station has been running."
    }
   ]
  }

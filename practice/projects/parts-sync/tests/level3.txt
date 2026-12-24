@@ -1,0 +1,47 @@
+# notes survive a change
+new $BASE
+note B7 "shelf 3" -> false
+importAll -> 5
+note B7 "shelf 3" -> true
+note C1 "old stock" -> true
+note B7 "shelf 4" -> true
+note X9 "what is it" -> false
+notes -> ["B7:shelf 4","C1:old stock"]
+sync -> 2
+notes -> ["B7:shelf 4"]
+# a part that comes back has no note
+new $BASE
+importAll -> 5
+note B7 "shelf 3" -> true
+note A2 "in the window" -> true
+sync -> 2
+notes -> ["A2:in the window"]
+# an expired token
+new $BASE
+importAll -> 5
+note B7 "shelf 3" -> true
+note C1 "old stock" -> true
+note D4 "ask Kim" -> true
+sync -> 5
+parts -> ["A10:Axle:700","A2:Air pump:1500","B7:Brake pad:480","D4:Dynamo:3200","E5:Eye bolt:90"]
+notes -> ["B7:shelf 3","D4:ask Kim"]
+note C1 "old stock" -> false
+sync -> 1
+parts -> ["A10:Axle:700","A2:Air pump:1500","B7:Brake pad:480","D4:Dynamo:3200","E5:Eye bolt:95"]
+# expired in the middle
+new $BASE
+importAll -> 5
+note A2 "in the window" -> true
+note B7 "shelf 3" -> true
+note C1 "old stock" -> true
+sync -> 3
+parts -> ["A2:Air pump:1700","B7:Brake pad:450","D4:Dynamo:3200"]
+notes -> ["B7:shelf 3"]
+sync -> 0
+# a second import keeps the notes
+new $BASE
+importAll -> 5
+note A10 "shelf 1" -> true
+note C1 "old stock" -> true
+importAll -> 4
+notes -> ["A10:shelf 1"]

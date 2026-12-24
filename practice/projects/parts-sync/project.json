@@ -1,0 +1,27 @@
+{
+  "id": "parts-sync",
+  "number": 211,
+  "kind": "integration",
+  "title": "Parts catalogue",
+  "summary": "Stay in step with a supplier: import, changes, expired tokens, dry run",
+  "minutes": 75,
+  "className": "PartsSync",
+  "levels": [
+    {
+      "title": "Import everything",
+      "points": 200
+    },
+    {
+      "title": "Only what changed",
+      "points": 250
+    },
+    {
+      "title": "The token has expired",
+      "points": 250
+    },
+    {
+      "title": "Rate limits and a dry run",
+      "points": 300
+    }
+  ]
+}

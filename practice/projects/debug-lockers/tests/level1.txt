@@ -1,0 +1,54 @@
+# late after New Year
+new 2 1 1
+dropOff p1 ana S 2030-12-27T18:05 -> 1
+overdue 2031-01-04T10:00 -> ["p1"]
+pickUp p1 ana 2031-01-04T10:00 -> 750
+# not late on New Year's Eve
+new 2 1 1
+dropOff p1 ana S 2030-12-30T09:00 -> 1
+overdue 2030-12-31T08:00 -> []
+overdue 2031-01-02T23:59 -> []
+overdue 2031-01-03T00:00 -> ["p1"]
+pickUp p1 ana 2031-01-02T23:59 -> 0
+# the end of a leap year
+new 2 1 1
+dropOff p1 ana S 2028-12-27T23:59 -> 1
+pickUp p1 ana 2029-01-02T00:00 -> 450
+# days begin at midnight
+new 2 1 1
+dropOff p1 ana S 2030-12-27T18:05 -> 1
+dropOff p2 ana S 2030-12-27T00:00 -> 2
+pickUp p1 ana 2030-12-30T23:59 -> 0
+pickUp p2 ana 2030-12-31T00:01 -> 150
+# the end of a month
+new 3 1 1
+dropOff p1 ana S 2028-02-26T12:00 -> 1
+dropOff p2 ana S 2031-02-26T12:00 -> 2
+dropOff p3 ana S 2030-11-28T20:00 -> 3
+pickUp p1 ana 2028-03-01T08:00 -> 150
+pickUp p2 ana 2031-03-01T08:00 -> 0
+pickUp p3 ana 2030-12-03T08:00 -> 300
+# never more than 900
+new 2 1 1
+dropOff p1 ana S 2030-05-01T12:00 -> 1
+dropOff p2 ana S 2030-05-01T12:00 -> 2
+pickUp p1 ana 2030-05-10T12:00 -> 900
+pickUp p2 ana 2030-08-05T12:00 -> 900
+# the list is in alphabetical order
+new 3 1 1
+dropOff pc ana S 2030-05-01T12:00 -> 1
+dropOff pa bo S 2030-05-02T12:00 -> 2
+dropOff pb cy S 2030-05-03T12:00 -> 3
+overdue 2030-05-06T00:00 -> ["pa","pc"]
+# who may pick up
+new 2 1 1
+addHelper ana bo
+dropOff p1 ana S 2030-05-01T12:00 -> 1
+dropOff p1 ana S 2030-05-01T12:00 -> null
+pickUp p1 cy 2030-05-02T12:00 -> null
+locker p1 -> 1
+pickUp p1 bo 2030-05-02T12:00 -> 0
+locker p1 -> null
+pickUp p1 ana 2030-05-02T12:00 -> null
+allow p1 cy -> false
+free S -> 2

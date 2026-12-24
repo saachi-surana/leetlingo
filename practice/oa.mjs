@@ -2,7 +2,7 @@
 // Laptop practice runner. `npm run oa` lists the commands.
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
@@ -54,8 +54,9 @@ function openSession() {
 
 function timeLine(project, session) {
   const used = (session.finishedAt ?? Date.now()) - session.startedAt;
-  const left = project.minutes - minutes(used);
-  return left >= 0 ? `${left} of ${project.minutes} minutes left` : `${-left} minutes over the ${project.minutes}-minute limit`;
+  const over = Math.ceil(used / 60_000) - project.minutes;
+  if (used <= project.minutes * 60_000) return `${project.minutes - minutes(used)} of ${project.minutes} minutes left`;
+  return `${over} minute${over === 1 ? '' : 's'} over the ${project.minutes}-minute limit`;
 }
 
 /** SPEC.md holds the levels unlocked so far, newest last. */
@@ -79,6 +80,7 @@ const commands = {
 
   start(id, { lang = 'java', restart }) {
     if (!id) throw new Stop('Which project? Run: npm run oa list');
+    const command = `npm run oa start ${id} -- --lang ${lang}`;
     const project = find(id);
     if (!LANGUAGES[lang]) throw new Stop(`--lang can be ${listed(Object.keys(LANGUAGES), 'or')}`);
     if (!existsSync(project.starter(lang))) {
@@ -89,7 +91,15 @@ const commands = {
     const name = `${id}-${lang}`;
     const dir = path.join(WORKSPACE, name);
     if (existsSync(dir)) {
-      if (!restart) throw new Stop(`${relative(dir)} already exists. Add --restart to begin again; your old work is kept in a dated folder.`);
+      const file = path.join(dir, '.session.json');
+      const open = !restart && existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
+      if (open && !open.finishedAt) {
+        writeFileSync(CURRENT, name);
+        say(`${project.title} (${LANGUAGES[lang].label}) goes on where you left it, in ${relative(dir)}. The clock never stopped: ${timeLine(project, open)}.`);
+        say(`\nTo begin again instead: ${command} --restart\nYour old work is then kept in a dated folder.`);
+        return;
+      }
+      if (!restart) throw new Stop(`You have finished this one, in ${relative(dir)}. To do it again: ${command} --restart\nYour old work is then kept in a dated folder.`);
       renameSync(dir, `${dir}-${new Date().toISOString().replace(/[:.]/g, '-')}`);
     }
     copyFiles(project.starter(lang), dir);
@@ -103,9 +113,11 @@ const commands = {
 
   async test() {
     const { session, dir, project, save } = openSession();
-    if (session.finishedAt) throw new Stop('This session is finished. Start another, or use --restart to repeat it.');
+    if (session.finishedAt) throw new Stop('This session is finished. Start another, or begin it again with --restart: npm run oa start ' + `${session.project} -- --lang ${session.lang} --restart`);
     if (!LANGUAGES[session.lang].available()) throw new Stop(LANGUAGES[session.lang].missing);
     const active = project.levels.slice(0, session.unlocked);
+    // Counted from the moment you asked, not from when the tests are done.
+    const inTime = Date.now() - session.startedAt <= project.minutes * 60_000;
     const result = await runGroups(session.lang, dir, active.map((l) => l.group), { server: await project.server() });
     if (result.compileError) {
       say('Your code does not compile yet:\n');
@@ -124,14 +136,15 @@ const commands = {
       }
       if (g.failures.length > 3) say(`    and ${g.failures.length - 3} more`);
     });
-    const inTime = Date.now() - session.startedAt <= project.minutes * 60_000;
     // Work after the limit still runs, but does not change the recorded result.
     if (inTime) session.best = result.groups.map((g) => ({ passed: g.passed, total: g.total }));
     const allPass = result.groups.every((g) => g.failures.length === 0);
     if (project.independent) {
       if (allPass) say('\nAll tasks pass. Finish with: npm run oa finish');
     } else if (allPass) {
-      copyFiles(dir, path.join(dir, '.snapshots', `level${session.unlocked}`));
+      const snapshot = path.join(dir, '.snapshots', `level${session.unlocked}`);
+      copyFiles(dir, snapshot);
+      rmSync(path.join(snapshot, 'SPEC.md'), { force: true }); // the diffs are about your code
       if (session.unlocked < project.levels.length) {
         session.unlocked++;
         writeSpec(project, session, dir);
@@ -144,6 +157,7 @@ const commands = {
     }
     save();
     if (!allPass) process.exitCode = 1;
+    if (!inTime) say('Time is up, so this run is not part of your result. Go on for practice, or finish with: npm run oa finish');
     say(timeLine(project, session));
   },
 
@@ -199,9 +213,19 @@ const HELP = `LeetLingo laptop practice
 
 Languages: ${Object.keys(LANGUAGES).join(', ')}. Not every project has every language.`;
 
+// Leave through the exit handlers, which remove the temporary folders.
+process.once('SIGINT', () => process.exit(130));
+
 try {
   const { positionals, values } = parseArgs({ allowPositionals: true, options: { lang: { type: 'string' }, restart: { type: 'boolean' }, help: { type: 'boolean' } } });
   const [name, ...rest] = positionals;
+  // Without the extra `--`, npm keeps the options for itself. It passes them on
+  // as variables, and the language as a word of its own.
+  const word = rest.slice(1).find((w) => Object.hasOwn(LANGUAGES, w)) ?? process.env.npm_config_lang;
+  values.lang ??= Object.hasOwn(LANGUAGES, word ?? '') ? word : undefined;
+  values.restart ??= process.env.npm_config_restart === 'true';
+  const odd = name === 'start' ? rest.slice(1).find((w) => !Object.hasOwn(LANGUAGES, w)) : undefined;
+  if (odd) throw new Stop(`"${odd}" is not a language. Use: npm run oa start ${rest[0]} -- --lang ${listed(Object.keys(LANGUAGES), 'or')}`);
   if (!name || values.help) say(HELP);
   else if (!Object.hasOwn(commands, name)) throw new Stop(`Unknown command "${name}".\n\n${HELP}`);
   else await commands[name](...(name === 'start' ? [rest[0], values] : []));

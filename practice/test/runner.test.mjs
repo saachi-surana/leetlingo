@@ -82,6 +82,10 @@ describe('failures are explained', { concurrency: 3 }, () => {
     assert.match(by.throws, /KeyError: 'k' at thing.py:11/);
     assert.match(by.missing, /nope_at_all with 0/);
     assert.match((await run('python', 'def x(:\n', '# a\nx -> 1')).compileError, /SyntaxError/);
+    // JSON has no word for infinity. That is a failed case, not a crash of the runner.
+    const endless = (await run('python', 'class Thing:\n    def low(self):\n        return float("inf")\n    def one(self):\n        return 1\n', '# a\nlow -> 3\n# b\none -> 1')).groups[0];
+    assert.equal(endless.passed, 1);
+    assert.match(endless.failures[0].message, /Infinity/);
   });
 
   test('c++', { skip: !HAS.cpp }, async () => {
@@ -229,10 +233,11 @@ add 4 -> 4`,
 
   test('a whole session from start to code', { skip: !HAS.python }, () => {
     const workspace = path.join(temp, 'workspace');
-    const oa = (...args) => {
-      const r = spawnSync(process.execPath, [path.join(PRACTICE, 'oa.mjs'), ...args], { encoding: 'utf8', env: { ...process.env, OA_WORKSPACE: workspace, NODE_NO_WARNINGS: '1' } });
+    const withEnv = (env, ...args) => {
+      const r = spawnSync(process.execPath, [path.join(PRACTICE, 'oa.mjs'), ...args], { encoding: 'utf8', env: { ...process.env, npm_config_lang: undefined, npm_config_restart: undefined, OA_WORKSPACE: workspace, NODE_NO_WARNINGS: '1', ...env } });
       return { code: r.status, text: r.stdout + r.stderr };
     };
+    const oa = (...args) => withEnv({}, ...args);
     const dir = path.join(workspace, 'ledger-python');
     const project = loadProject('ledger');
     const use = (n) => cpSync(path.join(project.solution('python', n), 'ledger.py'), path.join(dir, 'ledger.py'));
@@ -243,7 +248,13 @@ add 4 -> 4`,
     assert.match(oa('start', 'ledger', '--lang', 'rust').text, /java, python or cpp/);
     assert.match(oa('start', 'orders-api', '--lang', 'cpp').text, /has no C\+\+ version. It is available with --lang java or python/);
     assert.equal(oa('start', 'ledger', '--lang', 'python').code, 0);
-    assert.match(oa('start', 'ledger', '--lang', 'python').text, /already exists/);
+    // Another project in between, started the way npm passes it on without `--`.
+    assert.match(withEnv({ npm_config_lang: 'true' }, 'start', 'file-store', 'python').text, /\(Python\)/);
+    assert.match(oa('start', 'ledger', 'pyton').text, /"pyton" is not a language/);
+    const again = oa('start', 'ledger', '--lang', 'python');
+    assert.match(again.text, /goes on where you left it[\s\S]*npm run oa start ledger -- --lang python --restart/);
+    assert.equal(again.code, 0);
+    assert.match(oa('status').text, /ledger-python/);
     assert.ok(!readFileSync(path.join(dir, 'SPEC.md'), 'utf8').includes('Level 2'));
 
     assert.equal(oa('test').code, 1); // the starter fails
@@ -263,6 +274,7 @@ add 4 -> 4`,
     const done = oa('finish').text;
     assert.match(done, /2 of 4 levels passed/);
     assert.match(done, /Level 1 to 2: \+\d+/);
+    assert.doesNotMatch(done, /## Level 2/); // the diff shows code, not the new part of the spec
     const result = decodeResult(/Result code: (\S+)/.exec(done)[1]);
     assert.equal(result.project, project.number);
     assert.equal(result.lang, 'python');
@@ -270,13 +282,16 @@ add 4 -> 4`,
     assert.ok(result.score >= 350 && result.score < 650);
     assert.match(oa('test').text, /finished/);
 
-    assert.equal(oa('start', 'ledger', '--lang', 'python', '--restart').code, 0); // old work is kept
+    assert.match(oa('start', 'ledger', '--lang', 'python').text, /You have finished this one/);
+    assert.equal(withEnv({ npm_config_restart: 'true' }, 'start', 'ledger', 'python').code, 0); // old work is kept
     assert.ok(existsSync(path.join(dir, '.session.json')));
     // Passing after the limit does not change the recorded result.
     const file = path.join(dir, '.session.json');
-    writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), startedAt: Date.now() - 95 * 60_000 }));
+    writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), startedAt: Date.now() - 94.5 * 60_000 }));
     use(1);
-    assert.match(oa('test').text, /5 minutes over/);
+    assert.match(oa('test').text, /Time is up, so this run is not part[\s\S]*5 minutes over/);
+    writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), startedAt: Date.now() - 90.4 * 60_000 }));
+    assert.match(oa('status').text, /1 minute over/);
     assert.match(oa('finish').text, /0 of 4 levels passed/);
   });
 });

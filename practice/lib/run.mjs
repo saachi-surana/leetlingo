@@ -143,6 +143,16 @@ export async function runGroups(lang, dir, groups, { server, timeoutMs = CALL_TI
   return { groups: results, warnings: prepared.warnings };
 }
 
+/** Undefined for what JSON cannot say, such as Infinity. It equals nothing, so
+ *  the case fails and shows the value. */
+function parsed(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
 async function runCase(session, lang, className, c, base) {
   const { methodName = (name) => name, hint } = LANGUAGES[lang];
   const fill = (args) => args.map((a) => (typeof a === 'string' && base ? a.replace('$BASE', base) : a));
@@ -152,7 +162,7 @@ async function runCase(session, lang, className, c, base) {
   for (const call of c.calls) {
     const reply = await session.ask(request('CALL', methodName(call.method), fill(call.args)));
     const checked = 'expected' in call;
-    const ok = reply.type === 'value' && (!checked || sameValue(JSON.parse(reply.text), call.expected));
+    const ok = reply.type === 'value' && (!checked || sameValue(parsed(reply.text), call.expected));
     if (!ok) return { message: problem(reply, call, call.expected) + ((reply.type === 'value' && hint?.(reply.text)) || ''), trace };
     trace.push(`${formatCall(call)} = ${reply.text}`);
   }

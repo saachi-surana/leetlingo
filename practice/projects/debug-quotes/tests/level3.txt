@@ -1,0 +1,20 @@
+# a group before a couple
+setPrice kayak 1 800
+quote kayak 1 12 -> 9600
+quote kayak 11 2 -> 1600
+quote kayak 1 12 -> 9600
+workedOut -> 2
+# more of these
+setPrice boat 1 100
+quote boat 12 34 -> 3400
+quote boat 123 4 -> 400
+quote boat 1 234 -> 23400
+quote boat 12 34 -> 3400
+workedOut -> 3
+# products with a number in the name
+setPrice kayak 1 800
+setPrice kayak1 1 500
+quote kayak1 2 3 -> 1500
+quote kayak 12 3 -> 2400
+quote kayak 1 23 -> 18400
+workedOut -> 3

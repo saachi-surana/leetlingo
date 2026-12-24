@@ -1,0 +1,26 @@
+# two people type the wishes
+open mon nordlicht -> true
+open tue suedwind -> true
+add mon 3 curry ["mild","no nuts"] "12.50" -> true
+add tue 2 curry ["no nuts","mild"] "12.50" -> true
+kitchenList -> ["5 curry (mild, no nuts)"]
+# the same within one order
+open mon nordlicht -> true
+add mon 3 curry ["mild","no nuts"] "12.50" -> true
+add mon 1 curry ["no nuts","mild"] "12.50" -> true
+invoice mon -> ["4 curry (mild, no nuts) 50.00"]
+# different wishes stay apart
+open mon nordlicht -> true
+add mon 3 curry ["mild"] "12.50" -> true
+add mon 1 curry [] "12.50" -> true
+add mon 2 curry ["no nuts","mild"] "12.50" -> true
+add mon 1 bread ["warm"] "2.00" -> true
+kitchenList -> ["1 bread (warm)","1 curry","3 curry (mild)","2 curry (mild, no nuts)"]
+# different prices, but the same food
+open mon nordlicht -> true
+open tue suedwind -> true
+add mon 3 curry ["vegan","mild"] "12.50" -> true
+add mon 1 curry ["mild","vegan"] "11.00" -> true
+repeat mon wed -> true
+kitchenList -> ["8 curry (mild, vegan)"]
+invoice mon -> ["3 curry (mild, vegan) 37.50","1 curry (mild, vegan) 11.00"]

@@ -1,0 +1,3 @@
+> The kitchen list had two lines for the curry. One said 3 and one said 2, and otherwise they looked exactly the same: `curry (mild, no nuts)`. The cook made 3 and went on to the next dish. It started when Jo began to help me with typing in the orders, but we both spell everything correctly. I checked.
+
+**What should happen:** `kitchenList` has one line for each different combination of dish and wishes, as `"5 curry (mild, no nuts)"`, with the wishes in alphabetical order. The lines are ordered by what follows the number. The order in which somebody types the wishes makes no difference, here or in `add`.

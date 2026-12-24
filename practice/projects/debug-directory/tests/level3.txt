@@ -1,0 +1,28 @@
+# the last page is not full
+join zoe@club.org Zoe 2019 -> true
+join tom@club.org Tom 2020 -> true
+join lea@club.org Lea 2020 -> true
+join max@club.org Max 2020 -> true
+join ben@club.org Ben 2024 -> true
+pages 2 -> 3
+page 1 2 -> ["Ben","Lea"]
+page 2 2 -> ["Max","Tom"]
+page 3 2 -> ["Zoe"]
+page 4 2 -> []
+# all pages are full
+join zoe@club.org Zoe 2019 -> true
+join tom@club.org Tom 2020 -> true
+join lea@club.org Lea 2020 -> true
+join max@club.org Max 2020 -> true
+pages 2 -> 2
+page 2 2 -> ["Tom","Zoe"]
+page 3 2 -> []
+page 0 2 -> []
+# fewer members than fit on a page
+pages 10 -> 0
+page 1 10 -> []
+join zoe@club.org Zoe 2019 -> true
+join lea@club.org Lea 2020 -> true
+pages 10 -> 1
+page 1 10 -> ["Lea","Zoe"]
+pages 1 -> 2

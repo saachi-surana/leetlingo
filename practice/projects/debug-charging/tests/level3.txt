@@ -1,0 +1,28 @@
+# the night to Saturday
+new 60
+plugIn ana 7150 -> true
+unplug ana 7190 -> 80
+minutesOn 5 -> 40
+minutesOn 4 -> 0
+# past midnight
+new 60
+plugIn ana 1350 -> true
+unplug ana 1440 -> 180
+minutesOn 0 -> 30
+minutesOn 1 -> 60
+# a station behind UTC
+new -300
+plugIn ana 1500 -> true
+unplug ana 1560 -> 240
+minutesOn 0 -> 60
+minutesOn 1 -> 0
+# several cars, also when they are full
+new 60
+plugIn ana 600 -> true
+plugIn bo 630 -> true
+full ana 610 -> true
+unplug ana 620 -> 40
+minutesOn 0 -> 20
+unplug bo 640 -> 40
+minutesOn 0 -> 30
+minutesOn 1 -> 0

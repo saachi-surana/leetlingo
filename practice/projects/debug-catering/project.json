@@ -1,0 +1,23 @@
+{
+  "id": "debug-catering",
+  "number": 403,
+  "kind": "debug",
+  "title": "Office lunches",
+  "summary": "Three bug reports about orders, invoices and a kitchen",
+  "minutes": 45,
+  "className": "Catering",
+  "levels": [
+    {
+      "title": "\"Monday's invoice changed by itself\"",
+      "points": 300
+    },
+    {
+      "title": "\"One cent is missing\"",
+      "points": 350
+    },
+    {
+      "title": "\"The cook made too few\"",
+      "points": 350
+    }
+  ]
+}

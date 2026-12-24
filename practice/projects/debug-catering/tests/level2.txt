@@ -1,0 +1,27 @@
+# the invoice of Nordlicht
+open mon nordlicht -> true
+add mon 1 lasagne [] "19.99" -> true
+discount mon 10 -> true
+total mon -> 1799
+# without a discount
+open mon nordlicht -> true
+add mon 1 lasagne [] "19.99" -> true
+add mon 3 tea [] "1.10" -> true
+add mon 10 roll [] "0.29" -> true
+total mon -> 2619
+invoice mon -> ["1 lasagne 19.99","3 tea 3.30","10 roll 2.90"]
+# prices with fewer decimals
+open mon nordlicht -> true
+add mon 1 tea [] "4.5" -> true
+add mon 1 cake [] "12" -> true
+add mon 1 juice [] "8.2" -> true
+total mon -> 2470
+# rounded once, and half a cent goes up
+open mon nordlicht -> true
+add mon 1 mint [] "0.05" -> true
+add mon 1 gum [] "0.05" -> true
+add mon 1 bonbon [] "0.05" -> true
+discount mon 10 -> true
+total mon -> 14
+discount mon 50 -> true
+total mon -> 8

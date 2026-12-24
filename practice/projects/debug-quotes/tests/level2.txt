@@ -1,0 +1,29 @@
+# summer first, then spring
+setPrice tent 150 3000
+setPrice tent 60 2000
+quote tent 200 1 -> 3000
+quote tent 150 1 -> 3000
+quote tent 149 1 -> 2000
+quote tent 60 1 -> 2000
+quote tent 59 1 -> null
+prices tent -> ["from 60: 20.00","from 150: 30.00"]
+# many prices in any order
+setPrice tent 50 500
+setPrice tent 10 100
+setPrice tent 40 400
+setPrice tent 20 200
+setPrice tent 30 300
+quote tent 9 1 -> null
+quote tent 10 1 -> 100
+quote tent 25 1 -> 200
+quote tent 39 1 -> 300
+quote tent 49 1 -> 400
+quote tent 99 1 -> 500
+# replacing a price that was typed in late
+setPrice tent 150 3000
+setPrice tent 60 2000
+setPrice tent 150 3500
+setPrice tent 60 2500
+quote tent 200 1 -> 3500
+quote tent 100 1 -> 2500
+prices tent -> ["from 60: 25.00","from 150: 35.00"]

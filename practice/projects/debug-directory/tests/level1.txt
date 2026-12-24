@@ -1,0 +1,43 @@
+# after somebody has left
+join ana@club.org Ana 2024 -> true
+join bo@club.org Bo 2024 -> true
+join cy@club.org Cy 2024 -> true
+join dee@club.org Dee 2024 -> true
+leave bo@club.org -> true
+find ana@club.org -> Ana
+find bo@club.org -> null
+find cy@club.org -> Cy
+find dee@club.org -> Dee
+# changes reach the right member
+join ana@club.org Ana 2022 -> true
+join bo@club.org Bo 2022 -> true
+join cy@club.org Cy 2022 -> true
+leave ana@club.org -> true
+rename bo@club.org Bob -> true
+visit cy@club.org 2024 -> true
+changeEmail bo@club.org bob@club.org -> true
+find bob@club.org -> Bob
+find bo@club.org -> null
+find cy@club.org -> Cy
+lastVisit bob@club.org -> 2022
+lastVisit cy@club.org -> 2024
+# leaving and coming back
+join ana@club.org Ana 2022 -> true
+join bo@club.org Bo 2022 -> true
+leave ana@club.org -> true
+leave ana@club.org -> false
+join ana@club.org Anna 2023 -> true
+leave bo@club.org -> true
+find ana@club.org -> Anna
+lastVisit ana@club.org -> 2023
+# emails are used once
+join ana@club.org Ana 2022 -> true
+join ana@club.org Bo 2022 -> false
+join bo@club.org Bo 2022 -> true
+changeEmail bo@club.org ana@club.org -> false
+changeEmail cy@club.org new@club.org -> false
+rename cy@club.org Cy -> false
+visit cy@club.org 2022 -> false
+lastVisit cy@club.org -> null
+visit ana@club.org 2020 -> true
+lastVisit ana@club.org -> 2022

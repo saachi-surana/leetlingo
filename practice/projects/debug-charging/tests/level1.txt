@@ -1,0 +1,40 @@
+# plugged in after midnight
+new 60
+plugIn ana 1440 -> true
+unplug ana 1680 -> 480
+owes ana -> 480
+# plugged in before midnight
+new 60
+plugIn bo 1320 -> true
+unplug bo 1680 -> 720
+# by day, and across the borders of the night
+new 0
+plugIn ana 600 -> true
+unplug ana 660 -> 240
+plugIn ana 1260 -> true
+unplug ana 1380 -> 360
+plugIn ana 1740 -> true
+unplug ana 1860 -> 360
+owes ana -> 960
+# two nights
+new 0
+plugIn ana 1200 -> true
+unplug ana 4320 -> 10320
+# a station behind UTC
+new -300
+plugIn ana 1800 -> true
+unplug ana 1860 -> 120
+plugIn ana 2160 -> true
+unplug ana 2220 -> 240
+# a full car does not pay for charging
+new 0
+plugIn ana 600 -> true
+full ana 660 -> true
+unplug ana 670 -> 240
+# cars that are not here
+new 0
+unplug ana 5 -> null
+full ana 5 -> false
+plugIn ana 600 -> true
+plugIn ana 610 -> false
+owes ana -> 0

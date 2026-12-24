@@ -1,0 +1,3 @@
+> My name is Zoe, and I am on no page of the directory. It ends with Tom on page 2. But the search finds me by my email. Our trainer says that new members may take a day to appear. I have been a member since 2019, though, and Ben joined this morning and is on page 1. I did change my email last month. Is that the reason?
+
+**What should happen:** the directory lists all names in alphabetical order, with `size` names on each page. Only the last page can have fewer. `pages` returns the number of pages, which is 0 for a club without members. `page` returns the names on one page. The first page is number 1. A page that does not exist is an empty list.

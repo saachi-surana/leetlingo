@@ -1,16 +1,19 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
-SplashScreen.preventAutoHideAsync();
+const pushed = { headerShown: true, headerBackButtonDisplayMode: 'minimal' } as const;
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  useEffect(() => {
+    SplashScreen.hideAsync().catch(() => {});
+  }, []);
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
       {/* Stack root so the onboarding flow can render full-screen, outside
           the native tab bar (native tabs cannot host a non-tab route). */}
       <Stack screenOptions={{ headerShown: false }}>
@@ -20,12 +23,12 @@ export default function RootLayout() {
             never triggers the iOS "More" overflow list — which strips the back
             button. As a pushed Stack screen it gets a standard header + back
             button. Launched from Home's "Find a problem". */}
-        <Stack.Screen name="search" options={{ headerShown: true, title: 'Search problems' }} />
-        {/* Learn (concept quizzes) is also a pushed screen, not a tab, for the
-            same 5-tab / no-"More"-overflow reason. Launched from Home's
-            "Learn a concept". */}
-        <Stack.Screen name="learn" options={{ headerShown: true, title: 'Learn' }} />
-        <Stack.Screen name="lesson/[id]" options={{ headerShown: true, title: 'Lesson' }} />
+        <Stack.Screen name="search" options={{ ...pushed, title: 'Search problems' }} />
+        <Stack.Screen name="log" options={{ ...pushed, title: 'Log an attempt' }} />
+        <Stack.Screen name="interview" options={{ ...pushed, title: 'Interview timer' }} />
+        <Stack.Screen name="review" options={{ ...pushed, title: 'Review' }} />
+        <Stack.Screen name="track/[id]" options={{ ...pushed, title: 'Track' }} />
+        <Stack.Screen name="lesson/[id]" options={{ ...pushed, title: 'Lesson' }} />
       </Stack>
     </ThemeProvider>
   );

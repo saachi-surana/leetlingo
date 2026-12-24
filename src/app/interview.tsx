@@ -11,7 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { canonicalTag, TOPICS, topicForTag } from '@/constants/topics';
 import {
   localDateString,
@@ -258,8 +258,7 @@ export default function InterviewScreen() {
         date: localDateString(),
       });
       resetToSetup();
-      // interview is a tab; navigate home so the streak refetches.
-      router.navigate('/');
+      router.back();
     } catch (e) {
       Alert.alert('Could not save', String(e));
       setSaving(false);
@@ -268,12 +267,11 @@ export default function InterviewScreen() {
 
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SafeAreaView style={styles.safeArea} edges={['bottom']}>
         <ScrollView
           style={styles.scroll}
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled">
-          <ThemedText type="subtitle">Interview mode</ThemedText>
 
           {phase === 'setup' && (
             <SetupView
@@ -378,6 +376,7 @@ function SetupView({
           value={search}
           onChangeText={setSearch}
           placeholder="Two Sum, or 1"
+          accessibilityLabel="Find a problem by name or number"
           placeholderTextColor={theme.textSecondary}
           autoCapitalize="none"
           autoCorrect={false}
@@ -415,6 +414,7 @@ function SetupView({
           value={slug}
           onChangeText={setSlug}
           placeholder="two-sum"
+          accessibilityLabel="Problem slug"
           placeholderTextColor={theme.textSecondary}
           autoCapitalize="none"
           autoCorrect={false}
@@ -633,7 +633,7 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     width: '100%',
     maxWidth: MaxContentWidth,
-    paddingBottom: BottomTabInset + Spacing.four,
+    paddingBottom: Spacing.five,
   },
   field: {
     gap: Spacing.two,

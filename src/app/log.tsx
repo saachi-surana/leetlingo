@@ -1,11 +1,11 @@
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { TOPICS } from '@/constants/topics';
 import {
   localDateString,
@@ -35,20 +35,6 @@ export default function LogScreen() {
   const [hints, setHints] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const resetForm = useCallback(() => {
-    setSlug('');
-    setTags(new Set());
-    setDifficulty('Medium');
-    setResult('solved');
-    setMinutes('');
-    setHints('');
-    setSaving(false);
-  }, []);
-
-  // Tab screens stay mounted between visits, so clear stale state whenever
-  // the log tab regains focus — not only after a save.
-  useFocusEffect(resetForm);
-
   function toggleTag(topic: string) {
     setTags((prev) => {
       const nextSet = new Set(prev);
@@ -76,34 +62,28 @@ export default function LogScreen() {
         hints_used: Math.max(0, Math.round(Number(hints) || 0)),
         date: localDateString(),
       });
-      // `log` is a tab, not a pushed screen — back() may no-op and leave the
-      // filled form on screen. Navigate home so index refetches the streak.
-      resetForm();
-      router.navigate('/');
+      router.back();
     } catch (e) {
       Alert.alert('Could not save', String(e));
-    } finally {
-      // Always release the lock — on success the form is cleared, on failure
-      // the inputs must stay editable so the user can retry.
-      setSaving(false);
+      setSaving(false); // stay editable so the user can try again
     }
   }
 
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SafeAreaView style={styles.safeArea} edges={['bottom']}>
         <ScrollView
           style={styles.scroll}
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled">
 
-          <ThemedText type="subtitle">Log an attempt</ThemedText>
 
           <Field label="Problem slug">
             <TextInput
               value={slug}
               onChangeText={setSlug}
               placeholder="two-sum"
+              accessibilityLabel="Problem slug"
               placeholderTextColor={theme.textSecondary}
               autoCapitalize="none"
               autoCorrect={false}
@@ -145,6 +125,7 @@ export default function LogScreen() {
               value={minutes}
               onChangeText={setMinutes}
               placeholder="30"
+              accessibilityLabel="Time spent in minutes"
               placeholderTextColor={theme.textSecondary}
               keyboardType="number-pad"
               style={[styles.input, { color: theme.text, borderColor: theme.backgroundSelected }]}
@@ -156,6 +137,7 @@ export default function LogScreen() {
               value={hints}
               onChangeText={setHints}
               placeholder="0"
+              accessibilityLabel="Hints used"
               placeholderTextColor={theme.textSecondary}
               keyboardType="number-pad"
               style={[styles.input, { color: theme.text, borderColor: theme.backgroundSelected }]}
@@ -242,7 +224,7 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     width: '100%',
     maxWidth: MaxContentWidth,
-    paddingBottom: BottomTabInset + Spacing.four,
+    paddingBottom: Spacing.five,
   },
   field: {
     gap: Spacing.two,

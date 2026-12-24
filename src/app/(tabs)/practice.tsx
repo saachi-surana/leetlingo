@@ -1,0 +1,32 @@
+import { useRouter } from 'expo-router';
+
+import { ThemedText } from '@/components/themed-text';
+import { Row } from '@/components/ui/row';
+import { Screen } from '@/components/ui/screen';
+import { getDueReviews } from '@/db/review';
+import { useLive } from '@/hooks/use-live';
+
+const loadDue = async () => (await getDueReviews(undefined, 'exercise')).length;
+
+export default function PracticeScreen() {
+  const router = useRouter();
+  const { data: due } = useLive(loadDue);
+  return (
+    <Screen tab>
+      <ThemedText type="subtitle" accessibilityRole="header">
+        Practice
+      </ThemedText>
+      <Row
+        title="Review"
+        subtitle={due ? `${due} question${due === 1 ? '' : 's'} due` : 'Nothing due. Missed questions show up here.'}
+        onPress={() => router.push('/review')}
+      />
+      <ThemedText type="heading" accessibilityRole="header">
+        LeetCode
+      </ThemedText>
+      <Row title="Interview timer" subtitle="Solve one problem against the clock" onPress={() => router.push('/interview')} />
+      <Row title="Log an attempt" subtitle="Record a problem, or flag one you struggled with" onPress={() => router.push('/log')} />
+      <Row title="Find a problem" subtitle="Search by name or number" onPress={() => router.push('/search')} />
+    </Screen>
+  );
+}

@@ -1,5 +1,5 @@
 import { canonicalTags } from '@/constants/topics';
-import { getDb } from '@/db/schema';
+import { getDb, newId } from '@/db/schema';
 
 export type Difficulty = 'Easy' | 'Medium' | 'Hard';
 
@@ -44,11 +44,6 @@ function toAttempt(row: AttemptRow): Attempt {
   return { ...row, tags: JSON.parse(row.tags) as string[] };
 }
 
-function generateId(): string {
-  // Local single-user app — no collision risk beyond one device.
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-}
-
 // Screens subscribe to know when attempts change. Focus events alone are not
 // reliable on native tabs when returning via a programmatic router.navigate,
 // so writers notify listeners directly.
@@ -69,7 +64,7 @@ function notifyAttemptsChanged(): void {
 /** Insert one row. Screens should call recordAttempt (src/lib) instead. */
 export async function addAttempt(attempt: NewAttempt): Promise<Attempt> {
   const db = await getDb();
-  const id = generateId();
+  const id = newId();
   const tags = canonicalTags(attempt.tags);
   const source: AttemptSource = attempt.source ?? 'manual';
   const submissionId = attempt.leetcode_submission_id ?? null;

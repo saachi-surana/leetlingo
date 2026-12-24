@@ -18,11 +18,11 @@
       "prompt": "Which remark tells an interviewer the most?",
       "options": [
         "\"Now I am going to press Enter and wait\"",
-        "\"I rejected that, since it hides the error\"",
         "\"The assistant is really good at this\"",
-        "\"I am just going to try a few things\""
+        "\"I am just going to try a few things\"",
+        "\"I rejected that, since it hides the error\""
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "It shows that you read the code, found a problem, and hold a standard."
     },
     {
@@ -31,11 +31,11 @@
       "prompt": "You do not recognise a method in the output. What should you say?",
       "options": [
         "\"I assume that this one is correct\"",
-        "\"I will check what this does first\"",
         "Nothing, and hope that it works",
+        "\"I will check what this does first\"",
         "\"The assistant knows this better\""
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Not knowing is normal. Accepting without knowing is what worries them."
     },
     {

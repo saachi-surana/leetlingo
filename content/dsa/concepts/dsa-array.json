@@ -44,11 +44,11 @@
       "prompt": "Why do arrays tend to outperform linked lists for sequential iteration?",
       "options": [
         "They use far less memory per element",
-        "Neighbours share cache lines",
         "They never need to be resized as they grow",
+        "Neighbours share cache lines",
         "They support O(1) insertion at the front"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Contiguous storage means adjacent elements sit together in memory, so the CPU cache prefetches them efficiently. Linked-list nodes scattered across the heap cause more cache misses."
     },
     {
@@ -70,12 +70,12 @@
       "kind": "multiple-choice",
       "prompt": "Appending to a dynamic array (like a list/vector) is described as O(1) amortized because:",
       "options": [
-        "Resizing never actually happens in practice",
         "Rare O(n) resizes average out to O(1)",
+        "Resizing never actually happens in practice",
         "The array reserves unlimited space up front",
         "Every single append takes exactly the same time"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Most appends are O(1). When capacity is exceeded the array doubles and copies (O(n)), but doublings are exponentially spaced, so the average cost per append is constant."
     },
     {
@@ -98,11 +98,11 @@
       "prompt": "A common off-by-one pitfall when iterating an array of length n is:",
       "options": [
         "Starting the loop at index 0",
-        "Reading index n, one past the end",
         "Using a for-loop where a while-loop is needed",
+        "Reading index n, one past the end",
         "Reading index 0 twice in the same pass"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Valid indices are 0 to n−1. Looping while i <= n (instead of i < n) reads index n, which is out of bounds — a classic source of crashes."
     },
     {
@@ -111,11 +111,11 @@
       "prompt": "Which scenario is the STRONGEST fit for a plain array over other structures?",
       "options": [
         "Frequent insertion and removal at arbitrary positions",
-        "Fast access by index over a fixed-size collection",
         "Fast membership tests on a large set of unique keys",
-        "Keeping elements in sorted order under many inserts"
+        "Keeping elements in sorted order under many inserts",
+        "Fast access by index over a fixed-size collection"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Arrays shine at O(1) index access on a stable-size collection. Middle inserts favor linked lists; membership favors hash sets; sorted-under-inserts favors trees/heaps."
     }
   ]

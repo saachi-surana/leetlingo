@@ -17,11 +17,11 @@
       "prompt": "Request times vary from 20 ms to 60 seconds. Which strategy fits best?",
       "options": [
         "Round robin",
-        "Least connections",
         "Random choice",
-        "Hash of the user id"
+        "Hash of the user id",
+        "Least connections"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Counting open connections reflects how much work each server is holding. Round robin ignores it."
     },
     {
@@ -30,11 +30,11 @@
       "prompt": "A server passes its health check but fails every real request. What is the likely cause?",
       "options": [
         "The load balancer uses round robin",
-        "The check does not test its dependencies",
         "There are too many healthy servers",
+        "The check does not test its dependencies",
         "Clients are caching old answers"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A check that only proves the process is running misses a broken database connection. Be careful, though: if every server checks a shared dependency, its outage takes them all out at once."
     },
     {
@@ -51,12 +51,12 @@
       "kind": "multiple-choice",
       "prompt": "Which is a good reason to hash on a key instead of taking turns?",
       "options": [
-        "It spreads load more evenly",
         "Servers keep useful local data for that key",
+        "It spreads load more evenly",
         "It removes the need for health checks",
         "It makes every request the same size"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Hashing gives affinity, at the price of uneven load when some keys are far more popular."
     }
   ]

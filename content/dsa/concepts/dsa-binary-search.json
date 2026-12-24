@@ -43,11 +43,11 @@
       "prompt": "Why prefer mid = low + (high − low) / 2 over mid = (low + high) / 2?",
       "options": [
         "It needs fewer CPU instructions per step",
-        "It avoids overflow when low + high is large",
         "It rounds to a different, better midpoint",
-        "It keeps working when the data is unsorted"
+        "It keeps working when the data is unsorted",
+        "It avoids overflow when low + high is large"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "In fixed-width integer languages, low + high can overflow. Computing the offset from low avoids that while giving the same midpoint."
     },
     {
@@ -82,12 +82,12 @@
       "kind": "multiple-choice",
       "prompt": "\"Binary search on the answer\" (searching over a range of possible results) requires that:",
       "options": [
-        "The input array is already sorted",
         "The feasibility check flips only once",
+        "The input array is already sorted",
         "The answer is always an integer value",
         "The range holds fewer than a hundred values"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "You binary-search the answer space when a feasibility check flips exactly once from false to true (or true to false) across candidate answers — that monotonicity is what makes halving valid."
     },
     {
@@ -97,10 +97,10 @@
       "options": [
         "Still always find the target",
         "Give correct results but slower",
-        "Produce incorrect/unreliable results",
-        "Automatically sort the array first"
+        "Automatically sort the array first",
+        "Produce incorrect/unreliable results"
       ],
-      "answer": 2,
+      "answer": 3,
       "explanation": "Discarding a half assumes the target cannot be there — only valid when sorted. On unsorted data the elimination logic is wrong, so results are unreliable."
     },
     {
@@ -109,11 +109,11 @@
       "prompt": "A frequent binary-search bug that causes an infinite loop is:",
       "options": [
         "Using low <= high as the loop condition",
-        "Updating so the range stops shrinking",
         "Computing mid again on every iteration",
+        "Updating so the range stops shrinking",
         "Returning the index as soon as it is found"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "If a branch sets low = mid or high = mid without the ±1 (when appropriate), the range can stop shrinking and loop forever. Ensure each step strictly narrows [low, high]."
     }
   ]

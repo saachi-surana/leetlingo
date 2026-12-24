@@ -18,11 +18,11 @@
       "prompt": "\"The three highest *different* salaries in each department, and everyone who earns them.\" Which function?",
       "options": [
         "ROW_NUMBER",
-        "DENSE_RANK",
         "RANK",
-        "COUNT"
+        "COUNT",
+        "DENSE_RANK"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "DENSE_RANK numbers the different values 1, 2, 3 without gaps, and keeps everyone who ties."
     },
     {

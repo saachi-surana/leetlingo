@@ -17,11 +17,11 @@
       "prompt": "You add expiry by checking the time in get(), but size() still counts expired keys. What is the underlying mistake?",
       "options": [
         "The clock moves backwards in tests",
-        "Some code reads the map without the check",
         "Expired keys should never be removed",
+        "Some code reads the map without the check",
         "size() should not depend on time"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Send every read through one method, or purge first. Checking in some places and not others is the usual expiry bug."
     },
     {
@@ -37,12 +37,12 @@
       "kind": "multiple-choice",
       "prompt": "Old methods have no time parameter, but holds now expire. What should an old method use as the current time?",
       "options": [
-        "The real system clock",
         "The latest time passed to any method",
+        "The real system clock",
         "Always zero",
         "The time the object was created"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Tests use simulated time. The system clock would make results depend on when the tests run."
     },
     {

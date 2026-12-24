@@ -39,11 +39,11 @@
       "prompt": "A task in a thread pool throws an exception, and nothing is logged. Why?",
       "options": [
         "Pools restart failed tasks silently",
-        "Nobody called `get()` on its future",
         "Exceptions cannot leave a lambda",
+        "Nobody called `get()` on its future",
         "The pool was closed too early"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The exception is kept in the Future until somebody asks. Call `get()`, or catch and log inside the task."
     },
     {
@@ -52,11 +52,11 @@
       "prompt": "At most 5 requests may run at once against a partner service, from any thread. Which tool says that most directly?",
       "options": [
         "A CountDownLatch set to 5",
-        "A Semaphore with 5 permits",
         "A synchronized method",
-        "A volatile counter up to 5"
+        "A volatile counter up to 5",
+        "A Semaphore with 5 permits"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "`acquire` before the call, and `release` in a `finally` block. A volatile counter has the check-then-act race."
     }
   ]

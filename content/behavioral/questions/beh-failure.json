@@ -18,11 +18,11 @@
       "prompt": "Which ending shows real learning?",
       "options": [
         "\"I learned how important it is to be careful\"",
-        "\"Now I test the restore, not only the backup\"",
         "\"I will never make a mistake like that again\"",
-        "\"It taught me a lot about myself as a person\""
+        "\"It taught me a lot about myself as a person\"",
+        "\"Now I test the restore, not only the backup\""
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "It is a habit that somebody could watch you do."
     },
     {
@@ -31,11 +31,11 @@
       "prompt": "What is wrong with \"My weakness is that I am a perfectionist\"?",
       "options": [
         "It is too personal for an interview",
-        "It is a boast that avoids the question",
         "It would worry a careful interviewer",
+        "It is a boast that avoids the question",
         "It should come with an example of it"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Everyone has heard it. A real weakness, and what you do about it, earns trust."
     },
     {

@@ -43,12 +43,12 @@
       "kind": "multiple-choice",
       "prompt": "A game offers one more free re-roll than before. What happens to the lowest number you should accept on the first roll?",
       "options": [
-        "It falls or stays the same",
         "It rises or stays the same",
+        "It falls or stays the same",
         "It always falls by exactly one",
         "It does not depend on this"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "More chances make continuing more valuable, so the bar goes up. It cannot go down, since you may ignore the extra chance."
     }
   ]

@@ -43,11 +43,11 @@
       "prompt": "A test passes alone but fails after another one. What is the likely cause?",
       "options": [
         "A rounding error in the result",
-        "State shared between tests",
         "A test that runs too slowly",
+        "State shared between tests",
         "A missing import statement"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Look for static fields, module-level variables and mutable defaults. Each new object should start clean."
     },
     {
@@ -56,11 +56,11 @@
       "prompt": "Your change makes the test pass, but you cannot say why. What should you do?",
       "options": [
         "Move on, since green is green",
-        "Work out why before moving on",
         "Revert it and skip the test",
-        "Add a second change to be safe"
+        "Add a second change to be safe",
+        "Work out why before moving on"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "An unexplained fix often hides a second bug that the next level will find. Two minutes now is cheaper."
     }
   ]

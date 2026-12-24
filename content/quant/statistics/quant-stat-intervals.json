@@ -43,11 +43,11 @@
       "prompt": "A 95% interval for a strategy's daily profit runs from −$20 to $180. What can you say?",
       "options": [
         "There is a 95% chance that tomorrow is in this range",
-        "The data fits both a small loss and a good profit",
         "The strategy has been proven to be profitable",
-        "The strategy loses money on 5% of all days"
+        "The strategy loses money on 5% of all days",
+        "The data fits both a small loss and a good profit"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The interval is about the true average, not about single days. It leaves zero possible."
     }
   ]

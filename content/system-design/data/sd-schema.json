@@ -16,12 +16,12 @@
       "kind": "multiple-choice",
       "prompt": "Two requests try to enroll the same student at the same instant. What reliably prevents a duplicate?",
       "options": [
-        "Checking for a row before inserting",
         "A unique key on student and course",
+        "Checking for a row before inserting",
         "Disabling the button after a click",
         "Running the two requests on one server"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Both requests can check, find nothing, and insert. Only the database sees both writes."
     },
     {
@@ -43,11 +43,11 @@
       "prompt": "You add a like_count column to posts. What is the new risk?",
       "options": [
         "Posts can no longer be deleted",
-        "It can drift from the real number of likes",
         "Reads become slower than before",
+        "It can drift from the real number of likes",
         "Users can no longer like a post twice"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The fact is now stored twice. Update both in one transaction, or recompute the count regularly."
     },
     {

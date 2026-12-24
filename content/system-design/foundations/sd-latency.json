@@ -25,12 +25,12 @@
       "kind": "multiple-choice",
       "prompt": "Median latency is 40 ms and p99 is 3 seconds. What does that tell you?",
       "options": [
-        "Most requests take about 1.5 seconds",
         "A few requests are very slow",
+        "Most requests take about 1.5 seconds",
         "The service is down 1% of the time",
         "The measurements must be wrong"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Half finish within 40 ms, but 1 in 100 takes 3 seconds or more. An average would hide this."
     },
     {
@@ -49,11 +49,11 @@
       "prompt": "A user in Sydney calls a server in Virginia. The server answers in 5 ms, but the page takes 250 ms. What helps most?",
       "options": [
         "Buy faster servers in Virginia",
-        "Serve the content from closer to the user",
         "Add an index to the database",
-        "Compress the server logs"
+        "Compress the server logs",
+        "Serve the content from closer to the user"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Distance dominates: the round trip alone is around 200 ms. A CDN or a nearby region removes it; faster servers save at most 5 ms."
     },
     {

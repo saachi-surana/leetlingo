@@ -45,12 +45,12 @@
       "kind": "multiple-choice",
       "prompt": "The shared counter is unreachable. Why might an online shop let requests through?",
       "options": [
-        "The limit was too low anyway",
         "Refusing everyone would be worse",
+        "The limit was too low anyway",
         "Requests are free to process",
         "Attackers never notice an outage"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "This is failing open. For password guesses, failing closed may be the safer choice."
     }
   ]

@@ -16,11 +16,11 @@
       "prompt": "Breadth-first search (BFS) explores a graph using which data structure?",
       "options": [
         "A stack",
-        "A queue",
         "A priority queue",
-        "A hash map"
+        "A hash map",
+        "A queue"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "BFS visits nodes level by level, so it uses a FIFO queue: enqueue neighbors, dequeue in the order discovered."
     },
     {
@@ -29,11 +29,11 @@
       "prompt": "Depth-first search (DFS) is naturally implemented with:",
       "options": [
         "A queue",
-        "A stack, often the call stack",
         "A priority queue keyed by depth",
+        "A stack, often the call stack",
         "An array sorted by node id"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "DFS dives as deep as possible before backtracking, which matches LIFO behavior — an explicit stack, or recursion using the call stack."
     },
     {
@@ -54,12 +54,12 @@
       "kind": "multiple-choice",
       "prompt": "Dijkstra's shortest-path algorithm requires that edge weights are:",
       "options": [
-        "All equal",
         "Non-negative",
+        "All equal",
         "Integers only",
         "Sorted in advance"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Dijkstra assumes that once a node is finalized, no cheaper path exists. A negative edge could later reduce a \"finalized\" distance, breaking it — use Bellman-Ford for negatives."
     },
     {
@@ -82,11 +82,11 @@
       "prompt": "Topological sorting is defined only for which kind of graph?",
       "options": [
         "Any connected undirected graph",
-        "A directed graph with no cycles",
         "A graph where every pair is connected",
+        "A directed graph with no cycles",
         "Any graph with non-negative weights"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A topological order requires directions (to know what comes before what) and no cycles (a cycle has no valid ordering). Hence: directed and acyclic — a DAG."
     },
     {
@@ -108,12 +108,12 @@
       "kind": "multiple-choice",
       "prompt": "When traversing a graph that may contain cycles, you MUST:",
       "options": [
-        "Sort the vertices before you start",
         "Track which nodes were visited",
+        "Sort the vertices before you start",
         "Use recursion rather than a queue",
         "Convert the graph into a tree first"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Without a visited set, a cycle sends the traversal round forever. Marking nodes visited ensures each is processed once."
     }
   ]

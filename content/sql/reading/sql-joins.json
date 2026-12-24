@@ -53,12 +53,12 @@
       "kind": "multiple-choice",
       "prompt": "Each order has several items and several payments. You join orders to both and sum the payments. What goes wrong?",
       "options": [
-        "Orders without items are counted twice",
         "Each payment is counted once per item",
+        "Orders without items are counted twice",
         "The payments are added to the item prices",
         "The database refuses to join three tables"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Two joins that each match many rows multiply each other. Sum the payments per order in a subquery first, then join."
     },
     {
@@ -67,11 +67,11 @@
       "prompt": "You want customers who ordered at least once, each name once. Which is the cleanest?",
       "options": [
         "`INNER JOIN` with orders, no DISTINCT",
-        "`WHERE EXISTS (…)` on orders",
         "`LEFT JOIN` with orders",
-        "`CROSS JOIN` with orders"
+        "`CROSS JOIN` with orders",
+        "`WHERE EXISTS (…)` on orders"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "EXISTS asks a yes or no question, and never multiplies rows. A join would repeat a customer for each order."
     }
   ]

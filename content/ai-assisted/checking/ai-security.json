@@ -30,12 +30,12 @@
       "kind": "multiple-choice",
       "prompt": "Which line is safe with user input?",
       "options": [
-        "db.query(\"... WHERE id = \" + id)",
         "db.query(\"... WHERE id = ?\", id)",
+        "db.query(\"... WHERE id = \" + id)",
         "db.query(f\"... WHERE id = {id}\")",
         "db.query(\"... WHERE id = '\" + id + \"'\")"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "With a parameter, the database treats the value as data. Quotes added by hand can be closed by the attacker."
     },
     {
@@ -60,11 +60,11 @@
       "prompt": "A comment shows on a page exactly as typed by a user. What can go wrong?",
       "options": [
         "It can fill the database with text",
-        "It can run a script in other browsers",
         "It can slow the server for everyone",
+        "It can run a script in other browsers",
         "It can change the order of comments"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Escape text when putting it into HTML. Most frameworks do so by default, unless someone turns it off."
     }
   ]

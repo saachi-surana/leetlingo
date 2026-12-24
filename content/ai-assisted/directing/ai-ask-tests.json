@@ -18,11 +18,11 @@
       "prompt": "An assistant wrote the function and its tests, and all pass. What is the main risk?",
       "options": [
         "The tests will run too slowly",
-        "Both share the same misunderstanding",
         "The tests cannot be changed later",
+        "Both share the same misunderstanding",
         "The function has too few lines"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "If it misread the task, it tested the misreading. Bring your own cases."
     },
     {
@@ -46,12 +46,12 @@
       "kind": "multiple-choice",
       "prompt": "You change < to <= in the code, and every test still passes. What have you learned?",
       "options": [
-        "The change makes no difference",
         "No test covers the boundary",
+        "The change makes no difference",
         "The tests are too strict here",
         "The code was wrong before"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Breaking the code on purpose shows what the tests really guard."
     },
     {

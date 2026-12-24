@@ -18,11 +18,11 @@
       "prompt": "A photo is a grid of black and white cells. How many separate white shapes are there?",
       "options": [
         "Dijkstra from the corner",
-        "DFS from each unvisited white cell",
         "Sliding window over the rows",
-        "Topological sort of the cells"
+        "Topological sort of the cells",
+        "DFS from each unvisited white cell"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Each search marks one whole shape, so the number of searches is the answer."
     },
     {
@@ -31,11 +31,11 @@
       "prompt": "You may delete at most one element. What is the largest possible sum of a contiguous run?",
       "options": [
         "Sliding window that skips the smallest",
-        "DP with two states: deleted or not",
         "Greedy: delete the smallest number first",
+        "DP with two states: deleted or not",
         "Prefix sums sorted by value"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "At each position you only need the best run ending here with no deletion, and with one. The overall smallest number may not be in the best run."
     },
     {
@@ -56,12 +56,12 @@
       "kind": "multiple-choice",
       "prompt": "Print every way to split \"223344\" into parts, each a number that does not start with 0 and is at most 255.",
       "options": [
-        "Dynamic programming that counts",
         "Backtracking",
+        "Dynamic programming that counts",
         "Sliding window of up to 3 digits",
         "Greedy: take the longest part"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "\"Print every way\" means that you must list them. DP would be right if only the count were asked."
     },
     {
@@ -70,11 +70,11 @@
       "prompt": "Bars of different heights stand next to each other. What is the largest rectangle that fits inside the outline?",
       "options": [
         "Two pointers from both ends",
-        "Monotonic stack",
         "Max-heap of heights",
-        "Binary search on the area"
+        "Binary search on the area",
+        "Monotonic stack"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "For each bar, the rectangle extends to the nearest lower bar on each side. That is previous and next smaller."
     },
     {
@@ -83,11 +83,11 @@
       "prompt": "An array holds each of the numbers 1 to n, except that one is missing and none repeats. Find it with constant memory.",
       "options": [
         "Sort, then look for the gap",
-        "XOR or subtract from the full sum",
         "Hash set of the numbers seen",
+        "XOR or subtract from the full sum",
         "Binary search on the array"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Everything present cancels out and the missing number stays. The array is not sorted, so binary search does not apply."
     },
     {
@@ -108,12 +108,12 @@
       "kind": "multiple-choice",
       "prompt": "Split n books, kept in order, among k readers so that the most loaded reader has as few pages as possible.",
       "options": [
-        "Sort the books by pages first",
         "Binary search on the largest load",
+        "Sort the books by pages first",
         "Heap: give each book to the least busy reader",
         "Backtracking over all splits"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "For a given limit, one greedy pass counts the readers needed. Sorting or a heap would break the order."
     }
   ]

@@ -17,11 +17,11 @@
       "prompt": "A worker sends an email, then crashes before saying \"done\". Under at-least-once, what happens?",
       "options": [
         "The email is never sent",
-        "The email is sent again",
         "The queue detects the email and skips it",
+        "The email is sent again",
         "The job goes straight to the dead letters"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The queue only knows it got no confirmation. Record sent emails by message id if a repeat matters."
     },
     {
@@ -30,11 +30,11 @@
       "prompt": "Losing a message is fine, but repeating one is not. Which promise fits?",
       "options": [
         "At least once",
-        "At most once",
         "Exactly once in order",
-        "At least once with dead letters"
+        "At least once with dead letters",
+        "At most once"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Confirm first, then work. Losing an occasional metrics sample is a typical case."
     },
     {
@@ -42,12 +42,12 @@
       "kind": "multiple-choice",
       "prompt": "One malformed message has failed 400 times and holds up its partition. What is missing?",
       "options": [
-        "A larger worker with more memory and CPU",
         "A limit on tries, then a dead-letter queue",
+        "A larger worker with more memory and CPU",
         "A faster network between queue and worker",
         "A second partition with the same messages"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Set it aside after a few tries, so the rest can move. A person can inspect it later."
     },
     {

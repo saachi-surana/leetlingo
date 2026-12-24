@@ -44,12 +44,12 @@
       "kind": "multiple-choice",
       "prompt": "Someone says: \"Flipping two coins gives two heads, two tails or one of each, so each has a chance of 1/3.\" What is the mistake?",
       "options": [
-        "Two coins can never both be heads",
         "The three results are not equally likely",
+        "Two coins can never both be heads",
         "The chances should add up to 2",
         "One of each is counted as impossible"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "\"One of each\" happens two ways, HT and TH. The chances are 1/4, 1/4 and 1/2."
     }
   ]

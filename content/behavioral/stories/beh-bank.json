@@ -17,12 +17,12 @@
       "kind": "multiple-choice",
       "prompt": "Why prepare notes and not a full script?",
       "options": [
-        "A script is too short for two minutes",
         "A script breaks as soon as the question differs",
+        "A script is too short for two minutes",
         "Interviewers do not allow any preparation",
         "Notes make it easier to add details later"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "You want to know the story, not the sentences. Memorized answers also sound memorized."
     },
     {

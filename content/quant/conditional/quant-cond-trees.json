@@ -45,12 +45,12 @@
       "kind": "multiple-choice",
       "prompt": "One coin is fair, and one has two heads. You pick one at random and flip it: heads. Is a second flip of that coin now more likely to be heads than the first one was?",
       "options": [
-        "No, separate flips are always independent",
         "Yes, the double-headed coin is more likely",
+        "No, separate flips are always independent",
         "No, because one of the coins is fair",
         "Yes, because heads tend to come in runs"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Before any flip, heads had a chance of 3/4. After one head it is (5/8) / (3/4) = 5/6."
     }
   ]

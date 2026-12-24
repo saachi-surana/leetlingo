@@ -17,11 +17,11 @@
       "prompt": "Orders are sharded by order date. What goes wrong?",
       "options": [
         "Old orders cannot be read",
-        "All new orders land on one shard",
         "Two orders can share an id",
-        "Every shard holds every order"
+        "Every shard holds every order",
+        "All new orders land on one shard"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The current day takes all the writes while the others idle. Shard by customer or order id instead."
     },
     {
@@ -30,11 +30,11 @@
       "prompt": "The main query is \"all posts by a user, newest first\". Which shard key fits?",
       "options": [
         "post_id",
-        "user_id",
         "created_at",
+        "user_id",
         "country"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "One user's posts sit together, so the query goes to one shard. Sharding by post_id would scatter them."
     },
     {
@@ -58,12 +58,12 @@
       "kind": "multiple-choice",
       "prompt": "One celebrity's shard gets 100 times the traffic of the others. What is the best first step?",
       "options": [
-        "Move every user to a new shard key",
         "Cache that account's data",
+        "Move every user to a new shard key",
         "Add an index on user_id",
         "Turn off replication for that shard"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A cache absorbs reads of one very popular item. Re-keying everything for a few hot keys is out of proportion."
     }
   ]

@@ -59,6 +59,9 @@ const inRange = (i, list) => Number.isInteger(i) && i >= 0 && i < list.length;
 const NEEDS_CONTEXT =
   /\b(last|previous|earlier|preceding) question\b|\bworked example\b|\bin the (lesson|example)\b|\bsame (game|setting|setup|market|deck|bet|table|chain)\b|\b(in|after) that (game|market|algorithm|lesson|staircase|design)\b|\bfor the same\b|^now suppose\b|\bthis design\b/i;
 
+/** Options are shuffled on screen, so an explanation has to name them. */
+const BY_POSITION = /\b(the|both of the) (first|last) (two|three|four|give|is|option)\b|\bfirst and last are\b/i;
+
 function exerciseErrors(ex) {
   const errors = [];
   const context = isText(ex.prompt) && ex.prompt.match(NEEDS_CONTEXT);
@@ -68,6 +71,9 @@ function exerciseErrors(ex) {
   if (JSON.stringify(ex).includes('\\\\`')) errors.push('a stray backslash before a backtick');
   if (ex.difficulty !== undefined && ![1, 2, 3].includes(ex.difficulty)) errors.push('difficulty must be 1, 2 or 3');
   if (ex.hints && !ex.hints.every(isText)) errors.push('empty hint');
+
+  const position = ex.options && isText(ex.explanation) && ex.explanation.match(BY_POSITION);
+  if (position) errors.push(`"${position[0]}" points at options that are shuffled on screen`);
 
   const options = () => {
     if (!Array.isArray(ex.options) || ex.options.length < 2) {
@@ -235,6 +241,11 @@ function validateContent({ tracks, lessons, scenarios = /** @type {any[]} */ ([]
       .filter((e) => e.kind === 'multiple-choice' && Array.isArray(e.options) && !e.keepOrder && inRange(e.answer, e.options));
     if (mc.length < 20) continue;
     const longest = mc.filter((e) => e.options.every((o, i) => i === e.answer || o.length < e.options[e.answer].length)).length;
+    // The app shuffles options, but copied prompts and the files do not.
+    for (let at = 0; at < 6; at++) {
+      const here = mc.filter((e) => e.answer === at).length;
+      if (here / mc.length > 0.5) errors.push(`content/${t.folder}: the right option is number ${at + 1} in ${here} of ${mc.length} questions`);
+    }
     if (longest / mc.length > 0.45) errors.push(`content/${t.folder}: the right option is the longest in ${longest} of ${mc.length} questions`);
   }
   return errors;

@@ -28,12 +28,12 @@
       "kind": "multiple-choice",
       "prompt": "Where does the method that finds a free spot belong?",
       "options": [
-        "On the car, since the car needs the spot",
         "On the class that knows which spots are free",
+        "On the car, since the car needs the spot",
         "On a separate `SpotFinder` helper class",
         "On the ticket, since it names the spot"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A method should sit beside the data it uses. Anywhere else, the garage would have to expose its insides."
     },
     {
@@ -55,11 +55,11 @@
       "prompt": "`enter` takes the time as a parameter and does not call `Instant.now()`. Why?",
       "options": [
         "Calling the clock is too slow for a gate",
-        "Tests can then choose any time they like",
         "The clock can only be read from `main`",
+        "Tests can then choose any time they like",
         "It avoids different time zones in tickets"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "With a hidden clock, you would have to wait an hour to test the price of an hour."
     }
   ]

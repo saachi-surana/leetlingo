@@ -18,11 +18,11 @@
       "prompt": "A gym logs the number of visitors each hour for a year. For a given k, find the k hours in a row with the most visitors in total.",
       "options": [
         "Min-heap of size k",
-        "Sliding window of fixed size",
         "Binary search on the answer",
+        "Sliding window of fixed size",
         "Monotonic stack"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "\"In a row\" with a fixed length: add the new hour, subtract the one that left. A heap would find the k busiest hours, not neighbors."
     },
     {
@@ -31,11 +31,11 @@
       "prompt": "You get 100,000 transactions, positive and negative. Count the runs of consecutive transactions that sum to exactly zero.",
       "options": [
         "Sliding window that shrinks when too large",
-        "Prefix sums with a hash map",
         "Two pointers after sorting",
-        "Dynamic programming over all pairs"
+        "Dynamic programming over all pairs",
+        "Prefix sums with a hash map"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Negative amounts rule out the window, and sorting destroys \"consecutive\". Equal prefix sums mark a run with sum zero."
     },
     {
@@ -43,12 +43,12 @@
       "kind": "multiple-choice",
       "prompt": "A choir stands in a line. Each singer wants to know the nearest person to their left who is taller.",
       "options": [
-        "Max-heap of heights",
         "Monotonic stack",
+        "Max-heap of heights",
         "Sliding window",
         "Prefix maximums"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "\"Nearest taller\" is the previous greater element. A prefix maximum gives the tallest so far, who may not be the nearest."
     },
     {
@@ -70,11 +70,11 @@
       "prompt": "A recipe site has rules like \"make the sauce before the pasta\". Find an order for all steps, or say that none exists.",
       "options": [
         "Sort by the number of rules",
-        "Topological sort",
         "Dijkstra from the first step",
+        "Topological sort",
         "Union-find on the steps"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Prerequisites are directed edges, and \"none exists\" means a cycle. Union-find ignores direction."
     },
     {
@@ -83,11 +83,11 @@
       "prompt": "A word puzzle lets you change one letter at a time, and each step must be a real word. What is the fewest changes from COLD to WARM?",
       "options": [
         "DFS that keeps the shortest path found",
-        "BFS over words",
         "Greedy: always fix one more letter",
-        "Dynamic programming over letter positions"
+        "Dynamic programming over letter positions",
+        "BFS over words"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Words are nodes, one-letter changes are edges with equal cost. Fixing a letter greedily can lead to a dead end."
     },
     {
@@ -95,12 +95,12 @@
       "kind": "multiple-choice",
       "prompt": "A server receives numbers without end. At any moment, report the 100 largest seen so far.",
       "options": [
-        "Sort the numbers at each request",
         "Min-heap of size 100",
+        "Sort the numbers at each request",
         "Monotonic stack",
         "Sliding window of size 100"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "You keep only the 100 best and compare each new number with the smallest of them. A window would hold the 100 latest."
     },
     {

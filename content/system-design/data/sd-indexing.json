@@ -16,12 +16,12 @@
       "kind": "multiple-choice",
       "prompt": "Which index best serves: WHERE city = ? AND price < ? ORDER BY price?",
       "options": [
-        "(price, city)",
         "(city, price)",
+        "(price, city)",
         "(price)",
         "(city)"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Equality first, then the range. All entries for one city sit together, already sorted by price."
     },
     {
@@ -43,11 +43,11 @@
       "prompt": "A table takes 20,000 inserts a second and has nine indexes. What is the likely problem?",
       "options": [
         "Reads cannot use more than one index",
-        "Every insert updates nine indexes",
         "The table can no longer be backed up",
+        "Every insert updates nine indexes",
         "Indexes prevent rows from being deleted"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Each index is another structure to update. Drop the ones no query uses."
     },
     {
@@ -56,11 +56,11 @@
       "prompt": "A column holds only \"active\" or \"inactive\", split evenly. Why might the database ignore an index on it?",
       "options": [
         "Text columns cannot be indexed",
-        "It would still have to read half the table",
         "The index would be larger than the disk",
-        "Indexes need at least three values"
+        "Indexes need at least three values",
+        "It would still have to read half the table"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Jumping between index and rows for half the table is slower than reading the table straight through. Indexes shine when they narrow things down a lot."
     },
     {

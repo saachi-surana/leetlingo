@@ -55,12 +55,12 @@
       "kind": "multiple-choice",
       "prompt": "What is the fastest way to detect whether an array contains any duplicate values?",
       "options": [
+        "Add to a hash set, checking first: O(n)",
         "Sort it, then scan neighbours: O(n log n)",
         "Compare every pair of elements: O(n²)",
-        "Add to a hash set, checking first: O(n)",
         "Binary search for each element: O(n log n)"
       ],
-      "answer": 2,
+      "answer": 0,
       "explanation": "A single pass adding each value to a hash set and checking membership first is O(n) time (O(n) extra space). Faster than sorting when space is available."
     },
     {
@@ -69,11 +69,11 @@
       "prompt": "In the optimal Two Sum solution, what does the hash map store?",
       "options": [
         "Every pair of indices already compared",
-        "Each value seen so far, and its index",
         "The array values sorted in ascending order",
-        "A running total of all elements so far"
+        "A running total of all elements so far",
+        "Each value seen so far, and its index"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "For each element you check whether (target − current) is already in the map. Storing value→index as you go turns an O(n²) scan into a single O(n) pass."
     },
     {
@@ -82,11 +82,11 @@
       "prompt": "Which guarantee does a standard hash table NOT provide?",
       "options": [
         "Average O(1) insertion",
-        "Iteration in sorted key order",
         "Average O(1) lookup",
+        "Iteration in sorted key order",
         "Average O(1) deletion"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Hash tables scatter keys by hash value, so iteration order is unspecified. Need sorted order? Use a balanced tree / sorted map (O(log n) ops)."
     },
     {

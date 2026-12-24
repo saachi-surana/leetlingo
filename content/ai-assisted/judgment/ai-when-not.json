@@ -31,12 +31,12 @@
       "kind": "multiple-choice",
       "prompt": "You cannot tell whether a generated encryption routine is correct. What should you do?",
       "options": [
-        "Accept it if the tests are green",
         "Use a well-known library instead",
+        "Accept it if the tests are green",
         "Ask for a longer explanation of it",
         "Generate it twice and compare"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Tests cannot show that encryption is secure. When you cannot judge the result, do not depend on it."
     },
     {
@@ -45,11 +45,11 @@
       "prompt": "You want to become fluent in Python for interviews. How should you use an assistant?",
       "options": [
         "Have it write, and then read along",
-        "Write it first, then ask for a review",
         "Have it write, and copy it by hand",
-        "Avoid it until you are fluent"
+        "Avoid it until you are fluent",
+        "Write it first, then ask for a review"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Recalling is what builds fluency. A review afterwards shows you better idioms at the moment you care."
     },
     {
@@ -66,7 +66,7 @@
         2,
         3
       ],
-      "explanation": "The first two mean that nobody is checking. The others are healthy use."
+      "explanation": "Code that you cannot explain, or asking again without reading, means that nobody is checking. Listing cases and rejecting suggestions are healthy use."
     }
   ]
 }

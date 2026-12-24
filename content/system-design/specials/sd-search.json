@@ -29,12 +29,12 @@
       "kind": "multiple-choice",
       "prompt": "Why does the word \"the\" hardly affect ranking?",
       "options": [
-        "It is too short to be stored",
         "It appears in nearly every document",
+        "It is too short to be stored",
         "It is always at the start of a sentence",
         "Search engines only read nouns"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A word found everywhere says nothing about which document you want. Rare words separate them."
     },
     {
@@ -43,11 +43,11 @@
       "prompt": "The app writes to the database, then to the search index, and the second write fails. What is the result?",
       "options": [
         "The database write is undone as well",
-        "The two disagree until something fixes them",
         "The search index repairs itself on reading",
-        "Every later search returns an error"
+        "Every later search returns an error",
+        "The two disagree until something fixes them"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "There is no shared transaction. Feeding the index from the database's change stream makes it catch up instead."
     },
     {
@@ -56,11 +56,11 @@
       "prompt": "A new post appears in search 2 seconds after saving. For most products, this is:",
       "options": [
         "A sign of lost data",
-        "Fine",
         "A reason to drop the index",
+        "Fine",
         "A breach of durability"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Nothing is lost; it is only delayed. Show the author their own post straight from the database if it matters."
     }
   ]

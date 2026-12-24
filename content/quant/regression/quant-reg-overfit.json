@@ -33,12 +33,12 @@
       "kind": "multiple-choice",
       "prompt": "You predict tomorrow's returns and test by picking random days from the whole period. What is wrong?",
       "options": [
-        "Random days are always too few",
         "Training days surround the test days",
+        "Random days are always too few",
         "Returns cannot be predicted at all",
         "Test days must be weekends"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Neighboring days share information, so the model has effectively seen the test period. Train on the past and test on the future."
     },
     {
@@ -55,7 +55,7 @@
         2,
         3
       ],
-      "explanation": "Both of the first give chance more opportunities to look like skill."
+      "explanation": "Many parameters and many attempts both give chance more opportunities to look like skill."
     }
   ]
 }

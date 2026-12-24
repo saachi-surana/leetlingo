@@ -18,11 +18,11 @@
       "prompt": "Which addition improves \"write a function that splits a name\" the most?",
       "options": [
         "Please make sure the function is of high quality and works in every situation",
-        "\"Ada Lovelace\" gives [\"Ada\", \"Lovelace\"], and \"Plato\" gives [\"Plato\"]",
         "You are a world-class engineer with thirty years of experience in names",
-        "Think very carefully, and double-check your answer before you reply to me"
+        "Think very carefully, and double-check your answer before you reply to me",
+        "\"Ada Lovelace\" gives [\"Ada\", \"Lovelace\"], and \"Plato\" gives [\"Plato\"]"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Examples pin down behavior, including the case with one word. The others add no facts."
     },
     {
@@ -47,11 +47,11 @@
       "prompt": "Why state \"Java 17, standard library only\"?",
       "options": [
         "It makes the answer appear faster",
-        "Otherwise it may use what you lack",
         "Newer versions are less reliable",
+        "Otherwise it may use what you lack",
         "It prevents all runtime errors"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Assistants happily import a library that is not in your project, or use a newer feature."
     },
     {

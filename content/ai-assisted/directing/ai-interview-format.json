@@ -28,12 +28,12 @@
       "kind": "multiple-choice",
       "prompt": "The assistant returns 250 lines that seem to work. The interviewer asks how one method behaves with an empty list. What is the best response?",
       "options": [
-        "Say the assistant usually handles that",
         "Read it with them and check",
+        "Say the assistant usually handles that",
         "Ask the assistant to answer for you",
         "Say you will look at it at the end"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Tracing it aloud shows understanding. If you do not know, finding out in front of them is a good answer."
     },
     {

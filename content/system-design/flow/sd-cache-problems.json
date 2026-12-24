@@ -29,11 +29,11 @@
       "prompt": "A page rebuild takes 3 seconds, and the page gets 400 requests a second. Without protection, about how many rebuilds start when it expires?",
       "options": [
         "1",
-        "1,200",
         "400",
+        "1,200",
         "3"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Every request that arrives in those 3 seconds misses: 3 × 400."
     },
     {
@@ -54,12 +54,12 @@
       "kind": "multiple-choice",
       "prompt": "Requests for ids that do not exist keep reaching the database. What helps?",
       "options": [
-        "Raise the time limit on real entries",
         "Cache the \"not found\" result briefly",
+        "Raise the time limit on real entries",
         "Add another read replica for them",
         "Return an error for every miss"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The cache only stores what was found, so missing items always miss. Remembering their absence closes the gap."
     }
   ]

@@ -25,12 +25,12 @@
       "kind": "multiple-choice",
       "prompt": "A user logged in twice on one day. Without DISTINCT, what happens?",
       "options": [
-        "The streak is counted one day too long",
         "The streak is split at that day",
+        "The streak is counted one day too long",
         "The second login is ignored anyway",
         "The query fails with a duplicate error"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The second row has the same day but a higher row number, so the difference changes."
     },
     {
@@ -39,11 +39,11 @@
       "prompt": "You need streaks for every user. What changes in `ROW_NUMBER()`?",
       "options": [
         "Add ORDER BY user_id only",
-        "Add PARTITION BY user_id",
         "Replace it with RANK()",
-        "Add GROUP BY user_id"
+        "Add GROUP BY user_id",
+        "Add PARTITION BY user_id"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The numbering must start again for each user. Then group by user and by the difference."
     },
     {

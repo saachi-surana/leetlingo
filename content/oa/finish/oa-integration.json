@@ -27,7 +27,7 @@
         3,
         4
       ],
-      "explanation": "The first three can change by waiting. A 400 or 404 will be the same next time, so retrying only adds load."
+      "explanation": "A broken connection, a 429 and a 503 can change by waiting. A 400 or 404 will be the same next time, so retrying only adds load."
     },
     {
       "id": "oa-integration-q2",
@@ -48,11 +48,11 @@
       "prompt": "Why should the wait double between retries?",
       "options": [
         "The connection needs time to warm up",
-        "A struggling server gets room to recover",
         "It makes the total time predictable",
+        "A struggling server gets room to recover",
         "Servers reject evenly spaced requests"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "If every client retries at a fixed short interval, the retries become the overload. Adding a little randomness also stops clients from retrying in step."
     },
     {

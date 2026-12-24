@@ -16,12 +16,12 @@
       "kind": "multiple-choice",
       "prompt": "A spec says a hold is live \"while time < start + ttl\". A hold placed at 10 with a ttl of 5 is checked at 15. Is it live?",
       "options": [
-        "Yes, 15 is its last second",
         "No, it ended at 15",
+        "Yes, 15 is its last second",
         "Only if nothing was captured",
         "The spec does not say"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "15 < 10 + 5 is false. \"While <\" excludes the end point. This off-by-one is the most common hidden test in expiry questions."
     },
     {
@@ -72,12 +72,12 @@
       "kind": "multiple-choice",
       "prompt": "Which phrase most often hides an off-by-one test?",
       "options": [
-        "\"returns the new balance\"",
         "\"within the last 60 seconds\"",
+        "\"returns the new balance\"",
         "\"for an existing user\"",
         "\"as a list of strings\""
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Does \"within\" include something exactly 60 seconds old? Look for an exact formula in the spec, or an example that settles it."
     }
   ]

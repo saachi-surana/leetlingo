@@ -17,11 +17,11 @@
       "prompt": "Level 1 needs only a balance per account. Which design ages best?",
       "options": [
         "A map from id to an integer balance",
-        "A map from id to an Account object",
         "Two parallel lists of ids and balances",
+        "A map from id to an Account object",
         "A single string holding every balance"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "New facts about an account become new fields. With a map of integers, each new fact needs another map to keep in step."
     },
     {
@@ -30,11 +30,11 @@
       "prompt": "Which is planning ahead rather than overbuilding?",
       "options": [
         "Adding an interface for storage backends",
-        "Changing balances in one private method",
         "Writing an undo stack before it is asked for",
-        "Making every method accept a timestamp"
+        "Making every method accept a timestamp",
+        "Changing balances in one private method"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "One place for changes costs nothing and helps with history, undo and expiry. The others add code for requirements you are only guessing at."
     },
     {

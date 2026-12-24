@@ -17,11 +17,11 @@
       "prompt": "What should the database hold for a user's photo?",
       "options": [
         "The full image bytes",
-        "Its key and details",
         "A signed upload link",
-        "A copy for each region"
+        "A copy for each region",
+        "Its key and details"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The row stays small and searchable. The bytes live in object storage."
     },
     {
@@ -30,11 +30,11 @@
       "prompt": "Why give the phone a signed upload link?",
       "options": [
         "It makes the file smaller",
-        "Large files skip your servers",
         "It hides the photo from the user",
+        "Large files skip your servers",
         "It avoids checking who the user is"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "You check the user when creating the link. The heavy traffic then goes straight to storage."
     },
     {
@@ -51,12 +51,12 @@
       "kind": "multiple-choice",
       "prompt": "Two users upload the same 1 GB video. How could you store it once?",
       "options": [
-        "Compare the two file names",
         "Name objects by a hash of their contents",
+        "Compare the two file names",
         "Keep only the most recent upload",
         "Ask the second user to share the first"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Equal contents give an equal hash, so the second upload finds an existing object. Keep a count of owners before deleting."
     }
   ]

@@ -43,12 +43,12 @@
       "kind": "multiple-choice",
       "prompt": "You have rolled a die 20 times without a six. What is the expected number of further rolls until a six?",
       "options": [
-        "Fewer than 6, since one is due",
         "6",
+        "Fewer than 6, since one is due",
         "Zero, as 20 is more than 6",
         "26"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The wait has no memory. What already happened does not change the next roll."
     }
   ]

@@ -42,11 +42,11 @@
       "prompt": "A column holds 10, 20 and NULL. What is `AVG(x)`?",
       "options": [
         "10",
-        "15",
         "NULL",
-        "20"
+        "20",
+        "15"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "AVG divides the sum of the known values, 30, by how many there are: 2. Use `COALESCE(x, 0)` if missing should count as zero."
     },
     {
@@ -55,11 +55,11 @@
       "prompt": "Which condition finds rows where the city is Rome or not known?",
       "options": [
         "`city = 'Rome' OR city = NULL`",
-        "`city = 'Rome' OR city IS NULL`",
         "`city IN ('Rome', NULL)`",
+        "`city = 'Rome' OR city IS NULL`",
         "`NOT city <> 'Rome'`"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Only `IS NULL` is ever true for a missing value. The other three are unknown for it."
     },
     {

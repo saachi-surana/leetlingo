@@ -40,11 +40,11 @@
       "prompt": "A cache uses hash(key) % N, and one of 5 servers dies. What happens?",
       "options": [
         "Only the dead server's keys are affected",
-        "Most keys now map to a different server",
         "All keys move to one server",
+        "Most keys now map to a different server",
         "Nothing changes until it returns"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Changing N from 5 to 4 changes the remainder for about 4 in 5 keys, so the database suddenly gets most of the traffic."
     },
     {

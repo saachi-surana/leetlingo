@@ -30,12 +30,12 @@
       "kind": "multiple-choice",
       "prompt": "A generated rate limiter remembers the recent requests of every API key it has seen. You ask: \"What if somebody sends random keys?\" What does this reveal?",
       "options": [
-        "Each random key lowers the limit",
         "Old keys pile up in memory",
+        "Each random key lowers the limit",
         "Blocked callers see a wrong status",
         "Random keys slow down the tests"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Nothing removed old keys. Asking \"what would a hostile user do?\" finds what ordinary tests do not."
     },
     {

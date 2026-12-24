@@ -15,12 +15,12 @@
       "kind": "multiple-choice",
       "prompt": "Every correct recursive function must have:",
       "options": [
-        "A loop inside the function body",
         "A base case that stops it",
+        "A loop inside the function body",
         "A return type other than void",
         "Exactly one recursive call per invocation"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The base case is the terminating condition. Without one (or if it is never reached), the recursion never stops."
     },
     {
@@ -56,11 +56,11 @@
       "prompt": "A function is TAIL-recursive when:",
       "options": [
         "It calls itself more than once per call",
-        "The recursive call is its last operation",
         "It has no base case but still terminates",
-        "It builds and returns a list of results"
+        "It builds and returns a list of results",
+        "The recursive call is its last operation"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "In tail recursion the recursive call’s result is returned directly. Some languages/compilers optimize this into a loop (tail-call optimization), reusing one stack frame."
     },
     {
@@ -68,12 +68,12 @@
       "kind": "multiple-choice",
       "prompt": "Which structure is MOST naturally traversed with recursion?",
       "options": [
-        "A flat array",
         "A tree",
+        "A flat array",
         "A single integer",
         "A hash set"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Trees are recursively defined (a node with subtrees), so recursion mirrors their shape: process the node, then recurse on each child."
     },
     {
@@ -95,11 +95,11 @@
       "prompt": "Naive recursion becomes INEFFICIENT (exponential) specifically when it:",
       "options": [
         "Has more than one base case to check",
-        "Solves the same subproblems again",
         "Uses too little of the available stack",
+        "Solves the same subproblems again",
         "Returns before all branches have run"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Re-solving identical subproblems (as in naive Fibonacci) explodes the work exponentially. Adding memoization to cache those results is what makes it efficient."
     },
     {
@@ -108,11 +108,11 @@
       "prompt": "In a recursive function, the step that moves toward the base case is called the:",
       "options": [
         "Base case",
-        "Recursive case",
         "Return statement",
-        "Loop invariant"
+        "Loop invariant",
+        "Recursive case"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The recursive case reduces the problem (e.g. n → n−1) so that repeated calls eventually hit the base case. Without progress, the base case is never reached."
     }
   ]

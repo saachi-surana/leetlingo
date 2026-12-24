@@ -42,7 +42,7 @@
         2,
         3
       ],
-      "explanation": "The first two can finish a few seconds later. In the others, the result is the answer."
+      "explanation": "A receipt or a thumbnail can be finished a few seconds later. For a login or a search, the result is the answer."
     },
     {
       "id": "sd-queues-q4",
@@ -50,11 +50,11 @@
       "prompt": "Which measure warns you earliest that workers cannot keep up?",
       "options": [
         "The number of workers running",
-        "The age of the oldest job",
         "The size of the largest job",
-        "The total number of jobs ever run"
+        "The total number of jobs ever run",
+        "The age of the oldest job"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Length alone is hard to judge. Age says directly how late the work is."
     }
   ]

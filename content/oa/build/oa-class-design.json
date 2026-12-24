@@ -15,11 +15,11 @@
       "prompt": "You have written \"time < start + ttl\" in four methods. What should you do before level 4?",
       "options": [
         "Leave it, since repeating is faster",
-        "Move it into one method on the class",
         "Store the result in a boolean field",
+        "Move it into one method on the class",
         "Replace ttl with a global constant"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "One rule, one place. A stored boolean would go out of date as time passes."
     },
     {
@@ -28,11 +28,11 @@
       "prompt": "When is a Java record a poor fit?",
       "options": [
         "When there are two or more fields",
-        "When fields change after creation",
         "When it is used as a map key",
-        "When it is nested in another class"
+        "When it is nested in another class",
+        "When fields change after creation"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Records are immutable: their fields are final. They make good keys, because equals and hashCode are written for you."
     },
     {

@@ -16,11 +16,11 @@
       "prompt": "Why a *min*-heap for the k *largest*?",
       "options": [
         "It keeps the largest element at the top",
-        "The top is the one to drop when a better one comes",
         "It stores the elements in sorted order",
+        "The top is the one to drop when a better one comes",
         "A max-heap cannot be limited to k elements"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Each new element only has to beat the weakest of the current best k, which must be quick to find."
     },
     {
@@ -29,11 +29,11 @@
       "prompt": "n is 10⁶ and k is 10. About how many heap comparisons per element, at worst, does the size-k heap need, compared with a heap of all n?",
       "options": [
         "About 10 levels instead of 20",
-        "About 3 or 4 levels instead of 20",
         "The same number, but on less memory",
-        "About 1 level instead of 10"
+        "About 1 level instead of 10",
+        "About 3 or 4 levels instead of 20"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "A heap has about log₂(size) levels: log₂10 is 3.3 and log₂10⁶ is 20."
     },
     {
@@ -41,12 +41,12 @@
       "kind": "multiple-choice",
       "prompt": "You merge 50 sorted files with 10⁷ lines in total. How big does the heap get?",
       "options": [
-        "10⁷ entries, one for each line",
         "50 entries, one for each file",
+        "10⁷ entries, one for each line",
         "200,000 entries, the size of one file",
         "2 entries, for the pair being merged"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Only the next unread line of each file can be the smallest remaining line."
     },
     {
@@ -69,11 +69,11 @@
       "prompt": "Which task is a poor fit for a heap?",
       "options": [
         "Always running the job due soonest",
-        "Checking whether a value is present",
         "Merging sorted streams into one",
+        "Checking whether a value is present",
         "The median of numbers as they arrive"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Searching a heap takes O(n), because it only orders parents against children. Use a hash set."
     }
   ]

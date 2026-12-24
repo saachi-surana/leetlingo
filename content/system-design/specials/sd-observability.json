@@ -46,12 +46,12 @@
       "kind": "multiple-choice",
       "prompt": "Which alert is most worth waking someone for?",
       "options": [
-        "CPU is at 85% on one server",
         "5% of checkouts are failing",
+        "CPU is at 85% on one server",
         "A nightly report ran twice",
         "Disk use grew by 1% today"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Users are being hurt right now. The others can wait for morning, or need no person at all."
     }
   ]

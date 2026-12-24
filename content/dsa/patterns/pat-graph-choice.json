@@ -15,12 +15,12 @@
       "kind": "multiple-choice",
       "prompt": "A grid has walls, and you may break through at most 2 of them. Fewest steps from corner to corner? What is one state for the BFS?",
       "options": [
-        "Position only",
         "Position and walls broken so far",
+        "Position only",
         "Position and the steps taken so far",
         "The set of all walls that are still standing"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Reaching the same cell with fewer walls broken gives more options later, so those are different states. The step count is what BFS computes."
     },
     {
@@ -42,11 +42,11 @@
       "prompt": "Files are linked in pairs, one pair at a time. After each link you must say how many separate groups there are. Best fit?",
       "options": [
         "A new DFS after each link",
-        "Union-find",
         "Topological sort",
+        "Union-find",
         "Dijkstra from each file"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Each link is a union in nearly constant time, and the count drops by one when two groups merge. A new DFS each time would be O(links × size)."
     },
     {
@@ -67,12 +67,12 @@
       "kind": "multiple-choice",
       "prompt": "You sort a graph topologically by removing nodes that have no prerequisites left. The order ends up with fewer nodes than the graph. What does it mean?",
       "options": [
-        "The graph has several separate parts",
         "The graph contains a cycle",
+        "The graph has several separate parts",
         "Some nodes had no prerequisites",
         "The queue handled nodes in the wrong order"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Nodes on a cycle, or behind one, never reach a count of zero. Separate parts are fine: each has its own starting nodes."
     }
   ]

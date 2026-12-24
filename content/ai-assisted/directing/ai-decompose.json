@@ -30,12 +30,12 @@
       "kind": "multiple-choice",
       "prompt": "Why split off the parsing of one line from the rest of an importer?",
       "options": [
-        "Parsing is always the slowest step",
         "Its odd cases are easy to test alone",
+        "Parsing is always the slowest step",
         "Assistants cannot write long files",
         "It makes the final code shorter"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Quotes, blanks and bad numbers can be tried in seconds with single strings."
     },
     {
@@ -56,11 +56,11 @@
       "prompt": "The task does not say what to do with duplicate records. What should you do?",
       "options": [
         "Leave it out, as it is a detail",
-        "Decide, and state it in the request",
         "Let the assistant pick the best way",
+        "Decide, and state it in the request",
         "Delete duplicates to be safe"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "An unstated decision still gets made. You want it to be yours, and visible."
     }
   ]

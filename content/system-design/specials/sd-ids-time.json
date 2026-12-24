@@ -38,11 +38,11 @@
       "prompt": "Two servers write to the same row, and \"latest timestamp wins\". What can go wrong?",
       "options": [
         "Both writes are always kept",
-        "A slow clock makes a newer write lose",
         "The row can never be read again",
+        "A slow clock makes a newer write lose",
         "The database refuses both writes"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Clocks differ by milliseconds or more. Versions, or a single leader per row, give a reliable order."
     },
     {
@@ -51,11 +51,11 @@
       "prompt": "In a chat, what is the most reliable way to order messages?",
       "options": [
         "The clock on each sender's phone",
-        "A counter per chat, set by the server",
         "The order the reader opened them in",
-        "The length of each message"
+        "The length of each message",
+        "A counter per chat, set by the server"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Phone clocks can be minutes off. One place handing out 1, 2, 3 for each chat settles it."
     }
   ]

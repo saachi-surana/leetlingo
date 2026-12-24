@@ -30,12 +30,12 @@
       "kind": "multiple-choice",
       "prompt": "Notifications may be sent by email, text or both, and may be urgent or not. Which model copes best?",
       "options": [
-        "A subclass for each channel and priority",
         "A notification that has channels and a priority",
+        "A subclass for each channel and priority",
         "One class with a method for each combination",
         "A base class with an `isEmail` check inside"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Three channel choices times two priorities is already six subclasses. As two fields, they combine freely."
     },
     {
@@ -58,11 +58,11 @@
       "prompt": "There is one kind of payment today, and no plan for a second. Should you add a `PaymentMethod` interface?",
       "options": [
         "Yes, since interfaces always help testing",
-        "No, but say that you would extract it later",
         "Yes, since every class needs an interface",
-        "No, since interfaces make the code slower"
+        "No, since interfaces make the code slower",
+        "No, but say that you would extract it later"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Guessing at variation costs reading time now, and the guess is often wrong. Extracting later is a small step."
     }
   ]

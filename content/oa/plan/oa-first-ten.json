@@ -29,12 +29,12 @@
       "kind": "multiple-choice",
       "prompt": "Why run the tests while every method still returns a placeholder?",
       "options": [
-        "To collect partial credit from lucky passes",
         "To check the setup before trusting your logic",
+        "To collect partial credit from lucky passes",
         "To warm up the Java virtual machine",
         "To see the hidden tests for level 2"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "If the harness cannot find your class, you want to learn that at minute 5."
     },
     {
@@ -52,11 +52,11 @@
       "prompt": "At minute 25 you have level 1 passing and level 2 half done. How does that compare with an even split?",
       "options": [
         "Far behind, so skip to level 3",
-        "About on track",
         "Far ahead, so add extra features",
+        "About on track",
         "Too late to finish level 2"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "With 10 minutes of planning and 18 per level, level 1 would end at 28. You cannot skip levels in a progressive project anyway."
     }
   ]

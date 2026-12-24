@@ -18,12 +18,12 @@
       "prompt": "Which question at the end helps you most?",
       "options": [
         "\"What does your company do exactly?\"",
-        "\"What did the last new person here struggle with?\"",
         "\"Did I do well in this interview?\"",
-        "\"How many people work at the company?\""
+        "\"How many people work at the company?\"",
+        "\"What did the last new person here struggle with?\""
       ],
-      "answer": 1,
-      "explanation": "It is specific, and only an insider can answer it. The first and last are a quick search away."
+      "answer": 3,
+      "explanation": "It is specific, and only an insider can answer it. What the company does, and how large it is, is a quick search away."
     },
     {
       "id": "beh-why-q2",
@@ -31,11 +31,11 @@
       "prompt": "How long should \"Tell me about yourself\" take?",
       "options": [
         "About ten seconds",
-        "About one minute",
         "About four minutes",
+        "About one minute",
         "Until they stop you"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Long enough for a thread they can pull on, short enough that they still want to."
     },
     {
@@ -49,7 +49,7 @@
         "\"You publish your pricing model, and I have built one\""
       ],
       "answer": 1,
-      "explanation": "Put any other company in, and the first is just as true. The others name something particular."
+      "explanation": "Put any other company in, and \"a strong culture of innovation\" is just as true. The others name something particular."
     },
     {
       "id": "beh-why-q4",

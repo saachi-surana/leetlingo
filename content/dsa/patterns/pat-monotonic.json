@@ -16,11 +16,11 @@
       "prompt": "To find how long each day waits for a warmer one, you scan from the left and pop every cooler day before pushing the new one. What is always true of the temperatures on the stack, from bottom to top?",
       "options": [
         "They never decrease",
-        "They never increase",
         "They are in the order of their waiting time",
+        "They never increase",
         "They are all lower than the current one"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Anything lower than a new day is popped before the new day is pushed. Equal temperatures may stay next to each other."
     },
     {
@@ -58,12 +58,12 @@
       "prompt": "Which problem fits a monotonic stack?",
       "options": [
         "The k tallest buildings in the city",
-        "For each building, the first taller one to its right",
         "The tallest building in each block of k in a row",
+        "For each building, the first taller one to its right",
         "The number of buildings taller than the average"
       ],
-      "answer": 1,
-      "explanation": "The first is \"next greater\". The k tallest is a heap, a moving maximum is a monotonic *deque*, and the last is two passes."
+      "answer": 2,
+      "explanation": "\"First taller to the right\" is the next greater element. The k tallest is a heap, a moving maximum is a monotonic *deque*, and \"taller than average\" is two passes."
     }
   ]
 }

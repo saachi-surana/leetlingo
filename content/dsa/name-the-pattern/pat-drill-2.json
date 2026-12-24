@@ -30,12 +30,12 @@
       "kind": "multiple-choice",
       "prompt": "Two people split n treats, taking turns from either end of a row. Both play perfectly. How many more points does the first get?",
       "options": [
-        "Greedy: take the larger end",
         "Dynamic programming over intervals",
+        "Greedy: take the larger end",
         "Two pointers moving inward",
         "Sliding window"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "After any moves, what is left is one interval, so the state is (left, right). Taking the larger end can expose something better to the opponent."
     },
     {
@@ -44,11 +44,11 @@
       "prompt": "A sorted list of 10⁶ distances is given. Is there a pair that adds up to exactly d? Use constant extra memory.",
       "options": [
         "Hash set of the values seen",
-        "Two pointers from both ends",
         "Prefix sums",
-        "Binary search on the answer"
+        "Binary search on the answer",
+        "Two pointers from both ends"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "If the sum is too small, move the left one, else the right one. The hash set also works but needs O(n) memory."
     },
     {
@@ -57,11 +57,11 @@
       "prompt": "Meetings have start and end times. What is the fewest rooms that can hold them all?",
       "options": [
         "Sort by end, count those that do not overlap",
-        "Sort by start, min-heap of end times",
         "Union-find on overlapping meetings",
+        "Sort by start, min-heap of end times",
         "Sliding window over the hours"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The heap top is the room that frees up first. Sorting by end and counting solves a different problem: the most meetings in *one* room."
     },
     {
@@ -96,11 +96,11 @@
       "prompt": "Each road has a toll of zero or more. Find the cheapest route from A to B.",
       "options": [
         "BFS by number of roads",
-        "Dijkstra with a heap",
         "DFS that remembers visited cities",
+        "Dijkstra with a heap",
         "Greedy: always take the cheapest road"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Costs differ and none are negative. The cheapest next road can lead away from B."
     },
     {
@@ -109,11 +109,11 @@
       "prompt": "Numbers arrive one at a time. After each, report the median.",
       "options": [
         "Sorted array with binary search",
-        "Two heaps, one for each half",
         "One min-heap of all numbers",
-        "Prefix sums over the values"
+        "Prefix sums over the values",
+        "Two heaps, one for each half"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The tops of the two halves are the middle values. A sorted array finds the place quickly, but inserting shifts O(n) elements."
     }
   ]

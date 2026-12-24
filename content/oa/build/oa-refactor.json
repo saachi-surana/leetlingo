@@ -30,11 +30,11 @@
       "prompt": "Level 3 needs data your level 1 map cannot hold. There are 40 minutes left. What is the best first move?",
       "options": [
         "Start the project again with a cleaner design",
-        "Convert the map to objects, keeping behavior",
         "Add a second map with the same keys",
+        "Convert the map to objects, keeping behavior",
         "Write all of level 3, then fix what breaks"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The conversion is mechanical and testable. A second map works for a while, but then two structures must be kept in step."
     },
     {

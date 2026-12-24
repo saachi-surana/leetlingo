@@ -30,12 +30,12 @@
       "kind": "multiple-choice",
       "prompt": "Why are invented names more dangerous in Python than in Java?",
       "options": [
-        "Python has a smaller library",
         "They only fail when that line runs",
+        "Python has a smaller library",
         "Python ignores unknown names",
         "Java never uses packages"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The Java compiler rejects them at once. Python needs the line to be executed, so test the error paths too."
     },
     {
@@ -44,11 +44,11 @@
       "prompt": "Generated code imports a package you do not know, to pad text on the left. What is best?",
       "options": [
         "Install it, as it must be popular",
-        "Use what the language already has",
         "Copy its code from a forum post",
-        "Ask the assistant if it is safe"
+        "Ask the assistant if it is safe",
+        "Use what the language already has"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Left-padding is built in. For anything larger, check the package's owner, age and use before you install it."
     },
     {
@@ -65,7 +65,7 @@
         0,
         1
       ],
-      "explanation": "The first two consult reality. An assistant may confidently confirm its own invention."
+      "explanation": "A test and the documentation consult reality. An assistant may confidently confirm its own invention, and an invented name usually sounds sensible."
     }
   ]
 }

@@ -29,12 +29,12 @@
       "kind": "multiple-choice",
       "prompt": "A user saves a change and does not see it after a reload. What is the most likely cause?",
       "options": [
-        "The transaction was rolled back",
         "The read hit a replica that is behind",
+        "The transaction was rolled back",
         "The index was not used",
         "The leader rejected the write"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "This is replication lag. The usual promise to offer is \"read your own writes\"."
     },
     {
@@ -43,11 +43,11 @@
       "prompt": "With asynchronous replication, the leader loses power. What might happen?",
       "options": [
         "All data since the last backup is lost",
-        "The latest confirmed writes are lost",
         "Every replica stops serving reads",
-        "The replicas delete their copies"
+        "The replicas delete their copies",
+        "The latest confirmed writes are lost"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Whatever had not reached a replica is gone if that replica takes over. Synchronous replication to one replica closes this gap."
     },
     {

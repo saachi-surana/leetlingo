@@ -55,11 +55,11 @@
       "prompt": "Why round 86,400 to 100,000?",
       "options": [
         "Computers count time in powers of ten",
-        "The answer only needs the right order of size",
         "It makes the estimate more conservative",
+        "The answer only needs the right order of size",
         "Peak hours are longer than normal hours"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "It is 16% off, far smaller than your uncertainty about users. It actually makes the rate slightly low, which a peak factor more than covers."
     }
   ]

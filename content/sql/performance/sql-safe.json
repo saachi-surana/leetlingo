@@ -18,11 +18,11 @@
       "prompt": "Two requests read a stock of 1 at the same moment, both see enough, and both sell. What is the simplest fix?",
       "options": [
         "Read the stock twice before you sell, and compare the two",
-        "`UPDATE … SET n = n - 1 WHERE n >= 1`, then check the row count",
         "Add an index on the stock column to make the read faster",
+        "`UPDATE … SET n = n - 1 WHERE n >= 1`, then check the row count",
         "Run the read and the update on two separate connections"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The check and the change become one step. The second request changes 0 rows, and you report \"sold out\"."
     },
     {
@@ -44,12 +44,12 @@
       "kind": "multiple-choice",
       "prompt": "The user may choose the column to sort by. How do you handle that safely?",
       "options": [
-        "Pass it as a `?` parameter like any value",
         "Look it up in a fixed list of allowed columns",
+        "Pass it as a `?` parameter like any value",
         "Remove all quotes from the text first",
         "Check that it is shorter than 20 characters"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A parameter is always a value, so `ORDER BY ?` would sort by a constant. Only a list of known names is both safe and working."
     },
     {

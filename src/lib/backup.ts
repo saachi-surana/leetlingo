@@ -2,7 +2,7 @@
 // by the Worker. Config (device wiring) and the problem catalog (a cache) are
 // left out. Restore replaces the local tables inside one transaction.
 
-import type { SQLiteBindValue } from 'expo-sqlite';
+import type { SQLiteBindValue, SQLiteStatement } from 'expo-sqlite';
 
 import { getConfig } from '@/db/config';
 import { getDb, inTransaction } from '@/db/schema';
@@ -92,12 +92,19 @@ export async function applySnapshot(snapshot: BackupSnapshot): Promise<Record<Ba
       const info = await db.getAllAsync<{ name: string }>(`PRAGMA table_info(${table})`);
       const rows = asRows(snapshot.tables[table]);
       await db.execAsync(`DELETE FROM ${table}`);
-      for (const row of rows) {
-        const columns = info.map((c) => c.name).filter((name) => row[name] !== undefined);
-        await db.runAsync(
-          `INSERT INTO ${table} (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`,
-          ...columns.map((name) => row[name]),
-        );
+      // Rows of one table nearly always have the same columns, so a statement
+      // is prepared once and reused: a year of practice is 16,000 rows.
+      const statements = new Map<string, SQLiteStatement>();
+      try {
+        for (const row of rows) {
+          const columns = info.map((c) => c.name).filter((name) => row[name] !== undefined);
+          const sql = `INSERT INTO ${table} (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`;
+          const statement = statements.get(sql) ?? (await db.prepareAsync(sql));
+          statements.set(sql, statement);
+          await statement.executeAsync(columns.map((name) => row[name]));
+        }
+      } finally {
+        for (const s of statements.values()) await s.finalizeAsync();
       }
       counts[table] = rows.length;
     }

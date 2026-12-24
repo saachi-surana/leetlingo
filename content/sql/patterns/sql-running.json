@@ -54,12 +54,12 @@
       "kind": "multiple-choice",
       "prompt": "What does `LAG(x)` return for the first row?",
       "options": [
-        "0",
         "NULL",
+        "0",
         "The value of x itself",
         "An error"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "There is no row before it. `LAG(x, 1, 0)` sets a default instead."
     }
   ]

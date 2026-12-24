@@ -38,7 +38,7 @@
         0,
         3
       ],
-      "explanation": "The first two describe how well it works. The others describe what it does."
+      "explanation": "Not losing messages and 99.9% success describe how well it works. Deleting and searching describe what it does."
     },
     {
       "id": "sd-requirements-q3",
@@ -46,11 +46,11 @@
       "prompt": "Which question would most change the design of a photo app?",
       "options": [
         "What color should the upload button be?",
-        "Are most photos seen by few people or millions?",
         "Will the service be written in Java?",
-        "Which month will the service launch?"
+        "Which month will the service launch?",
+        "Are most photos seen by few people or millions?"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "It decides how much a CDN helps and how you build feeds. The others change nothing structural."
     },
     {

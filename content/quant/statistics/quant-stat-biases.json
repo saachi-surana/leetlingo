@@ -48,12 +48,12 @@
       "kind": "multiple-choice",
       "prompt": "The ten best salespeople of the year do worse the next year, on average. What is the most likely reason?",
       "options": [
-        "They were paid too much",
         "Part of their result was luck",
+        "They were paid too much",
         "They became tired of the job",
         "The market always gets worse"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Selecting the top also selects the lucky. Without any change in skill, their next result falls back toward the average."
     }
   ]

@@ -18,11 +18,11 @@
       "prompt": "Queries look like `WHERE status = ? AND created_at > ?`. Which index fits best?",
       "options": [
         "(created_at, status)",
-        "(status, created_at)",
         "(created_at) only",
-        "(status) only"
+        "(status) only",
+        "(status, created_at)"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "All rows with the right status sit together, sorted by time, so the answer is one continuous piece."
     },
     {
@@ -31,11 +31,11 @@
       "prompt": "There is an index on `email`. Why is `WHERE lower(email) = ?` slow?",
       "options": [
         "Text columns cannot be indexed well",
-        "The index holds email, not lower(email)",
         "lower() changes the stored rows",
+        "The index holds email, not lower(email)",
         "Equality never uses an index"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Create an index on the expression `lower(email)`, or store the lowercase form."
     },
     {

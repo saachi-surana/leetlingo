@@ -28,12 +28,12 @@
       "kind": "multiple-choice",
       "prompt": "n is 200,000. Which plan is too slow?",
       "options": [
-        "Sort, then make one pass with two pointers",
         "For each element, scan everything to its right",
+        "Sort, then make one pass with two pointers",
         "One pass with a hash map of counts so far",
         "Push every element through a heap of size n"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The scan does about 20 billion steps. The others are O(n log n) or better."
     },
     {
@@ -74,7 +74,7 @@
         3,
         4
       ],
-      "explanation": "The first three depend on the original order. The others only depend on which values are present."
+      "explanation": "\"Contiguous\", \"consecutive\" and \"subarray\" depend on the original order. Any three items, or the k largest, only depend on which values are present."
     }
   ]
 }

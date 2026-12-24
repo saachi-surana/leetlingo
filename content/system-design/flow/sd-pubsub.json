@@ -16,12 +16,12 @@
       "kind": "multiple-choice",
       "prompt": "Three services must each react to every sign-up. What do you need?",
       "options": [
-        "One shared work queue",
         "Publish and subscribe",
+        "One shared work queue",
         "A cache with three keys",
         "A database transaction"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "With one shared work queue, each event would go to only one of the three."
     },
     {
@@ -43,11 +43,11 @@
       "prompt": "A new analytics service needs last week's events. Which system can provide them?",
       "options": [
         "A work queue that deletes finished jobs",
-        "A log that keeps events for days",
         "A load balancer with several targets",
+        "A log that keeps events for days",
         "A cache with a short time limit"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "It starts reading from an old position. A work queue forgets each job once it is done."
     },
     {

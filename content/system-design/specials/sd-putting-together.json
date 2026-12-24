@@ -39,11 +39,11 @@
       "prompt": "A paste service gives each paste a random code, which is the primary key. Two servers pick the same code at once. What protects the first paste?",
       "options": [
         "The CDN notices the repeated address",
-        "The primary key rejects the second insert",
         "The codes are sorted before saving",
+        "The primary key rejects the second insert",
         "Object storage merges the two texts"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The loser gets an error, and picks another code. No check beforehand is needed."
     },
     {

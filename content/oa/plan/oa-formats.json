@@ -27,12 +27,12 @@
       "kind": "multiple-choice",
       "prompt": "Why does code quality matter more in a progressive project than in a timed set?",
       "options": [
-        "Graders always read project code by hand",
         "You will have to change the same code again",
+        "Graders always read project code by hand",
         "Projects have stricter style checkers",
         "Timed sets are written in another language"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Later levels build on your own earlier code. In a set, each task is thrown away once it passes."
     },
     {
@@ -51,7 +51,7 @@
         2,
         4
       ],
-      "explanation": "The first three change how you spend time. You cannot learn the others, and they would not help."
+      "explanation": "Independence, partial credit and early test runs change how you spend your time. You cannot learn the test names or the other scores, and they would not help."
     },
     {
       "id": "oa-formats-q4",
@@ -59,11 +59,11 @@
       "prompt": "In a progressive project, your level 3 change breaks a level 1 test. What does that usually cost?",
       "options": [
         "Nothing, because level 1 is locked in",
-        "Level 1 points, since old tests run again",
         "Only a style deduction at the end",
+        "Level 1 points, since old tests run again",
         "The whole assessment is rejected"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Tests for earlier levels keep running. Run everything after each change, not only the newest level."
     }
   ]

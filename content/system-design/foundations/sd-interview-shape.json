@@ -14,12 +14,12 @@
       "kind": "multiple-choice",
       "prompt": "An interviewer says \"design a chat app\" and stops. What is the best first move?",
       "options": [
-        "Draw a load balancer and three servers",
         "Agree what the app must and need not do",
+        "Draw a load balancer and three servers",
         "Pick a database and explain its strengths",
         "Ask which technologies the company uses"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Without scope, you cannot tell which parts are hard. A one-to-one chat and a 100,000-person channel are different systems."
     },
     {
@@ -42,11 +42,11 @@
       "prompt": "Which answer shows a trade-off?",
       "options": [
         "\"I would use a cache because it is fast\"",
-        "\"A cache makes reads fast, but they may be stale\"",
         "\"Caches are an industry best practice\"",
+        "\"A cache makes reads fast, but they may be stale\"",
         "\"We could use a cache or not use one\""
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "It names the benefit and the cost. That lets the interviewer ask whether stale reads are acceptable here, which is a real design conversation."
     },
     {
@@ -55,11 +55,11 @@
       "prompt": "You do not know how a component works internally. What serves you best?",
       "options": [
         "Describe it confidently and move on fast",
-        "Say so, and state what you need from it",
         "Change the subject to a part you know",
-        "Remove it from the design without comment"
+        "Remove it from the design without comment",
+        "Say so, and state what you need from it"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "\"I have not run one, but I need ordered messages and replay\" is a perfectly good requirement. Bluffing falls apart at the first follow-up."
     }
   ]

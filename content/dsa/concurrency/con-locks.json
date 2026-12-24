@@ -18,11 +18,11 @@
       "prompt": "Every transfer locks the account with the lower id first. Why can two transfers not deadlock?",
       "options": [
         "Only one transfer can run at a time",
-        "No circle of waiting can form",
         "The second lock is never needed",
+        "No circle of waiting can form",
         "Each lock is released after a moment"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A thread that holds a lock only ever waits for a higher one. In a circle, somebody would have to wait for a lower one."
     },
     {
@@ -44,12 +44,12 @@
       "kind": "multiple-choice",
       "prompt": "Writes to a balance are inside `synchronized`, but a getter reads it without. What can go wrong?",
       "options": [
-        "Nothing, since reading changes nothing",
         "The reader may see an old value",
+        "Nothing, since reading changes nothing",
         "The writer can wait for the reader forever",
         "The reader blocks all of the writers"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The lock only makes changes visible to threads that also take it. For a `long`, a read without it may even see half of a write."
     },
     {

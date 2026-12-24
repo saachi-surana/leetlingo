@@ -18,11 +18,11 @@
       "prompt": "Generated code works, but looks unlike the rest of the project. What should you add to the request?",
       "options": [
         "A demand for much cleaner code",
-        "A similar piece from the project",
         "The entire repository as text",
+        "A similar piece from the project",
         "A list of famous style guides"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "One good example shows naming, error handling and structure at once."
     },
     {
@@ -46,12 +46,12 @@
       "kind": "multiple-choice",
       "prompt": "Why can pasting too much code make answers worse?",
       "options": [
-        "Long requests are always refused",
         "The important part gets lost",
+        "Long requests are always refused",
         "Code is not allowed in requests",
         "The assistant copies your style"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Relevant context beats complete context. Choose what the piece touches."
     },
     {

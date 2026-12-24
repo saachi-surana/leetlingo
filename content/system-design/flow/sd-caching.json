@@ -33,12 +33,12 @@
       "kind": "multiple-choice",
       "prompt": "Which data gains least from a cache?",
       "options": [
-        "Pages with a few very popular items",
         "Pages each seen once",
+        "Pages with a few very popular items",
         "Answers that take long to compute",
         "Settings read on every request"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "If nothing is asked twice, every read is a miss, and you pay for the cache on top."
     },
     {

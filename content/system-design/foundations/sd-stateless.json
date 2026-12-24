@@ -33,11 +33,11 @@
       "prompt": "What is the weakness of sticky sessions?",
       "options": [
         "They need a second database",
-        "A server's users lose state when it goes away",
         "They make each request larger",
-        "They only work with one server"
+        "They only work with one server",
+        "A server's users lose state when it goes away"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "They also balance load poorly, since heavy users stay where they are."
     },
     {
@@ -45,12 +45,12 @@
       "kind": "multiple-choice",
       "prompt": "An app runs on one server at 20% CPU, and its database is at 90%. What does adding application servers do?",
       "options": [
-        "It halves the load on the database",
         "Little, as the database is the limit",
+        "It halves the load on the database",
         "It makes each query faster",
         "It removes the need for backups"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "It may even hurt, by opening more connections. Look at queries, indexes, caching and read replicas instead."
     },
     {

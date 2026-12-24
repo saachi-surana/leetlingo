@@ -22,6 +22,11 @@ it('accepts valid content, including everything bundled', () => {
   expect(errors(lesson('a'), lesson('b', { prerequisites: ['a'] }))).toBe('');
   expect(validateContent(loadContent())).toEqual([]);
 });
+it('rejects a track whose right option is always in the same place', () => {
+  const many = (answer: (i: number) => number) => lesson('a', { exercises: Array.from({ length: 24 }, (_, i) => ex(`q${i}`, { options: ['a', 'b', 'c'], answer: answer(i) })) });
+  expect(errors(many(() => 1))).toMatch(/right option is number 2 in 24 of 24/);
+  expect(errors(many((i) => i % 3))).toBe('');
+});
 it.each([
   ['a duplicate exercise id', [lesson('a', { exercises: [ex('q'), ex('q', { prompt: 'other' })] })], /duplicate id "q"/],
   ['a missing explanation', [lesson('a', { exercises: [ex('q', { explanation: ' ' })] })], /missing explanation/],
@@ -37,6 +42,7 @@ it.each([
   ['an unknown kind', [lesson('a', { exercises: [ex('q', { kind: 'essay' })] })], /unknown kind/],
   ['a repeated question', [lesson('a', { exercises: [ex('q1', { prompt: 'Same?' }), ex('q2', { prompt: 'same? ' })] })], /same prompt/],
   ['a question that needs the one before it', [lesson('a', { exercises: [ex('q', { prompt: 'In the last question, what changes?' })] })], /does not show/],
+  ['an explanation by position', [lesson('a', { exercises: [ex('q', { explanation: 'The first two are wrong.' })] })], /shuffled on screen/],
   ['a give-away length', [lesson('a', { exercises: [ex('q', { options: ['x'.repeat(80), 'short'] })] })], /stands out by length/],
 ])('rejects %s', (_name, lessons, message) => {
   expect(errors(...(lessons as ReturnType<typeof lesson>[]))).toMatch(message as RegExp);

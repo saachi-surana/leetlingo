@@ -18,11 +18,11 @@
       "prompt": "A generated function fails for one input. Which reply is most useful?",
       "options": [
         "\"That is still wrong, please try again\"",
-        "The input, the actual result and the expected one",
         "\"Are you sure that this code is correct?\"",
+        "The input, the actual result and the expected one",
         "\"Rewrite the function in a better way\""
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "It says exactly what is wrong, and what right looks like."
     },
     {
@@ -31,11 +31,11 @@
       "prompt": "Two corrections have failed, and the code is getting longer. What now?",
       "options": [
         "Send the same correction a third time",
-        "Start again with a better first request",
         "Accept it, and note the open problem",
-        "Ask for even more comments in the code"
+        "Ask for even more comments in the code",
+        "Start again with a better first request"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Old wrong attempts keep influencing new ones. A fresh start with what you learned is usually faster."
     },
     {
@@ -43,12 +43,12 @@
       "kind": "multiple-choice",
       "prompt": "You see that one comparison is the wrong way round. What is the fastest good move?",
       "options": [
-        "Describe the problem to the assistant",
         "Fix it yourself and run the tests",
+        "Describe the problem to the assistant",
         "Ask for a complete rewrite of the file",
         "Generate three versions and compare"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "It is a one-character change that you understand. Use the assistant where it saves time."
     },
     {

@@ -29,12 +29,12 @@
       "kind": "multiple-choice",
       "prompt": "An app writes 800,000 readings a second and only reads \"device X, last hour\". Which family fits?",
       "options": [
-        "Graph",
         "Wide-column",
+        "Graph",
         "Relational on one machine",
         "Document with full-text search"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Writes spread by device, and rows for a device sit together in time order. One relational machine cannot take that write rate."
     },
     {
@@ -59,11 +59,11 @@
       "prompt": "An interviewer asks \"why not NoSQL?\" for a 50 GB dataset with many relationships. What is the best answer?",
       "options": [
         "NoSQL databases lose data",
-        "It fits one machine, and joins help here",
         "NoSQL cannot store relationships",
+        "It fits one machine, and joins help here",
         "SQL databases are always faster"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Answer with your own numbers and access patterns. The other claims are false as stated."
     }
   ]

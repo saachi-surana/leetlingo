@@ -16,12 +16,12 @@
       "kind": "multiple-choice",
       "prompt": "Why is PUT /posts/42/likes/me safer than POST /posts/42/likes?",
       "options": [
-        "PUT requests are encrypted",
         "Repeating it has no further effect",
+        "PUT requests are encrypted",
         "PUT requests are always faster",
         "POST cannot carry a login"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "PUT is meant to be idempotent: it sets a state. A retry after a lost reply cannot add a second like."
     },
     {
@@ -43,11 +43,11 @@
       "prompt": "A logged-in user asks to delete another person's post. Which status fits?",
       "options": [
         "400",
-        "403",
         "401",
+        "403",
         "500"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "403 means \"I know who you are, and you may not\". 401 means the server does not know who you are. Some services answer 404, to avoid revealing that the post exists."
     },
     {
@@ -56,11 +56,11 @@
       "prompt": "Offset paging (skip 10000, take 20) gets slow and can repeat items. What is the usual replacement?",
       "options": [
         "A larger page size on every request",
-        "A cursor based on the last item seen",
         "A random order for each request",
-        "Returning every item at once"
+        "Returning every item at once",
+        "A cursor based on the last item seen"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "\"Items older than (time, id)\" jumps straight to the right place through an index, and new posts at the top do not shift the pages."
     },
     {

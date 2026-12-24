@@ -31,11 +31,11 @@
       "prompt": "The summary says \"added validation\". What should you rely on?",
       "options": [
         "The summary, as it is shorter",
-        "The changed lines themselves",
         "The number of tests added",
-        "The names of the new methods"
+        "The names of the new methods",
+        "The changed lines themselves"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "A summary describes intentions. The code is what will run."
     },
     {
@@ -43,12 +43,12 @@
       "kind": "multiple-choice",
       "prompt": "A change of 900 lines arrives for a small feature. What is the best response?",
       "options": [
-        "Read the first 100 lines carefully",
         "Ask for it in smaller parts",
+        "Read the first 100 lines carefully",
         "Approve it if all the tests pass",
         "Look only at the file names"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Nobody reviews 900 lines well. Smaller parts are also easier to undo."
     },
     {

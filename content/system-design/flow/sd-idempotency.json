@@ -25,7 +25,7 @@
         1,
         2
       ],
-      "explanation": "After the first time, repeating the first two leaves the same state. The others add up."
+      "explanation": "Setting a value or deleting one thing leaves the same state when repeated. Appending and increasing add up."
     },
     {
       "id": "sd-idempotency-q2",
@@ -33,11 +33,11 @@
       "prompt": "A client makes a new idempotency key for each retry. What happens?",
       "options": [
         "The server rejects every retry",
-        "Retries can still repeat the charge",
         "All charges are refunded in the end",
+        "Retries can still repeat the charge",
         "The first charge is cancelled"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The server sees each attempt as a new request. The key must stand for the payment, not for the attempt."
     },
     {

@@ -26,12 +26,12 @@
       "kind": "multiple-choice",
       "prompt": "A coin lands heads five times in a row. The coin is fair. What is the chance of heads next?",
       "options": [
-        "Less than 1/2, as tails is due",
         "1/2",
+        "Less than 1/2, as tails is due",
         "More than 1/2, as it is on a run",
         "1/64"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Flips are independent: the coin has no memory. 1/64 is the chance of six heads in a row before you start."
     },
     {
@@ -49,11 +49,11 @@
       "prompt": "A and B cannot both happen, and each has a chance of 0.3. Are they independent?",
       "options": [
         "Yes, because they never overlap",
-        "No, one rules out the other",
         "Yes, because their chances are equal",
+        "No, one rules out the other",
         "It depends on the sample space"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Independence would need P(A and B) = 0.09. Here it is 0."
     }
   ]

@@ -17,11 +17,11 @@
       "prompt": "The link between two data centers fails. A system keeps accepting writes on both sides. What has it chosen?",
       "options": [
         "Consistency",
-        "Availability",
         "Durability",
-        "Isolation"
+        "Isolation",
+        "Availability"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Both sides answer, and they may now disagree. They must reconcile after the link returns."
     },
     {
@@ -38,7 +38,7 @@
         2,
         3
       ],
-      "explanation": "The first two tolerate being slightly old. The others lead to a wrong and lasting decision."
+      "explanation": "View counts and trending topics tolerate being slightly old. A stale username check or balance leads to a wrong and lasting decision."
     },
     {
       "id": "sd-consistency-q3",

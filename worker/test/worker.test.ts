@@ -59,7 +59,7 @@ describe('backup', () => {
   it('rejects bad JSON, oversized bodies and other methods', async () => {
     const { env } = makeEnv();
     expect((await call(env, '/backup', post('nope'))).status).toBe(400);
-    expect((await call(env, '/backup', post(`"${'x'.repeat(5 * 1024 * 1024)}"`))).status).toBe(413);
+    expect((await call(env, '/backup', post(`"${'x'.repeat(20 * 1024 * 1024)}"`))).status).toBe(413);
     expect((await call(env, '/backup', { method: 'DELETE' })).status).toBe(405);
   });
 });

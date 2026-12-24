@@ -18,11 +18,11 @@
       "prompt": "Which line is the best sign in a conflict story?",
       "options": [
         "\"They were difficult to work with in general\"",
-        "\"Their worry was that we would lose old data\"",
         "\"In the end everybody saw that I was right\"",
-        "\"I told our manager, who then settled it for us\""
+        "\"I told our manager, who then settled it for us\"",
+        "\"Their worry was that we would lose old data\""
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "It shows that you understood the other side. That is what most of the score depends on."
     },
     {
@@ -31,11 +31,11 @@
       "prompt": "The decision went against you. What should the story show next?",
       "options": [
         "That their choice failed later on",
-        "That you helped make their choice work",
         "That you kept arguing your case",
+        "That you helped make their choice work",
         "That you did your part and no more"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "It is called \"disagree and commit\". Teams need people who can lose an argument and still pull along."
     },
     {

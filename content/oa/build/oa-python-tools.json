@@ -17,11 +17,11 @@
       "prompt": "What does Counter.most_common do with ties?",
       "options": [
         "Sorts them alphabetically",
-        "Keeps the order they were first seen",
         "Sorts them in reverse",
-        "Returns them at random"
+        "Returns them at random",
+        "Keeps the order they were first seen"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "If the spec breaks ties by name, sort with an explicit key instead."
     },
     {
@@ -30,11 +30,11 @@
       "prompt": "times = [10, 20, 40]. What is bisect_right(times, 20) - 1?",
       "options": [
         "0",
-        "1",
         "2",
+        "1",
         "3"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "bisect_right gives 2, the position after the existing 20. Minus one gives index 1, the entry at or before 20."
     },
     {
@@ -55,12 +55,12 @@
       "kind": "multiple-choice",
       "prompt": "How do you sort by score from high to low and then by name from a to z?",
       "options": [
-        "key=lambda i: (i.score, i.name), reverse=True",
         "key=lambda i: (-i.score, i.name)",
+        "key=lambda i: (i.score, i.name), reverse=True",
         "key=lambda i: i.score - i.name",
         "key=lambda i: (i.name, -i.score)"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "reverse=True flips both parts, so names would come out z to a."
     }
   ]

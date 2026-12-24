@@ -16,11 +16,11 @@
       "prompt": "A sliding window moves `right` in a `for` loop and `left` in a `while` loop inside it. Why is it still O(n)?",
       "options": [
         "The inner loop runs at most once for each `right`",
-        "`left` moves forward at most n times in total",
         "The sum is updated instead of being recomputed",
+        "`left` moves forward at most n times in total",
         "The limit bounds how long the inner loop can run"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "One step of the outer loop may move `left` many times, but over the whole run it can only move n times."
     },
     {
@@ -29,11 +29,11 @@
       "prompt": "Find the longest subarray with sum at most k, where values may be negative. Why does the usual window fail?",
       "options": [
         "The sum could overflow before the window shrinks",
-        "An illegal window can become legal by growing",
         "The left end would sometimes have to move twice",
-        "Negative values make the longest run ambiguous"
+        "Negative values make the longest run ambiguous",
+        "An illegal window can become legal by growing"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "With a limit of 3, the run 5, −4 is legal although 5 alone is not. Shrinking at 5 throws it away."
     },
     {

@@ -16,11 +16,11 @@
       "prompt": "Which TWO properties signal that a problem is a good fit for DP?",
       "options": [
         "Sorted input and no repeated elements at all",
-        "Optimal substructure and repeated subproblems",
         "Constant extra space and no recursion needed",
-        "A single base case and no branching choices"
+        "A single base case and no branching choices",
+        "Optimal substructure and repeated subproblems"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "DP applies when an optimal solution is built from optimal sub-solutions (optimal substructure) and the same subproblems recur (overlapping subproblems) so caching pays off."
     },
     {
@@ -29,11 +29,11 @@
       "prompt": "Memoization is best described as:",
       "options": [
         "Filling a table from the smallest case upward",
-        "Recursion that caches each subproblem",
         "Sorting the subproblems before solving them",
+        "Recursion that caches each subproblem",
         "Replacing the recursion with a plain loop"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Memoization keeps the natural recursive (top-down) structure but stores each subproblem’s result the first time it is computed, so repeats are O(1) lookups."
     },
     {
@@ -69,11 +69,11 @@
       "prompt": "In DP, why does a correct base case matter so much?",
       "options": [
         "It makes the code shorter and easier to read",
-        "Every later state is built from it",
         "It matters only for recursion, not tabulation",
-        "It lowers the time complexity of the solution"
+        "It lowers the time complexity of the solution",
+        "Every later state is built from it"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Every other state is derived from the base cases. If they are wrong or missing, the entire table/recursion is built on bad values (or never terminates)."
     },
     {
@@ -82,11 +82,11 @@
       "prompt": "The classic 0/1 knapsack DP uses an O(n × W) table. Its space can often be reduced to:",
       "options": [
         "O(1) with careful bit tricks",
-        "O(W) with one rolling row",
         "O(n²) by swapping the dimensions",
+        "O(W) with one rolling row",
         "It cannot be reduced any further"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Each row depends only on the previous row, so you can keep just one 1D array of size W and update it (iterating weights in the right direction) — O(W) space."
     },
     {
@@ -107,12 +107,12 @@
       "kind": "multiple-choice",
       "prompt": "The first step in designing a DP solution is usually to:",
       "options": [
-        "Choose between an array and a hash map",
         "Define the state and its recurrence",
+        "Choose between an array and a hash map",
         "Write the final loop, then the base case",
         "Pick the language with the fastest recursion"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Nail down what a \"state\" represents and how it depends on smaller states (the recurrence); the table shape, base cases, and iteration order all follow from that."
     }
   ]

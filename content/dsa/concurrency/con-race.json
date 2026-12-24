@@ -24,11 +24,11 @@
       "prompt": "`count` is declared `volatile`, and two threads run `count++` on it. Is the total always right?",
       "options": [
         "Yes, since volatile makes each write visible",
-        "No, two threads can still read the same value",
         "Yes, since volatile locks the field briefly",
+        "No, two threads can still read the same value",
         "No, since volatile only works for objects"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Volatile makes the read and the write visible, but does not join them into one step."
     },
     {

@@ -16,11 +16,11 @@
       "prompt": "You search for the smallest capacity that works, with `while (lo < hi)`. When `mid` works, why set `hi = mid` and not `hi = mid - 1`?",
       "options": [
         "`mid - 1` could be below the heaviest parcel",
-        "`mid` works, so it may be the answer",
         "The loop would end one step too late",
+        "`mid` works, so it may be the answer",
         "Integer division has already rounded it down"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A working value must stay in the range. A failing value can be dropped, which is why the other branch uses `mid + 1`."
     },
     {
@@ -29,11 +29,11 @@
       "prompt": "Which question can **not** be solved by binary search on x?",
       "options": [
         "Can one worker finish by hour x?",
-        "Is there a subset with a sum of exactly x?",
         "Do x machines make 500 parts in a day?",
-        "Can k ropes of length x be cut from these?"
+        "Can k ropes of length x be cut from these?",
+        "Is there a subset with a sum of exactly x?"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Reaching 7 exactly says nothing about 8, so there is no single switch from no to yes. The others change once."
     },
     {

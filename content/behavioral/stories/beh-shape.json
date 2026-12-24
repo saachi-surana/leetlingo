@@ -40,12 +40,12 @@
       "kind": "multiple-choice",
       "prompt": "Which opening is best for \"Tell me about a tight deadline\"?",
       "options": [
-        "\"So, to give a bit of background, it was my second year\"",
         "\"We had nine days left, and the import did not work\"",
+        "\"So, to give a bit of background, it was my second year\"",
         "\"I think deadlines are a very interesting challenge\"",
         "\"There are a few examples that I could choose from\""
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "It starts at the problem. The others spend the listener's attention before anything happens."
     },
     {

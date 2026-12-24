@@ -22,12 +22,12 @@
       "kind": "multiple-choice",
       "prompt": "You planned 15 minutes for a task and have used 15. One hidden test fails and you have no idea why. What is the best move?",
       "options": [
-        "Give it as long as it needs",
         "Note the state and go to the next task",
+        "Give it as long as it needs",
         "Rewrite the solution in another language",
         "Submit everything and stop early"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "You have most of the points already. The next task likely offers more per minute than hunting an unknown failure."
     },
     {
@@ -36,11 +36,11 @@
       "prompt": "In a 4-task set, which should you do first?",
       "options": [
         "Always the first one listed",
-        "The one you can finish fastest per point",
         "The one with the most points",
-        "The one that looks most interesting"
+        "The one that looks most interesting",
+        "The one you can finish fastest per point"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Points per minute accounts for both value and time. The listed order is often close to it, except for a long third task."
     },
     {

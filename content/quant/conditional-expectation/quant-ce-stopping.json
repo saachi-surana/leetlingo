@@ -45,11 +45,11 @@
       "prompt": "Why can a game with an average change of zero per step still be worth paying for?",
       "options": [
         "The average must be wrong",
-        "You choose when to stop",
         "Luck evens out in the end",
+        "You choose when to stop",
         "Early steps are worth more"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "You keep the good paths and leave, and only follow the bad ones while there is something to gain."
     }
   ]

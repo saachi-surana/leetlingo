@@ -47,12 +47,12 @@
       "kind": "multiple-choice",
       "prompt": "You take a bet with a positive expected value, and lose. Was it a mistake?",
       "options": [
-        "Yes, because good bets win",
         "Not on that evidence",
+        "Yes, because good bets win",
         "Yes, unless the loss was small",
         "Only if you repeat the bet"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "One result says almost nothing. Ask whether the probabilities and payouts were judged well, and whether the stake was sensible."
     }
   ]

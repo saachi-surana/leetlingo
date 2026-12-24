@@ -448,7 +448,8 @@ async function handleCompanyTags(req: Request, env: Env): Promise<Response> {
 
 // Guard against a runaway payload filling KV (1 value <= 25 MiB in KV; keep well
 // under). Attempts + quiz rows for a single user stay tiny in practice.
-const MAX_BACKUP_BYTES = 5 * 1024 * 1024; // 5 MiB
+// A year of heavy use is about 3 MB. KV stores values of up to 25 MiB.
+const MAX_BACKUP_BYTES = 20 * 1024 * 1024;
 
 async function resolveBackupAccount(env: Env, url: URL): Promise<string> {
   const fromQuery = url.searchParams.get('account')?.trim();

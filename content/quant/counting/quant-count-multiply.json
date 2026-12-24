@@ -40,11 +40,11 @@
       "prompt": "Password A has 6 lowercase letters. Password B has 8 digits. Which has more possibilities?",
       "options": [
         "Password B, about 100 million",
-        "Password A, about 309 million",
         "They are exactly equal",
+        "Password A, about 309 million",
         "Password B, about 4 billion"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "26^6 = 308,915,776, and 10^8 = 100,000,000. More options per place beat more places here."
     }
   ]

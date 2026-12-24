@@ -24,12 +24,12 @@
       "kind": "multiple-choice",
       "prompt": "Why add randomness to retry delays?",
       "options": [
-        "So the delays are easier to log",
         "So clients do not all retry together",
+        "So the delays are easier to log",
         "So each retry uses a new server",
         "So users cannot predict errors"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Clients that failed at the same moment would otherwise return at the same moment, again and again."
     },
     {
@@ -38,11 +38,11 @@
       "prompt": "A recommendations service becomes very slow, and the whole home page hangs. What two things were missing?",
       "options": [
         "A larger database and a CDN",
-        "A timeout and a fallback",
         "A queue and a dead-letter store",
-        "An index and a read replica"
+        "An index and a read replica",
+        "A timeout and a fallback"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Give up after, say, 200 ms, and show popular items. The page should not depend on an optional part."
     },
     {
@@ -59,7 +59,7 @@
         0,
         2
       ],
-      "explanation": "The first two multiply load and hold resources. The others reduce load and keep something working."
+      "explanation": "Calls without a timeout and unlimited retries multiply load and hold resources. A cache and a circuit breaker reduce load and keep something working."
     },
     {
       "id": "sd-failures-q5",

@@ -17,11 +17,11 @@
       "prompt": "A dashboard shows sales totals that change about once a minute. What is the simplest good choice?",
       "options": [
         "Open a WebSocket per user",
-        "Poll every 30 seconds",
         "Stream every single sale",
-        "Reload the page by hand"
+        "Reload the page by hand",
+        "Poll every 30 seconds"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Nobody notices 30 seconds here, and it needs no open connections or special servers."
     },
     {
@@ -30,11 +30,11 @@
       "prompt": "A multiplayer game sends moves both ways many times a second. Which method fits?",
       "options": [
         "Polling",
-        "WebSocket",
         "Server-sent events",
+        "WebSocket",
         "A daily batch job"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "It is one open line in both directions, without the cost of a new request per move."
     },
     {
@@ -50,12 +50,12 @@
       "kind": "multiple-choice",
       "prompt": "A phone was offline for five minutes. How should it get the messages it missed?",
       "options": [
-        "Wait for other users to send them again",
         "Ask for everything after its last one",
+        "Wait for other users to send them again",
         "Rely on the open connection to replay",
         "Download the entire history of the chat"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Messages were saved with increasing ids, so the app only needs \"after 1842\". A live connection has no memory."
     }
   ]

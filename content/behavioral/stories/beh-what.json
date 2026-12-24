@@ -28,12 +28,12 @@
       "kind": "multiple-choice",
       "prompt": "Your only example comes from a course project, not from a job. What do you do?",
       "options": [
-        "Call it \"a client project\" to sound stronger",
         "Use it, and be clear that it was a course",
+        "Call it \"a client project\" to sound stronger",
         "Say that you have no relevant experience",
         "Describe what you would do in a real job"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The behavior is what counts. Dressing it up falls apart at the first follow-up question."
     },
     {
@@ -58,11 +58,11 @@
       "prompt": "The interviewer cuts in: \"And what did you do yourself?\" What did you most likely do wrong?",
       "options": [
         "Spoke for less than a minute",
-        "Said \"we\" for everything",
         "Gave too much technical detail",
+        "Said \"we\" for everything",
         "Chose a story that was too old"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Give the team its credit once, and then use \"I\" for your own part."
     }
   ]

@@ -20,7 +20,7 @@ How practice content is stored, authored and turned into progress.
 | `find-the-bug` | `bugLines`, 1-based. Empty means there is no bug |
 | `flashcard` | The learner, after seeing `back` |
 
-`body` is a small Markdown subset: `##` headings, paragraphs, `-` and `1.` lists, `>` notes, tables, fenced code, `**bold**` and `` `code` ``. A fence tagged `diagram` holds JSON for a native diagram.
+`body` is a small Markdown subset: `##` headings, paragraphs, `-` and `1.` lists, `>` notes, tables, fenced code, `**bold**`, `*italic*` and `` `code` ``. A fence tagged `diagram` holds JSON for a native diagram.
 
 Practice sets (problem banks, code reviews) are ordinary lessons with a short body, so they share the player, streaks and review.
 
@@ -43,3 +43,7 @@ No app code changes. Metro also rebuilds the index when it starts. The index hol
 **Every question must stand alone.** Reviews and mock rounds show it without the
 lesson and without the question before it. The content check rejects phrases such
 as "in the last question".
+
+**Name options, never count them.** They are shuffled on screen, so an explanation
+may not say "the first two". In the files, spread the right answer over all
+positions. The check covers both.

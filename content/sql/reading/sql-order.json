@@ -54,12 +54,12 @@
       "kind": "multiple-choice",
       "prompt": "Both queries give the same totals for Oslo. Which is better, and why?\n\nA: `WHERE city = 'Oslo' GROUP BY city`\n\nB: `GROUP BY city HAVING city = 'Oslo'`",
       "options": [
-        "B, because groups are cheaper to filter",
         "A, because fewer rows are grouped",
+        "B, because groups are cheaper to filter",
         "A, because HAVING ignores text columns",
         "B, because HAVING can use an index"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A drops the other rows early and can use an index on city. B may group everything first and throw most of it away."
     }
   ]

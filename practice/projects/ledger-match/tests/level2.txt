@@ -1,0 +1,21 @@
+# settled after midnight, seen from the day of the payment
+new $BASE
+differences 2026-04-30 -> []
+# settled after midnight, seen from the next day
+new $BASE
+differences 2026-05-01 -> ["missing M-3"]
+# exactly two hours is still in time
+new $BASE
+differences 2026-05-10 -> ["missing N-2"]
+# more than two hours is too late
+new $BASE
+differences 2026-05-11 -> ["extra N-2"]
+# settled before we took it
+new $BASE
+differences 2026-05-20 -> ["extra E-1","missing E-1"]
+# a wrong amount is reported on the day of the payment only
+new $BASE
+differences 2026-05-25 -> ["amount W-1 700 600"]
+# and not on the next day
+new $BASE
+differences 2026-05-26 -> []

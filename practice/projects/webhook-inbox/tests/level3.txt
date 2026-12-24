@@ -1,0 +1,52 @@
+# no gap, late events are ignored
+new $BASE whsec_kite
+receive "t=1760000000,v1=a85f090f35be05d2c18665610263558781cbb4ced6f274aae1afc5bac264cc1c" "{\"id\":\"e1\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":1,\"status\":\"picked_up\"}" 1760000002 -> 200
+receive "t=1760000000,v1=0cc41e2af5a599e4eef710a54af2a5ed99c8fc7eb417712a9961a25dd637b728" "{\"id\":\"e2\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":2,\"status\":\"in_transit\"}" 1760000002 -> 200
+receive "t=1760000000,v1=733cc565dc1af91ddc91c182c100161389c09749df043bfae296bc6cdbc24203" "{\"id\":\"e9\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":1,\"status\":\"picked_up\"}" 1760000002 -> 200
+status P1 -> in_transit
+receive "t=1760000000,v1=ad8bf944c4ffac91adcc0ca71ec0a74c7cc2c9637b03456df8d836cdbea7945c" "{\"id\":\"e3\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":3,\"status\":\"delivered\"}" 1760000002 -> 200
+status P1 -> delivered
+# no gap, each parcel has its own numbers
+new $BASE whsec_kite
+receive "t=1760000000,v1=a85f090f35be05d2c18665610263558781cbb4ced6f274aae1afc5bac264cc1c" "{\"id\":\"e1\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":1,\"status\":\"picked_up\"}" 1760000002 -> 200
+receive "t=1760000000,v1=78c09fdfa958651d26db72ce4c4406b275778bb289851c82b03e8d89e81d8616" "{\"id\":\"e2\",\"type\":\"status\",\"parcel\":\"P2\",\"seq\":1,\"status\":\"picked_up\"}" 1760000002 -> 200
+receive "t=1760000000,v1=614f9cad35b205a4b3c26759fae0e160ee5cd9657f40fbdfaf4ecda352d2156e" "{\"id\":\"e3\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":2,\"status\":\"in_transit\"}" 1760000002 -> 200
+status P1 -> in_transit
+status P2 -> picked_up
+# no gap, fees count whenever they arrive
+new $BASE whsec_kite
+receive "t=1760000000,v1=a85f090f35be05d2c18665610263558781cbb4ced6f274aae1afc5bac264cc1c" "{\"id\":\"e1\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":1,\"status\":\"picked_up\"}" 1760000002 -> 200
+receive "t=1760000000,v1=7c8b54b3002b2848c69cf9bbc7e46c49a27f64f0b05dfcae7df444d552cd6fac" "{\"id\":\"f2\",\"type\":\"fee\",\"parcel\":\"P1\",\"cents\":70}" 1760000002 -> 200
+receive "t=1760000000,v1=fed139f878f68909e660d58235650e76f6275f4ec2f6f3343b153dca668e8cfb" "{\"id\":\"f1\",\"type\":\"fee\",\"parcel\":\"P1\",\"cents\":30}" 1760000002 -> 200
+owed P1 -> 100
+# a gap is filled from the API
+new $BASE whsec_kite
+receive "t=1760000000,v1=ec5f5445c4cf47a01ea5845c681533a45abeb875441ea3065adeb96a15e46a11" "{\"id\":\"e1\",\"type\":\"status\",\"parcel\":\"P5\",\"seq\":1,\"status\":\"picked_up\"}" 1760000002 -> 200
+receive "t=1760000000,v1=f0672e9c156da967e9de7161ffbdd597cb6aae0d704c350d64e040d57b964456" "{\"id\":\"e3\",\"type\":\"status\",\"parcel\":\"P5\",\"seq\":3,\"status\":\"out_for_delivery\"}" 1760000002 -> 200
+status P5 -> delivered
+receive "t=1760000000,v1=0570bbce1d6f7afb268b3c65760ff6ec49d770a219d3879ce1b7e7fde536ab86" "{\"id\":\"e2\",\"type\":\"status\",\"parcel\":\"P5\",\"seq\":2,\"status\":\"in_transit\"}" 1760000002 -> 200
+receive "t=1760000000,v1=d41916cfe188b0da049be71284e9c89ff2780b31ed51a86da8aceb70e740d66e" "{\"id\":\"e4\",\"type\":\"status\",\"parcel\":\"P5\",\"seq\":4,\"status\":\"delivered\"}" 1760000002 -> 200
+status P5 -> delivered
+receive "t=1760000000,v1=bd9f0e8b2c531eed679f999bddcb434f7751a11abf0df7aeb6f51fcde8abd64d" "{\"id\":\"e5\",\"type\":\"status\",\"parcel\":\"P5\",\"seq\":5,\"status\":\"returned\"}" 1760000002 -> 200
+status P5 -> returned
+# a gap before the first event
+new $BASE whsec_kite
+receive "t=1760000000,v1=0570bbce1d6f7afb268b3c65760ff6ec49d770a219d3879ce1b7e7fde536ab86" "{\"id\":\"e2\",\"type\":\"status\",\"parcel\":\"P5\",\"seq\":2,\"status\":\"in_transit\"}" 1760000002 -> 200
+status P5 -> delivered
+receive "t=1760000000,v1=ec5f5445c4cf47a01ea5845c681533a45abeb875441ea3065adeb96a15e46a11" "{\"id\":\"e1\",\"type\":\"status\",\"parcel\":\"P5\",\"seq\":1,\"status\":\"picked_up\"}" 1760000002 -> 200
+status P5 -> delivered
+# the API is down, so the event must come again
+new $BASE whsec_kite
+receive "t=1760000000,v1=027f385dafc1d1529d20865ef77b5f0fad5527d41c51a02ea25847cb355bec68" "{\"id\":\"e1\",\"type\":\"status\",\"parcel\":\"P6\",\"seq\":1,\"status\":\"picked_up\"}" 1760000002 -> 200
+receive "t=1760000000,v1=56df05adb675342a71195b578c8fbd7e508d969581c2e854f4a4ede376ca6537" "{\"id\":\"e3\",\"type\":\"status\",\"parcel\":\"P6\",\"seq\":3,\"status\":\"at_depot\"}" 1760000002 -> 503
+status P6 -> picked_up
+receive "t=1760000060,v1=57393eac2dab1fbbc106057fcd3332d8ab082e8e2153dac846716331decfdec8" "{\"id\":\"e3\",\"type\":\"status\",\"parcel\":\"P6\",\"seq\":3,\"status\":\"at_depot\"}" 1760000062 -> 200
+status P6 -> at_depot
+# after a 503 the missing event can still arrive
+new $BASE whsec_kite
+receive "t=1760000000,v1=027f385dafc1d1529d20865ef77b5f0fad5527d41c51a02ea25847cb355bec68" "{\"id\":\"e1\",\"type\":\"status\",\"parcel\":\"P6\",\"seq\":1,\"status\":\"picked_up\"}" 1760000002 -> 200
+receive "t=1760000000,v1=56df05adb675342a71195b578c8fbd7e508d969581c2e854f4a4ede376ca6537" "{\"id\":\"e3\",\"type\":\"status\",\"parcel\":\"P6\",\"seq\":3,\"status\":\"at_depot\"}" 1760000002 -> 503
+receive "t=1760000000,v1=3da902fde69b648efbadb74dd4835244ed5cf4dda874724aa89b01a691d62cc0" "{\"id\":\"e2\",\"type\":\"status\",\"parcel\":\"P6\",\"seq\":2,\"status\":\"in_transit\"}" 1760000002 -> 200
+status P6 -> in_transit
+receive "t=1760000060,v1=57393eac2dab1fbbc106057fcd3332d8ab082e8e2153dac846716331decfdec8" "{\"id\":\"e3\",\"type\":\"status\",\"parcel\":\"P6\",\"seq\":3,\"status\":\"at_depot\"}" 1760000062 -> 200
+status P6 -> at_depot

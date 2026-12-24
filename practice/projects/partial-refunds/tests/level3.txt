@@ -1,0 +1,26 @@
+# both exist: a normal refund
+new $BASE
+refund r1 p1 1000 -> refunded
+refund r2 p1 500 -> refunded
+refund r1 p1 1000 -> refunded
+# both exist: the note was saved, but the answer was lost
+new $BASE
+refund notelost-1 p1 1000 -> refunded
+# both exist: the notes are busy
+new $BASE
+refund notedown-2 p1 1000 -> refunded
+# both exist: the second call writes only the note
+new $BASE
+refund notedown-3 p1 5000 -> pending
+refund notedown-3 p1 5000 -> refunded
+# both exist: another process stopped after the refund
+new $BASE
+refund early p-old 700 -> refunded
+# both exist: errors on both sides
+new $BASE
+refund lost-1 p1 1000 -> refunded
+refund notelost-2 p1 1000 -> refunded
+# no note without a refund
+new $BASE
+refund r1 p1 6000 -> "too much"
+refund down-3 p1 1000 -> pending

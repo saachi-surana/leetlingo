@@ -1,0 +1,26 @@
+# an empty archive
+new $BASE
+sync -> 5
+sync -> 0
+# continues where another process stopped
+new $BASE
+sync -> 3
+# changed tickets are saved again
+new $BASE
+sync -> 6
+# an empty page moves nothing
+new $BASE
+sync -> 5
+# the archive is busy
+new $BASE
+sync -> 5
+# saved, but the answer was lost
+new $BASE
+sync -> 5
+# the tickets are unavailable for a while
+new $BASE
+sync -> 2
+sync -> 3
+# another process is faster
+new $BASE
+sync -> 2

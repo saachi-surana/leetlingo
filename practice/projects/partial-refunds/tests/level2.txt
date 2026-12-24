@@ -1,0 +1,30 @@
+# the answer is lost after the refund
+new $BASE
+refund lost-1 p1 1000 -> refunded
+refund r2 p1 4000 -> refunded
+# errors before the refund
+new $BASE
+refund down-2 p1 1000 -> refunded
+# three errors, and a second call later
+new $BASE
+refund down-3 p1 1000 -> pending
+refund down-3 p1 1000 -> refunded
+# all answers are lost
+new $BASE
+refund lost-3 p1 5000 -> pending
+refund lost-3 p1 5000 -> refunded
+# pressed twice, with nothing left
+new $BASE
+refund r1 p1 5000 -> refunded
+refund r1 p1 5000 -> refunded
+# refunded before this process started
+new $BASE
+refund early p-old 700 -> refunded
+# a reference used for something else
+new $BASE
+refund r1 p1 1000 -> refunded
+refund r1 p1 900 -> mismatch
+refund r1 p2 1000 -> mismatch
+# the payment cannot be read at first
+new $BASE
+refund r1 p-flaky 100 -> refunded

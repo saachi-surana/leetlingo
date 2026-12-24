@@ -1,0 +1,21 @@
+# two parts on one day
+new $BASE
+differences 2026-06-02 -> ["amount P-2 1000 900"]
+# parts on both sides of midnight
+new $BASE
+differences 2026-06-05 -> []
+# the second part is not extra on the next day
+new $BASE
+differences 2026-06-06 -> []
+# a part is taken back
+new $BASE
+differences 2026-06-10 -> ["amount T-2 1000 999"]
+# the same payment listed twice
+new $BASE
+differences 2026-06-14 -> ["amount D-3 500 250"]
+# one part has another currency
+new $BASE
+differences 2026-06-18 -> ["currency X-1 EUR USD"]
+# parts that come too late are extra
+new $BASE
+differences 2026-06-22 -> ["amount L-1 900 300","extra L-1"]

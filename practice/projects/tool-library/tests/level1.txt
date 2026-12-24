@@ -1,0 +1,92 @@
+# what worked before: borrow and give back
+new $BASE
+addTool drill 100 -> ok
+addTool drill 200 -> error:exists
+borrow ana saw 1 -> error:no_tool
+borrow ana drill 1 -> ok
+borrow bo drill 2 -> error:taken
+available -> []
+giveBack drill 8 -> ok
+owes ana -> 0
+available -> ["drill"]
+giveBack drill 9 -> error:not_out
+history drill -> ["1 borrow ana","8 return ana"]
+# what worked before: late fees and blocked members
+new $BASE
+addTool drill 100 -> ok
+addTool saw 90 -> ok
+borrow ana drill 1 -> ok
+borrow cy saw 1 -> ok
+overdue 16 -> ["drill ana 8","saw cy 1"]
+giveBack drill 13 -> ok
+owes ana -> 500
+giveBack saw 20 -> ok
+owes cy -> 225
+borrow ana drill 20 -> error:owes
+pay ana 1 -> 499
+borrow ana drill 20 -> ok
+# a renewed loan is due later
+new $BASE
+addTool drill 100 -> ok
+borrow ana drill 1 -> ok
+renew ana drill 3 -> ok
+overdue 15 -> []
+overdue 16 -> ["drill ana 1"]
+giveBack drill 17 -> ok
+owes ana -> 200
+history drill -> ["1 borrow ana","3 renew ana","17 return ana"]
+# a plus member gets more days
+new $BASE
+addTool drill 100 -> ok
+borrow cy drill 1 -> ok
+renew cy drill 15 -> ok
+overdue 29 -> []
+overdue 31 -> ["drill cy 2"]
+# only twice for each loan
+new $BASE
+addTool drill 100 -> ok
+borrow ana drill 1 -> ok
+renew ana drill 2 -> ok
+renew ana drill 3 -> ok
+renew ana drill 4 -> error:limit
+overdue 23 -> ["drill ana 1"]
+giveBack drill 5 -> ok
+borrow ana drill 5 -> ok
+renew ana drill 5 -> ok
+history drill -> ["1 borrow ana","2 renew ana","3 renew ana","5 return ana","5 borrow ana","5 renew ana"]
+# too late to renew
+new $BASE
+addTool drill 100 -> ok
+borrow ana drill 1 -> ok
+renew ana drill 9 -> error:overdue
+renew ana drill 8 -> ok
+renew ana drill 16 -> error:overdue
+# only the member who has it
+new $BASE
+addTool drill 100 -> ok
+renew ana drill 1 -> error:not_out
+borrow ana drill 1 -> ok
+renew bo drill 2 -> error:not_out
+renew ana saw 2 -> error:no_tool
+history drill -> ["1 borrow ana"]
+# the rules of borrowing come first
+new $BASE
+addTool drill 100 -> ok
+addTool saw 100 -> ok
+renew nobody drill 1 -> error:no_member
+renew dee drill 1 -> error:inactive
+borrow fay drill 5 -> ok
+renew fay drill 9 -> ok
+renew fay drill 10 -> error:inactive
+borrow ana saw 1 -> ok
+giveBack saw 13 -> ok
+renew ana drill 13 -> error:owes
+renew ana hammer 13 -> error:no_tool
+# the member service is asked once a day
+new $BASE
+addTool drill 100 -> ok
+borrow ana drill 1 -> ok
+renew ana drill 1 -> ok
+renew ana drill 1 -> ok
+renew ana drill 1 -> error:limit
+renew ana drill 2 -> error:limit

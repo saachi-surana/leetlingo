@@ -1,0 +1,11 @@
+"""The answers of the front desk. The website translates them, so they never change."""
+
+OK = "ok"
+EXISTS = "error:exists"
+NO_TOOL = "error:no_tool"
+NO_MEMBER = "error:no_member"
+INACTIVE = "error:inactive"
+OWES = "error:owes"
+TAKEN = "error:taken"
+LIMIT = "error:limit"
+NOT_OUT = "error:not_out"

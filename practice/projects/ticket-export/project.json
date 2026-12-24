@@ -1,0 +1,23 @@
+{
+  "id": "ticket-export",
+  "number": 207,
+  "kind": "integration",
+  "title": "Ticket export",
+  "summary": "Pages that change while you read, rate limits, checkpoints",
+  "minutes": 60,
+  "className": "TicketExport",
+  "levels": [
+    {
+      "title": "Read a moving list",
+      "points": 150
+    },
+    {
+      "title": "Slow down when asked",
+      "points": 200
+    },
+    {
+      "title": "Copy to the archive",
+      "points": 300
+    }
+  ]
+}

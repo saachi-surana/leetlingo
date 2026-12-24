@@ -1,0 +1,15 @@
+# everything matches
+new $BASE
+differences 2026-03-02 -> []
+# missing, extra and wrong amounts
+new $BASE
+differences 2026-03-05 -> ["amount A-4 1000 900","extra A-9","missing A-2"]
+# currencies without decimals and with three
+new $BASE
+differences 2026-03-08 -> ["amount J-2 500 50000"]
+# another currency
+new $BASE
+differences 2026-03-11 -> ["currency C-1 EUR USD"]
+# a day without payments
+new $BASE
+differences 2026-03-14 -> []

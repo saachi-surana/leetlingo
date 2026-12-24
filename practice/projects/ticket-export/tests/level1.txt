@@ -1,0 +1,16 @@
+# several pages, ordered by id
+new $BASE
+tickets -> ["2:open","9:open","10:closed","30:open","31:new"]
+# a ticket changes while you read
+new $BASE
+tickets -> ["2:closed","9:open","10:closed","30:open","31:new"]
+# an empty page in the middle
+new $BASE
+tickets -> ["2:open","9:open","10:closed","30:open","31:new"]
+# no tickets at all
+new $BASE
+tickets -> []
+# reading twice starts from the beginning
+new $BASE
+tickets -> ["2:open","9:open","10:closed","30:open","31:new"]
+tickets -> ["2:open","9:open","10:closed","30:open","31:new"]

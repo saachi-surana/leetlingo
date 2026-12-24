@@ -1,0 +1,79 @@
+{
+  "id": "pat-graph-choice",
+  "track": "dsa",
+  "unit": "patterns",
+  "title": "Which graph search?",
+  "minutes": 5,
+  "order": 7,
+  "version": 1,
+  "prerequisites": [],
+  "skill": "Graph",
+  "body": "Many problems are graphs in disguise. The nodes are *states* and the edges are *moves*. Once you see that, the question decides the tool.\n\n- **Fewest moves**, every move costs the same: **BFS**.\n- **Cheapest route**, costs differ and none are negative: **Dijkstra**.\n- **What is connected** to what, or how many groups: **DFS**, BFS or **union-find**.\n- **Order with prerequisites**, or \"is there a cycle\": **topological sort**.\n- **Connections arrive over time**, and you are asked in between: **union-find**.\n\n## Worked example\n\n\"A lock shows 0000. One move turns one wheel one step. Some codes jam the lock. What is the fewest moves to reach 7391?\"\n\nNothing here says graph. But there are 10,000 states, each with 8 moves, and \"fewest moves\" with equal costs. That is BFS, with the jamming codes treated as already visited.\n\n> In BFS, mark a node as visited when you **add** it to the queue, not when you take it out. Otherwise the same node can be queued many times.",
+  "exercises": [
+    {
+      "id": "pat-graph-choice-q1",
+      "kind": "multiple-choice",
+      "prompt": "A grid has walls, and you may break through at most 2 of them. Fewest steps from corner to corner? What is one state for the BFS?",
+      "options": [
+        "Position only",
+        "Position and walls broken so far",
+        "Position and the steps taken so far",
+        "The set of all walls that are still standing"
+      ],
+      "answer": 1,
+      "explanation": "Reaching the same cell with fewer walls broken gives more options later, so those are different states. The step count is what BFS computes."
+    },
+    {
+      "id": "pat-graph-choice-q2",
+      "kind": "multiple-choice",
+      "prompt": "Roads have travel times. You need the quickest route. Why not BFS?",
+      "options": [
+        "BFS cannot handle graphs with cycles",
+        "Fewer roads can still take longer",
+        "BFS visits each intersection more than once",
+        "BFS needs the roads sorted by travel time"
+      ],
+      "answer": 1,
+      "explanation": "BFS minimizes the number of edges. With different costs you need Dijkstra."
+    },
+    {
+      "id": "pat-graph-choice-q3",
+      "kind": "multiple-choice",
+      "prompt": "Files are linked in pairs, one pair at a time. After each link you must say how many separate groups there are. Best fit?",
+      "options": [
+        "A new DFS after each link",
+        "Union-find",
+        "Topological sort",
+        "Dijkstra from each file"
+      ],
+      "answer": 1,
+      "explanation": "Each link is a union in nearly constant time, and the count drops by one when two groups merge. A new DFS each time would be O(links × size)."
+    },
+    {
+      "id": "pat-graph-choice-q4",
+      "kind": "order-steps",
+      "prompt": "Order the steps of topological sorting by counting prerequisites.",
+      "steps": [
+        "Count the incoming edges of each node",
+        "Queue every node with a count of zero",
+        "Take a node out and append it to the order",
+        "Lower the count of each node that depends on it",
+        "Queue those whose count reached zero"
+      ],
+      "explanation": "The last three steps repeat until the queue is empty."
+    },
+    {
+      "id": "pat-graph-choice-q5",
+      "kind": "multiple-choice",
+      "prompt": "After that algorithm, the order has fewer nodes than the graph. What does it mean?",
+      "options": [
+        "The graph has several separate parts",
+        "The graph contains a cycle",
+        "Some nodes had no prerequisites",
+        "The queue handled nodes in the wrong order"
+      ],
+      "answer": 1,
+      "explanation": "Nodes on a cycle, or behind one, never reach a count of zero. Separate parts are fine: each has its own starting nodes."
+    }
+  ]
+}

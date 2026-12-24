@@ -78,6 +78,125 @@ export const TRACKS: Track[] = [
       "exerciseCount": 8
      }
     ]
+   },
+   {
+    "id": "patterns",
+    "title": "Patterns",
+    "blurb": "The signals in a problem that point to a technique.",
+    "lessons": [
+     {
+      "id": "pat-read-constraints",
+      "title": "Read the constraints first",
+      "minutes": 4,
+      "version": 1,
+      "prerequisites": [],
+      "skill": "Choosing an approach",
+      "exerciseCount": 5
+     },
+     {
+      "id": "pat-window",
+      "title": "Sliding window",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [],
+      "skill": "Sliding Window",
+      "exerciseCount": 5
+     },
+     {
+      "id": "pat-prefix",
+      "title": "Prefix sums and a hash map",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [],
+      "skill": "Prefix Sum",
+      "exerciseCount": 5
+     },
+     {
+      "id": "pat-answer-search",
+      "title": "Binary search on the answer",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [],
+      "skill": "Binary Search",
+      "exerciseCount": 5
+     },
+     {
+      "id": "pat-monotonic",
+      "title": "Monotonic stack",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [],
+      "skill": "Stack",
+      "exerciseCount": 5
+     },
+     {
+      "id": "pat-heap",
+      "title": "Heaps and the top k",
+      "minutes": 4,
+      "version": 1,
+      "prerequisites": [],
+      "skill": "Heap",
+      "exerciseCount": 5
+     },
+     {
+      "id": "pat-graph-choice",
+      "title": "Which graph search?",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [],
+      "skill": "Graph",
+      "exerciseCount": 5
+     },
+     {
+      "id": "pat-search-or-dp",
+      "title": "Backtracking, DP or greedy?",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [],
+      "skill": "Dynamic Programming",
+      "exerciseCount": 6
+     }
+    ]
+   },
+   {
+    "id": "name-the-pattern",
+    "title": "Name the pattern",
+    "blurb": "Short original problems. Pick the approach before writing any code.",
+    "lessons": [
+     {
+      "id": "pat-drill-1",
+      "title": "Name the pattern 1",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "pat-read-constraints"
+      ],
+      "skill": "Choosing an approach",
+      "exerciseCount": 8
+     },
+     {
+      "id": "pat-drill-2",
+      "title": "Name the pattern 2",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "pat-read-constraints"
+      ],
+      "skill": "Choosing an approach",
+      "exerciseCount": 8
+     },
+     {
+      "id": "pat-drill-3",
+      "title": "Name the pattern 3",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "pat-read-constraints"
+      ],
+      "skill": "Choosing an approach",
+      "exerciseCount": 8
+     }
+    ]
    }
   ]
  },
@@ -1640,6 +1759,17 @@ export const LESSON_LOADERS: Record<string, () => Lesson> = {
   'oa-time': () => require('../../../content/oa/build/oa-time.json'),
   'oa-triage': () => require('../../../content/oa/finish/oa-triage.json'),
   'oa-unseen-levels': () => require('../../../content/oa/plan/oa-unseen-levels.json'),
+  'pat-answer-search': () => require('../../../content/dsa/patterns/pat-answer-search.json'),
+  'pat-drill-1': () => require('../../../content/dsa/name-the-pattern/pat-drill-1.json'),
+  'pat-drill-2': () => require('../../../content/dsa/name-the-pattern/pat-drill-2.json'),
+  'pat-drill-3': () => require('../../../content/dsa/name-the-pattern/pat-drill-3.json'),
+  'pat-graph-choice': () => require('../../../content/dsa/patterns/pat-graph-choice.json'),
+  'pat-heap': () => require('../../../content/dsa/patterns/pat-heap.json'),
+  'pat-monotonic': () => require('../../../content/dsa/patterns/pat-monotonic.json'),
+  'pat-prefix': () => require('../../../content/dsa/patterns/pat-prefix.json'),
+  'pat-read-constraints': () => require('../../../content/dsa/patterns/pat-read-constraints.json'),
+  'pat-search-or-dp': () => require('../../../content/dsa/patterns/pat-search-or-dp.json'),
+  'pat-window': () => require('../../../content/dsa/patterns/pat-window.json'),
   'quant-bet-kelly': () => require('../../../content/quant/betting/quant-bet-kelly.json'),
   'quant-bet-odds': () => require('../../../content/quant/betting/quant-bet-odds.json'),
   'quant-ce-first-step': () => require('../../../content/quant/conditional-expectation/quant-ce-first-step.json'),

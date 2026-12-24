@@ -1,0 +1,120 @@
+{
+  "id": "pat-drill-3",
+  "track": "dsa",
+  "unit": "name-the-pattern",
+  "title": "Name the pattern 3",
+  "minutes": 6,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "pat-read-constraints"
+  ],
+  "skill": "Choosing an approach",
+  "body": "Read each problem and decide how you would attack it. Give yourself about a minute for each one, and say your reason aloud before you tap.\n\nLook for four things: the **size** of the input, whether **order** matters, what is **asked for** (a count, a best value, every solution), and what can be **reused** from one step to the next.",
+  "exercises": [
+    {
+      "id": "pat-drill-3-q1",
+      "kind": "multiple-choice",
+      "prompt": "A photo is a grid of black and white cells. How many separate white shapes are there?",
+      "options": [
+        "Dijkstra from the corner",
+        "DFS from each unvisited white cell",
+        "Sliding window over the rows",
+        "Topological sort of the cells"
+      ],
+      "answer": 1,
+      "explanation": "Each search marks one whole shape, so the number of searches is the answer."
+    },
+    {
+      "id": "pat-drill-3-q2",
+      "kind": "multiple-choice",
+      "prompt": "You may delete at most one element. What is the largest possible sum of a contiguous run?",
+      "options": [
+        "Sliding window that skips the smallest",
+        "DP with two states: deleted or not",
+        "Greedy: delete the smallest number first",
+        "Prefix sums sorted by value"
+      ],
+      "answer": 1,
+      "explanation": "At each position you only need the best run ending here with no deletion, and with one. The overall smallest number may not be in the best run."
+    },
+    {
+      "id": "pat-drill-3-q3",
+      "kind": "multiple-choice",
+      "prompt": "Balloons cover intervals on a line. What is the fewest pins, each at one point, that pop them all?",
+      "options": [
+        "Dynamic programming over all pairs",
+        "Greedy after sorting by right end",
+        "Min-heap of left ends",
+        "Binary search on the position"
+      ],
+      "answer": 1,
+      "explanation": "The balloon that ends first needs a pin, and its right end is the best place, because it reaches the most others."
+    },
+    {
+      "id": "pat-drill-3-q4",
+      "kind": "multiple-choice",
+      "prompt": "Print every way to split \"223344\" into parts, each a number that does not start with 0 and is at most 255.",
+      "options": [
+        "Dynamic programming that counts",
+        "Backtracking",
+        "Sliding window of up to 3 digits",
+        "Greedy: take the longest part"
+      ],
+      "answer": 1,
+      "explanation": "\"Print every way\" means that you must list them. DP would be right if only the count were asked."
+    },
+    {
+      "id": "pat-drill-3-q5",
+      "kind": "multiple-choice",
+      "prompt": "Bars of different heights stand next to each other. What is the largest rectangle that fits inside the outline?",
+      "options": [
+        "Two pointers from both ends",
+        "Monotonic stack",
+        "Max-heap of heights",
+        "Binary search on the area"
+      ],
+      "answer": 1,
+      "explanation": "For each bar, the rectangle extends to the nearest lower bar on each side. That is previous and next smaller."
+    },
+    {
+      "id": "pat-drill-3-q6",
+      "kind": "multiple-choice",
+      "prompt": "An array holds each of the numbers 1 to n, except that one is missing and none repeats. Find it with constant memory.",
+      "options": [
+        "Sort, then look for the gap",
+        "XOR or subtract from the full sum",
+        "Hash set of the numbers seen",
+        "Binary search on the array"
+      ],
+      "answer": 1,
+      "explanation": "Everything present cancels out and the missing number stays. The array is not sorted, so binary search does not apply."
+    },
+    {
+      "id": "pat-drill-3-q7",
+      "kind": "multiple-choice",
+      "prompt": "n is 10⁵. Count the pairs i < j where the earlier value is larger than the later one.",
+      "options": [
+        "Sliding window that tracks the maximum",
+        "Merge sort that counts while merging",
+        "Monotonic stack of larger values",
+        "Two nested loops"
+      ],
+      "answer": 1,
+      "explanation": "When an element of the right half goes first, it is smaller than all that remain in the left half. A stack finds the *nearest* larger element, not all of them."
+    },
+    {
+      "id": "pat-drill-3-q8",
+      "kind": "multiple-choice",
+      "prompt": "Split n books, kept in order, among k readers so that the most loaded reader has as few pages as possible.",
+      "options": [
+        "Sort the books by pages first",
+        "Binary search on the largest load",
+        "Heap: give each book to the least busy reader",
+        "Backtracking over all splits"
+      ],
+      "answer": 1,
+      "explanation": "For a given limit, one greedy pass counts the readers needed. Sorting or a heap would break the order."
+    }
+  ]
+}

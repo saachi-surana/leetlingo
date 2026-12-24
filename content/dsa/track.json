@@ -8,6 +8,16 @@
       "id": "concepts",
       "title": "Core concepts",
       "blurb": "The ideas behind the most common topics."
+    },
+    {
+      "id": "patterns",
+      "title": "Patterns",
+      "blurb": "The signals in a problem that point to a technique."
+    },
+    {
+      "id": "name-the-pattern",
+      "title": "Name the pattern",
+      "blurb": "Short original problems. Pick the approach before writing any code."
     }
   ]
 }

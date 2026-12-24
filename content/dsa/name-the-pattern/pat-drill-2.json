@@ -1,0 +1,120 @@
+{
+  "id": "pat-drill-2",
+  "track": "dsa",
+  "unit": "name-the-pattern",
+  "title": "Name the pattern 2",
+  "minutes": 6,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "pat-read-constraints"
+  ],
+  "skill": "Choosing an approach",
+  "body": "Read each problem and decide how you would attack it. Give yourself about a minute for each one, and say your reason aloud before you tap.\n\nLook for four things: the **size** of the input, whether **order** matters, what is **asked for** (a count, a best value, every solution), and what can be **reused** from one step to the next.",
+  "exercises": [
+    {
+      "id": "pat-drill-2-q1",
+      "kind": "multiple-choice",
+      "prompt": "A string has lowercase letters. Find the longest part in which no letter appears more than twice.",
+      "options": [
+        "Prefix sums with a hash map",
+        "Sliding window with counts",
+        "Backtracking over letters",
+        "Two heaps"
+      ],
+      "answer": 1,
+      "explanation": "If a part breaks the rule, every longer part containing it does too. So shrink from the left until it is legal."
+    },
+    {
+      "id": "pat-drill-2-q2",
+      "kind": "multiple-choice",
+      "prompt": "Two people split n treats, taking turns from either end of a row. Both play perfectly. How many more points does the first get?",
+      "options": [
+        "Greedy: take the larger end",
+        "Dynamic programming over intervals",
+        "Two pointers moving inward",
+        "Sliding window"
+      ],
+      "answer": 1,
+      "explanation": "After any moves, what is left is one interval, so the state is (left, right). Taking the larger end can expose something better to the opponent."
+    },
+    {
+      "id": "pat-drill-2-q3",
+      "kind": "multiple-choice",
+      "prompt": "A sorted list of 10⁶ distances is given. Is there a pair that adds up to exactly d? Use constant extra memory.",
+      "options": [
+        "Hash set of the values seen",
+        "Two pointers from both ends",
+        "Prefix sums",
+        "Binary search on the answer"
+      ],
+      "answer": 1,
+      "explanation": "If the sum is too small, move the left one, else the right one. The hash set also works but needs O(n) memory."
+    },
+    {
+      "id": "pat-drill-2-q4",
+      "kind": "multiple-choice",
+      "prompt": "Meetings have start and end times. What is the fewest rooms that can hold them all?",
+      "options": [
+        "Sort by end, count those that do not overlap",
+        "Sort by start, min-heap of end times",
+        "Union-find on overlapping meetings",
+        "Sliding window over the hours"
+      ],
+      "answer": 1,
+      "explanation": "The heap top is the room that frees up first. Sorting by end and counting solves a different problem: the most meetings in *one* room."
+    },
+    {
+      "id": "pat-drill-2-q5",
+      "kind": "multiple-choice",
+      "prompt": "Cities get connected by new roads one at a time. After which road can you first travel between any two cities?",
+      "options": [
+        "BFS after each road",
+        "Union-find",
+        "Dijkstra",
+        "Topological sort"
+      ],
+      "answer": 1,
+      "explanation": "Count the groups and stop when one is left. Running BFS after each road repeats all the work."
+    },
+    {
+      "id": "pat-drill-2-q6",
+      "kind": "multiple-choice",
+      "prompt": "Count the ways to pay n cents with an unlimited supply of given coins.",
+      "options": [
+        "Greedy from the largest coin",
+        "Dynamic programming over the amount",
+        "Backtracking that lists every way",
+        "Binary search on the number of coins"
+      ],
+      "answer": 1,
+      "explanation": "Only a count is asked, and the amounts left repeat. Listing every way takes far too long for large n."
+    },
+    {
+      "id": "pat-drill-2-q7",
+      "kind": "multiple-choice",
+      "prompt": "Each road has a toll of zero or more. Find the cheapest route from A to B.",
+      "options": [
+        "BFS by number of roads",
+        "Dijkstra with a heap",
+        "DFS that remembers visited cities",
+        "Greedy: always take the cheapest road"
+      ],
+      "answer": 1,
+      "explanation": "Costs differ and none are negative. The cheapest next road can lead away from B."
+    },
+    {
+      "id": "pat-drill-2-q8",
+      "kind": "multiple-choice",
+      "prompt": "Numbers arrive one at a time. After each, report the median.",
+      "options": [
+        "Sorted array with binary search",
+        "Two heaps, one for each half",
+        "One min-heap of all numbers",
+        "Prefix sums over the values"
+      ],
+      "answer": 1,
+      "explanation": "The tops of the two halves are the middle values. A sorted array finds the place quickly, but inserting shifts O(n) elements."
+    }
+  ]
+}

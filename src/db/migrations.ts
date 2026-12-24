@@ -243,6 +243,22 @@ export const MIGRATIONS: Migration[] = [
     name: 'switch for the optional Claude features',
     up: (db) => addColumn(db, 'Config', 'ai_enabled', 'INTEGER NOT NULL DEFAULT 0'),
   },
+  {
+    version: 8,
+    name: 'interview plan',
+    up: async (db) => {
+      await db.execAsync(`
+        -- One plan at a time. The weeks are computed, never stored.
+        CREATE TABLE InterviewPlan (
+          id INTEGER PRIMARY KEY CHECK (id = 1),
+          preset TEXT NOT NULL,
+          company TEXT,
+          date TEXT NOT NULL,
+          minutes_per_day INTEGER NOT NULL,
+          created_at TEXT NOT NULL
+        );`);
+    },
+  },
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;

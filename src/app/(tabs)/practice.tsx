@@ -21,6 +21,12 @@ export default function PracticeScreen() {
         subtitle={due ? `${due} question${due === 1 ? '' : 's'} due` : 'Nothing due. Missed questions show up here.'}
         onPress={() => router.push('/review')}
       />
+      <Row title="Search everything" subtitle="Lessons, scenarios, projects, questions and LeetCode" onPress={() => router.push('/search')} />
+      <ThemedText type="heading" accessibilityRole="header">
+        Interviews
+      </ThemedText>
+      <Row title="Interview plan" subtitle="Week by week to your interview date" onPress={() => router.push('/plan')} />
+      <Row title="Mock interview" subtitle="Several timed parts, one report" onPress={() => router.push('/mock')} />
       <ThemedText type="heading" accessibilityRole="header">
         Online assessments
       </ThemedText>
@@ -33,13 +39,12 @@ export default function PracticeScreen() {
       <ThemedText type="heading" accessibilityRole="header">
         Quant
       </ThemedText>
-      <Row title="Quant practice" subtitle="Mental math, market making, betting and mock rounds" onPress={() => router.push('/quant')} />
+      <Row title="Quant practice" subtitle="Mental math, market making, betting and timed rounds" onPress={() => router.push('/quant')} />
       <ThemedText type="heading" accessibilityRole="header">
         LeetCode
       </ThemedText>
       <Row title="Interview timer" subtitle="Solve one problem against the clock" onPress={() => router.push('/interview')} />
       <Row title="Log an attempt" subtitle="Record a problem, or flag one you struggled with" onPress={() => router.push('/log')} />
-      <Row title="Find a problem" subtitle="Search by name or number" onPress={() => router.push('/search')} />
     </Screen>
   );
 }

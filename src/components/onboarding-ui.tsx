@@ -78,6 +78,7 @@ export function SelectChip({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
+      accessibilityLabel={label}
       accessibilityState={{ selected }}
       hitSlop={6}
       style={({ pressed }) => [

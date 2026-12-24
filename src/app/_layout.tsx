@@ -19,11 +19,10 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="onboarding" />
-        {/* Search is a pushed screen (not a tab) so the app keeps 5 tabs and
-            never triggers the iOS "More" overflow list — which strips the back
-            button. As a pushed Stack screen it gets a standard header + back
-            button. Launched from Home's "Find a problem". */}
-        <Stack.Screen name="search" options={{ ...pushed, title: 'Search problems' }} />
+        {/* Pushed screens, not tabs: a sixth tab would bring up the iOS "More" list. */}
+        <Stack.Screen name="search" options={{ ...pushed, title: 'Search' }} />
+        <Stack.Screen name="plan" options={{ ...pushed, title: 'Interview plan' }} />
+        <Stack.Screen name="mock" options={{ ...pushed, title: 'Mock interview' }} />
         <Stack.Screen name="log" options={{ ...pushed, title: 'Log an attempt' }} />
         <Stack.Screen name="interview" options={{ ...pushed, title: 'Interview timer' }} />
         <Stack.Screen name="review" options={{ ...pushed, title: 'Review' }} />

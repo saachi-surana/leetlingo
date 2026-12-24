@@ -13,17 +13,21 @@ Cloudflare Worker that keeps the app in sync with LeetCode (SPEC sections 3 & 6)
   number, difficulty, topic tags), cached in KV for 7 days — the app mirrors it
   locally for problem search and the daily picker's candidate pool.
 - Sends a daily "keep your streak" push (Expo Push) if nothing is finished by
-  your reminder time. The app reports finished lessons via `POST /activity`.
-- On a LeetCode auth failure, pushes a "reconnect your session" notification
-  instead of failing silently.
+  your reminder time, checked every 15 minutes by a second cron. The app reports
+  finished lessons via `POST /activity`. If Expo refuses the push, the next
+  check tries again.
+- On a LeetCode auth failure, pushes a "reconnect your session" notification, at
+  most once a day. Solves still sync, but as `solved`, because the runtime
+  percentile needs the cookie.
 
 ## Prerequisites
 
 - A Cloudflare account (free tier is enough).
 - `wrangler` CLI: `npm install` here installs it locally, or use `npx wrangler`.
 - Your LeetCode username.
-- **For company tags only:** a LeetCode **Premium** account (company tags are a
-  premium feature) and its session cookies.
+- Your LeetCode session cookie, from any account. Without it solves still sync,
+  but never as `optimal`, and you get a "reconnect" push on days with new solves.
+- **For company tags only:** a LeetCode **Premium** account.
 
 ## 1. Install & configure
 
@@ -94,6 +98,21 @@ npx wrangler secret put LEETCODE_CSRFTOKEN   # paste csrftoken value (premium on
 ```bash
 npx wrangler deploy
 ```
+
+### Updating a Worker you deployed earlier
+
+`wrangler.toml` is yours, so an update does not change it. Set its cron line to:
+
+```toml
+[triggers]
+crons = ["0 */3 * * *", "14,29,44,59 * * * *"]
+```
+
+Then run `npx wrangler deploy`. Copy the second entry exactly: the Worker
+recognises the reminder check by that text. With only the 3-hour entry everything
+still works, but the reminder can be up to 3 hours late, and one set for late in
+the evening may never arrive. Solves already waiting in the old queue are moved
+to the new format at the next sync.
 
 ## 5. Claude features (optional)
 
@@ -180,5 +199,7 @@ real (premium) cookie and may need adjustment on first run:
 
 - The public recent-submissions query needs no auth; only company tags and
   runtime percentile need the cookie.
-- Cron every 3 hours and one user stay far within Cloudflare Workers + KV free
-  limits.
+- The two crons make about 100 runs a day. For one user that is far within the
+  Workers and KV free limits. The tightest KV limits are 1,000 writes, 1,000
+  deletes and 1,000 lists a day: each solve costs one write and one delete, and
+  each sync one or two lists.

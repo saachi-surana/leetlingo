@@ -10,10 +10,13 @@ name = "leetlingo-worker"
 main = "src/index.ts"
 compatibility_date = "2024-09-23"
 
-# Cron: poll LeetCode for new accepted submissions every 3 hours (SPEC section
-# 6b — "every 2-4 hours"). Also drives the daily nag check.
+# Two crons (times are UTC):
+#   1. Every 3 hours: poll LeetCode for new accepted submissions (SPEC section 6b).
+#   2. Every 15 minutes: check whether the daily reminder is due. Copy this line
+#      exactly; src/index.ts recognises it by its text. Without it the reminder
+#      is only checked every 3 hours, and late reminder times can be missed.
 [triggers]
-crons = ["0 */3 * * *"]
+crons = ["0 */3 * * *", "14,29,44,59 * * * *"]
 
 # KV namespace for config + push token + sync state + company-tag cache.
 # Create it with:  wrangler kv namespace create LEETLINGO_KV

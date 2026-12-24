@@ -95,7 +95,7 @@ export async function applySnapshot(snapshot: BackupSnapshot): Promise<Record<Ba
         // The Worker forgets a solve once this phone has it, so a solve that is
         // newer than the backup exists nowhere else.
         const known = new Set(rows.map((r) => r.leetcode_submission_id));
-        const synced = await db.getAllAsync<Row>("SELECT * FROM Attempt WHERE source = 'auto' AND leetcode_submission_id IS NOT NULL");
+        const synced = await db.getAllAsync<Row>("SELECT * FROM Attempt WHERE leetcode_submission_id IS NOT NULL");
         const ids = new Set(rows.map((r) => r.id));
         rows.push(...synced.filter((r) => !known.has(r.leetcode_submission_id) && !ids.has(r.id)));
       }

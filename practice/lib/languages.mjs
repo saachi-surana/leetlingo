@@ -192,6 +192,7 @@ export const LANGUAGES = {
     label: 'Python',
     ext: '.py',
     fileFor: (cls) => `${snake(cls)}.py`,
+    shownName: snake,
     missing: 'Python 3.10 or newer is needed. On a Mac: brew install python',
     available: () => works('python3', ['-c', 'import sys; sys.exit(sys.version_info < (3, 10))']),
     async prepare(dir) {

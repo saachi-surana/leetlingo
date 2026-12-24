@@ -347,7 +347,9 @@ async function handleRegister(req: Request, env: Env): Promise<Response> {
 
   const config: StoredConfig = {
     leetcode_username: username,
-    push_token: body.push_token ?? null,
+    // The app leaves it out when it has none, as in Expo Go. One that was
+    // registered by hand then stays.
+    push_token: body.push_token === undefined ? ((await readConfig(env))?.push_token ?? null) : body.push_token,
     target_companies: Array.isArray(body.target_companies) ? body.target_companies : [],
     notif_time: body.notif_time ?? null,
     timezone: body.timezone ?? null,

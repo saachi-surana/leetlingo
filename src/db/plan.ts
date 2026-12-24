@@ -42,7 +42,7 @@ export async function doneThisWeek(today: string = localDateString()): Promise<{
   return {
     lessons: count((a) => a.kind === 'lesson'),
     practice: {
-      leetcode: new Set(attempts.filter((a) => a.date >= since && SOLVED_RESULTS.includes(a.result)).map((a) => a.problem_slug)).size,
+      leetcode: new Set(attempts.filter((a) => a.date >= since && (SOLVED_RESULTS.includes(a.result) || a.leetcode_submission_id)).map((a) => a.problem_slug)).size,
       oa: count((a) => a.kind === 'oa'),
       design: count((a) => a.kind === 'design'),
       math: drill('math-'),

@@ -145,13 +145,13 @@ export async function getAllAttempts(): Promise<Attempt[]> {
 
 /**
  * Distinct calendar dates (as stored) with >=1 attempt that counts as a solve
- * (result in optimal | solved).
+ * (result in optimal | solved), or that LeetCode accepted, with hints or not.
  */
 export async function getSolvedDates(): Promise<string[]> {
   const db = await getDb();
   const rows = await db.getAllAsync<{ date: string }>(
     `SELECT DISTINCT date FROM Attempt
-       WHERE result IN ('optimal', 'solved') ORDER BY date DESC`,
+       WHERE result IN ('optimal', 'solved') OR leetcode_submission_id IS NOT NULL ORDER BY date DESC`,
   );
   return rows.map((r) => r.date);
 }

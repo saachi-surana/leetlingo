@@ -41,7 +41,8 @@ export async function registerWithWorker({ onlyIfChanged = false } = {}): Promis
   if (!c?.leetcode_username) return; // the Worker falls back to its own setting
   const body = {
     leetcode_username: c.leetcode_username,
-    push_token: c.push_token,
+    // Left out when unknown, so that the Worker keeps one it was given by hand.
+    ...(c.push_token ? { push_token: c.push_token } : {}),
     target_companies: c.target_companies,
     notif_time: c.notif_time,
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,

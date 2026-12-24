@@ -2,7 +2,9 @@
 // showed it.
 import { getTracks } from '@/content';
 import { getAllAttempts, type NewAttempt } from '@/db/attempts';
+import { getStreakDates } from '@/db/activity';
 import { setConfig } from '@/db/config';
+import { doneThisWeek } from '@/db/plan';
 import { getDb, resetDbForTests } from '@/db/schema';
 import { applySnapshot, buildSnapshot, checkSnapshot } from '@/lib/backup';
 import { generatePicks } from '@/lib/picker';
@@ -80,6 +82,15 @@ describe('one solve that is logged and synced', () => {
     expect((await getWeaknessMap()).Array).toBeGreaterThan(0.42);
     expect(await getAllResurfaceItems()).toHaveLength(1);
   });
+  it('keeps the day in the streak when it took hints, or a second try', async () => {
+    await recordAttempt(auto);
+    await recordAttempt(attempt({ result: 'needed_hints' }));
+    await recordAttempt(attempt({ problem_slug: 'y', result: 'couldnt_solve', date: '2026-01-06' }));
+    expect(await getStreakDates()).toEqual(['2026-01-05']);
+    await recordAttempt({ ...auto, problem_slug: 'y', date: '2026-01-06', leetcode_submission_id: '6' });
+    expect((await getStreakDates()).sort()).toEqual(['2026-01-05', '2026-01-06']);
+    expect((await doneThisWeek('2026-01-08')).practice.leetcode).toBe(2);
+  });
   it('keeps the better word for a clean solve, and other days apart', async () => {
     await recordAttempt(attempt({ time_spent_sec: 600 }));
     await recordAttempt({ ...auto, result: 'optimal' });
@@ -126,12 +137,13 @@ it('restoring a backup keeps solves that the Worker has already forgotten', asyn
   const old = checkSnapshot(JSON.parse(JSON.stringify(await buildSnapshot())));
   resetDbForTests();
   await setConfig({ worker_url: 'https://w.test' });
-  const worker = fakeWorker([attempt({ problem_slug: 'new', date: '2026-01-09', leetcode_submission_id: '77' })]);
+  await recordAttempt(attempt({ problem_slug: 'both', date: '2026-01-08' })); // logged by hand, then synced
+  const worker = fakeWorker([attempt({ problem_slug: 'both', date: '2026-01-08', leetcode_submission_id: '76' }), attempt({ problem_slug: 'new', date: '2026-01-09', leetcode_submission_id: '77' })]);
   await syncFromWorker(true);
   expect(worker.left()).toBe(0);
   await applySnapshot(old);
   await applySnapshot(old); // a second time adds nothing
-  expect((await getAllAttempts()).map((a) => a.problem_slug)).toEqual(['new', 'x']);
+  expect((await getAllAttempts()).map((a) => a.problem_slug)).toEqual(['new', 'both', 'x']);
 });
 
 it('backs up after a sync without new solves', async () => {
@@ -153,6 +165,7 @@ it('tells the Worker about changes, with the time zone of the phone', async () =
   await keepRegistered();
   expect(worker.calls).toEqual(['/register']);
   expect(worker.bodies[0]).toMatchObject({ leetcode_username: 'me', timezone: 'America/New_York' });
+  expect(worker.bodies[0]).not.toHaveProperty('push_token'); // so that the Worker keeps its own
   await setConfig({ notif_time: '18:00' });
   await keepRegistered();
   expect(worker.bodies.at(-1)).toMatchObject({ notif_time: '18:00' });

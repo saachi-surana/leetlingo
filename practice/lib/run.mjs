@@ -154,13 +154,14 @@ function parsed(text) {
 }
 
 async function runCase(session, lang, className, c, base) {
-  const { methodName = (name) => name, hint } = LANGUAGES[lang];
+  const { methodName = (name) => name, shownName = methodName, hint } = LANGUAGES[lang];
   const fill = (args) => args.map((a) => (typeof a === 'string' && base ? a.replace('$BASE', base) : a));
   const trace = [];
   const created = await session.ask(request('NEW', className, fill(c.args)));
   if (created.type !== 'value') return { message: problem(created), trace };
-  for (const call of c.calls) {
-    const reply = await session.ask(request('CALL', methodName(call.method), fill(call.args)));
+  for (const original of c.calls) {
+    const reply = await session.ask(request('CALL', methodName(original.method), fill(original.args)));
+    const call = { ...original, method: shownName(original.method) }; // as the learner wrote it
     const checked = 'expected' in call;
     const ok = reply.type === 'value' && (!checked || sameValue(parsed(reply.text), call.expected));
     if (!ok) return { message: problem(reply, call, call.expected) + ((reply.type === 'value' && hint?.(reply.text)) || ''), trace };

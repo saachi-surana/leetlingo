@@ -298,3 +298,13 @@ describe('routing', () => {
     expect((await call(env, '/nope')).status).toBe(404);
   });
 });
+
+it('registering without a push token keeps the one that is stored; null clears it', async () => {
+  const { env, kv } = makeEnv();
+  const stored = () => JSON.parse(kv.store.get('config')!).push_token;
+  await call(env, '/register', post({ leetcode_username: 'me', push_token: 'ExponentPushToken[a]' }));
+  await call(env, '/register', post({ leetcode_username: 'me', notif_time: '18:00' }));
+  expect(stored()).toBe('ExponentPushToken[a]');
+  await call(env, '/register', post({ leetcode_username: 'me', push_token: null }));
+  expect(stored()).toBeNull();
+});

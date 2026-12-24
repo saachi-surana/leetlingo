@@ -1,45 +1,27 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert } from 'react-native';
+import { Alert, View } from 'react-native';
 
 import { ChipGroup, OnboardingScreen, SelectChip } from '@/components/onboarding-ui';
+import { ThemedText } from '@/components/themed-text';
+import { getTracks } from '@/content';
+import { Spacing } from '@/constants/theme';
 import { setConfig } from '@/db/config';
+import { DEFAULT_GOAL_MINUTES, GOAL_OPTIONS } from '@/lib/today';
 
-const COMPANIES = [
-  'Google',
-  'Meta',
-  'Amazon',
-  'Apple',
-  'Microsoft',
-  'Netflix',
-  'Stripe',
-  'Airbnb',
-  'Uber',
-  'LinkedIn',
-  'Coinbase',
-  'Databricks',
-  'OpenAI',
-  'Snowflake',
-  'Palantir',
-  'ByteDance',
-  'Salesforce',
-  'Adobe',
-  'Shopify',
-  'Oracle',
-  'Anthropic',
-];
-
-export default function DreamCompanyStep() {
+export default function TracksStep() {
   const router = useRouter();
-  const [company, setCompany] = useState<string | null>(null);
+  const tracks = getTracks();
+  const [chosen, setChosen] = useState<string[]>(tracks.map((t) => t.id));
+  const [goal, setGoal] = useState<number>(DEFAULT_GOAL_MINUTES);
+
+  const toggle = (id: string) => setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
+  const go = () => router.push('/onboarding/company');
 
   async function next() {
-    if (!company) return;
     try {
-      // Config stores target_companies as a JSON array (SPEC section 4) even
-      // though onboarding picks a single dream company here.
-      await setConfig({ target_companies: [company] });
-      router.push('/onboarding/weak-spots');
+      await setConfig({ active_tracks: tracks.map((t) => t.id).filter((id) => chosen.includes(id)), daily_goal_minutes: goal });
+      go();
     } catch (e) {
       Alert.alert('Could not save', String(e));
     }
@@ -47,22 +29,26 @@ export default function DreamCompanyStep() {
 
   return (
     <OnboardingScreen
-      stepText="Step 1 of 5"
-      title="Dream company"
-      subtitle="Which company are you grinding toward? We'll prioritize its tagged problems."
+      step={1}
+      title="What are you practicing for?"
+      subtitle="Home suggests lessons from the tracks you pick. You can change this in Settings."
       primaryLabel="Continue"
       onPrimary={next}
-      primaryDisabled={!company}>
+      onSkip={go}
+      primaryDisabled={chosen.length === 0}>
       <ChipGroup>
-        {COMPANIES.map((c) => (
-          <SelectChip
-            key={c}
-            label={c}
-            selected={company === c}
-            onPress={() => setCompany(c)}
-          />
+        {tracks.map((t) => (
+          <SelectChip key={t.id} label={t.title} selected={chosen.includes(t.id)} onPress={() => toggle(t.id)} />
         ))}
       </ChipGroup>
+      <View style={{ gap: Spacing.two }}>
+        <ThemedText type="smallBold">Daily goal</ThemedText>
+        <ChipGroup>
+          {GOAL_OPTIONS.map((m) => (
+            <SelectChip key={m} label={`${m} min`} selected={goal === m} onPress={() => setGoal(m)} />
+          ))}
+        </ChipGroup>
+      </View>
     </OnboardingScreen>
   );
 }

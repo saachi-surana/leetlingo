@@ -3,13 +3,16 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { Button } from '@/components/ui/button';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
+const STEPS = 6;
+
 /**
  * Shared frame for every onboarding step: scrollable titled body plus a
- * pinned primary action at the bottom. Keeps the five wizard screens visually
- * consistent with the card-based dark style used elsewhere in the app.
+ * pinned primary action at the bottom. Every
+ * step can be skipped.
  */
 export function OnboardingScreen({
   title,
@@ -18,7 +21,9 @@ export function OnboardingScreen({
   primaryLabel,
   onPrimary,
   primaryDisabled,
-  stepText,
+  step,
+  onSkip,
+  skipLabel = 'Skip',
 }: {
   title: string;
   subtitle?: string;
@@ -26,7 +31,9 @@ export function OnboardingScreen({
   primaryLabel: string;
   onPrimary: () => void;
   primaryDisabled?: boolean;
-  stepText?: string;
+  step: number;
+  onSkip: () => void;
+  skipLabel?: string;
 }) {
   return (
     <ThemedView style={styles.container}>
@@ -35,11 +42,9 @@ export function OnboardingScreen({
           style={styles.scroll}
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled">
-          {stepText ? (
-            <ThemedText type="smallBold" themeColor="accentText">
-              {stepText}
-            </ThemedText>
-          ) : null}
+          <ThemedText type="smallBold" themeColor="accentText">
+            Step {step} of {STEPS}
+          </ThemedText>
           <ThemedText type="subtitle">{title}</ThemedText>
           {subtitle ? (
             <ThemedText type="small" themeColor="textSecondary">
@@ -50,42 +55,11 @@ export function OnboardingScreen({
         </ScrollView>
 
         <View style={styles.footer}>
-          <PrimaryButton label={primaryLabel} onPress={onPrimary} disabled={primaryDisabled} />
+          <Button label={primaryLabel} onPress={onPrimary} disabled={primaryDisabled} />
+          <Button label={skipLabel} variant="plain" onPress={onSkip} />
         </View>
       </SafeAreaView>
     </ThemedView>
-  );
-}
-
-/** Filled accent-colored primary action button. */
-export function PrimaryButton({
-  label,
-  onPress,
-  disabled,
-}: {
-  label: string;
-  onPress: () => void;
-  disabled?: boolean;
-}) {
-  const theme = useTheme();
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="button"
-      style={({ pressed }) => [
-        styles.primaryButton,
-        {
-          backgroundColor: disabled ? theme.backgroundSelected : theme.accent,
-          opacity: pressed && !disabled ? 0.8 : 1,
-        },
-      ]}>
-      <ThemedText
-        type="smallBold"
-        style={{ color: disabled ? theme.textSecondary : theme.onAccent }}>
-        {label}
-      </ThemedText>
-    </Pressable>
   );
 }
 
@@ -158,11 +132,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.four,
     paddingTop: Spacing.two,
     paddingBottom: Spacing.three,
-  },
-  primaryButton: {
-    paddingVertical: Spacing.three,
-    borderRadius: Spacing.two,
-    alignItems: 'center',
   },
   chipRow: {
     flexDirection: 'row',

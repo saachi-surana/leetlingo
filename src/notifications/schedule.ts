@@ -29,7 +29,7 @@ const REMINDER_ID = 'leetlingo-daily-reminder';
 const IS_EXPO_GO = Constants.appOwnership === 'expo';
 
 /** Parse "HH:MM" into {hour, minute}, or null when malformed. */
-function parseHHMM(value: string | null): { hour: number; minute: number } | null {
+export function parseHHMM(value: string | null): { hour: number; minute: number } | null {
   if (!value) return null;
   const m = /^(\d{1,2}):(\d{2})$/.exec(value.trim());
   if (!m) return null;
@@ -53,11 +53,8 @@ async function solvedToday(): Promise<boolean> {
  * Compute the next fire Date for the reminder given the configured time:
  *   - today at HH:MM when that is still in the future and nothing is solved yet;
  *   - otherwise tomorrow at HH:MM.
- * Returns null when there is nothing to schedule (already solved today AND the
- * time has passed is still scheduled for tomorrow — so this only returns null
- * on malformed input).
  */
-function nextFireDate(
+export function nextFireDate(
   hour: number,
   minute: number,
   isSolvedToday: boolean,

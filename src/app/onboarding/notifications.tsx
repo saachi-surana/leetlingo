@@ -2,13 +2,13 @@ import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Platform, Pressable, StyleSheet } from 'react-native';
+import { Alert, Platform, StyleSheet } from 'react-native';
 
 import { OnboardingScreen } from '@/components/onboarding-ui';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
-import { setConfig } from '@/db/config';
+import { getConfig, setConfig } from '@/db/config';
 
 // Expo Go (appOwnership === 'expo') dropped remote-push support in SDK 53+;
 // calling getExpoPushTokenAsync there crashes the native runtime, so we never
@@ -70,6 +70,7 @@ export default function NotificationsStep() {
     if (busy) return;
     setBusy(true);
     try {
+      const existing = await getConfig();
       let pushToken: string | null = null;
       if (enablePush) {
         const result = await registerForPush();
@@ -85,6 +86,9 @@ export default function NotificationsStep() {
       }
       await setConfig({
         ...(pushToken ? { push_token: pushToken } : {}),
+        // Without a time no reminder is ever scheduled.
+        ...(enablePush && !existing?.notif_time ? { notif_time: '19:00' } : {}),
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         onboarding_complete: true,
       });
       router.replace('/');
@@ -96,29 +100,21 @@ export default function NotificationsStep() {
 
   return (
     <OnboardingScreen
-      stepText="Step 5 of 5"
+      step={6}
       title="Stay on streak"
-      subtitle="A daily nudge is the difference between a 3-day streak and a 300-day one. Turn on reminders to get pushed when you haven't solved yet."
+      subtitle="One reminder a day, only when you have not finished anything yet."
       primaryLabel={busy ? 'Setting up…' : 'Enable reminders'}
       onPrimary={() => finish(true)}
-      primaryDisabled={busy}>
+      primaryDisabled={busy}
+      onSkip={() => finish(false)}
+      skipLabel="Not now">
       <ThemedView type="backgroundElement" style={styles.card}>
-        <ThemedText type="smallBold">Why reminders?</ThemedText>
+        <ThemedText type="smallBold">When?</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          We only nudge when you still have problems left for the day. No spam,
-          just a streak-saver.
+          It comes at 19:00. Change the time or turn it off in Settings.
         </ThemedText>
       </ThemedView>
 
-      <Pressable
-        onPress={() => finish(false)}
-        disabled={busy}
-        accessibilityRole="button"
-        style={({ pressed }) => [styles.skip, { opacity: pressed ? 0.6 : 1 }]}>
-        <ThemedText type="smallBold" themeColor="textSecondary">
-          Not now
-        </ThemedText>
-      </Pressable>
     </OnboardingScreen>
   );
 }
@@ -128,9 +124,5 @@ const styles = StyleSheet.create({
     borderRadius: Spacing.two,
     padding: Spacing.three,
     gap: Spacing.two,
-  },
-  skip: {
-    alignItems: 'center',
-    paddingVertical: Spacing.three,
   },
 });

@@ -1,394 +1,254 @@
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState, type ReactNode } from 'react';
+import { Alert, StyleSheet, Switch, TextInput, View, type TextInputProps } from 'react-native';
 
 import { ChipGroup, SelectChip } from '@/components/onboarding-ui';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { getConfig, setConfig, type SkillLevel } from '@/db/config';
+import { Button } from '@/components/ui/button';
+import { Screen } from '@/components/ui/screen';
+import { getTracks } from '@/content';
+import { MinTouch, Spacing } from '@/constants/theme';
+import { getConfig, setConfig, type ConfigUpdate, type SkillLevel } from '@/db/config';
 import { ensureProblemsSynced } from '@/db/problems';
 import { useTheme } from '@/hooks/use-theme';
 import { backupNow, restoreFromBackup } from '@/lib/backup';
 import { syncFromWorker } from '@/lib/sync';
-import { scheduleDailyReminder } from '@/notifications/schedule';
+import { activeTracks, DEFAULT_GOAL_MINUTES, GOAL_OPTIONS } from '@/lib/today';
+import { parseHHMM, scheduleDailyReminder } from '@/notifications/schedule';
 
 const SKILL_LEVELS: SkillLevel[] = ['Beginner', 'Intermediate', 'Advanced'];
-
-// Accept blank (reminder off) or a 24-hour HH:MM.
-const HHMM_RE = /^(\d{1,2}):(\d{2})$/;
-
-function isValidTime(value: string): boolean {
-  const trimmed = value.trim();
-  if (!trimmed) return true;
-  const m = HHMM_RE.exec(trimmed);
-  if (!m) return false;
-  return Number(m[1]) <= 23 && Number(m[2]) <= 59;
-}
+const PER_DAY = [1, 2, 3, 5];
+type Form = Pick<ConfigUpdate, 'active_tracks' | 'daily_goal_minutes' | 'streak_leetcode_only' | 'skill_level' | 'problems_per_day'>;
+type Job = 'save' | 'sync' | 'backup' | 'restore';
 
 export default function SettingsScreen() {
   const theme = useTheme();
-
+  const router = useRouter();
+  const [form, setForm] = useState<Form>({});
   const [workerUrl, setWorkerUrl] = useState('');
-  const [notifTime, setNotifTime] = useState('');
-  const [skill, setSkill] = useState<SkillLevel | null>(null);
-  const [leetcodeOnly, setLeetcodeOnly] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [syncing, setSyncing] = useState(false);
-  const [backingUp, setBackingUp] = useState(false);
-  const [restoring, setRestoring] = useState(false);
+  const [username, setUsername] = useState('');
+  const [reminder, setReminder] = useState('');
+  const [job, setJob] = useState<Job | null>(null);
+  const [status, setStatus] = useState<{ text: string; bad?: boolean } | null>(null);
 
-  // Load persisted values each time the tab is focused so they reflect the
-  // stored config rather than stale local edits.
   const load = useCallback(() => {
     getConfig()
-      .then((config) => {
-        setWorkerUrl(config?.worker_url ?? '');
-        setNotifTime(config?.notif_time ?? '');
-        setSkill((config?.skill_level as SkillLevel | null) ?? null);
-        setLeetcodeOnly(config?.streak_leetcode_only ?? false);
+      .then((c) => {
+        setForm({
+          active_tracks: activeTracks(getTracks(), c?.active_tracks ?? null).map((t) => t.id),
+          daily_goal_minutes: c?.daily_goal_minutes ?? DEFAULT_GOAL_MINUTES,
+          streak_leetcode_only: c?.streak_leetcode_only ?? false,
+          skill_level: c?.skill_level ?? null,
+          problems_per_day: c?.problems_per_day ?? 3,
+        });
+        setWorkerUrl(c?.worker_url ?? '');
+        setUsername(c?.leetcode_username ?? '');
+        setReminder(c?.notif_time ?? '');
       })
-      .catch(() => {
-        setWorkerUrl('');
-        setNotifTime('');
-        setSkill(null);
-      });
+      .catch((e) => setStatus({ text: `Could not load settings. ${e}`, bad: true }));
   }, []);
   useFocusEffect(load);
 
-  // Persist a skill-level change immediately (its own control, no Save needed) so
-  // existing users can retune difficulty without re-onboarding.
-  async function onPickSkill(level: SkillLevel) {
-    setSkill(level);
-    try {
-      await setConfig({ skill_level: level });
-    } catch (e) {
-      Alert.alert('Could not save', String(e));
-    }
-  }
+  /** Chips and switches save straight away. */
+  const change = (update: Form) => {
+    const before = form;
+    setForm({ ...form, ...update });
+    setConfig(update).catch((e) => {
+      setForm(before);
+      setStatus({ text: `Could not save. ${e}`, bad: true });
+    });
+  };
 
-  async function onToggleLeetcodeOnly(value: boolean) {
-    setLeetcodeOnly(value);
-    try {
-      await setConfig({ streak_leetcode_only: value });
-    } catch (e) {
-      setLeetcodeOnly(!value);
-      Alert.alert('Could not save', String(e));
-    }
-  }
+  const toggleTrack = (id: string) => {
+    const current = form.active_tracks ?? [];
+    const next = current.includes(id) ? current.filter((t) => t !== id) : [...current, id];
+    if (next.length > 0) change({ active_tracks: next });
+  };
 
-  async function onBackupNow() {
-    setBackingUp(true);
+  /** Run one slow action at a time and report how it went. */
+  const run = async (name: Job, work: () => Promise<string>) => {
+    setJob(name);
+    setStatus(null);
     try {
-      // Persist any unsaved Worker URL edit first so the backup targets it.
-      await setConfig({ worker_url: workerUrl.trim() || null });
-      const result = await backupNow();
-      if (result.skipped) {
-        Alert.alert('No Worker URL', 'Set your Worker URL and save before backing up.');
-      } else if (result.ok) {
-        Alert.alert('Backed up', 'Your local data has been saved to the Worker.');
-      } else {
-        Alert.alert('Backup failed', result.error ?? 'Unknown error.');
-      }
+      setStatus({ text: await work() });
     } catch (e) {
-      Alert.alert('Backup failed', String(e));
+      setStatus({ text: e instanceof Error ? e.message : String(e), bad: true });
     } finally {
-      setBackingUp(false);
+      setJob(null);
     }
-  }
+  };
 
-  function onRestore() {
-    Alert.alert(
-      'Restore from backup?',
-      'This replaces all practice data on this phone with the last backup. This cannot be undone.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Restore', style: 'destructive', onPress: runRestore },
-      ],
-    );
-  }
+  const saveText = async () => {
+    const time = reminder.trim();
+    if (time && !parseHHMM(time)) throw new Error('Enter the reminder as HH:MM, such as 19:00, or leave it blank.');
+    const url = workerUrl.trim();
+    if (url && !/^https?:\/\/\S+$/.test(url)) throw new Error('The Worker URL should start with https://');
+    await setConfig({ worker_url: url || null, leetcode_username: username.trim() || null, notif_time: time || null });
+    await scheduleDailyReminder();
+    return url;
+  };
 
-  async function runRestore() {
-    setRestoring(true);
-    try {
-      await setConfig({ worker_url: workerUrl.trim() || null });
-      const result = await restoreFromBackup();
-      if (result.skipped) {
-        Alert.alert('No Worker URL', 'Set your Worker URL and save before restoring.');
-      } else if (!result.found) {
-        Alert.alert('Nothing to restore', result.error ?? 'No backup was found on the Worker.');
-      } else if (result.ok) {
-        const c = result.counts!;
-        Alert.alert(
-          'Restored',
-          `Restored ${c.Attempt} attempts, ${c.LessonProgress} lessons and ${c.ExerciseAttempt} answers.`,
-        );
-      } else {
-        Alert.alert('Restore failed', result.error ?? 'Unknown error.');
-      }
-    } catch (e) {
-      Alert.alert('Restore failed', String(e));
-    } finally {
-      setRestoring(false);
-    }
-  }
+  const onSave = () =>
+    run('save', async () => {
+      const url = await saveText();
+      if (!url) return 'Saved.';
+      const count = await ensureProblemsSynced(true);
+      return count > 0 ? `Saved. ${count} LeetCode problems ready.` : 'Saved, but the problem list could not be loaded. Check the Worker URL.';
+    });
 
-  async function onSave() {
-    if (!isValidTime(notifTime)) {
-      Alert.alert('Invalid time', 'Enter reminder time as HH:MM (24-hour), or leave blank.');
-      return;
-    }
-    setSaving(true);
-    try {
-      // Store null when cleared so sync/reminder treat it as disabled.
-      const trimmedUrl = workerUrl.trim();
-      const trimmedTime = notifTime.trim();
-      await setConfig({
-        worker_url: trimmedUrl || null,
-        notif_time: trimmedTime || null,
-      });
-      // notif_time may have changed — reschedule (or cancel) the local reminder.
-      await scheduleDailyReminder();
-      // Pull the problem catalog now (force past the weekly throttle) so a newly
-      // entered Worker URL populates search + daily picks immediately, instead
-      // of the user waiting with no picks and no idea why. Best-effort: a bad
-      // URL just leaves the catalog empty, surfaced by Home's empty state.
-      let caught = '';
-      if (trimmedUrl) {
-        try {
-          await ensureProblemsSynced(true);
-        } catch (e) {
-          caught = String(e);
-        }
-      }
-      Alert.alert(
-        'Saved',
-        caught ? `Settings saved, but the catalog sync failed: ${caught}` : 'Settings updated.',
-      );
-    } catch (e) {
-      Alert.alert('Could not save', String(e));
-    } finally {
-      setSaving(false);
-    }
-  }
+  const onSync = () =>
+    run('sync', async () => {
+      await saveText();
+      const r = await syncFromWorker(true);
+      if (r.skipped) throw new Error('Set your Worker URL first.');
+      return r.inserted === 0 ? 'Up to date.' : `Added ${r.inserted} new solve${r.inserted === 1 ? '' : 's'}.`;
+    });
 
-  async function onSyncNow() {
-    setSyncing(true);
-    try {
-      // Persist first so a fresh URL is used, then force past the debounce.
-      await setConfig({ worker_url: workerUrl.trim() || null });
-      const result = await syncFromWorker(true);
-      Alert.alert(
-        'Sync complete',
-        result.skipped
-          ? 'No Worker URL configured.'
-          : `Pulled ${result.pulled}, inserted ${result.inserted}.`,
-      );
-    } catch (e) {
-      Alert.alert('Sync failed', String(e));
-    } finally {
-      setSyncing(false);
-    }
-  }
+  const onBackup = () =>
+    run('backup', async () => {
+      await saveText();
+      const r = await backupNow();
+      if (r.skipped) throw new Error('Set your Worker URL first.');
+      if (!r.ok) throw new Error(`Backup failed: ${r.error ?? 'unknown error'}`);
+      return 'Backed up.';
+    });
 
+  const onRestore = () =>
+    Alert.alert('Replace everything on this phone?', 'All practice data here is replaced with your last backup. This cannot be undone.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Replace',
+        style: 'destructive',
+        onPress: () =>
+          run('restore', async () => {
+            await saveText();
+            const r = await restoreFromBackup();
+            if (r.skipped) throw new Error('Set your Worker URL first.');
+            if (r.error) throw new Error(`Restore failed: ${r.error}`);
+            if (!r.found || !r.counts) throw new Error('No backup was found.');
+            return `Restored ${r.counts.Attempt} attempts, ${r.counts.LessonProgress} lessons and ${r.counts.ExerciseAttempt} answers.`;
+          }),
+      },
+    ]);
+
+  const busy = job !== null;
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['bottom']}>
-        <ScrollView
-          style={styles.scroll}
-          contentContainerStyle={styles.content}
-          keyboardShouldPersistTaps="handled">
-          <ThemedView style={styles.field}>
-            <ThemedText type="smallBold">Worker URL</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              Base URL of your deployed Cloudflare Worker. Auto-synced solves are
-              pulled from here. Leave blank to disable sync.
-            </ThemedText>
-            <TextInput
-              value={workerUrl}
-              onChangeText={setWorkerUrl}
-              placeholder="https://leetlingo.your-name.workers.dev"
-              placeholderTextColor={theme.textSecondary}
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="url"
-              style={[
-                styles.input,
-                { color: theme.text, borderColor: theme.backgroundSelected },
-              ]}
-            />
-          </ThemedView>
+    <Screen tab>
+      <ThemedText type="subtitle" accessibilityRole="header">
+        Settings
+      </ThemedText>
 
-          <ThemedView style={styles.field}>
-            <ThemedText type="smallBold">Daily reminder time</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              24-hour HH:MM. A local reminder fires at this time if you haven’t
-              solved anything yet that day. Leave blank to turn it off.
-            </ThemedText>
-            <TextInput
-              value={notifTime}
-              onChangeText={setNotifTime}
-              placeholder="19:00"
-              placeholderTextColor={theme.textSecondary}
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="numbers-and-punctuation"
-              style={[
-                styles.input,
-                { color: theme.text, borderColor: theme.backgroundSelected },
-              ]}
-            />
-          </ThemedView>
+      <Section title="Practice" />
+      <Field label="Tracks" help="Home suggests lessons from these.">
+        <ChipGroup>
+          {getTracks().map((t) => (
+            <SelectChip key={t.id} label={t.title} selected={form.active_tracks?.includes(t.id) ?? false} onPress={() => toggleTrack(t.id)} />
+          ))}
+        </ChipGroup>
+      </Field>
+      <Field label="Daily goal">
+        <ChipGroup>
+          {GOAL_OPTIONS.map((m) => (
+            <SelectChip key={m} label={`${m} min`} selected={form.daily_goal_minutes === m} onPress={() => change({ daily_goal_minutes: m })} />
+          ))}
+        </ChipGroup>
+      </Field>
+      <View style={styles.switchRow}>
+        <View style={styles.flex}>
+          <ThemedText type="smallBold">LeetCode solves only</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            Off: a finished lesson, drill, OA level or design session also keeps your streak.
+          </ThemedText>
+        </View>
+        <Switch
+          value={form.streak_leetcode_only ?? false}
+          onValueChange={(v) => change({ streak_leetcode_only: v })}
+          accessibilityLabel="Count only LeetCode solves toward the streak"
+          trackColor={{ true: theme.accent, false: theme.backgroundSelected }}
+        />
+      </View>
 
-          <ThemedView style={styles.field}>
-            <ThemedText type="smallBold">Skill level</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              Sets the difficulty of your daily picks. Beginners see only Easy and
-              Medium until they’ve solved enough Mediums; Advanced gets the full
-              spread including Hard.
-            </ThemedText>
-            <ChipGroup>
-              {SKILL_LEVELS.map((level) => (
-                <SelectChip
-                  key={level}
-                  label={level}
-                  selected={skill === level}
-                  onPress={() => onPickSkill(level)}
-                />
-              ))}
-            </ChipGroup>
-          </ThemedView>
+      <Section title="LeetCode picks" />
+      <Field label="Level" help="Beginners see no Hard problems until they have solved 10 Mediums.">
+        <ChipGroup>
+          {SKILL_LEVELS.map((l) => (
+            <SelectChip key={l} label={l} selected={form.skill_level === l} onPress={() => change({ skill_level: l })} />
+          ))}
+        </ChipGroup>
+      </Field>
+      <Field label="Problems per day">
+        <ChipGroup>
+          {PER_DAY.map((n) => (
+            <SelectChip key={n} label={String(n)} selected={form.problems_per_day === n} onPress={() => change({ problems_per_day: n })} />
+          ))}
+        </ChipGroup>
+      </Field>
 
-          <View style={styles.switchRow}>
-            <View style={styles.switchText}>
-              <ThemedText type="smallBold">LeetCode solves only</ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
-                Off: a finished lesson, drill, OA level or design session also keeps your streak.
-              </ThemedText>
-            </View>
-            <Switch
-              value={leetcodeOnly}
-              onValueChange={onToggleLeetcodeOnly}
-              accessibilityLabel="Count LeetCode solves only toward the streak"
-              trackColor={{ true: theme.accent, false: theme.backgroundSelected }}
-            />
-          </View>
+      <Section title="Reminder and sync" />
+      <Field label="Daily reminder" help="24-hour time. Sent only if nothing is finished yet that day. Blank turns it off.">
+        <Input label="Daily reminder time" value={reminder} onChangeText={setReminder} placeholder="19:00" keyboardType="numbers-and-punctuation" />
+      </Field>
+      <Field label="LeetCode username">
+        <Input label="LeetCode username" value={username} onChangeText={setUsername} placeholder="your-handle" />
+      </Field>
+      <Field label="Worker URL" help="Optional. Your own Worker syncs LeetCode solves and keeps backups. Everything else works without it.">
+        <Input label="Worker URL" value={workerUrl} onChangeText={setWorkerUrl} placeholder="https://leetlingo.your-name.workers.dev" keyboardType="url" />
+      </Field>
+      {status ? (
+        <ThemedText type="smallBold" themeColor={status.bad ? 'danger' : 'success'} accessibilityLiveRegion="polite">
+          {status.text}
+        </ThemedText>
+      ) : null}
+      <Button label="Save" busy={job === 'save'} disabled={busy} onPress={onSave} />
+      <Button label="Sync now" variant="secondary" busy={job === 'sync'} disabled={busy || !workerUrl.trim()} onPress={onSync} />
+      <View style={styles.pair}>
+        <Button label="Back up" variant="secondary" style={styles.flex} busy={job === 'backup'} disabled={busy || !workerUrl.trim()} onPress={onBackup} />
+        <Button label="Restore" variant="danger" style={styles.flex} busy={job === 'restore'} disabled={busy || !workerUrl.trim()} onPress={onRestore} />
+      </View>
+      <Button label="Run setup again" variant="plain" onPress={() => router.push('/onboarding')} />
+    </Screen>
+  );
+}
 
-          <Pressable
-            onPress={onSave}
-            disabled={saving}
-            style={({ pressed }) => [
-              styles.button,
-              { backgroundColor: theme.text, opacity: pressed || saving ? 0.6 : 1 },
-            ]}>
-            <ThemedText style={{ color: theme.background }} type="smallBold">
-              {saving ? 'Saving…' : 'Save'}
-            </ThemedText>
-          </Pressable>
+const Section = ({ title }: { title: string }) => (
+  <ThemedText type="heading" accessibilityRole="header" style={styles.section}>
+    {title}
+  </ThemedText>
+);
 
-          <Pressable
-            onPress={onSyncNow}
-            disabled={syncing}
-            style={({ pressed }) => [
-              styles.buttonOutline,
-              { borderColor: theme.text, opacity: pressed || syncing ? 0.6 : 1 },
-            ]}>
-            <ThemedText type="smallBold">
-              {syncing ? 'Syncing…' : 'Sync now'}
-            </ThemedText>
-          </Pressable>
+function Field({ label, help, children }: { label: string; help?: string; children: ReactNode }) {
+  return (
+    <View style={styles.field}>
+      <ThemedText type="smallBold">{label}</ThemedText>
+      {help ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          {help}
+        </ThemedText>
+      ) : null}
+      {children}
+    </View>
+  );
+}
 
-          <ThemedView style={styles.field}>
-            <ThemedText type="smallBold">Backup &amp; restore</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              Save a copy of your attempts, lessons and progress to your Worker so you can recover them after a reinstall. Backups also run
-              automatically after syncing.
-            </ThemedText>
-            <View style={styles.buttonRow}>
-              <Pressable
-                onPress={onBackupNow}
-                disabled={backingUp}
-                style={({ pressed }) => [
-                  styles.buttonOutline,
-                  styles.rowButton,
-                  { borderColor: theme.text, opacity: pressed || backingUp ? 0.6 : 1 },
-                ]}>
-                <ThemedText type="smallBold">
-                  {backingUp ? 'Backing up…' : 'Back up now'}
-                </ThemedText>
-              </Pressable>
-              <Pressable
-                onPress={onRestore}
-                disabled={restoring}
-                style={({ pressed }) => [
-                  styles.buttonOutline,
-                  styles.rowButton,
-                  { borderColor: theme.accent, opacity: pressed || restoring ? 0.6 : 1 },
-                ]}>
-                <ThemedText type="smallBold" themeColor="accentText">
-                  {restoring ? 'Restoring…' : 'Restore'}
-                </ThemedText>
-              </Pressable>
-            </View>
-          </ThemedView>
-        </ScrollView>
-      </SafeAreaView>
-    </ThemedView>
+function Input({ label, ...rest }: TextInputProps & { label: string }) {
+  const theme = useTheme();
+  return (
+    <TextInput
+      accessibilityLabel={label}
+      placeholderTextColor={theme.textSecondary}
+      autoCapitalize="none"
+      autoCorrect={false}
+      style={[styles.input, { color: theme.text, borderColor: theme.border }]}
+      {...rest}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  safeArea: {
-    flex: 1,
-    alignSelf: 'stretch',
-  },
-  scroll: {
-    flex: 1,
-    alignSelf: 'center',
-    width: '100%',
-    maxWidth: MaxContentWidth,
-  },
-  content: {
-    padding: Spacing.four,
-    gap: Spacing.three,
-    width: '100%',
-    maxWidth: MaxContentWidth,
-    paddingBottom: BottomTabInset + Spacing.four,
-  },
-  field: {
-    gap: Spacing.two,
-  },
-  input: {
-    borderWidth: 1,
-    borderRadius: Spacing.two,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    fontSize: 16,
-  },
-  button: {
-    marginTop: Spacing.two,
-    paddingVertical: Spacing.three,
-    borderRadius: Spacing.two,
-    alignItems: 'center',
-  },
-  buttonOutline: {
-    paddingVertical: Spacing.three,
-    borderRadius: Spacing.two,
-    alignItems: 'center',
-    borderWidth: 1,
-  },
+  flex: { flex: 1 },
+  section: { marginTop: Spacing.three },
+  field: { gap: Spacing.two },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  switchText: { flex: 1, gap: Spacing.half },
-  buttonRow: {
-    flexDirection: 'row',
-    gap: Spacing.three,
-  },
-  rowButton: {
-    flex: 1,
-  },
+  pair: { flexDirection: 'row', gap: Spacing.two },
+  input: { minHeight: MinTouch, borderWidth: 1, borderRadius: 12, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two, fontSize: 16 },
 });

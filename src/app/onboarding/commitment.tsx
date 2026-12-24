@@ -23,11 +23,13 @@ export default function CommitmentStep() {
   const [perDay, setPerDay] = useState(2);
   const [skill, setSkill] = useState<SkillLevel | null>(null);
 
+  const go = () => router.push('/onboarding/notifications');
+
   async function next() {
     if (!skill) return;
     try {
       await setConfig({ problems_per_day: perDay, skill_level: skill });
-      router.push('/onboarding/notifications');
+      go();
     } catch (e) {
       Alert.alert('Could not save', String(e));
     }
@@ -37,11 +39,12 @@ export default function CommitmentStep() {
 
   return (
     <OnboardingScreen
-      stepText="Step 4 of 5"
-      title="Daily commitment"
-      subtitle="How many problems will you commit to each day? Be honest — consistency beats intensity."
+      step={5}
+      title="LeetCode picks"
+      subtitle="How many problems a day, on top of lessons?"
       primaryLabel="Continue"
       onPrimary={next}
+      onSkip={go}
       primaryDisabled={!skill}>
       <ThemedView type="backgroundElement" style={styles.card}>
         <View style={styles.count}>
@@ -54,6 +57,7 @@ export default function CommitmentStep() {
         </View>
         <Slider
           style={styles.slider}
+          accessibilityLabel="Problems per day"
           value={perDay}
           minimumValue={1}
           maximumValue={10}

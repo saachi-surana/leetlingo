@@ -53,6 +53,6 @@ export const MILESTONES: Milestone[] = [
   { id: 'probability', title: 'Probability under pressure', how: 'Get 80% in a timed probability round', progress: (e) => share(best(drill(e, 'round', 'probability').map((d) => d.score)), 80) },
   { id: 'discipline', title: 'Disciplined bettor', how: 'Make 20 of 20 sound decisions in the betting game', progress: (e) => best(drill(e, 'betting', 'twenty').map((d) => (d.total ? d.correct / d.total : 0))) },
   { id: 'pot-odds', title: 'Pays the right price', how: 'Make 10 of 10 right decisions in the pot odds game', progress: (e) => best(drill(e, 'poker', 'pot-odds').map((d) => (d.total ? d.correct / d.total : 0))) },
-  { id: 'trader-mocks', title: 'Updates on the news', how: 'Finish all 5 trader mocks with at most one mistake each', progress: (e) => share(TRADER_MOCKS.filter((m) => drill(e, 'trader', m.id).some((d) => d.total - d.correct <= 1)).length, TRADER_MOCKS.length) },
+  { id: 'trader-mocks', title: 'Updates on the news', how: `Finish all ${TRADER_MOCKS.length} trader mocks with at most one mistake each`, progress: (e) => share(TRADER_MOCKS.filter((m) => drill(e, 'trader', m.id).some((d) => d.total - d.correct <= 1)).length, TRADER_MOCKS.length) },
   { id: 'market-maker', title: 'Consistent market maker', how: 'Finish 5 market-making games with a profit', progress: (e) => share(drill(e, 'market', 'dice').filter((d) => d.score > 0).length, 5) },
 ];

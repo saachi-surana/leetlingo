@@ -56,7 +56,13 @@ export function searchTitles(query: string, limit = 20): SearchHit[] {
 const SLICE = 12;
 /** Plain text of a prompt, cut around the first match. */
 function snippet(prompt: string, word: string): string {
-  const flat = prompt.replace(/[`*]/g, '').replace(/\s+/g, ' ');
+  const flat = prompt
+    .replace(/^```.*$|^[|\s:-]+$/gm, '') // code fences, and the line under a table's head
+    .replace(/^\s*\|.*\|\s*$/gm, (row) => row.replace(/\|/g, ' '))
+    .replace(/^\s*(#+|>|-|\d+\.)\s+/gm, '')
+    .replace(/[`*]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
   const at = Math.max(0, fold(flat).indexOf(word) - 30);
   return `${at > 0 ? '…' : ''}${flat.slice(at, at + 110)}${flat.length > at + 110 ? '…' : ''}`;
 }

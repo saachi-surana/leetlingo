@@ -173,6 +173,9 @@ describe('search', () => {
     hits.forEach((h) => expect(h.open.pathname).toBe('/lesson/[id]'));
     expect(await searchText('dice', () => true)).toEqual([]);
     expect(await searchText('ab')).toEqual([]); // too short to be useful
+    const example = await searchText('worked example', undefined, 300);
+    expect(example.length).toBeGreaterThan(100);
+    for (const h of example) expect(h.subtitle).not.toMatch(/## |```|\*\*|\|---/);
   });
   it('shows results as you type', async () => {
     await render(<SearchScreen />);

@@ -5,7 +5,7 @@ import { localDateString } from '@/db/attempts';
 import { getDb, inTransaction, newId } from '@/db/schema';
 import { notifySessionsChanged } from '@/db/sessions';
 
-export type DrillKind = 'math' | 'market' | 'betting' | 'round' | 'poker' | 'trader';
+export type DrillKind = 'math' | 'market' | 'betting' | 'round' | 'poker' | 'trader' | 'estimate';
 export type DrillResult<T = unknown> = {
   id: string;
   kind: DrillKind;

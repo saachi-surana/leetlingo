@@ -12,7 +12,7 @@ export type SearchHit = {
   key: string;
   title: string;
   subtitle: string;
-  open: { pathname: '/lesson/[id]' | '/design/[id]' | '/oa/[id]' | '/round' | '/quant/trader' | '/quant/poker' | '/quant/market' | '/quant/betting' | '/quant/math'; params: { id: string; mode?: string } };
+  open: { pathname: '/lesson/[id]' | '/design/[id]' | '/oa/[id]' | '/round' | '/quant/trader' | '/quant/poker' | '/quant/estimate' | '/quant/market' | '/quant/betting' | '/quant/math'; params: { id: string; mode?: string } };
 };
 
 const fold = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
@@ -37,6 +37,7 @@ function catalog(): Entry[] {
     add({ key: 'game-market', title: 'Make a market', subtitle: 'Quant game · Quote two prices on hidden dice', open: { pathname: '/quant/market', params: { id: '' } } }, 'market making spread bid ask'),
     add({ key: 'game-betting', title: 'Size your bets', subtitle: 'Quant game · 20 bets with known chances', open: { pathname: '/quant/betting', params: { id: '' } } }, 'kelly bet sizing'),
     add({ key: 'game-poker', title: 'Pot odds', subtitle: 'Quant game · Call, fold, bet or check', open: { pathname: '/quant/poker', params: { id: '' } } }, 'poker expected value bluff'),
+    add({ key: 'game-estimate', title: 'How sure are you?', subtitle: 'Quant game · Ten estimates with a range', open: { pathname: '/quant/estimate', params: { id: '' } } }, 'fermi estimation confidence interval calibration'),
   ];
   return entries;
 }

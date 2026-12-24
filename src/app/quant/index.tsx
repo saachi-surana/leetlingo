@@ -17,6 +17,7 @@ const loadBests = async () => ({
   round: bestScores(await getDrills('round')),
   poker: bestScores(await getDrills('poker')),
   trader: bestScores(await getDrills('trader')),
+  estimate: bestScores(await getDrills('estimate')),
 });
 
 export default function QuantScreen() {
@@ -33,6 +34,7 @@ export default function QuantScreen() {
       <Row title="Make a market" subtitle="Quote two prices on hidden dice, and trade with people who may know more" trailing={best(data?.market.get('dice'))} onPress={() => router.push('/quant/market')} />
       <Row title="Size your bets" subtitle="20 bets with known chances and play money" trailing={best(data?.betting.get('twenty'))} onPress={() => router.push('/quant/betting')} />
       <Row title="Pot odds" subtitle="Ten hands of a small card game. Call, fold, bet or check" trailing={best(data?.poker.get('pot-odds'), ' of 10')} onPress={() => router.push('/quant/poker')} />
+      <Row title="How sure are you?" subtitle="Ten estimates. Give a range you are 80% sure of" trailing={best(data?.estimate.get('ranges'), ' of 100')} onPress={() => router.push('/quant/estimate')} />
       <SectionTitle>Trader mocks</SectionTitle>
       {TRADER_MOCKS.map((m) => (
         <Row key={m.id} title={m.title} subtitle={m.blurb} trailing={best(data?.trader.get(m.id), '%')} onPress={() => router.push({ pathname: '/quant/trader', params: { id: m.id } })} />

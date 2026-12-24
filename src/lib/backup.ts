@@ -90,7 +90,8 @@ export async function applySnapshot(snapshot: BackupSnapshot): Promise<Record<Ba
     for (const table of BACKUP_TABLES) {
       // Column names come from our own schema, never from the snapshot.
       const info = await db.getAllAsync<{ name: string }>(`PRAGMA table_info(${table})`);
-      const rows = asRows(snapshot.tables[table]);
+      const saved = asRows(snapshot.tables[table]);
+      const rows = [...saved];
       if (table === 'Attempt') {
         // The Worker forgets a solve once this phone has it, so a solve that is
         // newer than the backup exists nowhere else.
@@ -114,7 +115,7 @@ export async function applySnapshot(snapshot: BackupSnapshot): Promise<Record<Ba
       } finally {
         for (const s of statements.values()) await s.finalizeAsync();
       }
-      counts[table] = rows.length;
+      counts[table] = saved.length;
     }
   });
   return counts;

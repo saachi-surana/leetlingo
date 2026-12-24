@@ -10,7 +10,9 @@ export async function shareTextFile(name: string, text: string): Promise<void> {
   if (!(await Sharing.isAvailableAsync())) throw new Error('This device cannot share files.');
   const file = new File(Paths.cache, name);
   file.create({ overwrite: true });
-  file.write(text);
+  // Not a promise in SDK 57, but one from SDK 58 on. Without the await, the
+  // share sheet would then open on an empty file.
+  await file.write(text);
   await Sharing.shareAsync(file.uri, { mimeType: 'application/json', UTI: 'public.json' });
 }
 

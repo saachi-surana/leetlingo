@@ -7,7 +7,8 @@ module.exports = {
   // Full-screen tests walk through whole lessons, and the check runs in parallel.
   testTimeout: 20000,
   maxWorkers: '50%',
-  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/worker/', '<rootDir>/practice/workspace/'],
+  // The laptop runner's tests use Node's own test runner.
+  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/worker/', '<rootDir>/practice/'],
   modulePathIgnorePatterns: ['<rootDir>/worker/', '<rootDir>/practice/workspace/'],
   setupFiles: ['<rootDir>/src/test/setup.js'],
   moduleNameMapper: {

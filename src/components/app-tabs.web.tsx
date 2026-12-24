@@ -1,5 +1,5 @@
 import { TabList, type TabListProps, Tabs, TabSlot, TabTrigger, type TabTriggerSlotProps } from 'expo-router/ui';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type PressableProps } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { MaxContentWidth, MinTouch, Spacing } from '@/constants/theme';
@@ -32,7 +32,7 @@ export default function AppTabs() {
 
 function TabButton({ children, isFocused, ...props }: TabTriggerSlotProps) {
   return (
-    <Pressable {...props} accessibilityRole="tab" accessibilityState={{ selected: isFocused }} style={styles.tab}>
+    <Pressable {...(props as PressableProps)} accessibilityRole="tab" accessibilityState={{ selected: isFocused }} style={styles.tab}>
       <ThemedText type={isFocused ? 'smallBold' : 'small'} themeColor={isFocused ? 'pen' : 'textSecondary'}>
         {children}
       </ThemedText>

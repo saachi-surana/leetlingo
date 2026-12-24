@@ -55,8 +55,8 @@ the app's Settings. Try one hint first. The "Copy prompt" buttons need none of t
 
 There is no Xcode on this Mac, so nothing ran in a simulator. Screens were checked
 in a browser. Please check by hand: the tab bar and its icons, the keyboard on the
-number and notes screens, notifications, secure storage of the token, and VoiceOver.
-`docs/RUN_REPORT.md` has a 10-minute checklist.
+number and notes screens, notifications, the vibration on answers, secure storage of
+the token, and VoiceOver. `docs/PHONE_CHECK.md` lists the exact taps, riskiest first.
 
 ## 4. Old LeetCode questions that only a live run can answer
 

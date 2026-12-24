@@ -40,6 +40,7 @@ const results = await Promise.all([
   run('typecheck', bin('tsc'), ['--noEmit']),
   run('lint', bin('expo'), ['lint']),
   run('unit tests', bin('jest'), []),
+  run('content', 'node', ['scripts/content/build.js', '--check']),
   run('worker typecheck', bin('tsc', worker), ['--noEmit', '--incremental', '--tsBuildInfoFile', 'node_modules/.cache/worker.tsbuildinfo'], worker),
   run('worker tests', bin('vitest', worker), ['run'], worker),
 ]);

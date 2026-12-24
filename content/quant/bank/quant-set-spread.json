@@ -1,0 +1,143 @@
+{
+  "id": "quant-set-spread",
+  "track": "quant",
+  "unit": "bank",
+  "title": "Set 7: Variance and distributions",
+  "minutes": 20,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [
+    "quant-dist-normal"
+  ],
+  "skill": "Distributions",
+  "body": "Ten problems on spread, and on standard distributions.\n\nWork on paper first. Give an exact fraction when you can. Hints are there if you are stuck, and each problem has a worked solution.",
+  "exercises": [
+    {
+      "id": "quant-set-spread-q1",
+      "kind": "numeric",
+      "prompt": "X is 0 with probability 3/4, and 8 otherwise. What is its variance?",
+      "answer": 12,
+      "tolerance": 0,
+      "explanation": "E[X²] = 16, and E[X]² = 4.",
+      "difficulty": 1,
+      "hints": [
+        "Use E[X²] − E[X]²."
+      ]
+    },
+    {
+      "id": "quant-set-spread-q2",
+      "kind": "numeric",
+      "prompt": "Three dice are rolled. What is the variance of the sum?",
+      "answer": 8.75,
+      "tolerance": 0.0006,
+      "explanation": "3 × 35/12 = 8.75.",
+      "answerText": "8.75",
+      "difficulty": 1,
+      "hints": [
+        "Variances of independent rolls add."
+      ]
+    },
+    {
+      "id": "quant-set-spread-q3",
+      "kind": "numeric",
+      "prompt": "X and Y are independent, with variances 5 and 2. What is Var(2X − 3Y)?",
+      "answer": 38,
+      "tolerance": 0,
+      "explanation": "4 × 5 + 9 × 2 = 38.",
+      "difficulty": 1,
+      "hints": [
+        "Square the factors. What happens to the minus sign?"
+      ]
+    },
+    {
+      "id": "quant-set-spread-q4",
+      "kind": "numeric",
+      "prompt": "You roll one die, and double it. Or you roll two dice, and add them. By how much is the variance of the first larger?",
+      "answer": 5.833333333333333,
+      "tolerance": 0.0006,
+      "explanation": "4 × 35/12 against 2 × 35/12: the difference is 35/6.",
+      "answerText": "35/6",
+      "difficulty": 2,
+      "hints": [
+        "Is Var(2X) the same as Var(X + Y)?"
+      ]
+    },
+    {
+      "id": "quant-set-spread-q5",
+      "kind": "numeric",
+      "prompt": "A fair coin is flipped 8 times. What is the probability of 6 or more heads?",
+      "answer": 0.14453125,
+      "tolerance": 0.0006,
+      "explanation": "(28 + 8 + 1)/256 = 37/256.",
+      "answerText": "37/256",
+      "difficulty": 1,
+      "hints": [
+        "Add three binomial terms."
+      ]
+    },
+    {
+      "id": "quant-set-spread-q6",
+      "kind": "numeric",
+      "prompt": "A website gets 4 orders an hour on average, independently. What is the probability of at least one order in the next 15 minutes?",
+      "answer": 0.6321,
+      "tolerance": 0.003,
+      "explanation": "In 15 minutes, λ = 1: 1 − e^(−1) = 0.632.",
+      "difficulty": 1,
+      "hints": [
+        "What is the average for 15 minutes?"
+      ],
+      "answerText": "0.6321"
+    },
+    {
+      "id": "quant-set-spread-q7",
+      "kind": "numeric",
+      "prompt": "On average, how many rolls of a die are needed to see both a 1 and a 2, in any order?",
+      "answer": 9,
+      "tolerance": 0,
+      "explanation": "First either of the two: 6/2 = 3. Then the other one: 6. Together 9.",
+      "difficulty": 2,
+      "hints": [
+        "Split the wait into two stages."
+      ]
+    },
+    {
+      "id": "quant-set-spread-q8",
+      "kind": "numeric",
+      "prompt": "X is normal with mean 0 and standard deviation 1. What is P(X > 1 given X > 0)? Give 3 decimals.",
+      "answer": 0.317,
+      "tolerance": 0.005,
+      "explanation": "0.1587/0.5 = 0.317.",
+      "difficulty": 2,
+      "hints": [
+        "P(X > 1) is about 16%."
+      ],
+      "answerText": "0.3173"
+    },
+    {
+      "id": "quant-set-spread-q9",
+      "kind": "numeric",
+      "prompt": "A bag has 1 red and 3 blue balls. You draw two without replacement. Count \"the first is red\" and \"the second is red\" each as 0 or 1. What is their covariance?",
+      "answer": -0.0625,
+      "tolerance": 0.000375,
+      "explanation": "They cannot both happen, so E[XY] = 0. Each has a chance of 1/4, so the covariance is 0 − 1/16.",
+      "answerText": "-0.0625",
+      "difficulty": 2,
+      "hints": [
+        "Use E[XY] − E[X]E[Y]. Can both be 1?"
+      ]
+    },
+    {
+      "id": "quant-set-spread-q10",
+      "kind": "numeric",
+      "prompt": "A number is chosen uniformly between 0 and 1. What is its variance?",
+      "answer": 0.08333333333333333,
+      "tolerance": 0.0005,
+      "explanation": "E[X²] = 1/3, and 1/3 − 1/4 = 1/12.",
+      "answerText": "1/12",
+      "difficulty": 2,
+      "hints": [
+        "The average of x² between 0 and 1 is 1/3."
+      ]
+    }
+  ]
+}

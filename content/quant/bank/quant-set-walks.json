@@ -1,0 +1,142 @@
+{
+  "id": "quant-set-walks",
+  "track": "quant",
+  "unit": "bank",
+  "title": "Set 10: Walks and chains",
+  "minutes": 20,
+  "order": 4,
+  "version": 1,
+  "prerequisites": [
+    "quant-mc-stationary"
+  ],
+  "skill": "Markov chains",
+  "body": "Ten problems about processes that move from state to state.\n\nWork on paper first. Give an exact fraction when you can. Hints are there if you are stuck, and each problem has a worked solution.",
+  "exercises": [
+    {
+      "id": "quant-set-walks-q1",
+      "kind": "numeric",
+      "prompt": "A fair walk starts at 3 and stops at 0 or 10. What is the expected number of steps?",
+      "answer": 21,
+      "tolerance": 0,
+      "explanation": "3 × 7.",
+      "difficulty": 1,
+      "hints": [
+        "Use i(N − i)."
+      ]
+    },
+    {
+      "id": "quant-set-walks-q2",
+      "kind": "numeric",
+      "prompt": "A fair walk starts at 0. What is the probability that it reaches +2 before −3?",
+      "answer": 0.6,
+      "tolerance": 0.0006,
+      "explanation": "3/(2 + 3).",
+      "answerText": "3/5",
+      "difficulty": 1,
+      "hints": [
+        "The average position stays the same."
+      ]
+    },
+    {
+      "id": "quant-set-walks-q3",
+      "kind": "numeric",
+      "prompt": "What is the expected number of fair flips until HHT appears?",
+      "answer": 8,
+      "tolerance": 0,
+      "explanation": "States: nothing, H, HH. From HH, another head keeps you there. The equations give 8.",
+      "difficulty": 2,
+      "hints": [
+        "One equation per useful beginning: nothing, H, HH."
+      ]
+    },
+    {
+      "id": "quant-set-walks-q4",
+      "kind": "numeric",
+      "prompt": "A coin is flipped until HH or TH appears. What is the probability that HH comes first?",
+      "answer": 0.25,
+      "tolerance": 0.0006,
+      "explanation": "HH can only win if the first two flips are heads. Any tail before that means TH comes first.",
+      "answerText": "1/4",
+      "difficulty": 3,
+      "hints": [
+        "Suppose there has been a tail. What must come first after that?"
+      ]
+    },
+    {
+      "id": "quant-set-walks-q5",
+      "kind": "numeric",
+      "prompt": "An ant stands on a corner of a cube, and moves along a random edge at each step. What is the expected number of steps until it reaches the opposite corner?",
+      "answer": 10,
+      "tolerance": 0,
+      "explanation": "By distance: E₃ = 1 + E₂, E₂ = 1 + 1/3 E₃ + 2/3 E₁, E₁ = 1 + 2/3 E₂. So E₃ = 10.",
+      "difficulty": 3,
+      "hints": [
+        "Only the distance to the goal matters: 3, 2 or 1.",
+        "From distance 2, how many of the 3 edges lead closer?"
+      ]
+    },
+    {
+      "id": "quant-set-walks-q6",
+      "kind": "numeric",
+      "prompt": "An ant walks at random on the corners of a square, moving to a neighbor each step. What is the expected number of steps until it is back at its starting corner?",
+      "answer": 4,
+      "tolerance": 0,
+      "explanation": "Each corner gets 1/4 of the time, so 1/(1/4) = 4.",
+      "difficulty": 2,
+      "hints": [
+        "What share of time does it spend at each corner?"
+      ]
+    },
+    {
+      "id": "quant-set-walks-q7",
+      "kind": "numeric",
+      "prompt": "A mouse is in room A. From A it goes to B or C with equal chance. From B it goes back to A or outside, with equal chance. From C it always goes back to A. What is the expected number of moves until it is outside?",
+      "answer": 8,
+      "tolerance": 0,
+      "explanation": "A = 1 + B/2 + C/2, B = 1 + A/2, C = 1 + A. So A = 2 + 3A/4, and A = 8.",
+      "difficulty": 2,
+      "hints": [
+        "One equation per room."
+      ]
+    },
+    {
+      "id": "quant-set-walks-q8",
+      "kind": "numeric",
+      "prompt": "You win each point with probability 0.6. At deuce, a player must win two points in a row to win the game; otherwise it is deuce again. What is your probability of winning from deuce?",
+      "answer": 0.6923076923076923,
+      "tolerance": 0.0006,
+      "explanation": "P = 0.36 + 0.48 P, so P = 0.36/0.52 = 9/13.",
+      "answerText": "9/13",
+      "difficulty": 2,
+      "hints": [
+        "What are the three results of the next two points?"
+      ]
+    },
+    {
+      "id": "quant-set-walks-q9",
+      "kind": "numeric",
+      "prompt": "A phone plan has two states: customers of X switch to Y with probability 0.1 a month, and customers of Y switch to X with probability 0.3. What share does X have in the long run?",
+      "answer": 0.75,
+      "tolerance": 0.0006,
+      "explanation": "0.3/(0.1 + 0.3).",
+      "answerText": "0.75",
+      "difficulty": 1,
+      "hints": [
+        "Flow out must equal flow in."
+      ]
+    },
+    {
+      "id": "quant-set-walks-q10",
+      "kind": "numeric",
+      "prompt": "You start with $2 and bet $1 at a time, winning with probability 1/3. You stop at $0 or $4. What is the probability of reaching $4?",
+      "answer": 0.2,
+      "tolerance": 0.0006,
+      "explanation": "r = 2: (1 − 4)/(1 − 16) = 3/15.",
+      "answerText": "1/5",
+      "difficulty": 2,
+      "hints": [
+        "Use the ruin formula with r = q/p."
+      ]
+    }
+  ]
+}

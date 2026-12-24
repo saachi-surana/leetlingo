@@ -1,0 +1,150 @@
+{
+  "id": "quant-set-continuous",
+  "track": "quant",
+  "unit": "bank",
+  "title": "Set 8: Random points and times",
+  "minutes": 20,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "quant-rv-continuous"
+  ],
+  "skill": "Random variables",
+  "body": "Ten problems with lengths and areas. Draw a picture each time.\n\nWork on paper first. Give an exact fraction when you can. Hints are there if you are stuck, and each problem has a worked solution.",
+  "exercises": [
+    {
+      "id": "quant-set-continuous-q1",
+      "kind": "numeric",
+      "prompt": "A point is chosen at random on a 10 cm ruler. What is the probability that it is within 1 cm of either end?",
+      "answer": 0.2,
+      "tolerance": 0.0006,
+      "explanation": "2 of 10 cm.",
+      "answerText": "1/5",
+      "difficulty": 1,
+      "hints": [
+        "Mark the good parts."
+      ]
+    },
+    {
+      "id": "quant-set-continuous-q2",
+      "kind": "numeric",
+      "prompt": "Two numbers are chosen uniformly between 0 and 1. What is the probability that the larger is more than twice the smaller?",
+      "answer": 0.5,
+      "tolerance": 0.0006,
+      "explanation": "In the unit square, y > 2x is a triangle of area 1/4, and x > 2y another.",
+      "answerText": "1/2",
+      "difficulty": 2,
+      "hints": [
+        "Draw the unit square and the line y = 2x."
+      ]
+    },
+    {
+      "id": "quant-set-continuous-q3",
+      "kind": "numeric",
+      "prompt": "A stick is broken at two random points. What is the probability that the three pieces form a triangle?",
+      "answer": 0.25,
+      "tolerance": 0.0006,
+      "explanation": "Each piece must be shorter than half of the stick. That is a quarter of the possible cases.",
+      "answerText": "1/4",
+      "difficulty": 3,
+      "hints": [
+        "When can three lengths not form a triangle?",
+        "Draw the unit square of the two break points."
+      ]
+    },
+    {
+      "id": "quant-set-continuous-q4",
+      "kind": "numeric",
+      "prompt": "Ana and Bo each arrive at a random time within the same hour. Ana waits 10 minutes, and Bo waits 20. What is the probability that they meet?",
+      "answer": 0.4305555555555556,
+      "tolerance": 0.0006,
+      "explanation": "They miss if Bo comes more than 10 minutes after Ana, (5/6)²/2 = 25/72, or if Ana comes more than 20 minutes after Bo, (4/6)²/2 = 16/72. So 1 − 41/72 = 31/72.",
+      "answerText": "31/72",
+      "difficulty": 3,
+      "hints": [
+        "Draw the square of the two arrival times.",
+        "The two triangles where they miss have different sizes."
+      ]
+    },
+    {
+      "id": "quant-set-continuous-q5",
+      "kind": "numeric",
+      "prompt": "Three points are placed at random on a circle. What is the probability that some half of the circle contains all three?",
+      "answer": 0.75,
+      "tolerance": 0.0006,
+      "explanation": "For n points it is n/2^(n − 1): each point can be the first, going clockwise, of all points in a half. For 3: 3/4.",
+      "answerText": "3/4",
+      "difficulty": 3,
+      "hints": [
+        "Suppose one point comes first, going clockwise. Where must the others be?",
+        "These cases cannot overlap."
+      ]
+    },
+    {
+      "id": "quant-set-continuous-q6",
+      "kind": "numeric",
+      "prompt": "X and Y are uniform between 0 and 1. What is the expected value of |X − Y|?",
+      "answer": 0.3333333333333333,
+      "tolerance": 0.0006,
+      "explanation": "Two points make three gaps, equal on average.",
+      "answerText": "1/3",
+      "difficulty": 2,
+      "hints": [
+        "How many gaps do two points make?"
+      ]
+    },
+    {
+      "id": "quant-set-continuous-q7",
+      "kind": "numeric",
+      "prompt": "Four numbers are chosen uniformly between 0 and 1. What is the probability that the first is the largest and the second the smallest?",
+      "answer": 0.08333333333333333,
+      "tolerance": 0.0005,
+      "explanation": "1/4 × 1/3: all orders are equally likely.",
+      "answerText": "1/12",
+      "difficulty": 2,
+      "hints": [
+        "Only the order matters."
+      ]
+    },
+    {
+      "id": "quant-set-continuous-q8",
+      "kind": "numeric",
+      "prompt": "X is uniform between 0 and 1. You are told that X > 1/3. What is the probability that X > 2/3?",
+      "answer": 0.5,
+      "tolerance": 0.0006,
+      "explanation": "The remaining range has length 2/3, and half of it is above 2/3.",
+      "answerText": "1/2",
+      "difficulty": 1,
+      "hints": [
+        "Shrink the range first."
+      ]
+    },
+    {
+      "id": "quant-set-continuous-q9",
+      "kind": "numeric",
+      "prompt": "A dart lands uniformly at random on a round board with radius 1. What is the expected distance from the center?",
+      "answer": 0.6666666666666666,
+      "tolerance": 0.0006,
+      "explanation": "P(distance ≤ r) = r². The average is the area under 1 − r² from 0 to 1: 2/3.",
+      "answerText": "2/3",
+      "difficulty": 3,
+      "hints": [
+        "What is the chance of landing within a distance r?",
+        "For a positive variable, the average is the area under P(X > r)."
+      ]
+    },
+    {
+      "id": "quant-set-continuous-q10",
+      "kind": "numeric",
+      "prompt": "Buses come every 10 minutes exactly, and trains every 15 minutes exactly, with unrelated timetables. You arrive at a random moment and take whichever comes first. What is the probability that it is a bus?",
+      "answer": 0.6666666666666666,
+      "tolerance": 0.0006,
+      "explanation": "The waits are uniform on 0 to 10 and 0 to 15. P(train wait > bus wait) = 1 − E[bus wait]/15 = 1 − 5/15 = 2/3.",
+      "answerText": "2/3",
+      "difficulty": 2,
+      "hints": [
+        "Fix the bus wait b. What is the chance that the train takes longer?"
+      ]
+    }
+  ]
+}

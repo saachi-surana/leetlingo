@@ -5,12 +5,13 @@ import { subscribeActivity } from '@/db/activity';
 import { subscribeAttempts } from '@/db/attempts';
 import { subscribeConfig } from '@/db/config';
 import { subscribeLessons } from '@/db/lessons';
+import { subscribeSessions } from '@/db/sessions';
 
-const SOURCES = [subscribeAttempts, subscribeActivity, subscribeConfig, subscribeLessons];
+const SOURCES = [subscribeAttempts, subscribeActivity, subscribeConfig, subscribeLessons, subscribeSessions];
 
 /**
  * Load data for a screen and keep it current: on focus, and whenever attempts,
- * activity, lessons or settings change. `load` must be stable (a module-level
+ * activity, lessons, sessions or settings change. `load` must be stable (a module-level
  * function or useCallback). Data stays on screen while it reloads.
  */
 export function useLive<T>(load: () => Promise<T>): { data: T | null; failed: boolean; reload: () => void } {

@@ -1,0 +1,542 @@
+[
+ {
+  "id": "ledger",
+  "number": 1,
+  "kind": "project",
+  "title": "Shared ledger",
+  "summary": "Accounts, holds and reversals for a payments team",
+  "minutes": 90,
+  "levels": [
+   {
+    "title": "Accounts and movements",
+    "points": 150,
+    "spec": "You are building the ledger behind a small payments product. All state lives in memory and all amounts are whole cents. No method should throw for bad input: return the failure value the spec gives.\n\n- `open` creates an account with balance 0. It returns false, and changes nothing, if the id is already taken.\n- `credit` adds money and returns the new balance, or null if the account does not exist.\n- `debit` removes money and returns the new balance. It returns null, and changes nothing, if the account does not exist or would go below 0. Every debit names a `category`, which level 1 only has to accept.\n- `balance` returns the current balance, or null if the account does not exist.\n\nAmounts are always at least 1.\n\n```java\nboolean open(String id)\nInteger credit(String id, int amount)\nInteger debit(String id, int amount, String category)\nInteger balance(String id)\n```\n\n```python\ndef open(self, id: str) -> bool\ndef credit(self, id: str, amount: int) -> int | None\ndef debit(self, id: str, amount: int, category: str) -> int | None\ndef balance(self, id: str) -> int | None\n```"
+   },
+   {
+    "title": "Reports",
+    "points": 200,
+    "spec": "- `topCategories` returns the `n` categories an account has spent the most on, as `\"category:total\"`. Order by total, highest first, then by category name. Return fewer than `n` if there are fewer, and an empty list for an unknown account. Only successful debits count.\n- `mostActive` returns the ids of the `n` accounts with the most successful credits and debits combined. Order by count, highest first, then by id. Accounts with none are included, last.\n\n```java\nList<String> topCategories(String id, int n)\nList<String> mostActive(int n)\n```\n\n```python\ndef top_categories(self, id: str, n: int) -> list[str]\ndef most_active(self, n: int) -> list[str]\n```"
+   },
+   {
+    "title": "Holds that expire",
+    "points": 300,
+    "spec": "A hold sets money aside before it is spent, like a hotel deposit. Holds bring time into the ledger: `time` is in seconds and never decreases between calls.\n\n- `placeHold` sets `amount` aside for `ttl` seconds and returns a hold id: `\"h1\"`, `\"h2\"` and so on, counting only successful holds across all accounts. It returns null if the account does not exist or its **available** money is less than `amount`.\n- `capture` turns a live hold into a debit in the given category and returns the new balance. It returns null if the hold is unknown, already captured, or expired.\n- `available` returns the balance minus live holds at that time, or null for an unknown account.\n\nA hold placed at time `t` is live while `time < t + ttl`.\n\nExisting methods keep their signatures. They act at the latest time seen so far, and `debit` may now only spend available money. `balance` still includes held money. A captured hold counts as a debit in both reports.\n\n```java\nString placeHold(int time, String id, int amount, int ttl)\nInteger capture(int time, String holdId, String category)\nInteger available(int time, String id)\n```\n\n```python\ndef place_hold(self, time: int, id: str, amount: int, ttl: int) -> str | None\ndef capture(self, time: int, hold_id: str, category: str) -> int | None\ndef available(self, time: int, id: str) -> int | None\n```"
+   },
+   {
+    "title": "Reversals and history",
+    "points": 350,
+    "spec": "Support staff need to undo mistakes and answer \"what was my balance then?\"\n\n- `creditAt` and `debitAt` do what `credit` and `debit` do, at a given time, and return an entry id instead of a balance: `\"e1\"`, `\"e2\"` and so on. **Every** successful credit, debit and capture takes the next entry number, including those made by the older methods. They return null when the movement fails.\n- `reverse` undoes one entry at the given time and returns true. Reversing a credit removes the money and needs that much **available**. Reversing a debit or capture returns the money. It returns false if the entry is unknown, already reversed, or cannot be covered. A reversal is not itself an entry.\n- `balanceAt` returns the balance as it stood at the end of second `time`, or null if the account does not exist. Reversals take effect when they are made; they do not rewrite the past.\n\nA reversed debit no longer counts in `topCategories`, and a category whose total becomes 0 is not listed. `mostActive` ignores reversed entries. Older methods act at the latest time seen so far, which starts at 0.\n\n```java\nString creditAt(int time, String id, int amount)\nString debitAt(int time, String id, int amount, String category)\nboolean reverse(int time, String entryId)\nInteger balanceAt(String id, int time)\n```\n\n```python\ndef credit_at(self, time: int, id: str, amount: int) -> str | None\ndef debit_at(self, time: int, id: str, amount: int, category: str) -> str | None\ndef reverse(self, time: int, entry_id: str) -> bool\ndef balance_at(self, id: str, time: int) -> int | None\n```"
+   }
+  ]
+ },
+ {
+  "id": "file-store",
+  "number": 2,
+  "kind": "project",
+  "title": "File store",
+  "summary": "Paths, folder reports, a trash can and snapshots",
+  "minutes": 90,
+  "levels": [
+   {
+    "title": "Files",
+    "points": 150,
+    "spec": "You are building the metadata layer of a file storage service. It tracks paths and sizes, not contents. Paths look like `/photos/2024/beach.jpg`: they start with `/`, never end with one, and folders exist only because files are in them.\n\n- `put` stores a file, replacing any file already at that path. It returns the size of the file it replaced, or null if the path was free.\n- `size` returns a file's size, or null if there is no such file.\n- `move` renames a file. It returns false, and changes nothing, if `from` does not exist or `to` is already taken. Moving a file onto itself counts as taken.\n- `delete` removes a file and returns its size, or null if there is no such file.\n\n```java\nInteger put(String path, int size)\nInteger size(String path)\nboolean move(String from, String to)\nInteger delete(String path)\n```\n\n```python\ndef put(self, path: str, size: int) -> int | None\ndef size(self, path: str) -> int | None\ndef move(self, from_: str, to: str) -> bool\ndef delete(self, path: str) -> int | None\n```"
+   },
+   {
+    "title": "Folder reports",
+    "points": 200,
+    "spec": "A folder is written without a trailing slash, and `/` is the root. A file is in a folder if it is anywhere below it: `/a/b/c.txt` is in `/`, `/a` and `/a/b`, but not in `/a/b/c.txt` or `/a/bb`.\n\n- `usage` returns the total size of all files in a folder. It is 0 for a folder with no files.\n- `largest` returns the `n` largest files in a folder as `\"path(size)\"`, largest first, then by path.\n- `children` lists the names directly inside a folder, sorted, with a trailing `/` on folders. Sort by the name including that slash.\n\n```java\nint usage(String folder)\nList<String> largest(String folder, int n)\nList<String> children(String folder)\n```\n\n```python\ndef usage(self, folder: str) -> int\ndef largest(self, folder: str, n: int) -> list[str]\ndef children(self, folder: str) -> list[str]\n```"
+   },
+   {
+    "title": "Trash",
+    "points": 300,
+    "spec": "Deleted files now go to the trash first. `time` is in seconds and never decreases between calls.\n\n- The constructor stays the same. The trash keeps a file for **100 seconds**: a file deleted at time `t` can be restored while `time < t + 100`.\n- `deleteAt` moves a file to the trash and returns its size, or null if there is no such file. The same path can be in the trash several times.\n- `restore` brings back the most recently deleted file for a path and returns true. It returns false if nothing restorable is in the trash for that path, or the path is in use again.\n- `trashSize` returns the total size of files that can still be restored at that time.\n\n`delete` still works, at the latest time seen so far, and also fills the trash. Trashed files do not appear in `size` or any report. When a path was deleted several times, restoring takes them newest first.\n\n```java\nInteger deleteAt(int time, String path)\nboolean restore(int time, String path)\nint trashSize(int time)\n```\n\n```python\ndef delete_at(self, time: int, path: str) -> int | None\ndef restore(self, time: int, path: str) -> bool\ndef trash_size(self, time: int) -> int\n```"
+   },
+   {
+    "title": "Snapshots",
+    "points": 350,
+    "spec": "- `snapshot` saves the current files under a name and returns how many there are. Using a name again replaces that snapshot.\n- `diff` compares two snapshots and returns the changes from the first to the second, sorted by path: `\"+path\"` for a new file, `\"-path\"` for a missing one, `\"~path\"` for one whose size changed. It returns null if either name is unknown. The name `\"current\"` always means the files as they are now, and cannot be used for a snapshot: `snapshot` returns null.\n- `revert` makes the files match a snapshot again and returns true, or false if the name is unknown. Files that exist now but not in the snapshot go to the trash at that time. The trash is otherwise unchanged. Snapshots survive a revert.\n\nA moved file shows up as one missing and one new. Sort the list by path, ignoring the mark in front.\n\n```java\nInteger snapshot(String name)\nList<String> diff(String first, String second)\nboolean revert(int time, String name)\n```\n\n```python\ndef snapshot(self, name: str) -> int | None\ndef diff(self, first: str, second: str) -> list[str]\ndef revert(self, time: int, name: str) -> bool\n```"
+   }
+  ]
+ },
+ {
+  "id": "config-store",
+  "number": 3,
+  "kind": "project",
+  "title": "Config store",
+  "summary": "Keys with counters, expiry and nested transactions",
+  "minutes": 90,
+  "levels": [
+   {
+    "title": "Keys and values",
+    "points": 150,
+    "spec": "You are building the in-memory store a fleet of services reads its settings from. Keys and values are strings. Keys use dots for grouping, such as `checkout.retry.limit`.\n\n- `put` sets a key and returns the value it replaced, or null if the key was new.\n- `get` returns the value, or null if the key does not exist.\n- `remove` deletes a key and returns whether it existed.\n- `increment` adds `by` (which may be negative) to a key holding a whole number and returns the new number. A missing key starts from 0. If the value is not a whole number, return null and change nothing.\n\n```java\nString put(String key, String value)\nString get(String key)\nboolean remove(String key)\nInteger increment(String key, int by)\n```\n\n```python\ndef put(self, key: str, value: str) -> str | None\ndef get(self, key: str) -> str | None\ndef remove(self, key: str) -> bool\ndef increment(self, key: str, by: int) -> int | None\n```"
+   },
+   {
+    "title": "Groups and usage",
+    "points": 200,
+    "spec": "A key belongs to group `g` if it is `g` itself or starts with `g.`. The empty string is the group of every key.\n\n- `keys` lists the keys in a group, sorted.\n- `mostRead` returns the `n` keys in a group with the most reads as `\"key=reads\"`, most first, then by key. A read is a `get` that found a value. Keys with no reads are left out. Removing a key forgets its reads; replacing its value does not.\n- `removeGroup` deletes every key in a group and returns how many were deleted.\n\n```java\nList<String> keys(String group)\nList<String> mostRead(String group, int n)\nint removeGroup(String group)\n```\n\n```python\ndef keys(self, group: str) -> list[str]\ndef most_read(self, group: str, n: int) -> list[str]\ndef remove_group(self, group: str) -> int\n```"
+   },
+   {
+    "title": "Expiry",
+    "points": 300,
+    "spec": "Some settings should only apply for a while. `time` is in seconds and never decreases between calls.\n\n- `putFor` sets a key that expires: it exists while `now < time + ttl`. It returns the value replaced, or null.\n- `getAt` is `get` at a given time.\n- `timeLeft` returns the seconds until a key expires, -1 if it never expires, or null if it does not exist.\n\nEvery older method acts at the latest time seen so far, which starts at 0. An expired key behaves exactly like a removed key everywhere, and its reads are forgotten. `put` clears any expiry; `increment` keeps it.\n\n```java\nString putFor(int time, String key, String value, int ttl)\nString getAt(int time, String key)\nInteger timeLeft(int time, String key)\n```\n\n```python\ndef put_for(self, time: int, key: str, value: str, ttl: int) -> str | None\ndef get_at(self, time: int, key: str) -> str | None\ndef time_left(self, time: int, key: str) -> int | None\n```"
+   },
+   {
+    "title": "Transactions",
+    "points": 350,
+    "spec": "Operators want to try changes and back out.\n\n- `begin` opens a transaction and returns how many are now open. Transactions nest.\n- `commit` keeps the changes of the innermost open transaction, folding them into the one around it if there is one. It returns false if none is open.\n- `rollback` undoes every change made since the innermost open transaction began, including values, expiry times and read counts, and closes it. It returns false if none is open.\n- `changed` lists, sorted, the keys whose value differs from when the innermost open transaction began, including keys added, removed or expired since. With none open it returns an empty list.\n\nChanges are visible straight away, before any commit. Rolling back does not turn back the clock: a restored key that has since expired stays expired.\n\n```java\nint begin()\nboolean commit()\nboolean rollback()\nList<String> changed()\n```\n\n```python\ndef begin(self) -> int\ndef commit(self) -> bool\ndef rollback(self) -> bool\ndef changed(self) -> list[str]\n```"
+   }
+  ]
+ },
+ {
+  "id": "stockroom",
+  "number": 4,
+  "kind": "project",
+  "title": "Stockroom",
+  "summary": "Stock counts, reservations and warehouse merges",
+  "minutes": 90,
+  "levels": [
+   {
+    "title": "Counting stock",
+    "points": 150,
+    "spec": "You are building the stock service for an online shop. It tracks how many units of each product (a SKU) are on the shelf.\n\n- `addProduct` registers a SKU with a category and 0 units. It returns false if the SKU already exists.\n- `receive` adds units and returns the new count, or null for an unknown SKU.\n- `ship` removes units and returns the new count. It returns null, and changes nothing, for an unknown SKU or when there are too few units.\n- `count` returns the units on the shelf, or null for an unknown SKU.\n\n```java\nboolean addProduct(String sku, String category)\nInteger receive(String sku, int units)\nInteger ship(String sku, int units)\nInteger count(String sku)\n```\n\n```python\ndef add_product(self, sku: str, category: str) -> bool\ndef receive(self, sku: str, units: int) -> int | None\ndef ship(self, sku: str, units: int) -> int | None\ndef count(self, sku: str) -> int | None\n```"
+   },
+   {
+    "title": "Reports",
+    "points": 200,
+    "spec": "- `lowStock` lists SKUs with fewer than `below` units as `\"sku:units\"`, fewest first, then by SKU.\n- `categoryTotals` lists every category as `\"category:units\"`, most units first, then by name.\n- `bestSellers` returns the `n` SKUs with the most units shipped, most first, then by SKU. SKUs that never shipped are left out.\n\n```java\nList<String> lowStock(int below)\nList<String> categoryTotals()\nList<String> bestSellers(int n)\n```\n\n```python\ndef low_stock(self, below: int) -> list[str]\ndef category_totals(self) -> list[str]\ndef best_sellers(self, n: int) -> list[str]\n```"
+   },
+   {
+    "title": "Reservations",
+    "points": 300,
+    "spec": "Shoppers should not lose items while they pay. `time` is in seconds and never decreases between calls.\n\n- `reserve` sets units aside under an order id for `ttl` seconds and returns true. One order can reserve several SKUs, and reserving the same SKU again adds a separate reservation. It returns false for an unknown SKU or when too few units are **free**.\n- `confirm` ships everything the order still has reserved and returns the number of units, or 0 if there is nothing.\n- `cancel` releases everything the order still has reserved and returns the number of units released.\n- `free` returns the units on the shelf that no live reservation holds, or null for an unknown SKU.\n\nA reservation made at time `t` is live while `time < t + ttl`. Older methods act at the latest time seen, starting at 0. `ship` may only take free units. `count`, `lowStock` and `categoryTotals` still count reserved units, because they are still on the shelf. Confirmed units count for `bestSellers`.\n\n```java\nboolean reserve(int time, String order, String sku, int units, int ttl)\nint confirm(int time, String order)\nint cancel(int time, String order)\nInteger free(int time, String sku)\n```\n\n```python\ndef reserve(self, time: int, order: str, sku: str, units: int, ttl: int) -> bool\ndef confirm(self, time: int, order: str) -> int\ndef cancel(self, time: int, order: str) -> int\ndef free(self, time: int, sku: str) -> int | None\n```"
+   },
+   {
+    "title": "Merges and stocktakes",
+    "points": 350,
+    "spec": "- `merge` moves everything about one SKU into another: units, shipped totals and live reservations. The old SKU stops being a product, and from then on **every** method treats its name as another name for the target. It returns false if either name is unknown or both already mean the same product. The target keeps its own category.\n- `stocktake` sets the shelf count to what a person counted and returns the difference from the old count. If fewer units remain than are reserved, cancel whole reservations, newest first, until the rest fit. Reservations that came in through a merge count as newer than the target's own. It returns null for an unknown SKU.\n- `history` returns every change to a product's shelf count as `\"time:count\"`, oldest first, keeping only the last count for each time. It includes receives, shipments, confirmations, stocktakes and merges, but not calls that left the count the same. For a merged product it is the history of the target. It returns an empty list for an unknown SKU.\n\n`addProduct` returns false for a name that was merged away.\n\n```java\nboolean merge(int time, String from, String into)\nInteger stocktake(int time, String sku, int counted)\nList<String> history(String sku)\n```\n\n```python\ndef merge(self, time: int, from_: str, into: str) -> bool\ndef stocktake(self, time: int, sku: str, counted: int) -> int | None\ndef history(self, sku: str) -> list[str]\n```"
+   }
+  ]
+ },
+ {
+  "id": "rate-limiter",
+  "number": 5,
+  "kind": "project",
+  "title": "Rate limiter",
+  "summary": "Windows, costs, shared budgets and undo",
+  "minutes": 90,
+  "levels": [
+   {
+    "title": "Fixed windows",
+    "points": 150,
+    "spec": "You are building the component that decides whether an API request may go ahead. `time` is in seconds, starts at 0, and never decreases between calls.\n\n- `configure` gives a client a limit of `limit` requests per window of `window` seconds. Configuring a client again replaces the settings and clears its usage.\n- `allow` decides one request. It returns false for a client that was never configured, or whose limit is used up in the current window. Refused requests do not use up any limit.\n- `remaining` returns how many more requests the client could make in the current window, or null if it was never configured.\n\nWindows are aligned to time 0: with a 10-second window, times 0 to 9 share one window and 10 to 19 the next.\n\n```java\nvoid configure(String client, int limit, int window)\nboolean allow(int time, String client)\nInteger remaining(int time, String client)\n```\n\n```python\ndef configure(self, client: str, limit: int, window: int) -> None\ndef allow(self, time: int, client: str) -> bool\ndef remaining(self, time: int, client: str) -> int | None\n```"
+   },
+   {
+    "title": "Reporting",
+    "points": 200,
+    "spec": "- `refused` returns how many requests from a client have been refused in total, including requests made while it was not configured. It is 0 for a client never seen.\n- `noisiest` returns the `n` clients with the most refusals as `\"client:refusals\"`, most first, then by name. Clients with none are left out.\n- `busiestWindow` returns the start time of the window in which the client had the most allowed requests, or null if it has had none. On a tie, return the earliest. Only windows since the client was last configured count.\n\nConfiguring a client does not reset its refusals.\n\n```java\nint refused(String client)\nList<String> noisiest(int n)\nInteger busiestWindow(String client)\n```\n\n```python\ndef refused(self, client: str) -> int\ndef noisiest(self, n: int) -> list[str]\ndef busiest_window(self, client: str) -> int | None\n```"
+   },
+   {
+    "title": "Sliding windows and costs",
+    "points": 300,
+    "spec": "Fixed windows let a client send double its limit around a boundary. Add a second kind of client.\n\n- `configureSliding` sets up a client whose usage at time `t` is everything allowed in `(t - window, t]`. A request allowed at time `s` therefore stops counting at time `s + window`.\n- `allowCost` decides a request that uses `cost` units of the limit, all or nothing. `allow` is the same with a cost of 1. A refusal counts once however large the cost.\n- `retryAfter` returns how many seconds from `time` the client must wait until a request of that cost could be allowed if nothing else is sent, 0 if it would be allowed now, or null if it never could be. It does not send anything.\n\nBoth kinds of client support every method. `remaining` is in units. `busiestWindow` measures units and, for a sliding client, still groups by windows aligned to time 0.\n\n```java\nvoid configureSliding(String client, int limit, int window)\nboolean allowCost(int time, String client, int cost)\nInteger retryAfter(int time, String client, int cost)\n```\n\n```python\ndef configure_sliding(self, client: str, limit: int, window: int) -> None\ndef allow_cost(self, time: int, client: str, cost: int) -> bool\ndef retry_after(self, time: int, client: str, cost: int) -> int | None\n```"
+   },
+   {
+    "title": "Shared budgets and undo",
+    "points": 350,
+    "spec": "- `configureGroup` gives a named group a sliding limit in units, replacing any earlier settings and clearing its usage. Members stay.\n- `join` puts a configured client in a group, moving it out of any other. It returns false if the client or group is not configured. Earlier usage does not move with it.\n- From now on a request by a member must fit **both** its own limit and its group's, and uses up both. If either refuses, neither is used, and the refusal is counted for the client only.\n- `refund` undoes the client's most recent allowed request that still counts against its own current window, giving the units back to the client and to the group it was charged to. It returns the cost, or 0 if there is nothing to refund.\n\nFor a member, `remaining` is the smaller of the two, and `retryAfter` must satisfy both limits. Refunded units no longer count in `busiestWindow`. Configuring a client again keeps its group.\n\n```java\nvoid configureGroup(String group, int limit, int window)\nboolean join(String client, String group)\nint refund(int time, String client)\n```\n\n```python\ndef configure_group(self, group: str, limit: int, window: int) -> None\ndef join(self, client: str, group: str) -> bool\ndef refund(self, time: int, client: str) -> int\n```"
+   }
+  ]
+ },
+ {
+  "id": "job-runner",
+  "number": 6,
+  "kind": "project",
+  "title": "Job runner",
+  "summary": "Priorities, dependencies, schedules and retries",
+  "minutes": 90,
+  "levels": [
+   {
+    "title": "Priorities",
+    "points": 150,
+    "spec": "You are building the brain of a job runner: it decides which job goes next. It never runs anything itself; callers ask for a job, do the work, and report back.\n\n- `add` queues a job with a priority. It returns false if a job with that id was ever added before.\n- `next` hands out the waiting job with the highest priority and marks it running. Among equal priorities, the one added first goes first. It returns null when nothing is waiting.\n- `finish` marks a running job done and returns true. It returns false if the job is not running.\n- `status` returns `\"waiting\"`, `\"running\"` or `\"done\"`, or null for an unknown job.\n\n```java\nboolean add(String job, int priority)\nString next()\nboolean finish(String job)\nString status(String job)\n```\n\n```python\ndef add(self, job: str, priority: int) -> bool\ndef next(self) -> str | None\ndef finish(self, job: str) -> bool\ndef status(self, job: str) -> str | None\n```"
+   },
+   {
+    "title": "Dependencies",
+    "points": 200,
+    "spec": "- `addAfter` queues a job that must wait until every job in `needs` is done. It returns false if the id was used before or any needed job is unknown. A job waiting for others has status `\"blocked\"`.\n- `cancel` removes a waiting or blocked job, together with every job that needs it, directly or through others. It returns how many jobs were cancelled, or 0 if the job is not waiting or blocked. Their status becomes `\"cancelled\"`.\n- `plan` lists the order in which `next` would hand out every waiting and blocked job if each one finished before the next was asked for. Jobs already running are assumed to finish first. It changes nothing.\n\nA job that becomes unblocked keeps the place in line it got when it was added. A new job that needs a cancelled job is refused.\n\n```java\nboolean addAfter(String job, int priority, List<String> needs)\nint cancel(String job)\nList<String> plan()\n```\n\n```python\ndef add_after(self, job: str, priority: int, needs: list[str]) -> bool\ndef cancel(self, job: str) -> int\ndef plan(self) -> list[str]\n```"
+   },
+   {
+    "title": "Schedules",
+    "points": 300,
+    "spec": "`time` is in seconds and never decreases between calls.\n\n- `addAt` queues a job that may not start before `start`. Until then its status is `\"scheduled\"`. It returns false if the id was used before.\n- `addEvery` queues a job that repeats: it may first start at `start`, and each time it finishes it becomes due again `every` seconds after it **was last due**, not after it finished. If that moment has already passed, it is due immediately, and missed runs are not made up: the next due time is the latest one that is not after the finish time. Its status goes back to `\"scheduled\"` or `\"waiting\"`, never `\"done\"`.\n- `nextAt` is `next` at a given time.\n- `finishAt` is `finish` at a given time.\n\nOlder methods act at the latest time seen so far, starting at 0. A job's place in line is still decided by when it was added. Jobs may need scheduled jobs; a job that needs a repeating job waits for its first finish only. `cancel` also works on scheduled jobs. `plan` ignores start times and lists a repeating job once.\n\n```java\nboolean addAt(String job, int priority, int start)\nboolean addEvery(String job, int priority, int start, int every)\nString nextAt(int time)\nboolean finishAt(int time, String job)\n```\n\n```python\ndef add_at(self, job: str, priority: int, start: int) -> bool\ndef add_every(self, job: str, priority: int, start: int, every: int) -> bool\ndef next_at(self, time: int) -> str | None\ndef finish_at(self, time: int, job: str) -> bool\n```"
+   },
+   {
+    "title": "Failures and retries",
+    "points": 350,
+    "spec": "- `setRetries` allows a job `times` retries. The first retry may start `delay` seconds after the failure, the second `2 * delay`, the third `4 * delay`, doubling each time. Jobs have no retries unless this is called. It returns false for an unknown job.\n- `fail` reports that a running job failed at the given time. With a retry left, the job becomes `\"scheduled\"` for its retry and `fail` returns the time it may start again. With none left, its status becomes `\"failed\"`, every job that needs it, directly or through others, becomes `\"cancelled\"`, and `fail` returns null. It also returns null, and changes nothing, if the job is not running.\n- `retry` gives a failed job another chance: it becomes waiting at once with all its retries restored, and the jobs that failure cancelled go back to being blocked. It returns false if the job has not failed.\n- `log` lists everything that happened to a job as `\"time:event\"`, oldest first. The events are `start`, `finish` and `fail`.\n\nA repeating job that finishes gets its retries back, and a retry does not move its regular due times. A failed repeating job that still has other finishes behind it does not cancel jobs it already released. Jobs cancelled by `cancel` stay cancelled. New jobs that need a failed job are refused.\n\n```java\nboolean setRetries(String job, int times, int delay)\nInteger fail(int time, String job)\nboolean retry(int time, String job)\nList<String> log(String job)\n```\n\n```python\ndef set_retries(self, job: str, times: int, delay: int) -> bool\ndef fail(self, time: int, job: str) -> int | None\ndef retry(self, time: int, job: str) -> bool\ndef log(self, job: str) -> list[str]\n```"
+   }
+  ]
+ },
+ {
+  "id": "car-park",
+  "number": 7,
+  "kind": "project",
+  "title": "Car park",
+  "summary": "Spaces, fees, bookings and a waiting list",
+  "minutes": 90,
+  "levels": [
+   {
+    "title": "Parking",
+    "points": 150,
+    "spec": "You are building the software for a car park. Vehicles and spaces come in three sizes: `small`, `medium` and `large`. A vehicle fits a space of its own size or bigger. `time` is in minutes and never decreases between calls.\n\n- `addSpace` adds an empty space with an id. It returns false if the id is taken.\n- `park` puts a vehicle in the smallest free space it fits, choosing the first id in alphabetical order among equals, and returns the space's id. It returns null if nothing fits or the vehicle is already parked.\n- `leave` frees the vehicle's space and returns how many minutes it was parked, or null if it is not parked.\n- `find` returns the space a vehicle is in, or null.\n\n```java\nboolean addSpace(String id, String size)\nString park(int time, String plate, String size)\nInteger leave(int time, String plate)\nString find(String plate)\n```\n\n```python\ndef add_space(self, id: str, size: str) -> bool\ndef park(self, time: int, plate: str, size: str) -> str | None\ndef leave(self, time: int, plate: str) -> int | None\ndef find(self, plate: str) -> str | None\n```"
+   },
+   {
+    "title": "Fees",
+    "points": 200,
+    "spec": "- `setRate` sets the price in cents per started hour for a **space** size. Until it is set, a size is free. A stay is charged at the rate in force when the vehicle leaves.\n- `checkout` does what `leave` does but returns the fee in cents, or null if the vehicle is not parked. Every started hour is charged in full, and a stay of 0 minutes is free.\n- `revenue` returns the total of all fees so far. `leave` also earns its fee, even though it does not return it.\n- `topPayers` lists the `n` vehicles that have paid the most as `\"plate:cents\"`, most first, then by plate. Vehicles that have paid nothing are left out.\n\n```java\nvoid setRate(String size, int cents)\nInteger checkout(int time, String plate)\nint revenue()\nList<String> topPayers(int n)\n```\n\n```python\ndef set_rate(self, size: str, cents: int) -> None\ndef checkout(self, time: int, plate: str) -> int | None\ndef revenue(self) -> int\ndef top_payers(self, n: int) -> list[str]\n```"
+   },
+   {
+    "title": "Bookings",
+    "points": 300,
+    "spec": "- `book` reserves a space for a vehicle from `start` up to but not including `end`. It picks the smallest space that fits, then the first id, among spaces with no overlapping booking **and** that are not occupied at the time of the call when the booking starts at or before that time. It returns the space's id, or null if none is suitable, if `end` is not after `start`, or if `start` is before `time`. A vehicle may hold several bookings.\n- `cancelBooking` removes the vehicle's booking that starts at `start` and returns whether there was one.\n- `park` now respects bookings. If the vehicle has a booking for the current time and that space is empty, it gets that space. Otherwise it may only use a free space with no booking for anyone at the current time.\n- `freeSpaces` returns how many spaces are empty and have no booking at the given time.\n\nA vehicle parked without a booking may stay past the start of someone's booking; that driver is then treated as having no booking until the space is empty. Bookings end by themselves, whether or not they were used.\n\n```java\nString book(int time, String plate, String size, int start, int end)\nboolean cancelBooking(String plate, int start)\nint freeSpaces(int time)\n```\n\n```python\ndef book(self, time: int, plate: str, size: str, start: int, end: int) -> str | None\ndef cancel_booking(self, plate: str, start: int) -> bool\ndef free_spaces(self, time: int) -> int\n```"
+   },
+   {
+    "title": "Waiting list",
+    "points": 350,
+    "spec": "- `parkOrWait` is `park`, but if no space is available the vehicle joins the end of the waiting list and null is returned. A vehicle that is already parked or waiting is not added again.\n- Whenever a vehicle leaves, waiting vehicles are let in at that moment: go through the list from the front and park every vehicle that now has a space under the rules of `park`. Vehicles that do not fit keep their place and do not hold up those behind them.\n- `waiting` lists the plates on the waiting list, in order.\n- `stopWaiting` takes a vehicle off the list and returns whether it was on it.\n- `moveTo` moves a parked vehicle to a given space that is empty, fits, and has no booking at that time by anyone else, and returns true; otherwise it changes nothing and returns false. The stay continues, and the whole stay is charged at the rate of the space it ends in. The space left behind can let waiting vehicles in, like any departure.\n- `visits` lists a vehicle's completed stays as `\"space:minutes\"`, oldest first, naming the space it ended in.\n\nCalling `park` successfully for a waiting vehicle takes it off the list. A new space added with `addSpace` does not let anyone in by itself.\n\n```java\nString parkOrWait(int time, String plate, String size)\nList<String> waiting()\nboolean stopWaiting(String plate)\nboolean moveTo(int time, String plate, String space)\nList<String> visits(String plate)\n```\n\n```python\ndef park_or_wait(self, time: int, plate: str, size: str) -> str | None\ndef waiting(self) -> list[str]\ndef stop_waiting(self, plate: str) -> bool\ndef move_to(self, time: int, plate: str, space: str) -> bool\ndef visits(self, plate: str) -> list[str]\n```"
+   }
+  ]
+ },
+ {
+  "id": "message-queue",
+  "number": 8,
+  "kind": "project",
+  "title": "Message queue",
+  "summary": "Topics, lag, redelivery and replay",
+  "minutes": 90,
+  "levels": [
+   {
+    "title": "Publish and read",
+    "points": 150,
+    "spec": "You are building a small message queue. Producers publish to named topics. Consumers read each topic from the start at their own pace, and reading does not remove anything.\n\n- `createTopic` returns false if the topic exists.\n- `publish` appends a message to a topic and returns its offset: 0 for the first message, then 1, 2 and so on. It returns null for an unknown topic.\n- `poll` returns the next message the consumer has not read from the topic, and moves the consumer past it. It returns null for an unknown topic or when the consumer is up to date. A consumer exists as soon as it polls.\n- `peek` returns what `poll` would, without moving.\n\n```java\nboolean createTopic(String topic)\nInteger publish(String topic, String message)\nString poll(String topic, String consumer)\nString peek(String topic, String consumer)\n```\n\n```python\ndef create_topic(self, topic: str) -> bool\ndef publish(self, topic: str, message: str) -> int | None\ndef poll(self, topic: str, consumer: str) -> str | None\ndef peek(self, topic: str, consumer: str) -> str | None\n```"
+   },
+   {
+    "title": "Lag and search",
+    "points": 200,
+    "spec": "- `lag` returns how many messages in a topic the consumer has not read, or null for an unknown topic. A consumer that has never polled has read nothing.\n- `slowest` lists the `n` consumers of a topic with the most lag as `\"consumer:lag\"`, most first, then by name. Only consumers that have polled that topic count, including those with no lag. It returns an empty list for an unknown topic.\n- `search` returns the offsets of the messages in a topic that contain `text`, in order. Every message contains the empty string.\n- `seek` moves a consumer so that the next message it reads is the one at `offset`. An offset past the end means up to date. It returns false for an unknown topic or a negative offset.\n\n```java\nInteger lag(String topic, String consumer)\nList<String> slowest(String topic, int n)\nList<Integer> search(String topic, String text)\nboolean seek(String topic, String consumer, int offset)\n```\n\n```python\ndef lag(self, topic: str, consumer: str) -> int | None\ndef slowest(self, topic: str, n: int) -> list[str]\ndef search(self, topic: str, text: str) -> list[int]\ndef seek(self, topic: str, consumer: str, offset: int) -> bool\n```"
+   },
+   {
+    "title": "Acknowledgement and redelivery",
+    "points": 300,
+    "spec": "A consumer can crash after reading. Add a safer way to read. `time` is in seconds and never decreases between calls.\n\n- `receive` hands the consumer a message and hides it from that consumer for `hide` seconds. First choice: the lowest offset that this consumer received earlier, has not acknowledged, and whose hiding time is over. Otherwise the next unread message, as `poll` would. It returns `\"offset:message\"`, or null if there is nothing.\n- `ack` confirms that the consumer is done with an offset and returns true. It returns false unless that offset was received by this consumer and is still unacknowledged. An acknowledgement counts even if the hiding time is over.\n- `pending` lists the offsets the consumer has received but not acknowledged, in order.\n\nA message received at time `t` is hidden while `time < t + hide`. `poll` reads and acknowledges in one step and never returns a pending message. `lag` counts unread messages plus pending ones, and a consumer that has only used `receive` counts for `slowest`. `seek` drops the consumer's pending messages in that topic.\n\n```java\nString receive(int time, String topic, String consumer, int hide)\nboolean ack(String topic, String consumer, int offset)\nList<Integer> pending(String topic, String consumer)\n```\n\n```python\ndef receive(self, time: int, topic: str, consumer: str, hide: int) -> str | None\ndef ack(self, topic: str, consumer: str, offset: int) -> bool\ndef pending(self, topic: str, consumer: str) -> list[int]\n```"
+   },
+   {
+    "title": "Dead letters and retention",
+    "points": 350,
+    "spec": "- `setMaxDeliveries` limits how often `receive` may hand one message to the same consumer. When a message's hiding time is over and it has already been delivered that many times, `receive` moves it to the consumer's dead letters instead of returning it, then keeps looking. There is no limit until this is called. It returns false for an unknown topic.\n- `deadLetters` lists a consumer's dead letters in a topic as `\"offset:message\"`, in the order they were moved.\n- `revive` makes all of a consumer's dead letters in a topic deliverable again at once, as if never delivered, and returns how many there were. They come back through `receive`, lowest offset first.\n- `trim` removes every message in a topic with an offset below `offset` and returns how many were removed, or null for an unknown topic. Offsets of the rest do not change, and new messages continue the numbering. Removed messages also disappear from pending lists and dead letters. A consumer that had not reached them continues at the first one left.\n\nDead letters are not pending and do not count as lag. `seek` to a removed offset goes to the first message left, and also drops dead letters.\n\n```java\nboolean setMaxDeliveries(String topic, int times)\nList<String> deadLetters(String topic, String consumer)\nint revive(String topic, String consumer)\nInteger trim(String topic, int offset)\n```\n\n```python\ndef set_max_deliveries(self, topic: str, times: int) -> bool\ndef dead_letters(self, topic: str, consumer: str) -> list[str]\ndef revive(self, topic: str, consumer: str) -> int\ndef trim(self, topic: str, offset: int) -> int | None\n```"
+   }
+  ]
+ },
+ {
+  "id": "timed-set-1",
+  "number": 101,
+  "kind": "set",
+  "title": "Timed set 1",
+  "summary": "Warm-up: runs, strings, painting and pairs",
+  "minutes": 70,
+  "levels": [
+   {
+    "title": "Longest goal streak",
+    "points": 200,
+    "spec": "You track daily steps. Return the length of the longest run of consecutive days with at least `goal` steps, or 0 if there is none.\n\n`steps` has 0 to 200,000 entries.\n\nExample: steps `[5, 8, 9, 3, 8]` with goal 8 gives 2.\n\n```java\nint longestStreak(List<Integer> steps, int goal)\n```\n\n```python\ndef longest_streak(steps: list[int], goal: int) -> int\n```"
+   },
+   {
+    "title": "Shorten the middle",
+    "points": 250,
+    "spec": "Shorten every word of four or more characters to its first character, the number of characters removed, and its last character: `engineer` becomes `e6r`. Leave shorter words alone.\n\nWords are separated by single spaces, and the text has no leading or trailing spaces. It may be empty.\n\nExample: `\"the engineer said hi\"` gives `\"the e6r s2d hi\"`.\n\n```java\nString shorten(String text)\n```\n\n```python\ndef shorten(text: str) -> str\n```"
+   },
+   {
+    "title": "Painted wall",
+    "points": 300,
+    "spec": "A wall is a grid of `rows` by `cols` cells, all color 0. Each stroke is `[kind, index, color]`: kind 0 paints a whole row, kind 1 a whole column, covering whatever was there. Strokes are applied in order.\n\nReturn how many cells have the given color at the end.\n\n`rows` and `cols` are at most 500, and there are at most 100,000 strokes, so repainting every cell of every stroke is too slow.\n\nExample: a 2 by 3 wall with strokes `[[0,0,5],[1,2,7]]` has 2 cells of color 5 left.\n\n```java\nint paintedCells(int rows, int cols, List<List<Integer>> strokes, int color)\n```\n\n```python\ndef painted_cells(rows: int, cols: int, strokes: list[list[int]], color: int) -> int\n```"
+   },
+   {
+    "title": "Temperature pairs",
+    "points": 250,
+    "spec": "Return the number of pairs of days `i < j` whose temperatures differ by exactly `gap` degrees, in either direction. `gap` is 0 or more.\n\nThere are at most 100,000 days, and the answer fits in an int.\n\nExample: `[1, 5, 3, 3]` with gap 2 gives 4: the 1 pairs with both 3s, and so does the 5.\n\n```java\nint countPairs(List<Integer> temps, int gap)\n```\n\n```python\ndef count_pairs(temps: list[int], gap: int) -> int\n```"
+   }
+  ]
+ },
+ {
+  "id": "timed-set-2",
+  "number": 102,
+  "kind": "set",
+  "title": "Timed set 2",
+  "summary": "Coins, logs, rings and balance",
+  "minutes": 70,
+  "levels": [
+   {
+    "title": "Till change",
+    "points": 200,
+    "spec": "A till holds plenty of coins worth 50, 20, 10, 5 and 1. Return how many of each to hand back, in that order, always giving the largest coin that still fits. If `paid` is less than `price`, return an empty list.\n\nExample: price 7, paid 100 gives `[1, 2, 0, 0, 3]`.\n\n```java\nList<Integer> change(int price, int paid)\n```\n\n```python\ndef change(price: int, paid: int) -> list[int]\n```"
+   },
+   {
+    "title": "Collapse the log",
+    "points": 250,
+    "spec": "Replace every run of two or more identical lines in a row with a single line followed by ` (xN)`, where N is the length of the run. Keep other lines as they are.\n\nExample: `[\"ok\", \"retry\", \"retry\", \"ok\"]` gives `[\"ok\", \"retry (x2)\", \"ok\"]`.\n\n```java\nList<String> collapse(List<String> lines)\n```\n\n```python\ndef collapse(lines: list[str]) -> list[str]\n```"
+   },
+   {
+    "title": "Ring sums",
+    "points": 300,
+    "spec": "Think of a rectangular grid as rings: the outer border is ring 0, the border of what is left inside is ring 1, and so on. Return the sum of each ring, from the outside in.\n\nThe grid has 1 to 300 rows and columns. The innermost ring may be a single cell, row or column.\n\nExample: `[[1,2,3],[4,5,6],[7,8,9]]` gives `[40, 5]`.\n\n```java\nList<Integer> ringSums(List<List<Integer>> grid)\n```\n\n```python\ndef ring_sums(grid: list[list[int]]) -> list[int]\n```"
+   },
+   {
+    "title": "Balanced stretch",
+    "points": 250,
+    "spec": "A string describes days of work (`W`) and rest (`R`). Return the length of the longest stretch of consecutive days with exactly as many of one as of the other, or 0 if there is none.\n\nThe string has at most 200,000 characters.\n\nExample: `\"WWRWRRW\"` is balanced over its first 6 days, and no longer stretch is, so the answer is 6.\n\n```java\nint longestBalanced(String days)\n```\n\n```python\ndef longest_balanced(days: str) -> int\n```"
+   }
+  ]
+ },
+ {
+  "id": "timed-set-3",
+  "number": 103,
+  "kind": "set",
+  "title": "Timed set 3",
+  "summary": "Digits, calendars, falling blocks and parity",
+  "minutes": 70,
+  "levels": [
+   {
+    "title": "Rising codes",
+    "points": 200,
+    "spec": "Count the codes whose digits strictly increase from left to right, such as 7, 139 and 24. Codes are 0 or more. Single-digit codes count.\n\nExample: `[139, 22, 5, 31]` gives 2.\n\n```java\nint risingCodes(List<Integer> codes)\n```\n\n```python\ndef rising_codes(codes: list[int]) -> int\n```"
+   },
+   {
+    "title": "Free time",
+    "points": 250,
+    "spec": "Meetings are written `\"HH:MM-HH:MM\"` with the start before the end. They come in any order and may overlap. Return the gaps between 09:00 and 17:00 with no meeting, in order and in the same format. Ignore anything outside those hours, and do not return empty gaps.\n\nExample: `[\"13:00-14:00\", \"09:00-10:30\"]` gives `[\"10:30-13:00\", \"14:00-17:00\"]`.\n\n```java\nList<String> freeTime(List<String> meetings)\n```\n\n```python\ndef free_time(meetings: list[str]) -> list[str]\n```"
+   },
+   {
+    "title": "Falling blocks",
+    "points": 300,
+    "spec": "Each string is a row of a grid, top row first. `#` is a block, `*` is a fixed ledge and `.` is empty. Let every block fall straight down until it lands on the floor, a ledge, or another block that has stopped. Return the grid afterwards.\n\nThe grid has 1 to 500 rows and columns.\n\nExample: `[\"#.#\", \"*..\", \"...\"]` gives `[\"#..\", \"*..\", \"..#\"]`.\n\n```java\nList<String> settle(List<String> grid)\n```\n\n```python\ndef settle(grid: list[str]) -> list[str]\n```"
+   },
+   {
+    "title": "Even pairs",
+    "points": 250,
+    "spec": "Two words form an even pair if, writing them one after the other, every letter appears an even number of times. Count the even pairs `i < j`. Words use lowercase letters and may be empty.\n\nThere are at most 100,000 words, and the answer fits in an int.\n\nExample: `[\"ab\", \"ba\", \"aab\", \"b\"]` gives 2: `ab` with `ba`, and `aab` with `b`.\n\n```java\nint evenPairs(List<String> words)\n```\n\n```python\ndef even_pairs(words: list[str]) -> int\n```"
+   }
+  ]
+ },
+ {
+  "id": "timed-set-4",
+  "number": 104,
+  "kind": "set",
+  "title": "Timed set 4",
+  "summary": "Laps, ciphers, robots and playlists",
+  "minutes": 70,
+  "levels": [
+   {
+    "title": "Fastest lap",
+    "points": 200,
+    "spec": "A runner's watch shows the total time at the end of each lap. Return the number of the fastest lap, counting from 1. If laps tie, return the earliest. There is at least one lap.\n\nExample: `[60, 118, 180]` gives 2, because lap 2 took 58 seconds.\n\n```java\nint fastestLap(List<Integer> times)\n```\n\n```python\ndef fastest_lap(times: list[int]) -> int\n```"
+   },
+   {
+    "title": "Keyword cipher",
+    "points": 250,
+    "spec": "Encode a text by shifting each letter forward in the alphabet by the position of the matching key letter (`a` is 0, `b` is 1, up to 25), wrapping from z to a. The key repeats, and only moves on when a letter is encoded. Keep the case of each letter, and copy anything that is not a letter from A to Z unchanged.\n\nThe key is one or more lowercase letters.\n\nExample: `\"Hi, Zed\"` with key `\"bc\"` gives `\"Ik, Age\"`.\n\n```java\nString encode(String text, String key)\n```\n\n```python\ndef encode(text: str, key: str) -> str\n```"
+   },
+   {
+    "title": "Cleaning robot",
+    "points": 300,
+    "spec": "A robot starts in the top-left cell facing right and cleans every cell it stands on. Follow the moves in order: `F` moves one cell forward, `L` and `R` turn it 90 degrees on the spot. If the cell ahead is a wall (`#`) or outside the grid, the robot stays put.\n\nReturn how many different cells it has cleaned. The starting cell is always open.\n\nExample: grid `[\"..\", \".#\"]` with moves `\"FRFRFF\"` gives 2: it moves right, is blocked below, then goes back left.\n\n```java\nint cleaned(List<String> grid, String moves)\n```\n\n```python\ndef cleaned(grid: list[str], moves: str) -> int\n```"
+   },
+   {
+    "title": "Fresh playlist",
+    "points": 250,
+    "spec": "Return the length of the longest stretch of consecutive songs in which no song plays more than `limit` times. `limit` is at least 1.\n\nThere are at most 200,000 songs.\n\nExample: `[1, 2, 1, 1, 3]` with limit 2 gives 4: `[2, 1, 1, 3]`.\n\n```java\nint longestFresh(List<Integer> songs, int limit)\n```\n\n```python\ndef longest_fresh(songs: list[int], limit: int) -> int\n```"
+   }
+  ]
+ },
+ {
+  "id": "timed-set-5",
+  "number": 105,
+  "kind": "set",
+  "title": "Timed set 5",
+  "summary": "Valleys, templates, floods and shifts",
+  "minutes": 70,
+  "levels": [
+   {
+    "title": "Valleys",
+    "points": 200,
+    "spec": "A valley is a stretch of one or more equal heights with something strictly higher directly on **both** sides. Count the valleys. The ends of the list are not higher ground.\n\nExample: `[5, 2, 2, 6, 1, 3]` gives 2.\n\n```java\nint valleys(List<Integer> heights)\n```\n\n```python\ndef valleys(heights: list[int]) -> int\n```"
+   },
+   {
+    "title": "Fill the template",
+    "points": 250,
+    "spec": "Replace every `{n}` in the template, where n is a whole number without a sign, with `values[n]`. If there is no such value, leave the placeholder as it is. Text inserted from a value is never scanned again. Any other braces are ordinary text.\n\nExample: `\"Hi {0}, meet {1} and {9}\"` with `[\"Ana\", \"{0}\"]` gives `\"Hi Ana, meet {0} and {9}\"`.\n\n```java\nString fill(String template, List<String> values)\n```\n\n```python\ndef fill(template: str, values: list[str]) -> str\n```"
+   },
+   {
+    "title": "After the flood",
+    "points": 300,
+    "spec": "Water covers every cell with height `level` or less. Count the islands that remain: groups of dry cells joined up, down, left or right.\n\nThe grid has 1 to 300 rows and columns, so deep recursion may overflow the stack.\n\nExample: `[[5,1,5],[1,1,5],[5,1,1]]` at level 1 gives 3.\n\n```java\nint islands(List<List<Integer>> heights, int level)\n```\n\n```python\ndef islands(heights: list[list[int]], level: int) -> int\n```"
+   },
+   {
+    "title": "Two shifts",
+    "points": 250,
+    "spec": "Each hour has a pay, which may be negative after costs. You must work exactly two shifts of `length` consecutive hours each, and they must not overlap. Return the most you can earn in total, or 0 if two shifts do not fit.\n\nThere are at most 200,000 hours, and totals fit in an int.\n\nExample: `[4, 1, 9, 9, 1, 8]` with length 2 gives 27: hours 3 and 4 pay 18, and hours 5 and 6 pay 9.\n\n```java\nint bestTwoShifts(List<Integer> pay, int length)\n```\n\n```python\ndef best_two_shifts(pay: list[int], length: int) -> int\n```"
+   }
+  ]
+ },
+ {
+  "id": "timed-set-6",
+  "number": 106,
+  "kind": "set",
+  "title": "Timed set 6",
+  "summary": "Tickets, stack machines, mirrors and teams",
+  "minutes": 70,
+  "levels": [
+   {
+    "title": "Lucky tickets",
+    "points": 200,
+    "spec": "Tickets have six digits, written with leading zeros. A ticket is lucky when its first three digits add up to the same as its last three. Count the lucky tickets from `first` to `last`, including both. Both are between 0 and 999999.\n\nExample: from 1001 to 1100 gives 3: tickets 001001, 001010 and 001100.\n\n```java\nint luckyTickets(int first, int last)\n```\n\n```python\ndef lucky_tickets(first: int, last: int) -> int\n```"
+   },
+   {
+    "title": "Stack machine",
+    "points": 250,
+    "spec": "Run a small program on an empty stack of whole numbers. The instructions are:\n\n- `PUSH n`: put n on the stack\n- `POP`: remove the top\n- `DUP`: copy the top\n- `SWAP`: exchange the top two\n- `ADD`, `SUB`, `MUL`: replace the top two with one result. `SUB` takes the top away from the one below it.\n\nReturn the top of the stack at the end. Return null if the stack is empty at the end, or as soon as an instruction does not have enough values. Results fit in an int.\n\nExample: `[\"PUSH 7\", \"PUSH 2\", \"SUB\"]` gives 5.\n\n```java\nInteger run(List<String> program)\n```\n\n```python\ndef run(program: list[str]) -> int | None\n```"
+   },
+   {
+    "title": "Mirror maze",
+    "points": 300,
+    "spec": "A beam enters the top-left cell from the left, travelling right. In a cell with `/` or `N` it turns 90 degrees as if hitting a mirror; in a cell with `.` it goes straight on.\n\n- `/` turns right-moving light up, up to right, left to down, and down to left.\n- `N` stands for the opposite mirror: it turns right-moving light down, down to right, left to up, and up to left.\n\nReturn how many different cells the beam passes through before it leaves the grid. The grid has 1 to 500 rows and columns.\n\nExample: `[\"..N\", \"...\", \"..N\"]` gives 5: across the top, then down the right side and out.\n\n```java\nint litCells(List<String> grid)\n```\n\n```python\ndef lit_cells(grid: list[str]) -> int\n```"
+   },
+   {
+    "title": "Merging teams",
+    "points": 250,
+    "spec": "People are numbered 0 to `people - 1`, and each starts as a team of one. Each event is one of:\n\n- `[1, a, b]`: the teams of a and b merge. Nothing happens if they are already one team.\n- `[2, a]`: ask for the size of a's team.\n\nReturn the answers to the questions, in order. There are at most 100,000 people and 200,000 events.\n\nExample: 4 people with `[[1,0,1],[2,0],[1,1,2],[2,0],[2,3]]` gives `[2, 3, 1]`.\n\n```java\nList<Integer> teamSizes(int people, List<List<Integer>> events)\n```\n\n```python\ndef team_sizes(people: int, events: list[list[int]]) -> list[int]\n```"
+   }
+  ]
+ },
+ {
+  "id": "orders-api",
+  "number": 201,
+  "kind": "integration",
+  "title": "Orders API",
+  "summary": "Parse nested JSON and follow every page",
+  "minutes": 60,
+  "levels": [
+   {
+    "title": "One order",
+    "points": 150,
+    "spec": "A shop exposes its orders over HTTP. Your class gets the base address, such as `http://127.0.0.1:5000`, in its constructor. In Java, `Json.java` is there for you; in Python use `json` and `urllib`.\n\n`GET /orders/{id}` returns an order:\n\n```json\n{ \"id\": \"A1\", \"customer\": \"ana\", \"status\": \"paid\",\n  \"lines\": [{ \"sku\": \"mug\", \"quantity\": 2, \"unitCents\": 750, \"discountCents\": 100 }] }\n```\n\n- `orderTotal` returns the total in cents: for each line, quantity times `unitCents`, minus `discountCents` once per line. The discount may be missing or null, meaning 0.\n- Return null if the server answers 404.\n- Ids can contain spaces and slashes, so encode them in the address.\n\n```java\nInteger orderTotal(String id)\n```\n\n```python\ndef order_total(self, id: str) -> int | None\n```"
+   },
+   {
+    "title": "All of a customer",
+    "points": 200,
+    "spec": "`GET /orders?customer={name}` returns one page of orders, and `nextCursor` when there are more:\n\n```json\n{ \"orders\": [ ... ], \"nextCursor\": \"c2\" }\n```\n\nAsk for the next page by adding `&cursor=c2`. The last page has no `nextCursor`, or a null one. A page can be empty and still have a next page.\n\n- `customerTotal` returns the total of all the customer's orders, except those whose status is `\"cancelled\"`. It is 0 for a customer with no orders.\n- `largestOrders` returns the ids of the customer's `n` largest orders that are not cancelled, by total, largest first, then by id.\n- Names can contain `&` and spaces.\n\n```java\nint customerTotal(String customer)\nList<String> largestOrders(String customer, int n)\n```\n\n```python\ndef customer_total(self, customer: str) -> int\ndef largest_orders(self, customer: str, n: int) -> list[str]\n```"
+   }
+  ]
+ },
+ {
+  "id": "flaky-service",
+  "number": 202,
+  "kind": "integration",
+  "title": "Flaky service",
+  "summary": "Retry the right errors, wait, and give up politely",
+  "minutes": 60,
+  "levels": [
+   {
+    "title": "Tell errors apart",
+    "points": 150,
+    "spec": "A weather service often fails for a moment. Your class gets its base address in the constructor. The test server watches how you call it: too many requests, or requests sent too soon, fail the test.\n\n`GET /weather/{city}` returns `{ \"city\": \"oslo\", \"celsius\": 3 }`.\n\n- `celsius` returns the temperature as a whole number.\n- It returns null if the service does not know the city (404) or refuses the request (400).\n- Make exactly one request per call for now, even when it fails. For any other failure, return null too.\n\n```java\nInteger celsius(String city)\n```\n\n```python\ndef celsius(self, city: str) -> int | None\n```"
+   },
+   {
+    "title": "Retry what may recover",
+    "points": 200,
+    "spec": "Some failures go away. Retry when the answer is 429, 500, 502, 503 or 504, or when the connection breaks. Never retry 400 or 404: they will not change.\n\n- Make at most **4** requests per call. If the fourth fails too, return null.\n- Before retry number k (1, 2, 3), wait at least `50 * 2^(k-1)` milliseconds: 50, 100, then 200. Do not wait more than a second.\n\nJava's `HttpClient` may quietly repeat a GET by itself when a connection breaks. The tests allow for that."
+   },
+   {
+    "title": "Listen to the server",
+    "points": 300,
+    "spec": "- A 429 or 503 answer may carry a `Retry-After-Ms` header with a whole number of milliseconds. When it does, wait at least that long instead of your own delay. If it asks for more than 1000 milliseconds, give up at once and return null.\n- Return the last good temperature for the city instead of null when you give up on a failure that might have recovered. It must come from an earlier call on the same object. 404 and 400 still return null.\n- `requests` returns how many HTTP requests this object has sent.\n\n```java\nint requests()\n```\n\n```python\ndef requests(self) -> int\n```"
+   }
+  ]
+ },
+ {
+  "id": "safe-payments",
+  "number": 203,
+  "kind": "integration",
+  "title": "Safe payments",
+  "summary": "Idempotency keys: never charge a card twice",
+  "minutes": 60,
+  "levels": [
+   {
+    "title": "Make a payment",
+    "points": 150,
+    "spec": "A payment service charges cards. Your class gets its base address in the constructor. The test server counts the charges it really made, and any duplicate fails the test.\n\n`POST /payments` takes a JSON body and answers 201 with the payment:\n\n```json\n{ \"order\": \"o1\", \"cents\": 500 }\n{ \"id\": \"p1\", \"status\": \"charged\" }\n```\n\n- `pay` sends the payment and returns its id. Send the header `Content-Type: application/json`.\n- If the card is refused, the server answers 402 and `pay` returns `\"refused\"`.\n- Order names may contain quotes, so build the JSON properly.\n\n```java\nString pay(String order, int cents)\n```\n\n```python\ndef pay(self, order: str, cents: int) -> str | None\n```"
+   },
+   {
+    "title": "Retry without charging twice",
+    "points": 200,
+    "spec": "The answer can get lost **after** the card was charged. The service protects you if every request carries an `Idempotency-Key` header: a repeat with the same key returns the first answer and does not charge again.\n\n- Send a key with every payment. Repeats of the same payment must use the same key, and different orders different keys.\n- On a 5xx answer or a broken connection, try again, up to 3 requests in total, waiting at least 20 milliseconds in between. Return null if all three fail.\n- Do not repeat after 402."
+   },
+   {
+    "title": "Survive a restart",
+    "points": 300,
+    "spec": "Your process can crash and start again between requests, so a key made up at random is lost. A second object must be able to repeat the payment safely.\n\n- Derive the key from the order, so that `pay` for the same order always uses the same key, even from a new object.\n- The server answers 409 when a key is reused with a different amount. `pay` then returns `\"mismatch\"`.\n- If the server answers 425, the first request with that key is still being processed. Wait at least 20 milliseconds and ask again, still within 3 requests.\n- `refund` sends `POST /payments/{id}/refund` with an empty JSON object and its own key, under the same retry rules. It returns true once refunded (200) and false for an unknown payment (404) or when it gives up.\n\n```java\nboolean refund(String paymentId)\n```\n\n```python\ndef refund(self, payment_id: str) -> bool\n```"
+   }
+  ]
+ },
+ {
+  "id": "catalog-cache",
+  "number": 204,
+  "kind": "integration",
+  "title": "Catalog cache",
+  "summary": "Extend code you did not write, and cache with ETags",
+  "minutes": 60,
+  "levels": [
+   {
+    "title": "Prices",
+    "points": 150,
+    "spec": "You have joined a team with existing code. Read `ApiClient` and `PriceRules` first (`api_client.py` and `price_rules.py` in Python). Use them, and do not change them: other teams rely on them. You only write `Catalog`, whose constructor gets the service address.\n\nThe test server counts requests and watches headers.\n\n`GET /items/{sku}` returns an item such as `{ \"sku\": \"mug\", \"price\": 900, \"sale\": 750 }`.\n\n- `price` returns what a shopper pays in cents, using the team's price rules. Return null when the item does not exist (404) or is not for sale.\n- `basket` adds up the prices of a list of SKUs, which may contain repeats. If any of them has no price, return null.\n- Within one `basket` call, ask for each SKU only once.\n- For any other status, throw an exception: hiding a server error as \"no price\" would be wrong.\n\n```java\nInteger price(String sku)\nInteger basket(List<String> skus)\n```\n\n```python\ndef price(self, sku: str) -> int | None\ndef basket(self, skus: list[str]) -> int | None\n```"
+   },
+   {
+    "title": "Do not download what you have",
+    "points": 200,
+    "spec": "Every item comes with an `ETag` header, a version label. Send it back as `If-None-Match`, and the server answers **304** with no body if nothing changed.\n\n- Remember every item you have seen, and always ask with `If-None-Match` when you have its label. On a 304, use the item you remember.\n- When the item changed, the server answers 200 with a new item and a new label. Remember those instead.\n- Forget an item that has become 404.\n- `downloads` returns how many times a full item was downloaded.\n\n```java\nint downloads()\n```\n\n```python\ndef downloads(self) -> int\n```"
+   },
+   {
+    "title": "Ride out an outage",
+    "points": 300,
+    "spec": "- If the service answers 5xx for an item you remember, use what you remember. If you do not remember it, throw as before.\n- `stale` returns, sorted, the SKUs whose most recent answer came from memory because of a 5xx.\n- While an item is stale, do not ask for it again for the next **2** times its price is needed; use memory. The time after that, ask again. Another 5xx starts the count over. `basket` counts as one use per different SKU.\n\n```java\nList<String> stale()\n```\n\n```python\ndef stale(self) -> list[str]\n```"
+   }
+  ]
+ },
+ {
+  "id": "bulk-import",
+  "number": 205,
+  "kind": "integration",
+  "title": "Bulk import",
+  "summary": "Tokens that expire, batches and partial failures",
+  "minutes": 60,
+  "levels": [
+   {
+    "title": "Log in and send",
+    "points": 150,
+    "spec": "You are loading contacts into a CRM that has a login, a batch limit, and a habit of rejecting some rows. The constructor gets its base address. The test server watches how often you log in and what you send.\n\n1. `POST /token` with `{ \"client\": \"importer\" }` returns `{ \"token\": \"t1\" }`.\n2. `POST /contacts` with the header `Authorization: Bearer t1` and `{ \"emails\": [\"a@x.io\", \"b@x.io\"] }` returns `{ \"created\": 2, \"rejected\": [] }`.\n\n- `importAll` sends the emails in batches of at most **3**, in order, and returns how many were created.\n- Send nothing at all for an empty list, not even a login.\n- Log in once per object and keep the token, however many times `importAll` is called.\n\n```java\nint importAll(List<String> emails)\n```\n\n```python\ndef import_all(self, emails: list[str]) -> int\n```"
+   },
+   {
+    "title": "Tokens and rejects",
+    "points": 200,
+    "spec": "- A token can expire at any moment: the server then answers 401. Log in again **once** and send the same batch again. If the new token is refused too, throw an exception.\n- Rows can be rejected while the rest of the batch is created: `\"rejected\": [{ \"email\": \"bad\", \"reason\": \"invalid\" }]`. `rejected` returns every rejected row so far as `\"email:reason\"`, in the order you sent them. The server does not promise any order.\n- Drop repeated emails before sending, keeping the first of each. Compare them without regard to upper and lower case, and send them in lower case. This covers earlier imports by the same object too.\n\n```java\nList<String> rejected()\n```\n\n```python\ndef rejected(self) -> list[str]\n```"
+   },
+   {
+    "title": "Resume after a failure",
+    "points": 300,
+    "spec": "- If a batch gets a 5xx answer, stop there, and return how many were created so far. That batch was not saved.\n- `left` returns the emails accepted by `importAll` that have not been sent successfully yet, in order.\n- `resume` continues with what is left, under the same rules, and returns how many it created. Calling `importAll` again adds the new emails after what is left and then continues.\n- If the server answers 413, the batch is too large for it. Halve the batch size, rounding down but never below 1, and send again; keep the smaller size from then on.\n\n```java\nList<String> left()\nint resume()\n```\n\n```python\ndef left(self) -> list[str]\ndef resume(self) -> int\n```"
+   }
+  ]
+ }
+]

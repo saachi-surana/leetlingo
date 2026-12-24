@@ -27,6 +27,9 @@ export default function RootLayout() {
         <Stack.Screen name="log" options={{ ...pushed, title: 'Log an attempt' }} />
         <Stack.Screen name="interview" options={{ ...pushed, title: 'Interview timer' }} />
         <Stack.Screen name="review" options={{ ...pushed, title: 'Review' }} />
+        <Stack.Screen name="oa/index" options={{ ...pushed, title: 'OA practice' }} />
+        <Stack.Screen name="oa/[id]" options={{ ...pushed, title: 'Project' }} />
+        <Stack.Screen name="oa/code" options={{ ...pushed, title: 'Enter a result code' }} />
         <Stack.Screen name="track/[id]" options={{ ...pushed, title: 'Track' }} />
         <Stack.Screen name="lesson/[id]" options={{ ...pushed, title: 'Lesson' }} />
       </Stack>

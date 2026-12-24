@@ -231,6 +231,13 @@ export const MIGRATIONS: Migration[] = [
       await addColumn(db, 'Config', 'streak_leetcode_only', 'INTEGER NOT NULL DEFAULT 0');
     },
   },
+  {
+    version: 6,
+    name: 'small device state, such as a running timer',
+    up: async (db) => {
+      await db.execAsync('CREATE TABLE DeviceState (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL);');
+    },
+  },
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;

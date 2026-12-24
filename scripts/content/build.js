@@ -9,7 +9,7 @@ const content = loadContent();
 const errors = validateContent(content);
 if (errors.length === 0) {
   const stale = buildIndex(content, { write: !checkOnly });
-  if (stale && checkOnly) errors.push('src/content/generated/index.ts is out of date: run `npm run content`');
+  if (stale && checkOnly) errors.push('src/content/generated is out of date: run `npm run content`');
 }
 if (errors.length > 0) {
   console.error(errors.join('\n'));

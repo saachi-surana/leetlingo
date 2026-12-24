@@ -22,6 +22,11 @@ export default function PracticeScreen() {
         onPress={() => router.push('/review')}
       />
       <ThemedText type="heading" accessibilityRole="header">
+        Online assessments
+      </ThemedText>
+      <Row title="OA practice" subtitle="Projects and timed sets you code on your laptop" onPress={() => router.push('/oa')} />
+      <Row title="Enter a result code" subtitle="Record a session from your laptop" onPress={() => router.push('/oa/code')} />
+      <ThemedText type="heading" accessibilityRole="header">
         LeetCode
       </ThemedText>
       <Row title="Interview timer" subtitle="Solve one problem against the clock" onPress={() => router.push('/interview')} />

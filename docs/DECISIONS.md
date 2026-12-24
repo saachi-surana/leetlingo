@@ -23,3 +23,10 @@ One or two lines each: the decision, then the reason. Newest at the bottom.
 - **Home fills the daily goal by taking turns between active tracks**, starting from a different one each day, so no track is starved.
 - **Turning on reminders sets a 19:00 time.** Previously onboarding asked for permission but no time was ever set, so no reminder was scheduled.
 - **Removed the animated launch screen**; it showed Expo's logo and ignored reduced motion. The app has no other custom animation.
+- **Practice tests are written once per level, in a small text format**, and run against both languages by calling the class directly. A missing method gives a clear message instead of a compile error.
+- **The call timer starts only after the program is ready.** Start-up counted against the learner before, and on a busy laptop looked like a hang in their code.
+- **Reference solutions are validated in `npm run check`**, with unchanged projects skipped by file hash. `npm run practice:validate -- --all` reruns everything.
+- **Working after the time limit still runs tests but does not change the recorded result.**
+- **OA levels are hidden in the app until asked for**, because seeing level 4 early spoils the exercise.
+- **The mock servers judge behavior too**: retry timing, repeated charges, requests per item. Java's HTTP client may silently repeat a GET on a broken connection, so that is allowed.
+- **Result codes hold 12 characters** with a 12-bit checksum. Any single wrong character is caught.

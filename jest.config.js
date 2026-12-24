@@ -13,7 +13,6 @@ module.exports = {
   moduleNameMapper: {
     '\\.css$': '<rootDir>/src/test/empty.js',
     '^@/assets/(.*)$': '<rootDir>/assets/$1',
-    '^@/content/(.*)$': '<rootDir>/content/$1',
     '^@/(.*)$': '<rootDir>/src/$1',
   },
 };

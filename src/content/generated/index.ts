@@ -79,6 +79,149 @@ export const TRACKS: Track[] = [
     ]
    }
   ]
+ },
+ {
+  "id": "oa",
+  "title": "Online assessments",
+  "blurb": "Technique for progressive projects, timed sets and integration rounds.",
+  "order": 2,
+  "units": [
+   {
+    "id": "plan",
+    "title": "Read and plan",
+    "blurb": "Spend the first minutes so the last ones are easy.",
+    "lessons": [
+     {
+      "id": "oa-formats",
+      "title": "Know the format",
+      "minutes": 4,
+      "version": 1,
+      "prerequisites": [],
+      "exerciseCount": 4
+     },
+     {
+      "id": "oa-read-spec",
+      "title": "Read a spec in three passes",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "oa-formats"
+      ],
+      "exerciseCount": 5
+     },
+     {
+      "id": "oa-unseen-levels",
+      "title": "Plan for levels you cannot see",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "oa-read-spec"
+      ],
+      "exerciseCount": 4
+     },
+     {
+      "id": "oa-first-ten",
+      "title": "The first ten minutes",
+      "minutes": 4,
+      "version": 1,
+      "prerequisites": [
+       "oa-unseen-levels"
+      ],
+      "exerciseCount": 4
+     }
+    ]
+   },
+   {
+    "id": "build",
+    "title": "Build under time",
+    "blurb": "Structure and tools that survive level 4.",
+    "lessons": [
+     {
+      "id": "oa-class-design",
+      "title": "Class design that bends",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [],
+      "exerciseCount": 5
+     },
+     {
+      "id": "oa-java-tools",
+      "title": "Java tools worth knowing cold",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "oa-class-design"
+      ],
+      "exerciseCount": 5
+     },
+     {
+      "id": "oa-python-tools",
+      "title": "Python tools worth knowing cold",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "oa-java-tools"
+      ],
+      "exerciseCount": 4
+     },
+     {
+      "id": "oa-time",
+      "title": "When time enters the spec",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "oa-python-tools"
+      ],
+      "exerciseCount": 4
+     },
+     {
+      "id": "oa-refactor",
+      "title": "Refactor without breaking things",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "oa-time"
+      ],
+      "exerciseCount": 4
+     }
+    ]
+   },
+   {
+    "id": "finish",
+    "title": "Points and pressure",
+    "blurb": "Get the score your code deserves.",
+    "lessons": [
+     {
+      "id": "oa-triage",
+      "title": "Spend minutes where the points are",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [],
+      "exerciseCount": 4
+     },
+     {
+      "id": "oa-debug",
+      "title": "Debug fast without a debugger",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "oa-triage"
+      ],
+      "exerciseCount": 4
+     },
+     {
+      "id": "oa-integration",
+      "title": "Integration rounds",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "oa-debug"
+      ],
+      "exerciseCount": 5
+     }
+    ]
+   }
+  ]
  }
 ];
 
@@ -91,4 +234,16 @@ export const LESSON_LOADERS: Record<string, () => Lesson> = {
   'dsa-hash-table': () => require('../../../content/dsa/concepts/dsa-hash-table.json'),
   'dsa-recursion': () => require('../../../content/dsa/concepts/dsa-recursion.json'),
   'dsa-two-pointers': () => require('../../../content/dsa/concepts/dsa-two-pointers.json'),
+  'oa-class-design': () => require('../../../content/oa/build/oa-class-design.json'),
+  'oa-debug': () => require('../../../content/oa/finish/oa-debug.json'),
+  'oa-first-ten': () => require('../../../content/oa/plan/oa-first-ten.json'),
+  'oa-formats': () => require('../../../content/oa/plan/oa-formats.json'),
+  'oa-integration': () => require('../../../content/oa/finish/oa-integration.json'),
+  'oa-java-tools': () => require('../../../content/oa/build/oa-java-tools.json'),
+  'oa-python-tools': () => require('../../../content/oa/build/oa-python-tools.json'),
+  'oa-read-spec': () => require('../../../content/oa/plan/oa-read-spec.json'),
+  'oa-refactor': () => require('../../../content/oa/build/oa-refactor.json'),
+  'oa-time': () => require('../../../content/oa/build/oa-time.json'),
+  'oa-triage': () => require('../../../content/oa/finish/oa-triage.json'),
+  'oa-unseen-levels': () => require('../../../content/oa/plan/oa-unseen-levels.json'),
 };

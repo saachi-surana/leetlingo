@@ -141,3 +141,23 @@ export async function scheduleDailyReminder(): Promise<string | null> {
     return null;
   }
 }
+
+const timerAlertId = (key: string) => `leetlingo-timer-${key}`;
+
+/** Tell the user when a practice timer runs out, if notifications are allowed. */
+export async function scheduleTimerAlert(key: string, title: string, at: Date): Promise<void> {
+  if (Platform.OS === 'web') return;
+  const { status } = await Notifications.getPermissionsAsync();
+  if (status !== 'granted') return;
+  await ensureAndroidChannel();
+  await Notifications.scheduleNotificationAsync({
+    identifier: timerAlertId(key),
+    content: { title: "Time's up", body: title },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at },
+  });
+}
+
+export async function cancelTimerAlert(key: string): Promise<void> {
+  if (Platform.OS === 'web') return;
+  await Notifications.cancelScheduledNotificationAsync(timerAlertId(key));
+}

@@ -41,7 +41,7 @@ it('round-trips every table through JSON', async () => {
 it('backs up every table that holds user data', async () => {
   const db = await getDb();
   const all = (await db.getAllAsync<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table'")).map((t) => t.name);
-  const caches = ['Config', 'Problem', 'CompanyProblem', 'DailyPick'];
+  const caches = ['Config', 'Problem', 'CompanyProblem', 'DailyPick', 'DeviceState'];
   expect(all.filter((t) => !caches.includes(t)).sort()).toEqual([...BACKUP_TABLES].sort());
 });
 

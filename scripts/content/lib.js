@@ -6,7 +6,10 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const CONTENT_DIR = path.join(ROOT, 'content');
-const INDEX_FILE = path.join(ROOT, 'src', 'content', 'generated', 'index.ts');
+const GENERATED = path.join(ROOT, 'src', 'content', 'generated');
+const INDEX_FILE = path.join(GENERATED, 'index.ts');
+const OA_FILE = path.join(GENERATED, 'oa.json');
+const PROJECTS_DIR = path.join(ROOT, 'practice', 'projects');
 
 const readJson = (file) => {
   try {
@@ -237,16 +240,36 @@ function renderIndex({ tracks, lessons }) {
   ].join('\n');
 }
 
-/** Write the index if it changed. Returns whether it was out of date. */
+/** The laptop projects' titles and specs, for reading in the app. */
+function renderOa(dir = PROJECTS_DIR) {
+  const projects = fs
+    .readdirSync(dir)
+    .filter((id) => fs.existsSync(path.join(dir, id, 'project.json')))
+    .map((id) => {
+      const { className, levels, ...meta } = readJson(path.join(dir, id, 'project.json'));
+      return {
+        ...meta,
+        levels: levels.map((l, i) => ({ title: l.title, points: l.points, spec: fs.readFileSync(path.join(dir, id, 'spec', `level${i + 1}.md`), 'utf8').trim() })),
+      };
+    })
+    .sort((a, b) => a.number - b.number);
+  return `${JSON.stringify(projects, null, 1)}\n`;
+}
+
+/** Write the generated files that changed. Returns whether any was out of date. */
 function buildIndex(content = loadContent(), { write = true } = {}) {
-  const next = renderIndex(content);
-  const current = fs.existsSync(INDEX_FILE) ? fs.readFileSync(INDEX_FILE, 'utf8') : '';
-  if (next === current) return false;
-  if (write) {
-    fs.mkdirSync(path.dirname(INDEX_FILE), { recursive: true });
-    fs.writeFileSync(INDEX_FILE, next);
+  let stale = false;
+  for (const [file, next] of [
+    [INDEX_FILE, renderIndex(content)],
+    [OA_FILE, renderOa()],
+  ]) {
+    if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') === next) continue;
+    stale = true;
+    if (!write) continue;
+    fs.mkdirSync(GENERATED, { recursive: true });
+    fs.writeFileSync(file, next);
   }
-  return true;
+  return stale;
 }
 
 module.exports = { ROOT, CONTENT_DIR, loadContent, validateContent, renderIndex, buildIndex };

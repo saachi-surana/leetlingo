@@ -13,8 +13,11 @@ export const RESULT_LABEL: Record<AttemptResult, string> = {
   couldnt_solve: "Couldn't solve",
 };
 
+/** Best to worst. */
+export const RESULT_ORDER = Object.keys(RESULT_LABEL) as AttemptResult[];
+
 export function resultBreakdown(attempts: readonly Attempt[]) {
-  return (Object.keys(RESULT_LABEL) as AttemptResult[]).map((result) => ({
+  return RESULT_ORDER.map((result) => ({
     label: RESULT_LABEL[result],
     count: attempts.filter((a) => a.result === result).length,
   }));

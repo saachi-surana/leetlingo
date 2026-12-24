@@ -6,6 +6,16 @@ export function leetcodeUrl(slug: string): string {
   return `https://leetcode.com/problems/${encodeURIComponent(clean)}/`;
 }
 
+/** The slug for a pasted link, a slug, or a typed title. Empty if there is none. */
+export function slugFromInput(input: string): string {
+  const link = input.match(/leetcode\.(?:com|cn)\/(?:contest\/[\w-]+\/)?problems\/([\w-]+)/i);
+  return (link?.[1] ?? input.replace(/[^\w\s-]/g, ''))
+    .toLowerCase()
+    .trim()
+    .replace(/[\s_-]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
 const SMALL_WORDS = new Set(['a', 'an', 'and', 'as', 'at', 'by', 'for', 'from', 'in', 'of', 'on', 'or', 'the', 'to', 'with']);
 
 /** "longest-substring-without-repeating-characters" as a readable title. */

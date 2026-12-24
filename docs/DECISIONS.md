@@ -101,3 +101,5 @@ One or two lines each: the decision, then the reason. Newest at the bottom.
 - **Only a swipe from the left edge goes back.** iOS 26 also accepts one from anywhere, which would fight with the sliders and with code that scrolls sideways.
 - **`expo-symbols` was added.** SDK 58 no longer brings it along, and without it Android has no tab icons. It is part of Expo Go.
 - **"Open" next to LeetCode in the plan closes the plan** instead of opening Home again on top of it, which left two tab bars.
+- **"Save story" and "Save attempt" sit at the end of their pages, not in a footer.** With a footer the page shrinks for the keyboard, and iOS then leaves a low field hidden behind it. Without one, iOS scrolls the field into view.
+- **The other phone checks needed no change.** The file, share, reminder, timer, browser and tab code was compared with the SDK 58 docs and the native sources in `node_modules`.

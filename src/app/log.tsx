@@ -44,7 +44,7 @@ export default function LogScreen() {
   };
 
   return (
-    <Screen footer={<Button label="Save attempt" busy={saving} disabled={!problem || !result} onPress={save} />}>
+    <Screen>
       <SectionTitle>Which problem?</SectionTitle>
       <ProblemPicker value={problem} onChange={setProblem} suggestions={picks ?? []} />
       {problem ? (
@@ -62,6 +62,8 @@ export default function LogScreen() {
           />
         </>
       ) : null}
+      {/* In the page, not in a footer: iOS then scrolls the field you tap above the keyboard. */}
+      <Button label="Save attempt" busy={saving} disabled={!problem || !result} onPress={save} />
     </Screen>
   );
 }

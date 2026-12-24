@@ -57,7 +57,7 @@ function Editor({ initial }: { initial: StoryDraft }) {
     ]);
   const toggle = (t: string) => setDraft((d) => ({ ...d, themes: d.themes.includes(t) ? d.themes.filter((x) => x !== t) : [...d.themes, t] }));
   return (
-      <Screen footer={<Button label="Save story" busy={busy} disabled={!draft.title.trim()} onPress={() => run(() => saveStory(draft), 'Could not save the story')} />}>
+      <Screen>
         <Stack.Screen options={{ title: initial.id ? 'Edit story' : 'New story' }} />
         <ThemedText type="small" themeColor="textSecondary">
           Notes, not a script. Only things that really happened.
@@ -82,6 +82,8 @@ function Editor({ initial }: { initial: StoryDraft }) {
             <SelectChip key={t.id} label={t.title} selected={draft.themes.includes(t.id)} onPress={() => toggle(t.id)} />
           ))}
         </ChipGroup>
+        {/* In the page, not in a footer: iOS then scrolls the field you tap above the keyboard. */}
+        <Button label="Save story" busy={busy} disabled={!draft.title.trim()} onPress={() => run(() => saveStory(draft), 'Could not save the story')} />
         {initial.id ? <Button label="Delete story" variant="plain" disabled={busy} onPress={remove} /> : null}
       </Screen>
   );

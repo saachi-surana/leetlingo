@@ -3,6 +3,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 
+import { pushed } from '@/constants/navigation';
 import { Colors } from '@/constants/theme';
 import { showAlertsInForeground } from '@/notifications/schedule';
 
@@ -16,8 +17,6 @@ const navigationTheme = (scheme: 'light' | 'dark') => {
   return { ...base, colors: { ...base.colors, primary: c.pen, background: c.background, card: c.background, text: c.text, border: c.border } };
 };
 const THEMES = { light: navigationTheme('light'), dark: navigationTheme('dark') };
-
-const pushed = { headerShown: true, headerBackButtonDisplayMode: 'minimal', headerShadowVisible: false } as const;
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();

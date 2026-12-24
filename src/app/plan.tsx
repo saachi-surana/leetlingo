@@ -137,7 +137,7 @@ function PlanView({ today, plan, built, done, enough, onEdit }: ViewProps) {
           <SectionTitle>{week.taper ? 'Final days' : 'This week'}</SectionTitle>
           {week.taper ? <ThemedText type="small">Nothing new now. Review, practice lightly and sleep well.</ThemedText> : null}
           {week.practice.map(({ kind, count }) => (
-            <Row key={kind} title={PRACTICE[kind].title} subtitle={`${done.practice[kind]} done since Monday, ${count} to go`} trailing="Open" onPress={() => (kind === 'leetcode' ? router.navigate('/') : router.push(ROUTE[kind]))}>
+            <Row key={kind} title={PRACTICE[kind].title} subtitle={`${done.practice[kind]} done since Monday, ${count} to go`} trailing="Open" onPress={() => (kind === 'leetcode' ? router.dismissTo('/') : router.push(ROUTE[kind]))}>
               <ProgressBar value={done.practice[kind] / (done.practice[kind] + count)} label={`${PRACTICE[kind].title}, ${done.practice[kind]} done`} />
             </Row>
           ))}

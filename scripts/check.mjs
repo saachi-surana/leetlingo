@@ -46,7 +46,8 @@ const results = await Promise.all([
   run('quant answers', 'node', ['scripts/quant/verify.mjs']),
   run('sql answers', 'node', ['--no-warnings', 'scripts/sql/verify.mjs']),
   run('worker typecheck', bin('tsc', worker), ['--noEmit', '--incremental', '--tsBuildInfoFile', 'node_modules/.cache/worker.tsbuildinfo'], worker),
-  run('worker tests', bin('vitest', worker), ['run'], worker),
+  // The same limit as in jest.config.js: ten steps at once make a slow test slower.
+  run('worker tests', bin('vitest', worker), ['run', '--testTimeout=20000'], worker),
 ]);
 
 const failed = results.filter((r) => r.code !== 0);

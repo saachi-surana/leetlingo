@@ -1,6 +1,4 @@
-import DateTimePicker, {
-  type DateTimePickerEvent,
-} from '@react-native-community/datetimepicker';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
@@ -39,12 +37,6 @@ export default function MotivationStep() {
   // Android renders the picker as a modal dialog on mount, so it must be
   // gated behind a tap. iOS renders inline and stays visible.
   const [showPicker, setShowPicker] = useState(false);
-
-  function onDateChange(event: DateTimePickerEvent, selected?: Date) {
-    // Android fires 'dismissed' on cancel; only close + commit on 'set'.
-    if (Platform.OS === 'android') setShowPicker(false);
-    if (event.type === 'set' && selected) setDate(selected);
-  }
 
   function formatDate(d: Date): string {
     return d.toLocaleDateString(undefined, {
@@ -129,7 +121,11 @@ export default function MotivationStep() {
                 accentColor={theme.pen}
                 themeVariant={scheme === 'dark' ? 'dark' : 'light'}
                 display={Platform.OS === 'ios' ? 'inline' : 'default'}
-                onChange={onDateChange}
+                onValueChange={(_, selected) => {
+                  if (Platform.OS === 'android') setShowPicker(false);
+                  setDate(selected);
+                }}
+                onDismiss={() => setShowPicker(false)}
               />
             ) : null}
           </View>

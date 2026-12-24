@@ -93,3 +93,11 @@ One or two lines each: the decision, then the reason. Newest at the bottom.
 - **Restoring a backup keeps newer synced solves.** The Worker deletes a solve once the phone has it, so replacing them would lose them for good.
 - **The Worker has two schedules:** LeetCode every 3 hours, and the reminder every 15 minutes. With only the old one, late reminders never went out.
 - **Going back asks first only when something would be lost:** an unsaved story, or a round that has started.
+
+## Getting ready for the iPhone, SDK 58 (December 24)
+
+- **The upgrade is on `sdk-58`, with exactly the versions tried overnight.** `docs/sdk-58.patch` is gone, since the branch replaces it.
+- **Page headers stay solid.** SDK 58 makes them see-through on iOS 26, with the page under them. All pages here start below the header.
+- **Only a swipe from the left edge goes back.** iOS 26 also accepts one from anywhere, which would fight with the sliders and with code that scrolls sideways.
+- **`expo-symbols` was added.** SDK 58 no longer brings it along, and without it Android has no tab icons. It is part of Expo Go.
+- **"Open" next to LeetCode in the plan closes the plan** instead of opening Home again on top of it, which left two tab bars.

@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, StyleSheet, TextInput, View } from 'react-native';
 
 import { ChipGroup, SelectChip } from '@/components/onboarding-ui';
 import { ThemedText } from '@/components/themed-text';
@@ -54,7 +54,6 @@ function Editor({ initial }: { initial: StoryDraft }) {
     ]);
   const toggle = (t: string) => setDraft((d) => ({ ...d, themes: d.themes.includes(t) ? d.themes.filter((x) => x !== t) : [...d.themes, t] }));
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
       <Screen footer={<Button label="Save story" busy={busy} disabled={!draft.title.trim()} onPress={() => run(() => saveStory(draft), 'Could not save the story')} />}>
         <Stack.Screen options={{ title: initial.id ? 'Edit story' : 'New story' }} />
         <ThemedText type="small" themeColor="textSecondary">
@@ -82,12 +81,10 @@ function Editor({ initial }: { initial: StoryDraft }) {
         </ChipGroup>
         {initial.id ? <Button label="Delete story" variant="plain" disabled={busy} onPress={remove} /> : null}
       </Screen>
-    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
   field: { gap: Spacing.one },
   input: { borderWidth: 1, borderRadius: 12, padding: Spacing.three, fontSize: 16, textAlignVertical: 'top' },
 });

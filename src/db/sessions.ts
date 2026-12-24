@@ -1,7 +1,7 @@
 // Finished laptop sessions, and small bits of device state.
 
 import { logActivity } from '@/db/activity';
-import { getDb, newId } from '@/db/schema';
+import { getDb, inTransaction, newId } from '@/db/schema';
 import { getOaProjectByNumber } from '@/content/oa';
 import { createSignal } from '@/lib/events';
 import { decodeResult, normalizeCode } from '@/lib/resultCode';
@@ -48,14 +48,16 @@ export async function recordResultCode(input: string): Promise<RecordResult> {
     created_at: new Date().toISOString(),
   };
   const columns = Object.keys(session) as (keyof OaSession)[];
-  await db.runAsync(
-    `INSERT INTO OaSession (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`,
-    ...columns.map((c) => session[c]),
-  );
-  // A level has to be passed for the day to count.
-  if (session.levels_passed > 0) {
-    await logActivity({ kind: 'oa', track: 'oa', ref_id: project.id, seconds: session.duration_sec, date: session.date });
-  }
+  await inTransaction(db, async () => {
+    await db.runAsync(
+      `INSERT INTO OaSession (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`,
+      ...columns.map((c) => session[c]),
+    );
+    // A level has to be passed for the day to count.
+    if (session.levels_passed > 0) {
+      await logActivity({ kind: 'oa', track: 'oa', ref_id: project.id, seconds: session.duration_sec, date: session.date });
+    }
+  });
   signal.notify();
   return { ok: true, session };
 }

@@ -69,3 +69,12 @@ One or two lines each: the decision, then the reason. Newest at the bottom.
 - **SQL and Behavioral are tracks of their own**, so the plan's five became seven. They still sit under the same five tabs.
 - **The app offers no example stories for behavioral answers**, only structure. Borrowed stories fall apart in follow-up questions.
 - **Every question must stand alone**, because reviews and mocks show it without its lesson. The content check enforces it.
+
+## Night run, December 24
+
+- **Blind checks use a script** (`scripts/content/blind.mjs`). It exports questions without answers, and only shows the stored answers once a full set of blind answers exists. Numeric quant questions are included later in the night, since scripts prove their answers but not their wording.
+- **The LeetCode list was compared with a public dataset**, not leetcode.com, which has no public list to read without its undocumented API.
+- **A tap within half a second of the last one on the same button is ignored**, unless the button changed. Steppers are exempt. Answers and finished sessions are also guarded where they are saved.
+- **The reminder is set for seven days ahead**, then stops. Before, only the next one was set, so skipping a day ended the reminders for good.
+- **Related writes share a transaction** (an answer and its review, a finished lesson and its streak day), so closing the app cannot leave half.
+- **A backup with unreadable JSON or dates is refused** before anything is replaced. One bad row could have broken a screen for good.

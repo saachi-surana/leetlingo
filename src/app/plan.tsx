@@ -93,10 +93,10 @@ function Editor({ today, plan, date: initial, company: initialCompany, onDone }:
         ))}
       </ChipGroup>
       <View style={styles.steppers}>
-        <Button label="− week" accessibilityHint="Moves the date one week earlier" variant="secondary" onPress={() => shift(-7)} style={styles.flex} />
-        <Button label="− day" variant="secondary" onPress={() => shift(-1)} style={styles.flex} />
-        <Button label="+ day" variant="secondary" onPress={() => shift(1)} style={styles.flex} />
-        <Button label="+ week" variant="secondary" onPress={() => shift(7)} style={styles.flex} />
+        <Button label="− week" accessibilityHint="Moves the date one week earlier" variant="secondary" repeat onPress={() => shift(-7)} style={styles.flex} />
+        <Button label="− day" variant="secondary" repeat onPress={() => shift(-1)} style={styles.flex} />
+        <Button label="+ day" variant="secondary" repeat onPress={() => shift(1)} style={styles.flex} />
+        <Button label="+ week" variant="secondary" repeat onPress={() => shift(7)} style={styles.flex} />
       </View>
       <ThemedText type="heading" accessibilityRole="header">
         Minutes a day

@@ -40,6 +40,8 @@ export default function ReviewScreen() {
   const [seed] = useState(() => Math.floor(Math.random() * 2 ** 31));
   const started = useRef(0);
   const stepStarted = useRef(0);
+  /** The question being shown, and whether it is answered. Read by handlers, so a double tap counts once. */
+  const at = useRef({ index: 0, answered: false });
 
   useEffect(() => {
     let active = true;
@@ -80,6 +82,8 @@ export default function ReviewScreen() {
 
   const { lesson, exercise } = items[index];
   const onAnswer = (response: Response) => {
+    if (at.current.index !== index || at.current.answered) return;
+    at.current.answered = true;
     const right = grade(exercise, response);
     setResult({ response, correct: right });
     if (right) setCorrect((c) => c + 1);
@@ -87,6 +91,8 @@ export default function ReviewScreen() {
     recordExerciseAnswer(lesson, exercise, right, { seconds }).catch(() => setFailed(true));
   };
   const onNext = () => {
+    if (at.current.index !== index) return;
+    at.current = { index: index + 1, answered: false };
     stepStarted.current = Date.now();
     setResult(undefined);
     setIndex(index + 1);

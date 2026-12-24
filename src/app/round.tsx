@@ -47,6 +47,9 @@ function Round({ spec }: { spec: RoundSpec }) {
   const [done, setDone] = useState(false);
   const [failed, setFailed] = useState(false);
   const stepStarted = useRef(0);
+  /** What is answered and saved so far. Read by handlers, so a double tap counts once. */
+  const answered = useRef<Results>({});
+  const ended = useRef(false);
   const several = spec.sections.length > 1;
 
   const startSection = (r: Run) => {
@@ -59,16 +62,19 @@ function Round({ spec }: { spec: RoundSpec }) {
   const begin = () => {
     const seed = Math.floor(Math.random() * 2 ** 31);
     const rng = seededRandom(seed);
+    answered.current = {};
+    ended.current = false;
     setResults({});
     setDone(false);
     startSection({ seed, items: spec.sections.map((s) => s.build(rng)), startedAt: Date.now(), section: 0, endsAt: null });
   };
 
   const finish = () => {
-    if (!run || done) return;
+    if (!run || ended.current) return;
+    ended.current = true;
     setDone(true);
     const all = run.items.flat();
-    const correct = correctIn(all, results);
+    const correct = correctIn(all, answered.current);
     saveDrill({
       kind: 'round',
       mode: spec.id,
@@ -78,7 +84,7 @@ function Round({ spec }: { spec: RoundSpec }) {
       total: all.length,
       score: Math.round((100 * correct) / all.length),
       duration_sec: Math.min(roundMinutes(spec) * 60, (Date.now() - run.startedAt) / 1000),
-      detail: run.items.map((items, i) => ({ title: spec.sections[i].title, correct: correctIn(items, results), total: items.length })),
+      detail: run.items.map((items, i) => ({ title: spec.sections[i].title, correct: correctIn(items, answered.current), total: items.length })),
     }).catch(() => setFailed(true));
   };
   const endSection = () => {
@@ -156,9 +162,10 @@ function Round({ spec }: { spec: RoundSpec }) {
   const left = Math.max(0, Math.round((endsAt - now) / 1000));
   const last = index + 1 === items.length;
   const onAnswer = (response: Response) => {
-    if (results[exercise.id]) return;
+    if (answered.current[exercise.id]) return;
     const correct = grade(exercise, response);
-    setResults({ ...results, [exercise.id]: { response, correct } });
+    answered.current = { ...answered.current, [exercise.id]: { response, correct } };
+    setResults(answered.current);
     recordExerciseAnswer(lesson, exercise, correct, { seconds: Math.min(600, (Date.now() - stepStarted.current) / 1000) }).catch(() => setFailed(true));
   };
   const onNext = () => {

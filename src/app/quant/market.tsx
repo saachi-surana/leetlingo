@@ -99,7 +99,7 @@ export default function MarketScreen() {
           {error}
         </ThemedText>
       ) : null}
-      <Button label="Quote" onPress={submit} />
+      <Button key={`${game.log.length} ${error}`} label="Quote" onPress={submit} />
     </Screen>
   );
 }

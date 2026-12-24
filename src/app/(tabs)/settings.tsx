@@ -1,5 +1,5 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { Alert, StyleSheet, Switch, TextInput, View, type TextInputProps } from 'react-native';
 
 import { ChipGroup, SelectChip } from '@/components/onboarding-ui';
@@ -36,6 +36,7 @@ export default function SettingsScreen() {
   const [reminder, setReminder] = useState('');
   const [job, setJob] = useState<Job | null>(null);
   const [status, setStatus] = useState<Status | null>(null);
+  const running = useRef(false);
 
   const load = useCallback(() => {
     getConfig()
@@ -78,6 +79,8 @@ export default function SettingsScreen() {
 
   /** Run one slow action at a time and report how it went. */
   const run = async (name: Job, work: () => Promise<string>) => {
+    if (running.current) return;
+    running.current = true;
     const file = name === 'export' || name === 'import';
     setJob(name);
     setStatus(null);
@@ -86,6 +89,7 @@ export default function SettingsScreen() {
     } catch (e) {
       setStatus({ text: e instanceof Error ? e.message : String(e), bad: true, file });
     } finally {
+      running.current = false;
       setJob(null);
     }
   };
@@ -273,8 +277,8 @@ export default function SettingsScreen() {
         Works without a Worker. The file holds everything you have practiced, including your stories, so keep it somewhere private.
       </ThemedText>
       <View style={styles.pair}>
-        <Button label="Save to a file" variant="secondary" style={styles.flex} busy={job === 'export'} disabled={busy} onPress={onExport} />
-        <Button label="Open a file" variant="danger" style={styles.flex} busy={job === 'import'} disabled={busy} onPress={onImport} />
+        <Button label="Save to a file" variant="secondary" style={styles.flex} repeat busy={job === 'export'} disabled={busy} onPress={onExport} />
+        <Button label="Open a file" variant="danger" style={styles.flex} repeat busy={job === 'import'} disabled={busy} onPress={onImport} />
       </View>
       {status?.file ? <StatusLine status={status} /> : null}
       <Button label="Run setup again" variant="plain" onPress={() => router.push('/onboarding')} />

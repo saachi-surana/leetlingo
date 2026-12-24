@@ -31,11 +31,20 @@ export function resetDbForTests(): void {
 // transaction within a transaction". Queue them instead.
 let transactionQueue: Promise<unknown> = Promise.resolve();
 
-/** Run `task` in a transaction, after any transaction already in progress. */
+/**
+ * Run `task` in a transaction, after any transaction already in progress. If the
+ * app is closed half way, none of it happened. `task` must not call this again,
+ * or it waits for itself.
+ */
 export function inTransaction(db: SQLite.SQLiteDatabase, task: () => Promise<void>): Promise<void> {
   const run = transactionQueue.then(() => db.withTransactionAsync(task));
   transactionQueue = run.catch(() => {});
   return run;
+}
+
+/** Several related writes, all or none. */
+export async function together(task: () => Promise<void>): Promise<void> {
+  await inTransaction(await getDb(), task);
 }
 
 /** Id for a local row. One device, so time plus a random suffix is enough. */

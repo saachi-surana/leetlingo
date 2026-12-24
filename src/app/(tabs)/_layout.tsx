@@ -1,5 +1,6 @@
 import { Redirect } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 
 import AppTabs from '@/components/app-tabs';
 import { isOnboardingComplete } from '@/db/config';
@@ -33,7 +34,15 @@ export default function TabsLayout() {
     if (ready !== true) return;
     syncFromWorker().catch(() => {});
     // Keeps both reminders quiet once today is counted.
-    return watchStreak();
+    const stop = watchStreak();
+    // Coming back from solving a problem in the browser.
+    const app = AppState.addEventListener('change', (state) => {
+      if (state === 'active') syncFromWorker().catch(() => {});
+    });
+    return () => {
+      stop();
+      app.remove();
+    };
   }, [ready]);
 
   // Hold on the splash-covered blank frame until the check resolves, so we

@@ -125,11 +125,37 @@ async function backupPath(): Promise<string | null> {
   return `/backup${account ? `?account=${encodeURIComponent(account)}` : ''}`;
 }
 
+/** Columns the app parses. One bad value would break a screen for good. */
+const JSON_COLUMNS: Partial<Record<BackupTable, string[]>> = {
+  Attempt: ['tags'],
+  ResurfaceQueue: ['tags'],
+  DesignSession: ['notes', 'seconds', 'hints', 'scores'],
+  DrillResult: ['detail'],
+  Story: ['themes'],
+};
+const DATE_COLUMNS = ['date', 'due_date'];
+
+function isDamaged(s: BackupSnapshot): boolean {
+  return BACKUP_TABLES.some((table) =>
+    asRows(s.tables[table]).some((row) => {
+      if (typeof row !== 'object' || row === null) return true;
+      if (DATE_COLUMNS.some((c) => row[c] !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(row[c])))) return true;
+      try {
+        for (const c of JSON_COLUMNS[table] ?? []) if (row[c] !== undefined && typeof JSON.parse(String(row[c])) !== 'object') return true;
+        return false;
+      } catch {
+        return true;
+      }
+    }),
+  );
+}
+
 /** A snapshot this version can restore, or an error that says why not. */
 export function checkSnapshot(raw: unknown): BackupSnapshot {
   const snapshot = upgradeSnapshot(raw);
   if (!snapshot) throw new Error('the backup is damaged');
   if (snapshot.version > BACKUP_VERSION) throw new Error(`backup is from a newer app version (v${snapshot.version})`);
+  if (isDamaged(snapshot)) throw new Error('the backup is damaged');
   return snapshot;
 }
 

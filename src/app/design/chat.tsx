@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput, View } from 'react-native';
 
 import { RichText } from '@/components/rich-text';
 import { ThemedText } from '@/components/themed-text';
@@ -75,7 +75,6 @@ function Chat({ scenario }: { scenario: Scenario }) {
   const waiting = turns.at(-1)?.role === 'candidate';
   const full = turns.length >= MAX_TURNS;
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
       <Screen
         footer={
           turns.length > 0 && !waiting && !full ? (
@@ -131,12 +130,10 @@ function Chat({ scenario }: { scenario: Scenario }) {
         {full ? <ThemedText type="small">This conversation has reached its limit. Start a new one to continue.</ThemedText> : null}
         {turns.length > 0 && !busy ? <Button label="Start over" variant="plain" onPress={() => store([])} /> : null}
       </Screen>
-    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
   bubble: { gap: Spacing.one, padding: Spacing.three, borderRadius: 12, marginRight: Spacing.four },
   mine: { marginRight: 0, marginLeft: Spacing.four },
   input: { minHeight: 72, maxHeight: 180, borderWidth: 1, borderRadius: 12, padding: Spacing.three, fontSize: 16, textAlignVertical: 'top' },

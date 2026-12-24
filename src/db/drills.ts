@@ -2,7 +2,7 @@
 
 import { logActivity, type ActivityKind } from '@/db/activity';
 import { localDateString } from '@/db/attempts';
-import { getDb, newId } from '@/db/schema';
+import { getDb, inTransaction, newId } from '@/db/schema';
 import { notifySessionsChanged } from '@/db/sessions';
 
 export type DrillKind = 'math' | 'market' | 'betting' | 'round';
@@ -23,21 +23,23 @@ export type DrillResult<T = unknown> = {
 export async function saveDrill<T>(r: Omit<DrillResult<T>, 'id' | 'date' | 'created_at'> & { track?: string; activity?: ActivityKind }): Promise<void> {
   const db = await getDb();
   const date = localDateString();
-  await db.runAsync(
-    `INSERT INTO DrillResult (id, kind, mode, correct, total, score, duration_sec, detail, date, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    newId(),
-    r.kind,
-    r.mode,
-    r.correct,
-    r.total,
-    r.score,
-    Math.max(0, Math.round(r.duration_sec)),
-    JSON.stringify(r.detail),
-    date,
-    new Date().toISOString(),
-  );
-  await logActivity({ kind: r.activity ?? 'drill', track: r.track ?? 'quant', ref_id: `${r.kind}-${r.mode}`, seconds: r.duration_sec, date });
+  await inTransaction(db, async () => {
+    await db.runAsync(
+      `INSERT INTO DrillResult (id, kind, mode, correct, total, score, duration_sec, detail, date, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      newId(),
+      r.kind,
+      r.mode,
+      r.correct,
+      r.total,
+      r.score,
+      Math.max(0, Math.round(r.duration_sec)),
+      JSON.stringify(r.detail),
+      date,
+      new Date().toISOString(),
+    );
+    await logActivity({ kind: r.activity ?? 'drill', track: r.track ?? 'quant', ref_id: `${r.kind}-${r.mode}`, seconds: r.duration_sec, date });
+  });
   notifySessionsChanged();
 }
 

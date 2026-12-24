@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { MinTouch, Spacing } from '@/constants/theme';
+import { useSinglePress } from '@/hooks/use-single-press';
 import { useTheme } from '@/hooks/use-theme';
 
 export type RowProps = {
@@ -21,9 +22,10 @@ export type RowProps = {
 /** A tappable card: the standard list item everywhere in the app. */
 export function Row({ title, subtitle, trailing, leading, onPress, dimmed, accessibilityLabel, children }: RowProps) {
   const theme = useTheme();
+  const press = useSinglePress(onPress, `${title}|${trailing}`);
   return (
     <Pressable
-      onPress={onPress}
+      onPress={press}
       disabled={!onPress}
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={accessibilityLabel ?? [title, subtitle, trailing].filter(Boolean).join(', ')}

@@ -135,10 +135,10 @@ export default function BettingScreen() {
         thumbTintColor={theme.accent}
       />
       <View style={styles.row}>
-        <Button label="−1%" variant="secondary" style={styles.flex} onPress={() => setStake((s) => Math.max(0, Math.round(s * 100 - 1) / 100))} />
-        <Button label="+1%" variant="secondary" style={styles.flex} onPress={() => setStake((s) => Math.min(1, Math.round(s * 100 + 1) / 100))} />
+        <Button label="−1%" variant="secondary" repeat style={styles.flex} onPress={() => setStake((s) => Math.max(0, Math.round(s * 100 - 1) / 100))} />
+        <Button label="+1%" variant="secondary" repeat style={styles.flex} onPress={() => setStake((s) => Math.min(1, Math.round(s * 100 + 1) / 100))} />
       </View>
-      <Button label={stake === 0 ? 'Pass on this bet' : 'Place the bet'} onPress={place} />
+      <Button key={game.placed.length} label={stake === 0 ? 'Pass on this bet' : 'Place the bet'} onPress={place} />
     </Screen>
   );
 }

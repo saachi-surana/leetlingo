@@ -3,7 +3,10 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 
+import { showAlertsInForeground } from '@/notifications/schedule';
+
 SplashScreen.preventAutoHideAsync().catch(() => {});
+showAlertsInForeground();
 
 const pushed = { headerShown: true, headerBackButtonDisplayMode: 'minimal' } as const;
 

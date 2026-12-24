@@ -1,4 +1,4 @@
-import Constants from 'expo-constants';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -10,10 +10,10 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { getConfig, setConfig } from '@/db/config';
 
-// Expo Go (appOwnership === 'expo') dropped remote-push support in SDK 53+;
+// Expo Go dropped remote-push support in SDK 53+;
 // calling getExpoPushTokenAsync there crashes the native runtime, so we never
 // attempt a token in Expo Go — only a local permission request.
-const IS_EXPO_GO = Constants.appOwnership === 'expo';
+const IS_EXPO_GO = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 
 type PushResult = { granted: boolean; token: string | null };
 
@@ -91,7 +91,8 @@ export default function NotificationsStep() {
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         onboarding_complete: true,
       });
-      router.replace('/');
+      // Back to the tabs below when setup was opened from Settings.
+      router.dismissTo('/');
     } catch (e) {
       Alert.alert('Could not finish', String(e));
       setBusy(false);

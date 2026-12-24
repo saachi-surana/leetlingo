@@ -2,6 +2,7 @@ import { ActivityIndicator, Pressable, StyleSheet, type StyleProp, type ViewStyl
 
 import { ThemedText } from '@/components/themed-text';
 import { MinTouch, Spacing } from '@/constants/theme';
+import { useSinglePress } from '@/hooks/use-single-press';
 import { useTheme } from '@/hooks/use-theme';
 
 export type ButtonProps = {
@@ -10,13 +11,16 @@ export type ButtonProps = {
   variant?: 'primary' | 'secondary' | 'plain' | 'danger';
   disabled?: boolean;
   busy?: boolean;
+  /** Quick repeated taps are meant, as on a stepper. */
+  repeat?: boolean;
   accessibilityHint?: string;
   style?: StyleProp<ViewStyle>;
 };
 
-export function Button({ label, onPress, variant = 'primary', disabled, busy, accessibilityHint, style }: ButtonProps) {
+export function Button({ label, onPress, variant = 'primary', disabled, busy, repeat, accessibilityHint, style }: ButtonProps) {
   const theme = useTheme();
   const off = disabled || busy;
+  const press = useSinglePress(onPress, `${label}|${disabled}|${busy}`, repeat);
   const look = {
     primary: { backgroundColor: disabled ? theme.backgroundSelected : theme.accent, borderColor: 'transparent' },
     secondary: { backgroundColor: 'transparent', borderColor: theme.border },
@@ -28,7 +32,7 @@ export function Button({ label, onPress, variant = 'primary', disabled, busy, ac
     : { primary: theme.onAccent, secondary: theme.text, plain: theme.accentText, danger: theme.danger }[variant];
   return (
     <Pressable
-      onPress={onPress}
+      onPress={press}
       disabled={off}
       accessibilityRole="button"
       accessibilityLabel={label}

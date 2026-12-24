@@ -37,7 +37,13 @@ export default function LessonScreen() {
 
 function Player({ lesson }: { lesson: Lesson }) {
   const router = useRouter();
-  const [session, setSession] = useState<LessonSession | null>(null);
+  const [session, showSession] = useState<LessonSession | null>(null);
+  // Handlers read this, so a second tap in the same frame sees the first one.
+  const latest = useRef<LessonSession | null>(null);
+  const setSession = (s: LessonSession | null) => {
+    latest.current = s;
+    showSession(s);
+  };
   const [finished, setFinished] = useState<LessonSession | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
   const stepStarted = useRef(0);
@@ -49,7 +55,8 @@ function Player({ lesson }: { lesson: Lesson }) {
       .then((saved) => {
         if (!active) return;
         stepStarted.current = Date.now();
-        setSession(resumeSession(lesson, saved, newSeed()));
+        latest.current = resumeSession(lesson, saved, newSeed());
+        showSession(latest.current);
       });
     return () => {
       active = false;
@@ -71,6 +78,7 @@ function Player({ lesson }: { lesson: Lesson }) {
   };
 
   const onAnswer = (response: Response) => {
+    const session = latest.current;
     const ex = session && currentExercise(lesson, session);
     if (!session || !ex) return;
     const seconds = takeTime();
@@ -90,6 +98,7 @@ function Player({ lesson }: { lesson: Lesson }) {
   };
 
   const onNext = () => {
+    const session = latest.current;
     if (!session) return;
     const moved = advance(lesson, { ...session, seconds: session.seconds + takeTime() });
     if (moved) {
@@ -97,6 +106,7 @@ function Player({ lesson }: { lesson: Lesson }) {
       save(saveSession(lesson.track, moved));
       return;
     }
+    latest.current = null;
     setFinished(session);
     save(finishLesson(lesson, score(lesson, session).ratio, session.seconds));
   };

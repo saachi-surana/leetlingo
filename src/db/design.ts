@@ -3,7 +3,7 @@
 import { DESIGN_STEPS, RUBRIC_AREAS, type DesignStepId, type RubricAreaId } from '@/content/design';
 import { logActivity } from '@/db/activity';
 import { addReviewItem, recordReviewAnswer, type ReviewItem } from '@/db/review';
-import { getDb, newId } from '@/db/schema';
+import { getDb, newId, together } from '@/db/schema';
 import { notifySessionsChanged } from '@/db/sessions';
 
 export type DesignSession = {
@@ -71,14 +71,16 @@ export const totalScore = (s: DesignSession) => RUBRIC_AREAS.reduce((n, a) => n 
 /** Finish a scored session: weak areas come back for review, and the day counts. */
 export async function completeDesignSession(s: DesignSession, today?: string): Promise<DesignSession> {
   const done: DesignSession = { ...s, status: 'completed', step: DESIGN_STEPS.length, completed_at: new Date().toISOString() };
-  await saveDesignSession(done);
-  for (const area of RUBRIC_AREAS) {
-    const score = done.scores[area.id];
-    if (score === undefined) continue;
-    if (score < 2) await addReviewItem(target(s.scenario_id, area.id), today);
-    else await recordReviewAnswer(target(s.scenario_id, area.id), true, today);
-  }
-  await logActivity({ kind: 'design', track: 'system-design', ref_id: s.scenario_id, seconds: totalSeconds(done), date: today });
+  await together(async () => {
+    await saveDesignSession(done);
+    for (const area of RUBRIC_AREAS) {
+      const score = done.scores[area.id];
+      if (score === undefined) continue;
+      if (score < 2) await addReviewItem(target(s.scenario_id, area.id), today);
+      else await recordReviewAnswer(target(s.scenario_id, area.id), true, today);
+    }
+    await logActivity({ kind: 'design', track: 'system-design', ref_id: s.scenario_id, seconds: totalSeconds(done), date: today });
+  });
   notifySessionsChanged();
   return done;
 }

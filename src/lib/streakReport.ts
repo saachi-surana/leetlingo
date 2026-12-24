@@ -1,6 +1,6 @@
 import { getStreakDates, subscribeActivity } from '@/db/activity';
 import { localDateString, subscribeAttempts } from '@/db/attempts';
-import { getConfig } from '@/db/config';
+import { getConfig, subscribeConfig } from '@/db/config';
 import { getDeviceState, setDeviceState } from '@/db/sessions';
 import { callWorker, workerBase } from '@/lib/workerClient';
 import { scheduleDailyReminder } from '@/notifications/schedule';
@@ -29,7 +29,7 @@ export function watchStreak(): () => void {
     scheduleDailyReminder().catch(() => {});
   };
   update();
-  const stops = [subscribeActivity(update), subscribeAttempts(update)];
+  const stops = [subscribeActivity(update), subscribeAttempts(update), subscribeConfig(update)];
   return () => stops.forEach((stop) => stop());
 }
 

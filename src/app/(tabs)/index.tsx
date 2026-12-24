@@ -9,40 +9,59 @@ import { ProgressBar } from '@/components/ui/progress-bar';
 import { Row } from '@/components/ui/row';
 import { Screen } from '@/components/ui/screen';
 import { Loading, Message } from '@/components/ui/state';
-import { getTracks } from '@/content';
+import { getTrack, getTracks } from '@/content';
 import { Spacing } from '@/constants/theme';
 import { getActivity, getStreakDates } from '@/db/activity';
-import { computeStreak, getAllAttempts, localDateString } from '@/db/attempts';
+import { getAllAttempts, localDateString } from '@/db/attempts';
 import { getConfig } from '@/db/config';
 import { getProgressMap } from '@/db/lessons';
+import { getPlan } from '@/db/plan';
 import { getDueReviews } from '@/db/review';
 import { useLive } from '@/hooks/use-live';
 import { dailyTotals } from '@/lib/insights';
 import { leetcodeUrl, titleFromSlug } from '@/lib/leetcode';
+import { lessonState } from '@/lib/lessonProgress';
 import { getDailyPicks } from '@/lib/picker';
+import { buildPlan, getPreset, planLessons } from '@/lib/plan';
+import { computeStreak } from '@/lib/streak';
+import { addDays } from '@/lib/spacedRepetition';
 import { syncFromWorker } from '@/lib/sync';
 import { activeTracks, DEFAULT_GOAL_MINUTES, suggestLessons } from '@/lib/today';
 
+const pickStreak = (s: ReturnType<typeof computeStreak>, today: string) => ({
+  streak: s.days,
+  freezesLeft: s.freezesLeft,
+  /** A freeze covered the day before today. */
+  savedYesterday: s.frozen.includes(addDays(today, -1)),
+});
+
 async function loadHome() {
   const today = localDateString();
-  const [config, streakDates, progress, reviews, activity, attempts] = await Promise.all([
+  const [config, streakDates, progress, reviews, activity, attempts, plan] = await Promise.all([
     getConfig(),
     getStreakDates(),
     getProgressMap(),
     getDueReviews(today),
     getActivity(today),
     getAllAttempts(),
+    getPlan(),
   ]);
-  const goal = config?.daily_goal_minutes ?? DEFAULT_GOAL_MINUTES;
+  // While an interview is ahead, its plan sets the goal and the lessons.
+  const ahead = plan && plan.date > today ? plan : null;
+  const goal = ahead?.minutes_per_day ?? config?.daily_goal_minutes ?? DEFAULT_GOAL_MINUTES;
+  const built = ahead ? buildPlan({ preset: ahead.preset, date: ahead.date, minutesPerDay: goal }, getTracks(), progress, today) : null;
   const totals = dailyTotals(activity, attempts.filter((a) => a.date === today)).get(today);
   return {
-    streak: computeStreak(streakDates),
+    ...pickStreak(computeStreak(streakDates, today), today),
+    plan: ahead && built ? { title: ahead.company ?? getPreset(ahead.preset).title, daysLeft: built.daysLeft } : null,
     safeToday: streakDates.includes(today),
     goal,
     minutes: Math.round(totals?.minutes ?? 0),
     reviews: reviews.filter((r) => r.kind === 'exercise').length,
     designAreas: reviews.filter((r) => r.kind === 'rubric').length,
-    lessons: suggestLessons(activeTracks(getTracks(), config?.active_tracks ?? null), progress, goal, today),
+    lessons: built
+      ? planLessons(built, progress, goal / 2).map(({ track, lesson }) => ({ track: getTrack(track)!, lesson, resuming: lessonState(lesson, progress) === 'in-progress' }))
+      : suggestLessons(activeTracks(getTracks(), config?.active_tracks ?? null), progress, goal, today),
     hasWorker: Boolean(config?.worker_url),
   };
 }
@@ -76,6 +95,12 @@ export default function HomeScreen() {
         <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
           {data.safeToday ? 'Today is counted.' : 'Finish one lesson, drill or problem to count today.'}
         </ThemedText>
+        {data.streak > 0 ? (
+          <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
+            {data.savedYesterday ? 'A freeze covered yesterday. ' : ''}
+            {data.freezesLeft === 0 ? 'No freezes left this month.' : `${data.freezesLeft} freeze${data.freezesLeft === 1 ? '' : 's'} left this month.`}
+          </ThemedText>
+        ) : null}
       </View>
 
       <View style={styles.goal}>
@@ -87,6 +112,10 @@ export default function HomeScreen() {
         </View>
         <ProgressBar value={data.minutes / data.goal} label={`Daily goal, ${data.minutes} of ${data.goal} minutes`} />
       </View>
+
+      {data.plan ? (
+        <Row title={data.plan.title} subtitle={`Interview in ${data.plan.daysLeft} day${data.plan.daysLeft === 1 ? '' : 's'}`} trailing="Plan" onPress={() => router.push('/plan')} />
+      ) : null}
 
       <ThemedText type="heading" accessibilityRole="header">
         Today

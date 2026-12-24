@@ -8,8 +8,11 @@ import { Loading, Message } from '@/components/ui/state';
 import { getTracks } from '@/content';
 import { Spacing } from '@/constants/theme';
 import { getActivity, getStreakDates } from '@/db/activity';
-import { computeStreak, getAllAttempts, localDateString } from '@/db/attempts';
-import { getSkillStats } from '@/db/lessons';
+import { getAllAttempts, localDateString } from '@/db/attempts';
+import { getDesignSessions } from '@/db/design';
+import { getAllDrills } from '@/db/drills';
+import { getProgressMap, getSkillStats } from '@/db/lessons';
+import { getOaSessions } from '@/db/sessions';
 import { useLive } from '@/hooks/use-live';
 import { useTheme } from '@/hooks/use-theme';
 import {
@@ -27,18 +30,30 @@ import {
   type ProblemGroup,
 } from '@/lib/insights';
 import { titleFromSlug } from '@/lib/leetcode';
+import { MILESTONES } from '@/lib/milestones';
+import { computeStreak } from '@/lib/streak';
 
 const WEEKS = 12;
 const PROBLEMS_SHOWN = 10;
 
 async function loadInsights() {
-  const [attempts, activity, stats, streakDates] = await Promise.all([getAllAttempts(), getActivity(), getSkillStats(), getStreakDates()]);
+  const [attempts, activity, stats, streakDates, lessons, oa, design, drills] = await Promise.all([
+    getAllAttempts(),
+    getActivity(),
+    getSkillStats(),
+    getStreakDates(),
+    getProgressMap(),
+    getOaSessions(),
+    getDesignSessions(),
+    getAllDrills(),
+  ]);
   const today = localDateString();
   const days = dailyTotals(activity, attempts);
   const tracks = getTracks();
   return {
     today,
-    streak: computeStreak(streakDates),
+    streak: computeStreak(streakDates).days,
+    milestones: MILESTONES.map((m) => ({ ...m, value: m.progress({ attempts, lessons, oa, design, drills }) })),
     daysActive: days.size,
     minutes: [...days.values()].reduce((n, d) => n + d.minutes, 0),
     weeks: calendarWeeks(days, today, WEEKS),
@@ -95,6 +110,12 @@ export default function InsightsScreen() {
         data.weak.map((w) => <Bar key={`${w.track}-${w.skill}`} label={w.skill} value={`${Math.round(w.accuracy * 100)}% of ${w.answered}`} fraction={w.accuracy} />)
       )}
 
+      <Section title="Milestones" />
+      <Hint>{`${data.milestones.filter((m) => m.value >= 1).length} of ${data.milestones.length} reached. Each one is something you can do, not time spent.`}</Hint>
+      {data.milestones.map((m) => (
+        <Bar key={m.id} label={`${m.value >= 1 ? '✓ ' : ''}${m.title}`} detail={m.how} value={m.value >= 1 ? 'Reached' : `${Math.floor(m.value * 100)}%`} fraction={m.value} />
+      ))}
+
       <Section title="LeetCode" />
       {data.attempts === 0 ? (
         <Hint>No attempts yet. Log one from the Practice tab.</Hint>
@@ -147,10 +168,10 @@ function Stat({ value, label }: { value: string; label: string }) {
   );
 }
 
-function Bar({ label, value, fraction }: { label: string; value: string; fraction: number }) {
+function Bar({ label, detail, value, fraction }: { label: string; detail?: string; value: string; fraction: number }) {
   const theme = useTheme();
   return (
-    <View style={styles.bar} accessible accessibilityLabel={`${label}: ${value}`}>
+    <View style={styles.bar} accessible accessibilityLabel={`${label}: ${value}${detail ? `. ${detail}` : ''}`}>
       <View style={styles.barText}>
         <ThemedText type="small" style={styles.flex}>
           {label}
@@ -159,6 +180,11 @@ function Bar({ label, value, fraction }: { label: string; value: string; fractio
           {value}
         </ThemedText>
       </View>
+      {detail ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          {detail}
+        </ThemedText>
+      ) : null}
       <View style={[styles.track, { backgroundColor: theme.backgroundElement }]}>
         {fraction > 0 ? <View style={[styles.fill, { backgroundColor: theme.accent, width: `${Math.max(2, fraction * 100)}%` }]} /> : null}
       </View>

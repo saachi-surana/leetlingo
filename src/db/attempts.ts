@@ -4,7 +4,7 @@ import { getDb, newId } from '@/db/schema';
 export type Difficulty = 'Easy' | 'Medium' | 'Hard';
 
 /**
- * Attempt outcome (SPEC section 5, v2 enum):
+ * Attempt outcome:
  *   optimal        — accepted, runtime percentile >= 90
  *   solved         — accepted, below the optimal threshold
  *   needed_hints   — solved but with help (manual flag only)
@@ -17,7 +17,7 @@ export type AttemptResult = 'optimal' | 'solved' | 'needed_hints' | 'couldnt_sol
 /** Row provenance: 'auto' from the Worker sync, 'manual' from the log screen. */
 export type AttemptSource = 'auto' | 'manual';
 
-/** Results that count toward the streak (SPEC section 5): a real solve. */
+/** Results that count toward the streak: a real solve. */
 export const SOLVED_RESULTS: readonly AttemptResult[] = ['optimal', 'solved'];
 
 export type Attempt = {
@@ -131,7 +131,7 @@ export async function getAllAttempts(): Promise<Attempt[]> {
 
 /**
  * Distinct calendar dates (as stored) with >=1 attempt that counts as a solve
- * (result in optimal | solved — SPEC section 5 streak logic).
+ * (result in optimal | solved).
  */
 export async function getSolvedDates(): Promise<string[]> {
   const db = await getDb();
@@ -148,30 +148,4 @@ export function localDateString(d: Date = new Date()): string {
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
   return `${y}-${m}-${day}`;
-}
-
-/**
- * Current streak: consecutive local calendar days with >=1 'solved'
- * attempt, ending today (or yesterday — today still counts as unbroken
- * until it ends). SPEC section 5 streak logic, device timezone.
- */
-export function computeStreak(
-  solvedDates: string[],
-  today: string = localDateString(),
-): number {
-  const set = new Set(solvedDates);
-  const cursor = new Date(`${today}T00:00:00`);
-
-  // Streak stays alive if today has no solve yet but yesterday did.
-  if (!set.has(today)) {
-    cursor.setDate(cursor.getDate() - 1);
-    if (!set.has(localDateString(cursor))) return 0;
-  }
-
-  let streak = 0;
-  while (set.has(localDateString(cursor))) {
-    streak += 1;
-    cursor.setDate(cursor.getDate() - 1);
-  }
-  return streak;
 }

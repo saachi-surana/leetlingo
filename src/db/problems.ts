@@ -3,9 +3,9 @@
 // and to feed the daily picker a real candidate pool. This is pure cache: it
 // can be dropped and re-fetched at any time.
 
-import { getConfig } from '@/db/config';
 import type { Difficulty } from '@/db/attempts';
 import { getDb, inTransaction } from '@/db/schema';
+import { callWorker, workerBase } from '@/lib/workerClient';
 
 export type Problem = {
   slug: string;
@@ -50,10 +50,6 @@ function normDifficulty(v: string | undefined): Difficulty {
   return v && (VALID as string[]).includes(v) ? (v as Difficulty) : 'Medium';
 }
 
-function normalizeBaseUrl(url: string): string {
-  return url.trim().replace(/\/+$/, '');
-}
-
 function toProblem(row: ProblemRow): Problem {
   let tags: string[] = [];
   try {
@@ -93,7 +89,7 @@ export async function ensureProblemsSynced(force = false): Promise<number> {
   if (inFlight) return inFlight;
   inFlight = fetchAndStore()
     .catch((err) => {
-      if (__DEV__) console.log('ensureProblemsSynced failed', String(err));
+      if (force) throw err; // the user asked, so say what is wrong
       return count; // keep whatever we already have
     })
     .finally(() => {
@@ -103,16 +99,12 @@ export async function ensureProblemsSynced(force = false): Promise<number> {
 }
 
 async function fetchAndStore(): Promise<number> {
-  const config = await getConfig();
-  const base = config?.worker_url ? normalizeBaseUrl(config.worker_url) : '';
-  if (!base) return getProblemCount(); // nothing to fetch from
+  if (!(await workerBase())) return getProblemCount(); // nothing to fetch from
 
   // Mark up front so a slow/failing Worker still throttles retries.
   lastFetchAt = Date.now();
 
-  const res = await fetch(`${base}/problems`, { method: 'GET' });
-  if (!res.ok) throw new Error(`/problems HTTP ${res.status}`);
-  const payload = (await res.json()) as ProblemsResponse;
+  const payload = await callWorker<ProblemsResponse>('/problems', { timeoutMs: 60_000 });
   const problems = Array.isArray(payload.problems) ? payload.problems : [];
   if (problems.length === 0) return getProblemCount(); // don't wipe on empty
 
@@ -222,8 +214,7 @@ export async function ensureCompanyTagsSynced(
   companies: readonly string[],
   force = false,
 ): Promise<number> {
-  const config = await getConfig();
-  const base = config?.worker_url ? normalizeBaseUrl(config.worker_url) : '';
+  const base = await workerBase();
   const wanted = companies.map((c) => c.trim()).filter(Boolean);
   if (!base || wanted.length === 0) return countCompanyRows(wanted);
 
@@ -231,12 +222,7 @@ export async function ensureCompanyTagsSynced(
     const fresh = Date.now() - (companyTagsFetchedAt[company] ?? 0) < REFRESH_INTERVAL_MS;
     if (!force && fresh) continue;
     try {
-      const res = await fetch(
-        `${base}/company-tags?company=${encodeURIComponent(company)}`,
-        { method: 'GET' },
-      );
-      if (!res.ok) throw new Error(`/company-tags HTTP ${res.status}`);
-      const payload = (await res.json()) as CompanyTagsResponse;
+      const payload = await callWorker<CompanyTagsResponse>(`/company-tags?company=${encodeURIComponent(company)}`);
       const slugs = (payload.problems ?? [])
         .map((p) => p.titleSlug?.trim())
         .filter((s): s is string => Boolean(s));
@@ -247,8 +233,8 @@ export async function ensureCompanyTagsSynced(
       }
       // Mark fetched even on empty so we honour the throttle and don't hammer.
       companyTagsFetchedAt[company] = Date.now();
-    } catch (err) {
-      if (__DEV__) console.log('ensureCompanyTagsSynced failed', company, String(err));
+    } catch {
+      // Keep what is cached; the next visit tries again.
     }
   }
   return countCompanyRows(wanted);

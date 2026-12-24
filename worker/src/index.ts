@@ -5,7 +5,11 @@
 //
 // The app pulls the pending queue via /sync-pull on launch/focus and confirms
 // inserted rows via /sync-ack so they are not served twice.
+//
+// Every route except /health needs the shared secret; see auth.ts.
 
+import { AiError, askClaude, MAX_AI_BYTES, parseAiRequest, spendOne } from './ai';
+import { checkToken } from './auth';
 import {
   fetchAllProblems,
   fetchCompanyProblems,
@@ -25,6 +29,7 @@ const KV = {
   pending: 'pending_attempts', // auto rows awaiting /sync-pull
   companyTags: (company: string) => `company_tags:${company.toLowerCase()}`,
   nagSentOn: 'nag_sent_on', // local date the nag last fired (dedupe)
+  streakSafeOn: 'streak_safe_on', // local date the app says is already counted
   problems: 'problem_catalog', // full public problem catalog (weekly refresh)
   backup: (account: string) => `backup:${account.toLowerCase()}`, // full local-data snapshot
 } as const;
@@ -220,6 +225,9 @@ async function maybeSendNag(env: Env, config: StoredConfig): Promise<void> {
   const alreadySent = await env.LEETLINGO_KV.get(KV.nagSentOn);
   if (alreadySent === today) return; // one nag per local day
 
+  // A finished lesson or drill keeps the streak too, and only the app knows.
+  if ((await env.LEETLINGO_KV.get(KV.streakSafeOn)) === today) return;
+
   const username = resolveUsername(env, config);
   if (!username) return;
 
@@ -232,7 +240,7 @@ async function maybeSendNag(env: Env, config: StoredConfig): Promise<void> {
   await sendExpoPush(
     config.push_token,
     'Keep your streak alive 🔥',
-    "You haven't solved a problem today. A quick one keeps the streak going.",
+    'Nothing finished yet today. One lesson or problem keeps the streak going.',
   );
   await env.LEETLINGO_KV.put(KV.nagSentOn, today);
 }
@@ -262,6 +270,40 @@ async function handleRegister(req: Request, env: Env): Promise<Response> {
   };
   await env.LEETLINGO_KV.put(KV.config, JSON.stringify(config));
   return json({ ok: true });
+}
+
+// POST /activity { date } — the app has counted this local date toward the
+// streak, so the reminder can stay quiet.
+async function handleActivity(req: Request, env: Env): Promise<Response> {
+  if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405);
+  const body = (await req.json().catch(() => null)) as { date?: unknown } | null;
+  const date = body?.date;
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return json({ error: 'date must be YYYY-MM-DD' }, 400);
+  await env.LEETLINGO_KV.put(KV.streakSafeOn, date, { expirationTtl: 3 * 24 * 60 * 60 });
+  return json({ ok: true });
+}
+
+// POST /ai — one route for the three Claude features (see ai.ts). Checks run
+// from cheapest to dearest, so a bad request never uses up the allowance.
+async function handleAi(req: Request, env: Env): Promise<Response> {
+  if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405);
+  try {
+    if (!env.ANTHROPIC_API_KEY) throw new AiError(503, 'not-configured');
+    const body = await req.text();
+    if (new TextEncoder().encode(body).length > MAX_AI_BYTES) throw new AiError(413, 'too-large');
+    let raw: unknown;
+    try {
+      raw = JSON.parse(body);
+    } catch {
+      throw new AiError(400, 'bad-request');
+    }
+    const request = parseAiRequest(raw);
+    const left = await spendOne(env);
+    return json({ ok: true, left, result: await askClaude(env, request) });
+  } catch (e) {
+    if (e instanceof AiError) return json({ ok: false, reason: e.reason }, e.status);
+    throw e;
+  }
 }
 
 async function handleSyncPull(req: Request, env: Env): Promise<Response> {
@@ -453,6 +495,10 @@ async function handleBackup(req: Request, env: Env): Promise<Response> {
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
+    if (url.pathname === '/health') return json({ ok: true });
+    const access = await checkToken(req, env);
+    if (access === 'not-configured') return json({ error: 'APP_TOKEN is not set on this Worker' }, 503);
+    if (access === 'denied') return json({ error: 'unauthorized' }, 401);
     switch (url.pathname) {
       case '/register':
         return handleRegister(req, env);
@@ -468,8 +514,10 @@ export default {
         return handleCompanyTags(req, env);
       case '/backup':
         return handleBackup(req, env);
-      case '/health':
-        return json({ ok: true });
+      case '/activity':
+        return handleActivity(req, env);
+      case '/ai':
+        return handleAi(req, env);
       default:
         return json({ error: 'not found' }, 404);
     }

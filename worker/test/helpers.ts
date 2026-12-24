@@ -21,12 +21,16 @@ export function makeEnv(extra: Partial<Env> = {}): { env: Env; kv: FakeKV } {
   const kv = new FakeKV();
   return {
     kv,
-    env: { LEETLINGO_KV: kv as unknown as KVNamespace, LEETCODE_SESSION: 'test-cookie', ...extra } as Env,
+    env: { LEETLINGO_KV: kv as unknown as KVNamespace, LEETCODE_SESSION: 'test-cookie', APP_TOKEN: TOKEN, ...extra } as Env,
   };
 }
 
-export function call(env: Env, path: string, init?: RequestInit): Promise<Response> {
-  return worker.fetch(new Request(`https://worker.test${path}`, init), env);
+/** A made-up secret for tests. */
+export const TOKEN = 'test-token-0123456789abcdef';
+
+/** Call a route with the right token, unless the request sets its own header. */
+export function call(env: Env, path: string, init: RequestInit = {}): Promise<Response> {
+  return worker.fetch(new Request(`https://worker.test${path}`, { ...init, headers: { Authorization: `Bearer ${TOKEN}`, ...init.headers } }), env);
 }
 
 export const post = (body: unknown): RequestInit => ({

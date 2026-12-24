@@ -238,6 +238,11 @@ export const MIGRATIONS: Migration[] = [
       await db.execAsync('CREATE TABLE DeviceState (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL);');
     },
   },
+  {
+    version: 7,
+    name: 'switch for the optional Claude features',
+    up: (db) => addColumn(db, 'Config', 'ai_enabled', 'INTEGER NOT NULL DEFAULT 0'),
+  },
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;

@@ -112,6 +112,20 @@ describe('streak reminder', () => {
   it('stays quiet when a problem was solved today', async () => {
     expect(await remind({}, [{ id: '12', titleSlug: 'x', timestamp: at('2026-03-10T20:00:00Z') }])).toHaveLength(0);
   });
+  it('stays quiet once the app reports that today counts, but not for yesterday', async () => {
+    const { env, kv } = makeEnv();
+    kv.store.set('config', JSON.stringify(config));
+    kv.store.set('last_seen_submission_id', stale[0].id);
+    const { pushes } = mockNetwork({ recent: stale });
+    expect((await call(env, '/activity', post({ date: '2026-03-10' }))).status).toBe(200);
+    await runCron(env);
+    expect(pushes).toHaveLength(0);
+    await call(env, '/activity', post({ date: '2026-03-09' }));
+    await runCron(env);
+    expect(pushes).toHaveLength(1);
+    expect((await call(env, '/activity', post({ date: 'today' }))).status).toBe(400);
+    expect((await call(env, '/activity', post('{'))).status).toBe(400);
+  });
   it('does nothing without a push token or time', async () => {
     expect(await remind({ push_token: '' })).toHaveLength(0);
     expect(await remind({ notif_time: '' })).toHaveLength(0);

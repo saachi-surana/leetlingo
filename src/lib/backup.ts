@@ -6,6 +6,7 @@ import type { SQLiteBindValue } from 'expo-sqlite';
 
 import { getConfig } from '@/db/config';
 import { getDb, inTransaction } from '@/db/schema';
+import { callWorker, workerBase } from '@/lib/workerClient';
 
 /**
  * 1: Attempt, QuizAttempt, TopicWeakness and ResurfaceQueue as named lists.
@@ -98,13 +99,11 @@ export async function applySnapshot(snapshot: BackupSnapshot): Promise<Record<Ba
   return counts;
 }
 
-/** The Worker address and account parameter, or null when none is set. */
-async function resolveTarget(): Promise<string | null> {
-  const config = await getConfig();
-  const base = config?.worker_url?.trim().replace(/\/+$/, '');
-  if (!base) return null;
-  const account = config?.leetcode_username?.trim();
-  return `${base}/backup${account ? `?account=${encodeURIComponent(account)}` : ''}`;
+/** The backup route, or null when no Worker is set. */
+async function backupPath(): Promise<string | null> {
+  if (!(await workerBase())) return null;
+  const account = (await getConfig())?.leetcode_username?.trim();
+  return `/backup${account ? `?account=${encodeURIComponent(account)}` : ''}`;
 }
 
 export type BackupResult = {
@@ -117,18 +116,12 @@ export type BackupResult = {
 /** Upload a snapshot. Never throws. */
 export async function backupNow(): Promise<BackupResult> {
   try {
-    const url = await resolveTarget();
-    if (!url) return { ok: false, skipped: true };
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(await buildSnapshot()),
-    });
-    if (!res.ok) return { ok: false, skipped: false, error: `backup HTTP ${res.status}` };
-    const body = (await res.json()) as { saved_at?: string };
+    const path = await backupPath();
+    if (!path) return { ok: false, skipped: true };
+    const body = await callWorker<{ saved_at?: string }>(path, { body: await buildSnapshot(), timeoutMs: 60_000 });
     return { ok: true, skipped: false, saved_at: body.saved_at };
   } catch (err) {
-    return { ok: false, skipped: false, error: String(err) };
+    return { ok: false, skipped: false, error: err instanceof Error ? err.message : String(err) };
   }
 }
 
@@ -158,15 +151,13 @@ export type RestoreResult = {
 export async function restoreFromBackup(): Promise<RestoreResult> {
   let raw: unknown;
   try {
-    const url = await resolveTarget();
-    if (!url) return { ok: false, skipped: true, found: false };
-    const res = await fetch(url);
-    if (!res.ok) return { ok: false, skipped: false, found: false, error: `backup HTTP ${res.status}` };
+    const path = await backupPath();
+    if (!path) return { ok: false, skipped: true, found: false };
     // The Worker wraps what we sent as { exists, snapshot: { saved_at, snapshot } }.
-    const body = (await res.json()) as { exists?: boolean; snapshot?: { snapshot?: unknown } };
+    const body = await callWorker<{ exists?: boolean; snapshot?: { snapshot?: unknown } }>(path, { timeoutMs: 60_000 });
     raw = body?.exists ? body.snapshot?.snapshot : null;
   } catch (err) {
-    return { ok: false, skipped: false, found: false, error: String(err) };
+    return { ok: false, skipped: false, found: false, error: err instanceof Error ? err.message : String(err) };
   }
   if (!raw) return { ok: false, skipped: false, found: false };
 
@@ -178,6 +169,6 @@ export async function restoreFromBackup(): Promise<RestoreResult> {
   try {
     return { ok: true, skipped: false, found: true, counts: await applySnapshot(snapshot) };
   } catch (err) {
-    return { ok: false, skipped: false, found: true, error: String(err) };
+    return { ok: false, skipped: false, found: true, error: err instanceof Error ? err.message : String(err) };
   }
 }

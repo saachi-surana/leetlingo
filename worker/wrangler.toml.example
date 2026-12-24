@@ -29,6 +29,13 @@ LEETCODE_USERNAME = ""
 # Base URL LeetCode GraphQL lives at. Override only if you proxy it.
 LEETCODE_GRAPHQL_URL = "https://leetcode.com/graphql"
 
+# Claude features (optional). They also need the ANTHROPIC_API_KEY secret.
+# CLAUDE_MODEL = "claude-opus-5-6"
+# Requests to Claude per UTC day; 0 turns the route off.
+AI_DAILY_CAP = "50"
+
 # Secrets set out-of-band (see README.md), listed here for documentation only:
+#   wrangler secret put APP_TOKEN          # required: shared with the app
+#   wrangler secret put ANTHROPIC_API_KEY  # optional: Claude features
 #   wrangler secret put LEETCODE_SESSION   # LEETCODE_SESSION cookie value
 #   wrangler secret put LEETCODE_CSRFTOKEN # csrftoken cookie value (premium)

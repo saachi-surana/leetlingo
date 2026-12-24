@@ -12,8 +12,8 @@ Cloudflare Worker that keeps the app in sync with LeetCode (SPEC sections 3 & 6)
 - Serves the full public problem catalog via `GET /problems` (title, slug,
   number, difficulty, topic tags), cached in KV for 7 days — the app mirrors it
   locally for problem search and the daily picker's candidate pool.
-- Sends a daily "keep your streak" nag push (Expo Push) if you haven't solved
-  anything by your notification time.
+- Sends a daily "keep your streak" push (Expo Push) if nothing is finished by
+  your reminder time. The app reports finished lessons via `POST /activity`.
 - On a LeetCode auth failure, pushes a "reconnect your session" notification
   instead of failing silently.
 
@@ -43,7 +43,30 @@ npx wrangler kv namespace create LEETLINGO_KV
 Set your username in `wrangler.toml` under `[vars]` (or send it via
 `POST /register`).
 
-## 2. Set secrets (never commit these)
+## 2. Set the access token (required)
+
+Every route except `/health` needs a secret that only you and your phone know.
+Without it the Worker answers 503 to everything. Make a long random one:
+
+```bash
+openssl rand -hex 32
+```
+
+Copy it, then paste it when this asks:
+
+```bash
+npx wrangler secret put APP_TOKEN
+```
+
+Enter the same value in the app under **Settings > Access token**. The app keeps
+it in the phone's secure storage, never in its database or in backups, and sends
+it as `Authorization: Bearer <token>`.
+
+**To rotate it** (a lost phone, or a token pasted in the wrong place): make a new
+one, run the same `secret put` command, and enter it in the app. The old token
+stops working as soon as the command finishes.
+
+## 3. Set the LeetCode secrets (never commit these)
 
 The session cookie lives in a Wrangler secret, not KV and not the repo.
 
@@ -66,48 +89,68 @@ npx wrangler secret put LEETCODE_CSRFTOKEN   # paste csrftoken value (premium on
 > "reconnect your LeetCode session" notification — re-run the `secret put`
 > commands with a fresh cookie.
 
-## 3. Deploy
+## 4. Deploy
 
 ```bash
 npx wrangler deploy
 ```
 
-## 4. Point the app at your Worker
+## 5. Claude features (optional)
+
+The app can run mock interviews, give extra hints and grade written answers
+through `POST /ai`. This uses **your** Claude API key and costs money. Everything
+else works without it, and every feature also has a "Copy prompt" button.
+
+```bash
+npx wrangler secret put ANTHROPIC_API_KEY   # from the Claude Console
+npx wrangler deploy
+```
+
+Then turn on **Settings > Claude features** in the app. In `wrangler.toml`:
+
+- `CLAUDE_MODEL`: defaults to `claude-opus-5-6`. Use a Claude 5 family model.
+  Claude Opus 5.6 requires 30-day data retention by Anthropic.
+- `AI_DAILY_CAP`: requests per UTC day, 50 by default. Failed requests count too.
+
+Requests are limited to 40 KB. Set a spending limit in the Claude Console as
+well; the cap here counts requests, not money.
+
+## 6. Point the app at your Worker
 
 `wrangler deploy` prints your Worker URL, e.g.
 `https://leetlingo-worker.<subdomain>.workers.dev`.
 
-In the app, open **Settings > Worker URL**, paste that base URL, and tap
+In the app, open **Settings**, paste that base URL and your access token, and tap
 **Save** (or **Sync now** to pull immediately). The app calls `GET /sync-pull`
 on launch and when the Home tab regains focus (debounced to at most once every
 few minutes), inserts new rows into local SQLite, then `POST /sync-ack`s the ids
 it stored so they aren't served twice. Leaving the field blank disables sync.
 
-## 5. Test with curl
+## 7. Test with curl
 
-Replace `<WORKER_URL>` with your deployed URL (e.g.
+Replace `<WORKER_URL>` and `<TOKEN>` with your deployed URL and access token (e.g.
 `https://leetlingo-worker.<subdomain>.workers.dev`).
 
 ```bash
 # Register push token + config
-curl -X POST <WORKER_URL>/register \
+curl -H 'Authorization: Bearer <TOKEN>' -X POST <WORKER_URL>/register \
   -H 'Content-Type: application/json' \
   -d '{"leetcode_username":"your_handle","push_token":"ExponentPushToken[...]","notif_time":"20:00","timezone":"America/New_York","target_companies":["google"]}'
 
 # Pull auto-synced rows (optionally ?since=<last submission id>)
-curl <WORKER_URL>/sync-pull
+curl -H 'Authorization: Bearer <TOKEN>' <WORKER_URL>/sync-pull
 
 # Acknowledge inserted rows so they're not served again (app does this after
 # a successful local insert)
-curl -X POST <WORKER_URL>/sync-ack \
+curl -H 'Authorization: Bearer <TOKEN>' -X POST <WORKER_URL>/sync-ack \
   -H 'Content-Type: application/json' \
   -d '{"ids":["<leetcode_submission_id>"]}'
 
-# Full public problem catalog (no auth; cached weekly, ?refresh=1 to force)
-curl <WORKER_URL>/problems
+# Full public problem catalog (cached weekly, ?refresh=1 to force)
+curl -H 'Authorization: Bearer <TOKEN>' <WORKER_URL>/problems
 
 # Company-tagged problems (premium session required)
-curl '<WORKER_URL>/company-tags?company=google'
+curl -H 'Authorization: Bearer <TOKEN>' '<WORKER_URL>/company-tags?company=google'
 
 # Health check
 curl <WORKER_URL>/health

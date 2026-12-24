@@ -14,6 +14,13 @@ export type Env = {
   LEETCODE_GRAPHQL_URL?: string;
   LEETCODE_SESSION?: string; // secret
   LEETCODE_CSRFTOKEN?: string; // secret
+  /** Secret shared with the app. Every route but /health needs it. */
+  APP_TOKEN?: string;
+  /** Secret. Without it the AI route answers "not configured". */
+  ANTHROPIC_API_KEY?: string;
+  CLAUDE_MODEL?: string;
+  /** Requests to Claude per UTC day; 0 turns them off. */
+  AI_DAILY_CAP?: string;
 };
 
 /** Thrown when LeetCode responds 401/403 — surfaced so callers can push a

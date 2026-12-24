@@ -31,6 +31,7 @@ export type Config = {
   active_tracks: string[] | null; // null until chosen: treat as all tracks
   daily_goal_minutes: number | null;
   streak_leetcode_only: boolean;
+  ai_enabled: boolean;
 };
 
 /** Row shape as stored in SQLite — JSON columns are strings, flag is 0/1. */
@@ -50,6 +51,7 @@ type ConfigRow = {
   active_tracks: string | null;
   daily_goal_minutes: number | null;
   streak_leetcode_only: number | null;
+  ai_enabled: number | null;
 };
 
 /** Partial update — any subset of the user-writable config fields. */
@@ -69,6 +71,7 @@ export type ConfigUpdate = Partial<{
   active_tracks: string[];
   daily_goal_minutes: number | null;
   streak_leetcode_only: boolean;
+  ai_enabled: boolean;
 }>;
 
 function parseJsonArray(value: string | null): string[] {
@@ -98,6 +101,7 @@ function toConfig(row: ConfigRow): Config {
     active_tracks: row.active_tracks ? parseJsonArray(row.active_tracks) : null,
     daily_goal_minutes: row.daily_goal_minutes,
     streak_leetcode_only: row.streak_leetcode_only === 1,
+    ai_enabled: row.ai_enabled === 1,
   };
 }
 
@@ -158,6 +162,7 @@ const SERIALIZERS: {
   active_tracks: (v) => JSON.stringify(v ?? []),
   daily_goal_minutes: (v) => v ?? null,
   streak_leetcode_only: (v) => (v ? 1 : 0),
+  ai_enabled: (v) => (v ? 1 : 0),
 };
 
 /**

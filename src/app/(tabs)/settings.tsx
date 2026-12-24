@@ -1,6 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ChipGroup, SelectChip } from '@/components/onboarding-ui';
@@ -33,6 +33,7 @@ export default function SettingsScreen() {
   const [workerUrl, setWorkerUrl] = useState('');
   const [notifTime, setNotifTime] = useState('');
   const [skill, setSkill] = useState<SkillLevel | null>(null);
+  const [leetcodeOnly, setLeetcodeOnly] = useState(false);
   const [saving, setSaving] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [backingUp, setBackingUp] = useState(false);
@@ -46,6 +47,7 @@ export default function SettingsScreen() {
         setWorkerUrl(config?.worker_url ?? '');
         setNotifTime(config?.notif_time ?? '');
         setSkill((config?.skill_level as SkillLevel | null) ?? null);
+        setLeetcodeOnly(config?.streak_leetcode_only ?? false);
       })
       .catch(() => {
         setWorkerUrl('');
@@ -62,6 +64,16 @@ export default function SettingsScreen() {
     try {
       await setConfig({ skill_level: level });
     } catch (e) {
+      Alert.alert('Could not save', String(e));
+    }
+  }
+
+  async function onToggleLeetcodeOnly(value: boolean) {
+    setLeetcodeOnly(value);
+    try {
+      await setConfig({ streak_leetcode_only: value });
+    } catch (e) {
+      setLeetcodeOnly(!value);
       Alert.alert('Could not save', String(e));
     }
   }
@@ -89,7 +101,7 @@ export default function SettingsScreen() {
   function onRestore() {
     Alert.alert(
       'Restore from backup?',
-      'This overwrites all local attempts, quiz results, weakness scores, and the resurface queue with the last backup. This cannot be undone.',
+      'This replaces all practice data on this phone with the last backup. This cannot be undone.',
       [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Restore', style: 'destructive', onPress: runRestore },
@@ -110,7 +122,7 @@ export default function SettingsScreen() {
         const c = result.counts!;
         Alert.alert(
           'Restored',
-          `Restored ${c.attempts} attempts, ${c.quizAttempts} quiz answers, ${c.topicWeakness} topic scores, ${c.resurfaceQueue} resurface items.`,
+          `Restored ${c.Attempt} attempts, ${c.LessonProgress} lessons and ${c.ExerciseAttempt} answers.`,
         );
       } else {
         Alert.alert('Restore failed', result.error ?? 'Unknown error.');
@@ -248,6 +260,21 @@ export default function SettingsScreen() {
             </ChipGroup>
           </ThemedView>
 
+          <View style={styles.switchRow}>
+            <View style={styles.switchText}>
+              <ThemedText type="smallBold">LeetCode solves only</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                Off: a finished lesson, drill, OA level or design session also keeps your streak.
+              </ThemedText>
+            </View>
+            <Switch
+              value={leetcodeOnly}
+              onValueChange={onToggleLeetcodeOnly}
+              accessibilityLabel="Count LeetCode solves only toward the streak"
+              trackColor={{ true: theme.accent, false: theme.backgroundSelected }}
+            />
+          </View>
+
           <Pressable
             onPress={onSave}
             disabled={saving}
@@ -275,8 +302,7 @@ export default function SettingsScreen() {
           <ThemedView style={styles.field}>
             <ThemedText type="smallBold">Backup &amp; restore</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
-              Save a copy of your attempts, quiz results, and progress to your
-              Worker so you can recover them after a reinstall. Backups also run
+              Save a copy of your attempts, lessons and progress to your Worker so you can recover them after a reinstall. Backups also run
               automatically after syncing.
             </ThemedText>
             <View style={styles.buttonRow}>
@@ -300,7 +326,7 @@ export default function SettingsScreen() {
                   styles.rowButton,
                   { borderColor: theme.accent, opacity: pressed || restoring ? 0.6 : 1 },
                 ]}>
-                <ThemedText type="smallBold" themeColor="accent">
+                <ThemedText type="smallBold" themeColor="accentText">
                   {restoring ? 'Restoring…' : 'Restore'}
                 </ThemedText>
               </Pressable>
@@ -356,6 +382,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
   },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
+  switchText: { flex: 1, gap: Spacing.half },
   buttonRow: {
     flexDirection: 'row',
     gap: Spacing.three,

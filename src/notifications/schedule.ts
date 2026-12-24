@@ -17,7 +17,8 @@ import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
-import { getSolvedDates, localDateString } from '@/db/attempts';
+import { getStreakDates } from '@/db/activity';
+import { localDateString } from '@/db/attempts';
 import { getConfig } from '@/db/config';
 
 // Stable identifier so each reschedule replaces the prior reminder rather than
@@ -41,7 +42,7 @@ function parseHHMM(value: string | null): { hour: number; minute: number } | nul
 /** Whether a streak-counting attempt is already recorded for today (local). */
 async function solvedToday(): Promise<boolean> {
   try {
-    const dates = await getSolvedDates();
+    const dates = await getStreakDates();
     return dates.includes(localDateString());
   } catch {
     return false;
@@ -127,7 +128,7 @@ export async function scheduleDailyReminder(): Promise<string | null> {
       identifier: REMINDER_ID,
       content: {
         title: 'Keep your streak alive 🔥',
-        body: "You haven't solved a problem today. A quick one keeps the streak going.",
+        body: "Nothing finished yet today. One lesson or problem keeps the streak going.",
         sound: IS_EXPO_GO ? undefined : 'default',
       },
       trigger: {

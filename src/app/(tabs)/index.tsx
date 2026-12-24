@@ -7,7 +7,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { computeStreak, getSolvedDates, subscribeAttempts } from '@/db/attempts';
+import { getStreakDates, subscribeActivity } from '@/db/activity';
+import { computeStreak, subscribeAttempts } from '@/db/attempts';
 import { getConfig, subscribeConfig } from '@/db/config';
 import { useTheme } from '@/hooks/use-theme';
 import { leetcodeUrl } from '@/lib/leetcode';
@@ -26,7 +27,7 @@ export default function HomeScreen() {
   const mounted = useRef(true);
 
   const refresh = useCallback(() => {
-    getSolvedDates()
+    getStreakDates()
       .then((dates) => {
         if (mounted.current) setStreak(computeStreak(dates));
       })
@@ -77,10 +78,12 @@ export default function HomeScreen() {
   useEffect(() => {
     mounted.current = true;
     const unsubscribeAttempts = subscribeAttempts(refresh);
+    const unsubscribeActivity = subscribeActivity(refresh);
     const unsubscribeConfig = subscribeConfig(refresh);
     return () => {
       mounted.current = false;
       unsubscribeAttempts();
+      unsubscribeActivity();
       unsubscribeConfig();
     };
   }, [refresh]);
@@ -107,7 +110,7 @@ export default function HomeScreen() {
             {days === 0 ? 'No streak yet' : `${days} ${unit} streak`}
           </ThemedText>
           <ThemedText type="small" themeColor="textSecondary" style={styles.caption}>
-            Solve one problem today to keep it going.
+            Finish one lesson or problem today to keep it going.
           </ThemedText>
         </ThemedView>
 

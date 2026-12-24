@@ -28,6 +28,9 @@ export type Config = {
   push_token: string | null;
   onboarding_complete: boolean;
   worker_url: string | null; // deployed Worker base URL, set in Settings
+  active_tracks: string[] | null; // null until chosen: treat as all tracks
+  daily_goal_minutes: number | null;
+  streak_leetcode_only: boolean;
 };
 
 /** Row shape as stored in SQLite — JSON columns are strings, flag is 0/1. */
@@ -44,6 +47,9 @@ type ConfigRow = {
   push_token: string | null;
   onboarding_complete: number | null;
   worker_url: string | null;
+  active_tracks: string | null;
+  daily_goal_minutes: number | null;
+  streak_leetcode_only: number | null;
 };
 
 /** Partial update — any subset of the user-writable config fields. */
@@ -60,6 +66,9 @@ export type ConfigUpdate = Partial<{
   push_token: string | null;
   onboarding_complete: boolean;
   worker_url: string | null;
+  active_tracks: string[];
+  daily_goal_minutes: number | null;
+  streak_leetcode_only: boolean;
 }>;
 
 function parseJsonArray(value: string | null): string[] {
@@ -86,6 +95,9 @@ function toConfig(row: ConfigRow): Config {
     push_token: row.push_token,
     onboarding_complete: row.onboarding_complete === 1,
     worker_url: row.worker_url,
+    active_tracks: row.active_tracks ? parseJsonArray(row.active_tracks) : null,
+    daily_goal_minutes: row.daily_goal_minutes,
+    streak_leetcode_only: row.streak_leetcode_only === 1,
   };
 }
 
@@ -141,6 +153,9 @@ const SERIALIZERS: {
   push_token: (v) => v ?? null,
   onboarding_complete: (v) => (v ? 1 : 0),
   worker_url: (v) => v ?? null,
+  active_tracks: (v) => JSON.stringify(v ?? []),
+  daily_goal_minutes: (v) => v ?? null,
+  streak_leetcode_only: (v) => (v ? 1 : 0),
 };
 
 /**

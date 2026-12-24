@@ -48,6 +48,11 @@ laptop (npm run oa)
   themselves out. The last three days have no new lessons. While a plan is
   active, it chooses Home's lessons.
 
+- **Stories.** Your own notes for behavioral questions, with a spoken-answer
+  timer. They are in your backups and are never sent to Claude.
+- **Weekly review.** This week beside the same days of last week, weak skills,
+  and missed questions that are still open.
+
 ## Streak
 
 A day counts when a lesson, drill, laptop session, design session, mock or
@@ -60,7 +65,7 @@ Milestones in Insights measure results, such as passing four levels in time.
 ## Data
 
 SQLite on the phone. `src/db/migrations.ts` is the reference; migrations are
-numbered and never edited after release. Tables that hold your work are listed
+numbered and never edited after release. A backup can also be saved to a file, without a Worker. Tables that hold your work are listed
 in `BACKUP_TABLES`; a test fails if a new one is left out. The Worker token is
 in secure storage only, never in SQLite or a backup.
 

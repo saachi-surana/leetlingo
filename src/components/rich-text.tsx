@@ -1,27 +1,28 @@
 import { useMemo } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { CodeBlock } from '@/components/code-block';
 import { DiagramView } from '@/components/diagram';
 import { ThemedText, type ThemedTextProps } from '@/components/themed-text';
 import { Fonts, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { parseBlocks, parseInline, type Block } from '@/lib/markdown';
+import { parseBlocks, parseInline, plainText, type Block } from '@/lib/markdown';
 
-/** One run of text with **bold**, *italic* and `code`. */
+/** One run of text with **bold**, *italic* and `code`. The inner runs are plain
+ *  Text, which takes size and color from around it but not padding or width. */
 export function InlineText({ text, ...rest }: ThemedTextProps & { text: string }) {
   const theme = useTheme();
   return (
     <ThemedText type="body" {...rest}>
       {parseInline(text).map((run, i) =>
         run.code ? (
-          <ThemedText key={i} {...rest} type={rest.type ?? 'body'} style={[rest.style, styles.code, { backgroundColor: theme.backgroundSelected }]}>
+          <Text key={i} style={[styles.code, { backgroundColor: theme.backgroundSelected }]}>
             {run.text}
-          </ThemedText>
+          </Text>
         ) : run.bold || run.italic ? (
-          <ThemedText key={i} {...rest} type={rest.type ?? 'body'} style={[rest.style, run.bold ? styles.bold : styles.italic]}>
+          <Text key={i} style={run.bold ? styles.bold : styles.italic}>
             {run.text}
-          </ThemedText>
+          </Text>
         ) : (
           run.text
         ),
@@ -84,7 +85,7 @@ function BlockView({ block }: { block: Block }) {
 function Table({ head, rows }: { head: string[]; rows: string[][] }) {
   const theme = useTheme();
   // Columns are sized by their longest cell, then the table scrolls sideways.
-  const widths = head.map((h, c) => Math.min(220, Math.max(64, 8.4 * Math.max(h.length, ...rows.map((r) => (r[c] ?? '').length)) + 24)));
+  const widths = head.map((h, c) => Math.min(220, Math.max(64, 9 * Math.max(1.1 * plainText(h).length, ...rows.map((r) => plainText(r[c] ?? '').length)) + 28)));
   const all = [head, ...rows];
   return (
     <ScrollView horizontal style={[styles.table, { borderColor: theme.border }]}>
@@ -93,7 +94,7 @@ function Table({ head, rows }: { head: string[]; rows: string[][] }) {
           <View
             key={r}
             accessible
-            accessibilityLabel={r === 0 ? `Columns: ${head.join(', ')}` : row.map((c, i) => `${head[i]}: ${c}`).join('. ')}
+            accessibilityLabel={r === 0 ? `Columns: ${head.map(plainText).join(', ')}` : row.map((c, i) => `${plainText(head[i])}: ${plainText(c)}`).join('. ')}
             style={[styles.tableRow, r > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: theme.border }, r === 0 && { backgroundColor: theme.backgroundElement }]}>
             {head.map((_, c) => (
               <InlineText key={c} text={row[c] ?? ''} type={r === 0 ? 'smallBold' : 'small'} style={[styles.cell, { width: widths[c] }]} />
@@ -110,7 +111,7 @@ const styles = StyleSheet.create({
   heading: { marginTop: Spacing.two },
   bold: { fontWeight: 700 },
   italic: { fontStyle: 'italic' },
-  code: { fontFamily: Fonts.mono, fontSize: 14 },
+  code: { fontFamily: Fonts.mono, fontSize: 14, fontWeight: 400 },
   note: { borderLeftWidth: 4, borderRadius: 8, padding: Spacing.three },
   list: { gap: Spacing.two },
   item: { flexDirection: 'row' },

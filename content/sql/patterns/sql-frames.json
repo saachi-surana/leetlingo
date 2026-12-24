@@ -10,7 +10,7 @@
     "sql-running"
   ],
   "skill": "Window functions",
-  "body": "A window function can look at a **frame**: some of the rows around the current one. That gives you moving sums and averages.\n\n- `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW`: this row and the two before it.\n- `ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING`: one on each side.\n- `OVER ()`: all rows. Useful for \"share of the total\".\n\n## Worked example\n\nThe total per day, and the sum of the last three rows:\n\n```sql\nSELECT day, total,\n  SUM(total) OVER (\n    ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW\n  ) AS last3\nFROM (\n  SELECT day, SUM(amount) AS total\n  FROM orders GROUP BY day\n) d\nORDER BY day;\n```\n\n| day | total | last3 |\n|---|---|---|\n| Jan 1 | 50 | 50 |\n| Jan 2 | 110 | 160 |\n| Jan 4 | 20 | 180 |\n| Jan 5 | 119 | 249 |\n\nThree traps:\n\n- **Rows are not days.** January 3 has no row, so the last line covers January 2 to 5. For real days, first join to a list of all dates.\n- **The start is short.** The first two rows have fewer than three values. Ask if they should be shown.\n- **The default frame stops at the current row** when there is an ORDER BY. So `LAST_VALUE(x) OVER (ORDER BY day)` does not give the last value of the whole table.\n\n> Write the frame out, even when the default would do. It shows that you know what is in it.",
+  "body": "A window function can look at a **frame**: some of the rows around the current one. That gives you moving sums and averages.\n\n- `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW`: this row and the two before it.\n- `ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING`: one on each side.\n- `OVER ()`: all rows. Useful for \"share of the total\".\n\n## Worked example\n\nThe total per day, and the sum of the last three rows:\n\n```sql\nSELECT day, total,\n  SUM(total) OVER (\n    ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW\n  ) AS last3\nFROM (\n  SELECT day, SUM(amount) AS total\n  FROM orders GROUP BY day\n) d\nORDER BY day;\n```\n\n| day | total | last3 |\n|---|---|---|\n| Jan 1 | 50 | 50 |\n| Jan 2 | 110 | 160 |\n| Jan 4 | 20 | 180 |\n| Jan 5 | 119 | 249 |\n\nThree traps:\n\n- **Rows are not days.** January 3 has no row, so the last line covers January 2 to 5. For real days, first join to a list of all dates.\n- **The start is short.** The first two rows have fewer than three values. Ask if they should be shown.\n- **The default frame stops at the current row, plus any rows tied with it,** when there is an ORDER BY. So `LAST_VALUE(x) OVER (ORDER BY day)` does not give the last value of the whole table.\n\n> Write the frame out, even when the default would do. It shows that you know what is in it.",
   "exercises": [
     {
       "id": "sql-frames-q1",
@@ -39,7 +39,7 @@
     {
       "id": "sql-frames-q3",
       "kind": "multiple-choice",
-      "prompt": "Sales have a row only for days *with* sales. A 7-day moving sum uses `ROWS BETWEEN 6 PRECEDING AND CURRENT ROW`. What is wrong with it?",
+      "prompt": "Table `daily_sales(day, total)` has one row per day, but no row for a day without sales. A 7-day moving sum uses `ROWS BETWEEN 6 PRECEDING AND CURRENT ROW`. What is wrong with it?",
       "options": [
         "It covers 6 days in place of 7",
         "It counts the current day twice",

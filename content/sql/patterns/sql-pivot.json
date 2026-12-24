@@ -65,7 +65,7 @@
     {
       "id": "sql-pivot-q5",
       "kind": "multiple-choice",
-      "prompt": "`clicks` is 0 for some rows. You want `100.0 * sales / clicks`, with NULL where there were no clicks. What do you write?",
+      "prompt": "In PostgreSQL, dividing by zero is an error. `clicks` is 0 for some rows. You want `100.0 * sales / clicks`, with NULL where there were no clicks. What do you write?",
       "options": [
         "`100.0 * sales / NULLIF(clicks, 0)`",
         "`100.0 * sales / COALESCE(clicks, 0)`",

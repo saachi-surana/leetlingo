@@ -68,7 +68,7 @@
     {
       "id": "sql-sets-q5",
       "kind": "short-answer",
-      "prompt": "Table: `orders(id, customer_id, amount, day)`. Write a query: the ids of customers who have at least one order of 50 or more, and also at least one order below 50.",
+      "prompt": "Table: `orders(id, customer_id, amount, day)`. `customer_id` is NULL for orders without a customer. Write a query: the ids of customers who have at least one order of 50 or more, and also at least one order below 50.",
       "modelAnswer": "\n```sql\nSELECT customer_id\nFROM orders\nWHERE customer_id IS NOT NULL\nGROUP BY customer_id\nHAVING MAX(amount) >= 50 AND MIN(amount) < 50;\n```",
       "checklist": [
         "Groups by customer",

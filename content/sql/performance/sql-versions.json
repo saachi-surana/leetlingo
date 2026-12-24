@@ -1,0 +1,81 @@
+{
+  "id": "sql-versions",
+  "track": "sql",
+  "unit": "performance",
+  "title": "Two people, one row",
+  "minutes": 6,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "sql-safe"
+  ],
+  "skill": "Transactions",
+  "body": "A transaction makes changes all-or-nothing. It does **not** by itself stop two transactions from getting in each other's way.\n\n**Lost update.** Two people open the same document. Both save. The second save silently overwrites the first.\n\nThree cures:\n\n- **One statement.** `SET n = n - 1` reads and writes in one step. The best cure, when the change is that simple.\n- **Lock first.** `SELECT … FOR UPDATE` makes others wait until you commit. Good when conflicts are common and the work is short.\n- **Version number.** Nobody waits. The save fails if somebody was faster. Good when conflicts are rare, or when a person is thinking in between.\n\n## Worked example\n\nThe page was loaded with version 7:\n\n```sql\nUPDATE documents\nSET body = ?, version = version + 1\nWHERE id = ? AND version = 7;\n```\n\nIf one row changed, you won. If none did, somebody saved first. Reload, and let the user decide.\n\n**Checks across rows** need more. \"At least one doctor must stay on call\": two doctors both see two on call, and both sign off. They changed different rows, so no update was lost, and still the rule is broken. This is called **write skew**. The isolation level `SERIALIZABLE` prevents it. One of the two transactions then fails, and you must be ready to try again.\n\n> For \"this must exist only once\", let a UNIQUE constraint decide. Looking first and inserting second leaves a gap between the two.",
+  "exercises": [
+    {
+      "id": "sql-versions-q1",
+      "kind": "multiple-choice",
+      "prompt": "Sign-up checks that a username is free, and then inserts it. Sometimes two users get the same name. What is the most reliable fix?",
+      "options": [
+        "Check a second time just before the insert",
+        "A UNIQUE constraint, and handle the error",
+        "Put the check and the insert in one function",
+        "Wait a random moment before the insert"
+      ],
+      "answer": 1,
+      "explanation": "Between any check and the insert, another request can insert the name. The database can enforce it at the moment of the insert."
+    },
+    {
+      "id": "sql-versions-q2",
+      "kind": "multiple-choice",
+      "prompt": "A user edits a long form for ten minutes and then saves. Another user may have changed the same record. Which approach fits best?",
+      "options": [
+        "Lock the row with FOR UPDATE for ten minutes",
+        "Let the last save win, without a message",
+        "Compare a version number when saving",
+        "Read the row again after saving"
+      ],
+      "answer": 2,
+      "explanation": "A database lock should last milliseconds, not minutes. With a version number, nobody waits, and a conflict is noticed."
+    },
+    {
+      "id": "sql-versions-q3",
+      "kind": "multiple-choice",
+      "prompt": "`UPDATE docs SET body = ?, version = version + 1 WHERE id = 5 AND version = 7` changes 0 rows. Document 5 exists. What happened?",
+      "options": [
+        "The new body was the same as the old one",
+        "Someone saved the document after you loaded it",
+        "The transaction was committed twice",
+        "The version column has no index"
+      ],
+      "answer": 1,
+      "explanation": "The version is no longer 7. Load the document again, and merge the changes or ask the user."
+    },
+    {
+      "id": "sql-versions-q4",
+      "kind": "multiple-choice",
+      "prompt": "In PostgreSQL, two doctors sign off at the same moment. Each transaction checks that two are on call, and then updates only its own row. Both commit, and nobody is on call. Which isolation level prevents this?",
+      "options": [
+        "Read uncommitted",
+        "Read committed",
+        "Repeatable read",
+        "Serializable"
+      ],
+      "answer": 3,
+      "explanation": "The transactions write different rows, so the lower levels see no conflict. Serializable makes the result match some order of one after the other, by failing one of them."
+    },
+    {
+      "id": "sql-versions-q5",
+      "kind": "multiple-choice",
+      "prompt": "Transaction 1 updates row A and then row B. Transaction 2 updates B and then A. They run at the same time and the database reports a deadlock. What should the program do?",
+      "options": [
+        "Update rows in one fixed order, and retry if it fails",
+        "Raise the time limit for a lock to a minute",
+        "Read both rows again, without a transaction",
+        "Add an index on the columns that are updated"
+      ],
+      "answer": 0,
+      "explanation": "The database ends one of the two so that the other can finish. The one that was ended has to be tried again, and a fixed order makes deadlocks rare."
+    }
+  ]
+}

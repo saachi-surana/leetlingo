@@ -1,0 +1,80 @@
+{
+  "id": "sql-retention",
+  "track": "sql",
+  "unit": "patterns",
+  "title": "Who came back?",
+  "minutes": 6,
+  "order": 6,
+  "version": 1,
+  "prerequisites": [
+    "sql-pivot",
+    "sql-joins"
+  ],
+  "skill": "Joins",
+  "body": "\"What share of new users came back after 7 days?\" Product teams ask this all the time, and so do their interviewers. A group of users who started on the same day is a **cohort**.\n\n| user_id | day | kind |\n|---|---|---|\n| 1 | Mar 1 | signup |\n| 1 | Mar 2 | visit |\n| 1 | Mar 8 | visit |\n| 2 | Mar 1 | signup |\n| 2 | Mar 2 | visit |\n| 3 | Mar 2 | signup |\n| 3 | Mar 9 | visit |\n| 4 | Mar 2 | signup |\n\n## Worked example\n\nStart from the signups, and look for a visit exactly 7 days later:\n\n```sql\nSELECT s.day AS cohort,\n  COUNT(DISTINCT s.user_id) AS users,\n  COUNT(DISTINCT v.user_id) AS came_back\nFROM events s\nLEFT JOIN events v\n  ON v.user_id = s.user_id\n AND v.kind = 'visit'\n AND v.day = date(s.day, '+7 days')\nWHERE s.kind = 'signup'\nGROUP BY s.day\nORDER BY s.day;\n```\n\nBoth cohorts have 2 users, and 1 of them came back.\n\n- The left join keeps users who never came back. They belong in the **bottom** of the fraction.\n- All conditions on `v` are in `ON`. In `WHERE` they would drop those users, and every cohort would show 100%.\n- `DISTINCT` protects against two visits on one day.\n\n> Ask for the definition first: *on* day 7, or *within* 7 days? And leave out cohorts that are younger than 7 days. They have not had the chance to come back.",
+  "exercises": [
+    {
+      "id": "sql-retention-q1",
+      "kind": "numeric",
+      "prompt": "Table `events(user_id, day, kind)` = (1, Mar 1, signup), (1, Mar 2, visit), (1, Mar 8, visit), (2, Mar 1, signup), (2, Mar 2, visit), (3, Mar 2, signup), (3, Mar 9, visit), (4, Mar 2, signup). All days are in 2026.\n\nWhat number does this return?",
+      "answer": 2,
+      "tolerance": 0,
+      "explanation": "Users 1 and 2 signed up on March 1 and visited on March 2. User 3 came back only after 7 days, and user 4 never.",
+      "code": {
+        "lang": "sql",
+        "source": "SELECT COUNT(DISTINCT v.user_id)\nFROM events s\nJOIN events v\n  ON v.user_id = s.user_id\n AND v.kind = 'visit'\n AND v.day = date(s.day, '+1 day')\nWHERE s.kind = 'signup';"
+      }
+    },
+    {
+      "id": "sql-retention-q2",
+      "kind": "multiple-choice",
+      "prompt": "A retention query starts from signups `s` and has a LEFT JOIN to visits `v`. Someone moves `v.kind = 'visit'` from ON to WHERE. What happens to the retention rate?",
+      "options": [
+        "It becomes 0% for every cohort",
+        "It stays the same, but runs slower",
+        "It becomes 100%, since the others are dropped",
+        "It counts each visit as a new user"
+      ],
+      "answer": 2,
+      "explanation": "For users who never came back, `v.kind` is NULL, so WHERE drops them. Only returning users are left in the bottom of the fraction."
+    },
+    {
+      "id": "sql-retention-q3",
+      "kind": "multiple-choice",
+      "prompt": "Today is March 5. A report shows 0% for \"came back 7 days after signup\" for users who signed up on March 2. What is the right fix?",
+      "options": [
+        "Show the visits after 3 days in place of 7",
+        "Leave out cohorts less than 7 days old",
+        "Count their signup as their first visit",
+        "Replace the 0 with the average of the others"
+      ],
+      "answer": 1,
+      "explanation": "Nobody in that cohort can have reached day 7 yet. A 0 looks like bad news, but it means \"not known yet\"."
+    },
+    {
+      "id": "sql-retention-q4",
+      "kind": "multiple-choice",
+      "prompt": "A funnel should count users who viewed a product and **then** bought it. A query counts users with at least one view and at least one purchase. What is missing?",
+      "options": [
+        "A check that the purchase came after the view",
+        "A UNION of the views and the purchases",
+        "An index on the kind of event",
+        "A separate table for the purchases"
+      ],
+      "answer": 0,
+      "explanation": "A user who bought first and looked at the page later is counted too. Compare the times of the two events."
+    },
+    {
+      "id": "sql-retention-q5",
+      "kind": "short-answer",
+      "prompt": "Table: `events(user_id, day, kind)`. The kinds are 'signup' and 'visit', and each user has one signup. Write a query: the ids of users who signed up but have no visit **after** their signup day, lowest id first.",
+      "modelAnswer": "\n```sql\nSELECT s.user_id\nFROM events s\nWHERE s.kind = 'signup'\n  AND NOT EXISTS (\n    SELECT 1 FROM events v\n    WHERE v.user_id = s.user_id\n      AND v.kind = 'visit'\n      AND v.day > s.day\n  )\nORDER BY s.user_id;\n```",
+      "checklist": [
+        "Starts from the signups",
+        "NOT EXISTS, or a LEFT JOIN with IS NULL",
+        "Compares the visit day with the signup day"
+      ],
+      "explanation": "Start from the rows you want one result for, the signups, and test that something is absent."
+    }
+  ]
+}

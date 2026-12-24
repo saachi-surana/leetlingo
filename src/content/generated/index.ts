@@ -2131,7 +2131,7 @@ export const TRACKS: Track[] = [
    {
     "id": "reading",
     "title": "Reading queries",
-    "blurb": "Filters, joins, groups and NULL.",
+    "blurb": "Filters, joins, groups, sets and NULL.",
     "lessons": [
      {
       "id": "sql-order",
@@ -2163,13 +2163,36 @@ export const TRACKS: Track[] = [
       ],
       "skill": "Joins",
       "exerciseCount": 5
+     },
+     {
+      "id": "sql-self",
+      "title": "A table joined to itself",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "sql-joins"
+      ],
+      "skill": "Joins",
+      "exerciseCount": 5
+     },
+     {
+      "id": "sql-sets",
+      "title": "Has all, has none",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "sql-null",
+       "sql-joins"
+      ],
+      "skill": "Grouping",
+      "exerciseCount": 5
      }
     ]
    },
    {
     "id": "patterns",
     "title": "Interview patterns",
-    "blurb": "Top per group, gaps, running totals and second highest.",
+    "blurb": "Top per group, streaks, retention, moving averages and trees.",
     "lessons": [
      {
       "id": "sql-top-per-group",
@@ -2216,6 +2239,52 @@ export const TRACKS: Track[] = [
       ],
       "skill": "Writing queries",
       "exerciseCount": 3
+     },
+     {
+      "id": "sql-pivot",
+      "title": "Counting with conditions",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "sql-order",
+       "sql-null"
+      ],
+      "skill": "Grouping",
+      "exerciseCount": 5
+     },
+     {
+      "id": "sql-retention",
+      "title": "Who came back?",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "sql-pivot",
+       "sql-joins"
+      ],
+      "skill": "Joins",
+      "exerciseCount": 5
+     },
+     {
+      "id": "sql-frames",
+      "title": "Moving averages",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "sql-running"
+      ],
+      "skill": "Window functions",
+      "exerciseCount": 5
+     },
+     {
+      "id": "sql-recursive",
+      "title": "Walking a tree",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "sql-self"
+      ],
+      "skill": "Recursive queries",
+      "exerciseCount": 5
      }
     ]
    },
@@ -2245,6 +2314,17 @@ export const TRACKS: Track[] = [
       ],
       "skill": "Safety",
       "exerciseCount": 4
+     },
+     {
+      "id": "sql-versions",
+      "title": "Two people, one row",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "sql-safe"
+      ],
+      "skill": "Transactions",
+      "exerciseCount": 5
      }
     ]
    }
@@ -2694,14 +2774,21 @@ export const LESSON_LOADERS: Record<string, () => Lesson> = {
   'sd-sql-nosql': () => require('../../../content/system-design/data/sd-sql-nosql.json'),
   'sd-stateless': () => require('../../../content/system-design/foundations/sd-stateless.json'),
   'sd-transactions': () => require('../../../content/system-design/data/sd-transactions.json'),
+  'sql-frames': () => require('../../../content/sql/patterns/sql-frames.json'),
   'sql-gaps': () => require('../../../content/sql/patterns/sql-gaps.json'),
   'sql-indexes': () => require('../../../content/sql/performance/sql-indexes.json'),
   'sql-joins': () => require('../../../content/sql/reading/sql-joins.json'),
   'sql-null': () => require('../../../content/sql/reading/sql-null.json'),
   'sql-order': () => require('../../../content/sql/reading/sql-order.json'),
+  'sql-pivot': () => require('../../../content/sql/patterns/sql-pivot.json'),
+  'sql-recursive': () => require('../../../content/sql/patterns/sql-recursive.json'),
+  'sql-retention': () => require('../../../content/sql/patterns/sql-retention.json'),
   'sql-running': () => require('../../../content/sql/patterns/sql-running.json'),
   'sql-safe': () => require('../../../content/sql/performance/sql-safe.json'),
+  'sql-self': () => require('../../../content/sql/reading/sql-self.json'),
+  'sql-sets': () => require('../../../content/sql/reading/sql-sets.json'),
   'sql-top-per-group': () => require('../../../content/sql/patterns/sql-top-per-group.json'),
+  'sql-versions': () => require('../../../content/sql/performance/sql-versions.json'),
   'sql-write': () => require('../../../content/sql/patterns/sql-write.json'),
 };
 

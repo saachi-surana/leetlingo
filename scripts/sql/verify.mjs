@@ -12,7 +12,13 @@ const DATA = `
 CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT, city TEXT);
 INSERT INTO customers VALUES (1,'Ada','Oslo'),(2,'Ben','Rome'),(3,'Cleo','Oslo'),(4,'Dan',NULL);
 CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, amount INTEGER, day TEXT);
-INSERT INTO orders VALUES (10,1,50,'2026-01-01'),(11,1,30,'2026-01-02'),(12,2,80,'2026-01-02'),(13,3,20,'2026-01-04'),(14,3,20,'2026-01-05'),(15,NULL,99,'2026-01-05');`;
+INSERT INTO orders VALUES (10,1,50,'2026-01-01'),(11,1,30,'2026-01-02'),(12,2,80,'2026-01-02'),(13,3,20,'2026-01-04'),(14,3,20,'2026-01-05'),(15,NULL,99,'2026-01-05');
+CREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, manager_id INTEGER, salary INTEGER);
+INSERT INTO employees VALUES (1,'Mia',NULL,900),(2,'Noor',1,700),(3,'Omar',1,700),(4,'Pia',2,750),(5,'Quin',3,500);
+CREATE TABLE skills (person TEXT, skill TEXT);
+INSERT INTO skills VALUES ('Ada','java'),('Ada','sql'),('Ben','java'),('Ben','java'),('Cleo','java'),('Cleo','sql'),('Cleo','cpp'),('Dan','cpp');
+CREATE TABLE events (user_id INTEGER, day TEXT, kind TEXT);
+INSERT INTO events VALUES (1,'2026-03-01','signup'),(1,'2026-03-02','visit'),(1,'2026-03-08','visit'),(2,'2026-03-01','signup'),(2,'2026-03-02','visit'),(3,'2026-03-02','signup'),(3,'2026-03-09','visit'),(4,'2026-03-02','signup');`;
 
 const db = new DatabaseSync(':memory:');
 db.exec(DATA);
@@ -28,10 +34,18 @@ const EXPECT = {
   'sql-running': [[['2026-01-01', 50, 50, null], ['2026-01-02', 110, 160, 60], ['2026-01-04', 20, 180, -90], ['2026-01-05', 119, 299, 99]]],
   'sql-gaps': [[['2026-01-01', 2], ['2026-01-04', 2]]],
   'sql-write': [[[80]]],
+  'sql-self': [[['Pia', 750, 'Noor']]],
+  'sql-sets': [[['Ada'], ['Cleo']]],
+  'sql-pivot': [[['2026-01-01', 1, 1, 100], ['2026-01-02', 2, 1, 50], ['2026-01-04', 1, 0, 0], ['2026-01-05', 2, 1, 50]]],
+  'sql-retention': [[['2026-03-01', 2, 1], ['2026-03-02', 2, 1]]],
+  'sql-frames': [[['2026-01-01', 50, 50], ['2026-01-02', 110, 160], ['2026-01-04', 20, 180], ['2026-01-05', 119, 249]]],
+  'sql-recursive': [[['Mia', 0], ['Noor', 1], ['Omar', 1], ['Pia', 2], ['Quin', 2]]],
   // Model answers of the writing exercises.
   'sql-write-q1': [[['Oslo', 120], ['Rome', 80]]],
   'sql-write-q2': [[[1, 10, '2026-01-01', 50], [2, 12, '2026-01-02', 80], [3, 13, '2026-01-04', 20]]],
   'sql-write-q3': [[[1], [3]]],
+  'sql-sets-q5': [[[1]]],
+  'sql-retention-q5': [[[4]]],
 };
 /** Questions about one row of the result. */
 const PICK = { 'sql-running-q2': (rows) => rows.find((r) => r[0] === 11)[1] };
@@ -39,6 +53,8 @@ const PICK = { 'sql-running-q2': (rows) => rows.find((r) => r[0] === 11)[1] };
 const BUGS = {
   'sql-null-q5': { broken: (rows) => rows.length === 0, fix: (sql, fix) => fix, fixed: (rows) => rows.join() === 'Dan' },
   'sql-top-per-group-q4': { broken: (rows) => rows.length === 6, fix: (sql, fix) => sql.replace(/ {4}PARTITION BY id/, fix), fixed: (rows) => rows.length === 4 },
+  'sql-self-q3': { broken: (rows) => rows.length === 4, fix: (sql, fix) => sql.replace('JOIN employees m', fix), fixed: (rows) => rows.length === 5 && rows[0][1] === null },
+  'sql-sets-q3': { broken: (rows) => rows.flat().includes('Cleo'), fix: (sql, fix) => sql.replace(/WHERE.*/, fix), fixed: (rows) => rows.flat().join() === 'Ada,Ben' },
 };
 
 const problems = [];

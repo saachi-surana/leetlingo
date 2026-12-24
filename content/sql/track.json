@@ -7,12 +7,12 @@
     {
       "id": "reading",
       "title": "Reading queries",
-      "blurb": "Filters, joins, groups and NULL."
+      "blurb": "Filters, joins, groups, sets and NULL."
     },
     {
       "id": "patterns",
       "title": "Interview patterns",
-      "blurb": "Top per group, gaps, running totals and second highest."
+      "blurb": "Top per group, streaks, retention, moving averages and trees."
     },
     {
       "id": "performance",

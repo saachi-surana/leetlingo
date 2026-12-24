@@ -1,0 +1,77 @@
+{
+  "id": "sql-recursive",
+  "track": "sql",
+  "unit": "patterns",
+  "title": "Walking a tree",
+  "minutes": 6,
+  "order": 8,
+  "version": 1,
+  "prerequisites": [
+    "sql-self"
+  ],
+  "skill": "Recursive queries",
+  "body": "One self-join goes one level up or down. \"Everyone below Mia, at **any** depth\" needs a query that repeats itself.\n\n| id | name | manager_id | salary |\n|---|---|---|---|\n| 1 | Mia | *NULL* | 900 |\n| 2 | Noor | 1 | 700 |\n| 3 | Omar | 1 | 700 |\n| 4 | Pia | 2 | 750 |\n| 5 | Quin | 3 | 500 |\n\nA recursive query has two parts, joined by `UNION ALL`:\n\n1. **The start:** the first rows.\n2. **The step:** new rows, found from the rows of the round before.\n\nIt repeats the step until it finds nothing new.\n\n## Worked example\n\n```sql\nWITH RECURSIVE team AS (\n  SELECT id, name, 0 AS depth\n  FROM employees WHERE id = 1\n  UNION ALL\n  SELECT e.id, e.name, t.depth + 1\n  FROM team t\n  JOIN employees e ON e.manager_id = t.id\n)\nSELECT name, depth FROM team\nORDER BY depth, name;\n```\n\nMia is at 0, Noor and Omar at 1, Pia and Quin at 2.\n\nTurn the join around, `e.id = t.manager_id`, and it walks **up** to the top instead. (Then `team` must also select `manager_id`.)\n\nA **circle** in the data makes it run on and on. Stop at a depth limit, such as `WHERE t.depth < 50`.\n\nThe same tool makes a list of dates, which you need when some days have no rows.\n\n> SQL Server and Oracle leave out the word RECURSIVE. The idea is the same.",
+  "exercises": [
+    {
+      "id": "sql-recursive-q1",
+      "kind": "numeric",
+      "prompt": "Table `employees(id, name, manager_id, salary)` = (1, Mia, NULL, 900), (2, Noor, 1, 700), (3, Omar, 1, 700), (4, Pia, 2, 750), (5, Quin, 3, 500).\n\nWhat number does this return?",
+      "answer": 2,
+      "tolerance": 0,
+      "explanation": "It starts with Noor and adds everyone who reports to her, which is Pia. Nobody reports to Pia, so it stops.",
+      "code": {
+        "lang": "sql",
+        "source": "WITH RECURSIVE team AS (\n  SELECT id FROM employees WHERE id = 2\n  UNION ALL\n  SELECT e.id FROM team t\n  JOIN employees e ON e.manager_id = t.id\n)\nSELECT COUNT(*) FROM team;"
+      }
+    },
+    {
+      "id": "sql-recursive-q2",
+      "kind": "numeric",
+      "prompt": "Table `employees(id, name, manager_id, salary)` = (1, Mia, NULL, 900), (2, Noor, 1, 700), (3, Omar, 1, 700), (4, Pia, 2, 750), (5, Quin, 3, 500).\n\nWhat number does this return?",
+      "answer": 3,
+      "tolerance": 0,
+      "explanation": "This one walks **up**: Quin, then Omar, then Mia. Her manager is NULL, so no row matches and it stops.",
+      "code": {
+        "lang": "sql",
+        "source": "WITH RECURSIVE chain AS (\n  SELECT id, manager_id FROM employees WHERE id = 5\n  UNION ALL\n  SELECT m.id, m.manager_id FROM chain c\n  JOIN employees m ON m.id = c.manager_id\n)\nSELECT COUNT(*) FROM chain;"
+      }
+    },
+    {
+      "id": "sql-recursive-q3",
+      "kind": "multiple-choice",
+      "prompt": "Bad data makes A the manager of B, and B the manager of A. A recursive query with `UNION ALL` collects the ids of everyone below A. What happens?",
+      "options": [
+        "It returns A and B once each",
+        "It stops with a NULL for the manager",
+        "It keeps adding the same two people",
+        "It returns no rows, because of the circle"
+      ],
+      "answer": 2,
+      "explanation": "Each round finds the other person again, so it only stops at a limit of the database. When only the id is selected, `UNION` drops repeated rows and so ends the loop."
+    },
+    {
+      "id": "sql-recursive-q4",
+      "kind": "order-steps",
+      "prompt": "Order what the database does for `WITH RECURSIVE … UNION ALL …`.",
+      "steps": [
+        "Run the first SELECT to get the starting rows",
+        "Run the second SELECT on the newest rows",
+        "Add what it found to the result",
+        "Repeat with those rows until none are found"
+      ],
+      "explanation": "Each round only looks at the rows from the round before. It ends when a round adds nothing."
+    },
+    {
+      "id": "sql-recursive-q5",
+      "kind": "numeric",
+      "prompt": "Table `orders(id, day)` has orders on January 1, 2, 2, 4, 5 and 5 of 2026.\n\nWhat number does this return?",
+      "answer": 3,
+      "tolerance": 0,
+      "explanation": "The list has the days from January 1 to 7. January 3, 6 and 7 have no order. This is how you get a row for empty days.",
+      "code": {
+        "lang": "sql",
+        "source": "WITH RECURSIVE days(day) AS (\n  SELECT '2026-01-01'\n  UNION ALL\n  SELECT date(day, '+1 day') FROM days\n  WHERE day < '2026-01-07'\n)\nSELECT COUNT(*)\nFROM days\nLEFT JOIN orders o ON o.day = days.day\nWHERE o.id IS NULL;"
+      }
+    }
+  ]
+}

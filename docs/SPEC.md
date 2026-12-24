@@ -18,7 +18,7 @@ laptop (npm run oa)
 | Folder | Holds |
 | --- | --- |
 | `content/` | Lessons and scenarios as JSON, one file each |
-| `practice/` | Laptop projects, code reviews, the runner and its Java and Python harnesses |
+| `practice/` | Laptop projects, code reviews, the runner and its Java, Python and C++ harnesses |
 | `src/app/` | Screens. Five tabs: Home, Learn, Practice, Insights, Settings |
 | `src/lib/` | Logic without UI: grading, plans, streaks, picks, rounds, search, games |
 | `src/db/` | Numbered migrations and one module per table |

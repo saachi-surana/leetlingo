@@ -55,7 +55,7 @@
       "id": "ai-prompts-2-q4",
       "kind": "short-answer",
       "prompt": "Write the prompt you would send for this task. \"Convert this Java class to Python.\" The class is used for money calculations.",
-      "modelAnswer": "Convert this Java class to Python 3.12, for use in a payments service.\n\nIt must behave identically. Pay attention to: `int` arithmetic that rounds toward zero (Python's `//` rounds down for negative numbers); `BigDecimal` with HALF_UP rounding (use `decimal.Decimal`, never `float`); and `null`, which should become `None` and be refused in the same places.\n\nUse type hints and snake_case. Do not add features.\n\nThen give me a table of 10 inputs, including negative amounts and exact halves, for which the two versions are most likely to differ, so that I can run both and compare.",
+      "modelAnswer": "Convert this Java class to Python 3.12, for use in a payments service.\n\nIt must behave identically. Pay attention to: `int` division, which rounds toward zero (Python's `//` rounds down for negative numbers); `int` overflow, which wraps in Java and does not happen in Python; `BigDecimal` with HALF_UP rounding (use `decimal.Decimal`, never `float`); and `null`, which should become `None` and be refused in the same places.\n\nUse type hints and snake_case. Do not add features.\n\nThen give me a table of 10 inputs, including negative amounts and exact halves, for which the two versions are most likely to differ, so that I can run both and compare.",
       "checklist": [
         "Says that behavior must be identical",
         "Names a real difference between the languages",

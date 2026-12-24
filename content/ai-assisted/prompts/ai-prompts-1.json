@@ -16,7 +16,7 @@
       "id": "ai-prompts-1-q1",
       "kind": "short-answer",
       "prompt": "Write the prompt you would send for this task. \"We need something that checks whether a password is strong enough.\" You use Java 17.",
-      "modelAnswer": "Write a Java 17 method `static List<String> problems(String password)` that returns the reasons a password is rejected, or an empty list if it is fine.\n\nRules: at least 12 characters; not only digits; not in a given `Set<String>` of common passwords (add this as a second parameter), compared without regard to case.\n\nExamples:\n- `\"short\"` gives `[\"too short\"]`\n- `\"123456789012\"` gives `[\"only digits\"]`\n\nReturn all problems, not only the first. Never print or log the password. Standard library only. Then list any edge cases I have not covered.",
+      "modelAnswer": "Write a Java 17 method `static List<String> problems(String password, Set<String> common)` that returns the reasons a password is rejected, or an empty list if it is fine.\n\nRules: at least 12 characters; not only digits; not in `common`, compared without regard to case.\n\nExamples, with an empty `common`:\n- `\"short\"` gives `[\"too short\"]`\n- `\"123456789012\"` gives `[\"only digits\"]`\n\nReturn all problems, not only the first. Never print or log the password. Standard library only. Then list any edge cases I have not covered.",
       "checklist": [
         "A signature, and what it returns",
         "Rules that can be checked",
@@ -55,7 +55,7 @@
       "id": "ai-prompts-1-q4",
       "kind": "short-answer",
       "prompt": "Write the prompt you would send for this task. \"Our app shows 'undefined' in the greeting for some users.\" You have the component's code, and a user record in which it happens.",
-      "modelAnswer": "In this React component, the greeting shows \"Hello, undefined\" for some users.\n\nIt happens for this record: `{ \"id\": 7, \"name\": null, \"email\": \"a@x.io\" }`. For users with a name it is correct.\n\nExpected: \"Hello, Ana\" with a name, and \"Hello\" without one, also when the name is an empty string or only spaces.\n\nHere is the component: [code]. First explain the cause in one or two sentences. Then show the smallest change that fixes it. Do not restructure the component.",
+      "modelAnswer": "In this React component, the greeting shows \"Hello, undefined\" for some users.\n\nIt happens for this record, which has no `name` field: `{ \"id\": 7, \"email\": \"a@x.io\" }`. For users with a name it is correct.\n\nExpected: \"Hello, Ana\" with a name, and \"Hello\" without one, also when the name is null, an empty string or only spaces.\n\nHere is the component: [code]. First explain the cause in one or two sentences. Then show the smallest change that fixes it. Do not restructure the component.",
       "checklist": [
         "The input that causes it",
         "Actual and expected behavior",

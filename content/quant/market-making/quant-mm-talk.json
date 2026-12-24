@@ -70,7 +70,7 @@
         "Raises both prices",
         "Gives a reason from information or from inventory"
       ],
-      "explanation": "Moving too little means being hit again at the same bad price. Moving too far gives them a chance to sell back to you at a profit."
+      "explanation": "Moving too little means they buy from you again at nearly the same bad price. Moving too far gives them a chance to sell back to you at a profit."
     },
     {
       "id": "quant-mm-talk-q6",

@@ -24,7 +24,7 @@
         "COALESCE around the sum",
         "City filter in WHERE, on the left table"
       ],
-      "explanation": "A filter on the left table belongs in WHERE. Only filters on the right table have to go into ON."
+      "explanation": "A filter on the left table belongs in WHERE. In ON, it would not remove the customers without a city. A condition on orders would go into ON here, because in WHERE it would remove customers without orders."
     },
     {
       "id": "sql-write-q2",

@@ -63,7 +63,8 @@ function verdict(ex, given) {
       return same(want, list) ? null : `stored order ${want}, given ${list}`;
     }
     case 'find-the-bug': {
-      const hit = ex.bugLines.length === 0 ? list.length === 0 : list.some((n) => ex.bugLines.includes(Number(n)));
+      // As the app grades it: one line outside the list is a wrong answer.
+      const hit = ex.bugLines.length === 0 ? list.length === 0 : list.length > 0 && list.every((n) => ex.bugLines.includes(Number(n)));
       return hit ? null : `stored bug lines [${ex.bugLines}], given [${list}]`;
     }
     default:

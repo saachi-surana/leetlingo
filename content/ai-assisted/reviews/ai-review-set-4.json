@@ -38,7 +38,7 @@
       "bugLines": [
         12
       ],
-      "explanation": "`../../etc/passwd` climbs out of the folder, and with an absolute name, `join` throws the folder away completely. Resolve the path first, and then check that it is still inside. Compare with the separator included, or `/srv/uploads-old` would pass.",
+      "explanation": "`../../etc/passwd` climbs out of the folder, and with an absolute name, `join` throws the folder away completely. Clean up the path first, and then check that it is still inside. (`normpath` does not follow symbolic links; if uploads can contain them, use `os.path.realpath` on both paths.) Compare with the separator included, or `/srv/uploads-old` would pass.",
       "difficulty": 2,
       "fix": "import os\n\n\nclass Files:\n    \"\"\"Serves uploaded files.\"\"\"\n\n    root = \"/srv/uploads\"\n\n    def locate(self, name):\n        if not name:\n            return None\n        path = os.path.normpath(os.path.join(self.root, name))\n        return path if path.startswith(self.root + os.sep) else None"
     },
@@ -66,7 +66,8 @@
         "source": "/** Validates voucher codes. */\nclass CodeCheck {\n  static boolean isValid(String code) {\n    for (char c : code.toCharArray()) {\n      boolean ok = (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z');\n      if (ok) return true;\n    }\n    return false;\n  }\n}"
       },
       "bugLines": [
-        6
+        6,
+        8
       ],
       "explanation": "It answers \"is **any** character fine?\" instead of \"are **all** fine?\", because it returns at the first good one. For \"all\", leave early with false on a bad one, and decide true only at the end. Then handle empty text separately.",
       "difficulty": 1,

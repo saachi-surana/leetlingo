@@ -51,9 +51,11 @@
         "source": "class Change:\n    \"\"\"Counts combinations of coins.\"\"\"\n\n    def __init__(self):\n        self.memo = {}\n\n    def ways(self, amount, coins):\n        if amount == 0:\n            return 1\n        if amount < 0 or not coins:\n            return 0\n        if amount in self.memo:\n            return self.memo[amount]\n        result = self.ways(amount - coins[0], coins) + self.ways(amount, coins[1:])\n        self.memo[amount] = result\n        return result"
       },
       "bugLines": [
-        12
+        12,
+        13,
+        15
       ],
-      "explanation": "The answer depends on the amount **and** on which coins are left, but only the amount is remembered. So a result for fewer coins is returned where more were allowed. The key of a memo must contain every argument that changes the answer.",
+      "explanation": "The answer depends on the amount **and** on which coins are left, but only the amount is remembered. So a count made with more coins is returned where fewer were allowed: for amount 5 and coins 1, 2, 5 it gives 9 instead of 4. The key of a memo must contain every argument that changes the answer.",
       "difficulty": 3,
       "fix": "class Change:\n    \"\"\"Counts combinations of coins.\"\"\"\n\n    def __init__(self):\n        self.memo = {}\n\n    def ways(self, amount, coins):\n        if amount == 0:\n            return 1\n        if amount < 0 or not coins:\n            return 0\n        key = (amount, tuple(coins))\n        if key in self.memo:\n            return self.memo[key]\n        result = self.ways(amount - coins[0], coins) + self.ways(amount, coins[1:])\n        self.memo[key] = result\n        return result"
     },
@@ -81,7 +83,8 @@
         "source": "class Board:\n    \"\"\"Moves on a game board, given as a list of rows.\"\"\"\n\n    def play(self, board, row, column, mark):\n        # Copy the board so the original is not modified.\n        new_board = list(board)\n        new_board[row][column] = mark\n        return new_board"
       },
       "bugLines": [
-        6
+        6,
+        7
       ],
       "explanation": "`list(board)` copies the outer list only. Both boards share the same rows, so changing a cell changes both, and undo does nothing. The comment claims the opposite, so check what the code does, not what it says.",
       "difficulty": 2,

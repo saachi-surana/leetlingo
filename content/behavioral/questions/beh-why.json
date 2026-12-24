@@ -41,7 +41,7 @@
     {
       "id": "beh-why-q3",
       "kind": "multiple-choice",
-      "prompt": "Which \"why us\" would survive the swap test, and so is weak?",
+      "prompt": "Swap a competitor's name into each \"why us\". Which one is still just as true, and so is weak?",
       "options": [
         "\"Your outage report on the queue made me rethink mine\"",
         "\"I admire your strong culture of innovation\"",

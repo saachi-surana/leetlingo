@@ -65,13 +65,14 @@
     {
       "id": "sql-null-q5",
       "kind": "find-the-bug",
-      "prompt": "This should list customers without orders. `orders.customer_id` may be NULL. Tap the line that makes it return nothing.",
+      "prompt": "This should list customers without orders. `orders.customer_id` may be NULL. Tap a line you would change so that it no longer returns nothing.",
       "code": {
         "lang": "sql",
         "source": "SELECT name\nFROM customers\nWHERE id NOT IN (\n  SELECT customer_id\n  FROM orders\n);"
       },
       "bugLines": [
-        3
+        3,
+        4
       ],
       "explanation": "One NULL in the list makes NOT IN unknown for every customer that is not listed. Use NOT EXISTS, or add `WHERE customer_id IS NOT NULL` inside.",
       "fix": "SELECT name\nFROM customers c\nWHERE NOT EXISTS (\n  SELECT 1 FROM orders o WHERE o.customer_id = c.id\n);"

@@ -36,6 +36,7 @@
         "source": "class Report:\n    \"\"\"Calculates the summary line of a report.\"\"\"\n\n    def summary(self, amounts):\n        # A generator avoids building a second list in memory.\n        numbers = (int(a) for a in amounts)\n        total = sum(numbers)\n        largest = max(numbers, default=0)\n        return [total, largest]"
       },
       "bugLines": [
+        5,
         6,
         8
       ],
@@ -66,7 +67,7 @@
       "bugLines": [
         7
       ],
-      "explanation": "With `low = mid`, the middle must be rounded **up**. When low is 1 and high is 2, mid is 1, so low stays 1, and the loop never ends. Every case where `low = mid` appears needs the upper middle: `high - (high - low) / 2`.",
+      "explanation": "With `low = mid`, the middle must be rounded **up**. When low is 1 and high is 2, mid is 1, so low stays 1, and the loop never ends. In a `while (low < high)` loop, `low = mid` always needs the upper middle: `high - (high - low) / 2`.",
       "difficulty": 2,
       "fix": "/** Whole-number square root by binary search. */\nclass Threshold {\n  static int root(int n) {\n    int low = 0;\n    int high = n;\n    while (low < high) {\n      int mid = high - (high - low) / 2;\n      if ((long) mid * mid <= n) low = mid;\n      else high = mid - 1;\n    }\n    return low;\n  }\n}"
     },

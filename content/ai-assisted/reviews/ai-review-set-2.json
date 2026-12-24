@@ -48,6 +48,7 @@
         "source": "class Importer:\n    \"\"\"Reads amounts from an uploaded file.\"\"\"\n\n    def total(self, rows):\n        total = 0\n        for row in rows:\n            try:\n                total += int(row)\n            except ValueError:\n                # Skip rows that cannot be parsed so one bad row never breaks the import.\n                pass\n        return total"
       },
       "bugLines": [
+        10,
         11
       ],
       "explanation": "The comment sounds sensible, and says the opposite of the task. The file imports \"successfully\" with a wrong total, and nobody finds out. An error that is swallowed is worse than a crash. Report which row was bad.",
@@ -63,6 +64,7 @@
         "source": "import java.util.ArrayList;\nimport java.util.List;\n\n/** Removes repeated visits. */\nclass Visitors {\n  static List<Integer> unique(List<Integer> visits) {\n    List<Integer> unique = new ArrayList<>();\n    for (Integer id : visits) {\n      if (!unique.contains(id)) unique.add(id);\n    }\n    return unique;\n  }\n}"
       },
       "bugLines": [
+        7,
         9
       ],
       "explanation": "The result is right, and the speed is not. `contains` on a list looks at every element, so 200,000 different ids need about 20 billion comparisons. A LinkedHashSet checks in constant time, and keeps the order.",

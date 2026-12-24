@@ -19,7 +19,7 @@
       "options": [
         "Read the stock twice before you sell, and compare the two",
         "Add an index on the stock column to make the read faster",
-        "`UPDATE … SET n = n - 1 WHERE n >= 1`, then check the row count",
+        "`UPDATE … SET n = n - 1 WHERE id = ? AND n >= 1`, then check the row count",
         "Run the read and the update on two separate connections"
       ],
       "answer": 2,
@@ -36,7 +36,7 @@
       "bugLines": [
         3
       ],
-      "explanation": "`name` comes from the user and becomes part of the command. `max` is an int, so it cannot carry any SQL, but a parameter is cleaner for both.",
+      "explanation": "`name` comes from the user and becomes part of the command. `max` is an int, so it cannot carry any SQL, but a parameter is cleaner for both. The rest must change too: use `prepareStatement(sql)` and set both parameters before running it.",
       "fix": "    String sql = \"SELECT * FROM users WHERE name = ? LIMIT ?\";"
     },
     {

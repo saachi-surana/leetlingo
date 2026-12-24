@@ -10,7 +10,7 @@
     "sql-order"
   ],
   "skill": "Indexes",
-  "body": "An index is a sorted copy of some columns, with a pointer to each row. It turns \"read everything\" into \"jump to the place\".\n\nAn index on `(customer_id, day)` is sorted by customer, and by day within each customer. So it helps with:\n\n- `WHERE customer_id = 7`\n- `WHERE customer_id = 7 AND day > '2026-01-01'`\n- `WHERE customer_id = 7 ORDER BY day`, with no sorting needed\n\nIt does not help much with `WHERE day > '2026-01-01'` alone. It is like looking for everyone called \"Maria\" in a phone book sorted by last name.\n\n## Worked example\n\nThis is slow on 10 million rows, although `day` has an index:\n\n```sql\nWHERE substr(day, 1, 7) = '2026-01'\n```\n\nThe index is sorted by `day`, not by the result of a function on it. Write a range instead:\n\n```sql\nWHERE day >= '2026-01-01' AND day < '2026-02-01'\n```\n\nIndexes have a price: every insert and update must also change them, and they take space.\n\n> Equality columns first, then the range or sort column. That one rule designs most indexes.",
+  "body": "An index is a sorted copy of some columns, with a pointer to each row. It turns \"read everything\" into \"jump to the place\".\n\nAn index on `(customer_id, day)` is sorted by customer, and by day within each customer. So it helps with:\n\n- `WHERE customer_id = 7`\n- `WHERE customer_id = 7 AND day > '2026-01-01'`\n- `WHERE customer_id = 7 ORDER BY day`, with no sorting needed\n\nIt does not help much with `WHERE day > '2026-01-01'` alone. It is like looking for everyone called \"Maria\" in a phone book sorted by last name.\n\n## Worked example\n\nThis is slow on 10 million rows, although `day` has an index:\n\n```sql\nWHERE substr(day, 1, 7) = '2026-01'\n```\n\nThe index is sorted by `day`, not by the result of a function on it. Write a range instead:\n\n```sql\nWHERE day >= '2026-01-01' AND day < '2026-02-01'\n```\n\nIndexes have a price: every insert must also change them, and so must every update of an indexed column. They also take space.\n\n> Equality columns first, then the range or sort column. That one rule designs most indexes.",
   "exercises": [
     {
       "id": "sql-indexes-q1",
@@ -49,7 +49,7 @@
         "The rows get sorted by six columns"
       ],
       "answer": 1,
-      "explanation": "Copy the data somewhere else for the report instead, such as a replica."
+      "explanation": "Copy the data to a separate reporting database instead, and put the indexes there."
     },
     {
       "id": "sql-indexes-q4",
@@ -58,14 +58,14 @@
       "options": [
         "`WHERE age > 30`",
         "`WHERE city = 'Oslo'`",
-        "`WHERE age = 30 ORDER BY city`",
+        "`WHERE age = 30`",
         "`WHERE city = 'Oslo' AND age > 30`"
       ],
       "answers": [
         1,
         3
       ],
-      "explanation": "The first column of the index must be fixed for the second to be useful."
+      "explanation": "The index is sorted by city first, so a condition on city lets the database jump to the right place. Within one city, the ages are sorted too."
     }
   ]
 }

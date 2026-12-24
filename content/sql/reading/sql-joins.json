@@ -59,7 +59,7 @@
         "The database refuses to join three tables"
       ],
       "answer": 0,
-      "explanation": "Two joins that each match many rows multiply each other. Sum the payments per order in a subquery first, then join."
+      "explanation": "Two joins that each match many rows multiply each other. Sum the payments per order and the items per order in separate subqueries, then join, so that each order has one row on each side."
     },
     {
       "id": "sql-joins-q5",

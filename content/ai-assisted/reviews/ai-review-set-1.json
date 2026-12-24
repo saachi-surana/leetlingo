@@ -23,7 +23,7 @@
       "bugLines": [
         6
       ],
-      "explanation": "Whole-number division rounds down, so 3 items at 2 per page give 1 page, and the last item can never be reached. Round up: `(n + size - 1) / size`. The method below it handles a short last page correctly, which makes the count easy to trust.",
+      "explanation": "Whole-number division rounds down, so 3 items at 2 per page give 1 page, and a caller that trusts the count never shows the last item. Round up: `(n + size - 1) / size`. The method below it handles a short last page correctly, which makes the count easy to trust.",
       "difficulty": 1,
       "fix": "import java.util.List;\n\n/** Splits a list of items into fixed-size pages. */\nclass Pager {\n  static int pageCount(List<String> items, int pageSize) {\n    return (items.size() + pageSize - 1) / pageSize;\n  }\n\n  static List<String> page(List<String> items, int pageSize, int number) {\n    int start = (number - 1) * pageSize;\n    if (start >= items.size()) return List.of();\n    return items.subList(start, Math.min(start + pageSize, items.size()));\n  }\n}"
     },
@@ -36,7 +36,8 @@
         "source": "import sqlite3\n\n\nclass UserStore:\n    \"\"\"Looks up users in the database.\"\"\"\n\n    def __init__(self):\n        self.db = sqlite3.connect(\":memory:\")\n        self.db.execute(\"CREATE TABLE users (id INTEGER, name TEXT)\")\n        self.db.executemany(\"INSERT INTO users VALUES (?, ?)\", [(1, \"Ana\"), (2, \"Bo\"), (3, \"Conor O'Neil\")])\n\n    def find_by_name(self, name):\n        query = f\"SELECT id FROM users WHERE name = '{name}'\"\n        return [row[0] for row in self.db.execute(query)]"
       },
       "bugLines": [
-        13
+        13,
+        14
       ],
       "explanation": "The text goes straight into the SQL. Typing `x' OR '1'='1` returns every user, and an honest name with an apostrophe crashes the query. Pass the value as a parameter, as the insert above already does.",
       "difficulty": 1,

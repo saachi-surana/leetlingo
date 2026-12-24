@@ -48,6 +48,7 @@
         "source": "class Tags:\n    \"\"\"Cleans up user-entered tags.\"\"\"\n\n    def clean(self, tags):\n        # Lowercase for case-insensitive comparison, and sort for a stable result.\n        return sorted(set(t.lower() for t in tags))"
       },
       "bugLines": [
+        5,
         6
       ],
       "explanation": "It is tidy code for a different task. The request was to keep the first spelling and the original order; this returns lowercase tags in alphabetical order. Compare the result with the request, line by line, before you admire the code.",
@@ -63,6 +64,7 @@
         "source": "import java.util.ArrayList;\nimport java.util.List;\n\n/** Tracks when sessions end. */\nclass Sessions {\n  static List<Integer> active(List<Integer> endTimes, int now) {\n    List<Integer> ends = new ArrayList<>(endTimes);\n    for (int i = 0; i < ends.size(); i++) {\n      if (ends.get(i) < now) ends.remove(i);\n    }\n    return ends;\n  }\n}"
       },
       "bugLines": [
+        8,
         9
       ],
       "explanation": "Removing element i moves the next one into its place, and then `i++` skips it. So with two expired sessions side by side, the second survives. A test where they are not neighbors passes. `removeIf` avoids the question entirely.",

@@ -27,7 +27,7 @@
     {
       "id": "sql-running-q2",
       "kind": "numeric",
-      "prompt": "Table `orders(id, customer_id, amount, day)` = (10, 1, 50, Jan 1), (11, 1, 30, Jan 2), (12, 2, 80, Jan 2), (13, 3, 20, Jan 4), (14, 3, 20, Jan 5), (15, NULL, 99, Jan 5).\n\nWhat does this return for order 11?",
+      "prompt": "Table `orders(id, customer_id, amount, day)` = (10, 1, 50, Jan 1), (11, 1, 30, Jan 2), (12, 2, 80, Jan 2), (13, 3, 20, Jan 4), (14, 3, 20, Jan 5), (15, NULL, 99, Jan 5). All days are in 2026.\n\nWhat does this return for order 11?",
       "answer": 160,
       "tolerance": 0,
       "explanation": "Orders 11 and 12 are on the same day, so they tie, and the default frame includes both: 50 + 30 + 80. Order by `day, id` with ROWS UNBOUNDED PRECEDING to get 80.",

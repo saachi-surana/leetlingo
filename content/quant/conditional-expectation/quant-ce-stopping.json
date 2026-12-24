@@ -10,7 +10,7 @@
     "quant-ce-first-step"
   ],
   "skill": "Optimal stopping",
-  "body": "When a game goes on and you may stop, each state has a value: the better of **stopping now** and **continuing**.\n\n**V(state) = max( stop, average of V(next) )**\n\n## Worked example: red and black\n\nA deck holds 2 red and 2 black cards. You turn them over one at a time, and may stop whenever you like. Red pays +1 and black −1. What is it worth?\n\nWrite V(r, b) for r red and b black cards left, counting only money still to come. With no red left, stop: V = 0. With no black left, take them all: V(r, 0) = r.\n\n- V(1,1) = 1/2 (1 + V(0,1)) + 1/2 (−1 + V(1,0)) = 1/2 (1 + 0) + 1/2 (−1 + 1) = 1/2\n- V(1,2) = 1/3 (1 + V(0,2)) + 2/3 (−1 + V(1,1)) = 1/3 − 1/3 = 0\n- V(2,1) = 2/3 (1 + V(1,1)) + 1/3 (−1 + V(2,0)) = 1 + 1/3 = 4/3\n- V(2,2) = 1/2 (1 + V(1,2)) + 1/2 (−1 + V(2,1)) = 1/2 + 1/6 = **2/3**\n\nA fair-looking deck is worth playing, because you can stop while ahead, and playing to the end costs nothing overall.\n\n> The right to stop is worth something. That is the seed of every option.",
+  "body": "When a game goes on and you may stop, each state has a value: the better of **stopping now** and **continuing**.\n\n**V(state) = max( stop, average of V(next) )**\n\n## Worked example: red and black\n\nA deck holds 2 red and 2 black cards. You turn them over one at a time, and may stop whenever you like. Red pays +1 and black −1. What is it worth?\n\nWrite V(r, b) for r red and b black cards left, counting only money still to come. With no red left, stop: V = 0. With no black left, take them all: V(r, 0) = r.\n\n- V(1,1) = 1/2 (1 + V(0,1)) + 1/2 (−1 + V(1,0)) = 1/2 (1 + 0) + 1/2 (−1 + 1) = 1/2\n- V(1,2) = 1/3 (1 + V(0,2)) + 2/3 (−1 + V(1,1)) = 1/3 − 1/3 = 0\n- V(2,1) = 2/3 (1 + V(1,1)) + 1/3 (−1 + V(2,0)) = 1 + 1/3 = 4/3\n- V(2,2) = 1/2 (1 + V(1,2)) + 1/2 (−1 + V(2,1)) = 1/2 + 1/6 = **2/3**\n\nA fair-looking deck is worth playing, because you can stop while ahead, and playing to the end costs nothing overall. This works because cards are not put back: after a black card, the rest of the deck is better. With independent fair coin flips and a fixed limit, choosing when to stop is worth nothing.\n\n> The right to stop is worth something. That is the seed of every option.",
   "exercises": [
     {
       "id": "quant-ce-stopping-q1",
@@ -42,7 +42,7 @@
     {
       "id": "quant-ce-stopping-q4",
       "kind": "multiple-choice",
-      "prompt": "Why can a game with an average change of zero per step still be worth paying for?",
+      "prompt": "A deck has equal numbers of red cards (+1) and black cards (−1), dealt without replacement. Playing to the end always gives 0. Why is the game still worth paying for?",
       "options": [
         "The average must be wrong",
         "Luck evens out in the end",
@@ -50,7 +50,7 @@
         "Early steps are worth more"
       ],
       "answer": 2,
-      "explanation": "You keep the good paths and leave, and only follow the bad ones while there is something to gain."
+      "explanation": "You can stop while ahead. If you fall behind, the cards left are better than average, and playing to the end brings you back to 0. With independent fair coin flips and a fixed limit, the right to stop would add nothing."
     }
   ]
 }

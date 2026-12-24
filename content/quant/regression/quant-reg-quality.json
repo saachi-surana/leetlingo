@@ -45,7 +45,7 @@
       "prompt": "Two countries' populations have a correlation of 0.99 over 50 years. What does it show?",
       "options": [
         "One country's growth causes the other's",
-        "Both grew over that time",
+        "Both followed a similar trend",
         "People must move between the countries",
         "The data was copied by mistake"
       ],

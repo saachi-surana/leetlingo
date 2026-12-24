@@ -41,12 +41,16 @@ const results = await Promise.all([
   run('lint', bin('expo'), ['lint']),
   run('unit tests', bin('jest'), []),
   run('content', 'node', ['scripts/content/build.js', '--check']),
+  run('practice runner', 'node', ['--no-warnings', '--test', 'practice/test/runner.test.mjs']),
+  run('practice content', 'node', ['practice/validate.mjs']),
   run('worker typecheck', bin('tsc', worker), ['--noEmit', '--incremental', '--tsBuildInfoFile', 'node_modules/.cache/worker.tsbuildinfo'], worker),
   run('worker tests', bin('vitest', worker), ['run'], worker),
 ]);
 
 const failed = results.filter((r) => r.code !== 0);
 for (const f of failed) console.error(`\n--- ${f.name} ---\n${f.output}`);
+const practice = results.find((r) => r.name === 'practice content')?.output.trim();
+if (practice) console.log(practice);
 const tests = results.find((r) => r.name === 'unit tests')?.output.match(/^Tests:.*$/m)?.[0];
 if (tests) console.log(tests);
 console.log(failed.length === 0 ? 'check passed' : `check failed: ${failed.map((f) => f.name).join(', ')}`);

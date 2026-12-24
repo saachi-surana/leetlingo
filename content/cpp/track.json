@@ -1,0 +1,23 @@
+{
+  "id": "cpp",
+  "title": "C++ for Java people",
+  "blurb": "What changes when you know Java and the interview is in C++.",
+  "order": 8,
+  "units": [
+    {
+      "id": "values",
+      "title": "Objects and ownership",
+      "blurb": "Copies, references, constructors, and who frees what."
+    },
+    {
+      "id": "library",
+      "title": "The library for interviews",
+      "blurb": "Containers, algorithms and lambdas, and the ways they surprise you."
+    },
+    {
+      "id": "sharp-edges",
+      "title": "Sharp edges",
+      "blurb": "const, moves and undefined behavior."
+    }
+  ]
+}

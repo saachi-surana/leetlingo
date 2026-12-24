@@ -1,0 +1,106 @@
+{
+  "id": "cpp-const",
+  "track": "cpp",
+  "unit": "sharp-edges",
+  "title": "const",
+  "minutes": 5,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [
+    "cpp-smart-pointers"
+  ],
+  "skill": "C++ const",
+  "body": "Java's `final` fixes the variable, but the object can still change. In C++, `const` protects the **object**:\n\n```cpp\nconst std::vector<int> v = {1, 2};\n// v.push_back(3);  does not compile\n```\n\nWith pointers there are two things to protect. Read the type from right to left:\n\n| Type | Can point elsewhere | Can change the `int` |\n|---|---|---|\n| `const int* p` | yes | no |\n| `int* const p` | no | yes |\n| `const int* const p` | no | no |\n\nA method with `const` after its parameters promises not to change the object. On a const object or through a `const&`, you can call **only** such methods.\n\n## Worked example\n\n```cpp\nclass Cart {\npublic:\n    void add(int cents) { cents_.push_back(cents); }\n    int total() const {\n        return std::accumulate(cents_.begin(), cents_.end(), 0);\n    }\nprivate:\n    std::vector<int> cents_;\n};\n\nvoid print(const Cart& cart) { std::cout << cart.total(); }\n```\n\nIf `total` were not const, `print` would not compile. So forgetting one `const` spreads: the usual wrong repair is to remove the `const` from `print`.\n\nThree limits:\n\n- **It stops at pointers.** In a const method, a field `int* data_` cannot point elsewhere, but `data_[0] = 1` still compiles.\n- **`mutable`** marks a field that const methods may change, such as a mutex or a cache.\n- **`m[key]` is not const** for maps, because it may insert. Use `at` or `find`.\n\n> Write `const` on every method that only reads, from the beginning. Adding it later means changing half of the program.",
+  "exercises": [
+    {
+      "id": "cpp-const-q1",
+      "kind": "find-the-bug",
+      "prompt": "The compiler rejects `t.minutes()`. `show` must keep its promise not to change the timer. Tap the line to change.",
+      "code": {
+        "lang": "cpp",
+        "source": "class Timer {\npublic:\n    explicit Timer(int seconds) : seconds_(seconds) {}\n    int minutes() { return seconds_ / 60; }\nprivate:\n    int seconds_;\n};\n\nvoid show(const Timer& t) {\n    std::cout << t.minutes();\n}"
+      },
+      "bugLines": [
+        4
+      ],
+      "explanation": "`t` is a const reference, so only const methods can be called on it. `minutes` changes nothing, but it has to say so.",
+      "fix": "    int minutes() const { return seconds_ / 60; }"
+    },
+    {
+      "id": "cpp-const-q2",
+      "kind": "multiple-choice",
+      "prompt": "`x` and `y` are `int` variables, and `int* const p = &x;`. Which statement compiles?",
+      "options": [
+        "`p = &y;`",
+        "`++p;`",
+        "`p = nullptr;`",
+        "`*p = 5;`"
+      ],
+      "answer": 3,
+      "explanation": "Read from right to left: `p` is a const pointer to an `int`. The pointer is fixed, but the `int` can change. `const int* p` would be the other way round."
+    },
+    {
+      "id": "cpp-const-q3",
+      "kind": "multiple-choice",
+      "prompt": "Why does this function not compile?",
+      "code": {
+        "lang": "cpp",
+        "source": "int port(const std::map<std::string, int>& m) {\n    return m[\"port\"];\n}"
+      },
+      "options": [
+        "`operator[]` may insert a key, so it is not a const method",
+        "A const map cannot be passed by reference",
+        "The key must be a `std::string`, not a literal",
+        "A value from a const map cannot be copied"
+      ],
+      "answer": 0,
+      "explanation": "For a missing key, `m[key]` adds a default value, which a const map does not allow. Use `m.at(\"port\")`, which throws when the key is missing, or `m.find(\"port\")`."
+    },
+    {
+      "id": "cpp-const-q4",
+      "kind": "multi-select",
+      "prompt": "Java has `final List<String> a = new ArrayList<>();` and C++ has `const std::vector<std::string> b;`. Which statements are true?",
+      "options": [
+        "`a` can still gain elements",
+        "`b` can still gain elements",
+        "`a` can be set to another list later",
+        "A non-const copy of `b` can gain elements"
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "`final` fixes only the variable, so the list behind it can change. `const` fixes the vector itself. A copy is a new object with its own rules."
+    },
+    {
+      "id": "cpp-const-q5",
+      "kind": "multiple-choice",
+      "prompt": "What does the compiler say about `clear`, which writes `data[0]` in a const method?",
+      "code": {
+        "lang": "cpp",
+        "source": "struct View {\n    int* data;\n    void clear() const { data[0] = 0; }\n};"
+      },
+      "options": [
+        "It is an error, because `data` cannot be read in a const method",
+        "It compiles, because only the pointer itself is const there",
+        "It is an error, because `data[0]` counts as part of the object",
+        "It compiles, but the write is ignored when the program runs"
+      ],
+      "answer": 1,
+      "explanation": "In a const method, `data` acts as an `int* const`: it cannot point elsewhere, but the `int` can change. A `std::vector<int>` field would protect its elements."
+    },
+    {
+      "id": "cpp-const-q6",
+      "kind": "multiple-choice",
+      "prompt": "`int get() const` locks the field `std::mutex m_` with a `std::lock_guard<std::mutex>`, and does not compile. The method changes no visible state. What is the usual fix?",
+      "options": [
+        "Remove `const` from `get`",
+        "Declare the field as `const std::mutex m_`",
+        "Declare the field as `mutable std::mutex m_`",
+        "Read the value without taking the lock"
+      ],
+      "answer": 2,
+      "explanation": "Locking changes the mutex, but not what a caller can see. `mutable` allows exactly that in a const method. Without the lock, there would be a data race."
+    }
+  ]
+}

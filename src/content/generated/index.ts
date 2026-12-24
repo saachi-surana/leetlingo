@@ -88,7 +88,7 @@ export const TRACKS: Track[] = [
       "id": "pat-read-constraints",
       "title": "Read the constraints first",
       "minutes": 4,
-      "version": 1,
+      "version": 2,
       "prerequisites": [],
       "skill": "Choosing an approach",
       "exerciseCount": 5
@@ -97,7 +97,7 @@ export const TRACKS: Track[] = [
       "id": "pat-window",
       "title": "Sliding window",
       "minutes": 5,
-      "version": 1,
+      "version": 2,
       "prerequisites": [],
       "skill": "Sliding Window",
       "exerciseCount": 5
@@ -124,7 +124,7 @@ export const TRACKS: Track[] = [
       "id": "pat-monotonic",
       "title": "Monotonic stack",
       "minutes": 5,
-      "version": 1,
+      "version": 2,
       "prerequisites": [],
       "skill": "Stack",
       "exerciseCount": 5
@@ -697,7 +697,7 @@ export const TRACKS: Track[] = [
       "id": "sd-interview-shape",
       "title": "How a design interview works",
       "minutes": 5,
-      "version": 1,
+      "version": 2,
       "prerequisites": [],
       "exerciseCount": 4
      },
@@ -909,7 +909,7 @@ export const TRACKS: Track[] = [
       "id": "sd-idempotency",
       "title": "Idempotency",
       "minutes": 6,
-      "version": 1,
+      "version": 2,
       "prerequisites": [
        "sd-pubsub"
       ],
@@ -1508,7 +1508,7 @@ export const TRACKS: Track[] = [
       "id": "quant-reg-quality",
       "title": "How good is the fit?",
       "minutes": 6,
-      "version": 1,
+      "version": 2,
       "prerequisites": [
        "quant-reg-line"
       ],
@@ -1631,7 +1631,7 @@ export const TRACKS: Track[] = [
    {
     "id": "bank",
     "title": "Problem bank",
-    "blurb": "120 problems with hints and worked solutions.",
+    "blurb": "180 problems with hints and worked solutions.",
     "lessons": [
      {
       "id": "quant-set-counting",
@@ -1760,6 +1760,75 @@ export const TRACKS: Track[] = [
       "minutes": 20,
       "version": 1,
       "prerequisites": [
+       "quant-mm-inventory"
+      ],
+      "skill": "Market making",
+      "exerciseCount": 10
+     },
+     {
+      "id": "quant-set-hard-1",
+      "title": "Hard set 1: Conditional probability with traps",
+      "minutes": 30,
+      "version": 1,
+      "prerequisites": [
+       "quant-cond-traps"
+      ],
+      "skill": "Bayes",
+      "exerciseCount": 10
+     },
+     {
+      "id": "quant-set-hard-2",
+      "title": "Hard set 2: Stopping and best play",
+      "minutes": 30,
+      "version": 1,
+      "prerequisites": [
+       "quant-ce-stopping"
+      ],
+      "skill": "Optimal stopping",
+      "exerciseCount": 10
+     },
+     {
+      "id": "quant-set-hard-3",
+      "title": "Hard set 3: Walks, chains and martingales",
+      "minutes": 30,
+      "version": 1,
+      "prerequisites": [
+       "quant-mc-stationary"
+      ],
+      "skill": "Markov chains",
+      "exerciseCount": 10
+     },
+     {
+      "id": "quant-set-hard-4",
+      "title": "Hard set 4: Order, lengths and areas",
+      "minutes": 30,
+      "version": 1,
+      "prerequisites": [
+       "quant-rv-continuous"
+      ],
+      "skill": "Random variables",
+      "exerciseCount": 10
+     },
+     {
+      "id": "quant-set-hard-5",
+      "title": "Hard set 5: Expectation and variance tricks",
+      "minutes": 30,
+      "version": 1,
+      "prerequisites": [
+       "quant-ev-indicators",
+       "quant-var-covariance"
+      ],
+      "skill": "Expected value",
+      "exerciseCount": 10
+     },
+     {
+      "id": "quant-set-hard-6",
+      "title": "Hard set 6: Bets, options and auctions",
+      "minutes": 30,
+      "version": 1,
+      "prerequisites": [
+       "quant-bet-kelly",
+       "quant-opt-pricing",
        "quant-mm-inventory"
       ],
       "skill": "Market making",
@@ -1918,7 +1987,7 @@ export const TRACKS: Track[] = [
       "id": "ai-explain",
       "title": "Explaining your decisions aloud",
       "minutes": 5,
-      "version": 1,
+      "version": 2,
       "prerequisites": [
        "ai-when-not"
       ],
@@ -1987,7 +2056,7 @@ export const TRACKS: Track[] = [
       "id": "ai-review-set-1",
       "title": "Review set 1: Spot the obvious",
       "minutes": 10,
-      "version": 1,
+      "version": 2,
       "prerequisites": [
        "ai-review-diff"
       ],
@@ -1998,7 +2067,7 @@ export const TRACKS: Track[] = [
       "id": "ai-review-set-2",
       "title": "Review set 2: Quiet failures",
       "minutes": 10,
-      "version": 1,
+      "version": 2,
       "prerequisites": [
        "ai-review-set-1"
       ],
@@ -2009,7 +2078,7 @@ export const TRACKS: Track[] = [
       "id": "ai-review-set-3",
       "title": "Review set 3: Looks right, is it?",
       "minutes": 10,
-      "version": 1,
+      "version": 2,
       "prerequisites": [
        "ai-review-set-2"
       ],
@@ -2020,7 +2089,7 @@ export const TRACKS: Track[] = [
       "id": "ai-review-set-4",
       "title": "Review set 4: Whose data is it?",
       "minutes": 10,
-      "version": 1,
+      "version": 2,
       "prerequisites": [
        "ai-review-set-3"
       ],
@@ -2031,7 +2100,7 @@ export const TRACKS: Track[] = [
       "id": "ai-review-set-5",
       "title": "Review set 5: Read the request again",
       "minutes": 10,
-      "version": 1,
+      "version": 2,
       "prerequisites": [
        "ai-review-set-4"
       ],
@@ -2042,7 +2111,7 @@ export const TRACKS: Track[] = [
       "id": "ai-review-set-6",
       "title": "Review set 6: Edges and copies",
       "minutes": 10,
-      "version": 1,
+      "version": 2,
       "prerequisites": [
        "ai-review-set-5"
       ],
@@ -2077,7 +2146,7 @@ export const TRACKS: Track[] = [
       "id": "sql-null",
       "title": "NULL is not a value",
       "minutes": 5,
-      "version": 1,
+      "version": 2,
       "prerequisites": [
        "sql-order"
       ],
@@ -2159,7 +2228,7 @@ export const TRACKS: Track[] = [
       "id": "sql-indexes",
       "title": "When an index helps",
       "minutes": 5,
-      "version": 1,
+      "version": 2,
       "prerequisites": [
        "sql-order"
       ],
@@ -2170,7 +2239,7 @@ export const TRACKS: Track[] = [
       "id": "sql-safe",
       "title": "Transactions and safe input",
       "minutes": 5,
-      "version": 1,
+      "version": 2,
       "prerequisites": [
        "sql-order"
       ],
@@ -2266,6 +2335,169 @@ export const TRACKS: Track[] = [
     ]
    }
   ]
+ },
+ {
+  "id": "cpp",
+  "title": "C++ for Java people",
+  "blurb": "What changes when you know Java and the interview is in C++.",
+  "order": 8,
+  "units": [
+   {
+    "id": "values",
+    "title": "Objects and ownership",
+    "blurb": "Copies, references, constructors, and who frees what.",
+    "lessons": [
+     {
+      "id": "cpp-values",
+      "title": "Values, not references",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [],
+      "skill": "C++ values",
+      "exerciseCount": 6
+     },
+     {
+      "id": "cpp-references",
+      "title": "References and pointers",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "cpp-values"
+      ],
+      "skill": "C++ values",
+      "exerciseCount": 6
+     },
+     {
+      "id": "cpp-classes",
+      "title": "Classes and constructors",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "cpp-references"
+      ],
+      "skill": "C++ classes",
+      "exerciseCount": 6
+     },
+     {
+      "id": "cpp-raii",
+      "title": "Destructors and RAII",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "cpp-classes"
+      ],
+      "skill": "C++ ownership",
+      "exerciseCount": 6
+     },
+     {
+      "id": "cpp-smart-pointers",
+      "title": "Smart pointers",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "cpp-raii"
+      ],
+      "skill": "C++ ownership",
+      "exerciseCount": 6
+     }
+    ]
+   },
+   {
+    "id": "library",
+    "title": "The library for interviews",
+    "blurb": "Containers, algorithms and lambdas, and the ways they surprise you.",
+    "lessons": [
+     {
+      "id": "cpp-vector",
+      "title": "vector and string",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "cpp-values"
+      ],
+      "skill": "C++ containers",
+      "exerciseCount": 6
+     },
+     {
+      "id": "cpp-maps",
+      "title": "Maps, sets and heaps",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "cpp-vector",
+       "cpp-classes"
+      ],
+      "skill": "C++ containers",
+      "exerciseCount": 6
+     },
+     {
+      "id": "cpp-algorithms",
+      "title": "Algorithms and lambdas",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "cpp-maps"
+      ],
+      "skill": "C++ algorithms",
+      "exerciseCount": 6
+     },
+     {
+      "id": "cpp-invalidation",
+      "title": "When iterators go stale",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "cpp-algorithms",
+       "cpp-references"
+      ],
+      "skill": "C++ containers",
+      "exerciseCount": 6
+     }
+    ]
+   },
+   {
+    "id": "sharp-edges",
+    "title": "Sharp edges",
+    "blurb": "const, moves and undefined behavior.",
+    "lessons": [
+     {
+      "id": "cpp-const",
+      "title": "const",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "cpp-smart-pointers"
+      ],
+      "skill": "C++ const",
+      "exerciseCount": 6
+     },
+     {
+      "id": "cpp-moves",
+      "title": "Move semantics",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "cpp-smart-pointers",
+       "cpp-invalidation"
+      ],
+      "skill": "C++ moves",
+      "exerciseCount": 6
+     },
+     {
+      "id": "cpp-ub",
+      "title": "Undefined behavior",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "cpp-moves",
+       "cpp-const"
+      ],
+      "skill": "C++ undefined behavior",
+      "exerciseCount": 6
+     }
+    ]
+   }
+  ]
  }
 ];
 
@@ -2317,6 +2549,18 @@ export const LESSON_LOADERS: Record<string, () => Lesson> = {
   'con-locks': () => require('../../../content/dsa/concurrency/con-locks.json'),
   'con-race': () => require('../../../content/dsa/concurrency/con-race.json'),
   'con-tools': () => require('../../../content/dsa/concurrency/con-tools.json'),
+  'cpp-algorithms': () => require('../../../content/cpp/library/cpp-algorithms.json'),
+  'cpp-classes': () => require('../../../content/cpp/values/cpp-classes.json'),
+  'cpp-const': () => require('../../../content/cpp/sharp-edges/cpp-const.json'),
+  'cpp-invalidation': () => require('../../../content/cpp/library/cpp-invalidation.json'),
+  'cpp-maps': () => require('../../../content/cpp/library/cpp-maps.json'),
+  'cpp-moves': () => require('../../../content/cpp/sharp-edges/cpp-moves.json'),
+  'cpp-raii': () => require('../../../content/cpp/values/cpp-raii.json'),
+  'cpp-references': () => require('../../../content/cpp/values/cpp-references.json'),
+  'cpp-smart-pointers': () => require('../../../content/cpp/values/cpp-smart-pointers.json'),
+  'cpp-ub': () => require('../../../content/cpp/sharp-edges/cpp-ub.json'),
+  'cpp-values': () => require('../../../content/cpp/values/cpp-values.json'),
+  'cpp-vector': () => require('../../../content/cpp/library/cpp-vector.json'),
   'dsa-array': () => require('../../../content/dsa/concepts/dsa-array.json'),
   'dsa-binary-search': () => require('../../../content/dsa/concepts/dsa-binary-search.json'),
   'dsa-dynamic-programming': () => require('../../../content/dsa/concepts/dsa-dynamic-programming.json'),
@@ -2403,6 +2647,12 @@ export const LESSON_LOADERS: Record<string, () => Lesson> = {
   'quant-set-ev1': () => require('../../../content/quant/bank/quant-set-ev1.json'),
   'quant-set-ev2': () => require('../../../content/quant/bank/quant-set-ev2.json'),
   'quant-set-games': () => require('../../../content/quant/bank/quant-set-games.json'),
+  'quant-set-hard-1': () => require('../../../content/quant/bank/quant-set-hard-1.json'),
+  'quant-set-hard-2': () => require('../../../content/quant/bank/quant-set-hard-2.json'),
+  'quant-set-hard-3': () => require('../../../content/quant/bank/quant-set-hard-3.json'),
+  'quant-set-hard-4': () => require('../../../content/quant/bank/quant-set-hard-4.json'),
+  'quant-set-hard-5': () => require('../../../content/quant/bank/quant-set-hard-5.json'),
+  'quant-set-hard-6': () => require('../../../content/quant/bank/quant-set-hard-6.json'),
   'quant-set-spread': () => require('../../../content/quant/bank/quant-set-spread.json'),
   'quant-set-stats': () => require('../../../content/quant/bank/quant-set-stats.json'),
   'quant-set-trading': () => require('../../../content/quant/bank/quant-set-trading.json'),

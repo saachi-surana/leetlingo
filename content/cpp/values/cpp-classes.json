@@ -1,0 +1,99 @@
+{
+  "id": "cpp-classes",
+  "track": "cpp",
+  "unit": "values",
+  "title": "Classes and constructors",
+  "minutes": 7,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "cpp-references"
+  ],
+  "skill": "C++ classes",
+  "body": "```cpp\nclass Account {\npublic:\n    Account(std::string owner, int cents)\n        : owner_(owner), cents_(cents) {}\n    int cents() const { return cents_; }\n    bool operator==(const Account&) const = default;  // C++20\nprivate:\n    std::string owner_;\n    int cents_ = 0;\n};\n```\n\nWhat differs from Java:\n\n- The part after `:` is the **member initializer list**. It builds the fields. When the constructor body starts, all fields exist already, so an assignment there is a second step. For a `const` or reference field, it does not compile.\n- Fields are built **in the order of their declaration**, whatever order the list has.\n- An `int` field without an initializer is **not** set to 0. Write `int cents_ = 0;`.\n- `struct` and `class` differ only in the default access: public for `struct`, private for `class`.\n- Mark constructors with one argument `explicit`, or they also act as silent conversions.\n- The definition ends with a semicolon.\n\n**Files.** The class goes in `account.h`, starting with `#pragma once` or an include guard. Longer bodies go in `account.cpp` as `int Account::cents() const { ... }`. Templates normally stay completely in the header.\n\n**No garbage collector.** An object is destroyed at a known moment: a local at the end of its block, a field together with its owner.\n\n## Worked example\n\nSince C++20, one line gives you all six comparisons, field by field in declaration order:\n\n```cpp\nstruct Slot {\n    int day;\n    int hour;\n    auto operator<=>(const Slot&) const = default;\n};\n```\n\n`Slot{1, 9} < Slot{2, 8}` is true, because `day` decides first. Before C++20, write `operator<` and `operator==` by hand, often with `std::tie`.\n\n> Give every number field a default value where you declare it. It prevents a whole class of bugs.",
+  "exercises": [
+    {
+      "id": "cpp-classes-q1",
+      "kind": "find-the-bug",
+      "prompt": "`Window(10)` sometimes throws or uses a huge amount of memory. Tap a line that you would change.",
+      "code": {
+        "lang": "cpp",
+        "source": "class Window {\npublic:\n    explicit Window(int size)\n        : size_(size), slots_(size_) {}\n    std::size_t slots() const { return slots_.size(); }\nprivate:\n    std::vector<int> slots_;\n    int size_;\n};"
+      },
+      "bugLines": [
+        4,
+        7,
+        8
+      ],
+      "explanation": "Fields are built in declaration order. `slots_` comes first and reads `size_` before it has a value. Use the parameter, or declare `size_` first.",
+      "fix": "        : size_(size), slots_(size) {}"
+    },
+    {
+      "id": "cpp-classes-q2",
+      "kind": "multiple-choice",
+      "prompt": "What is the difference between `struct` and `class` in C++?",
+      "options": [
+        "A `struct` cannot have methods or constructors",
+        "Members of a `struct` are public by default",
+        "A `struct` is copied, and a `class` is shared",
+        "A `struct` lives on the stack, a `class` on the heap"
+      ],
+      "answer": 1,
+      "explanation": "Default access is the only difference, for members and for base classes. Both can have methods, both are values, and both can live anywhere."
+    },
+    {
+      "id": "cpp-classes-q3",
+      "kind": "multiple-choice",
+      "prompt": "What happens with this class?",
+      "code": {
+        "lang": "cpp",
+        "source": "class Order {\npublic:\n    explicit Order(int id) { id_ = id; }\nprivate:\n    const int id_;\n};"
+      },
+      "options": [
+        "It works, and `id_` can be set once in the body",
+        "It compiles, and `id_` stays 0 for every order",
+        "It compiles, and throws when an order is made",
+        "It does not compile until `id_` is in the initializer list"
+      ],
+      "answer": 3,
+      "explanation": "The body runs after the fields are built, so `id_ = id` would change a const field. Java allows this for a `final` field. In C++, write `explicit Order(int id) : id_(id) {}`."
+    },
+    {
+      "id": "cpp-classes-q4",
+      "kind": "numeric",
+      "prompt": "This is C++20. What does it print?",
+      "code": {
+        "lang": "cpp",
+        "source": "struct Time {\n    int hour;\n    int minute;\n    auto operator<=>(const Time&) const = default;\n};\n\nint main() {\n    bool a = Time{9, 30} < Time{10, 5};\n    bool b = Time{9, 30} < Time{9, 5};\n    std::cout << a * 10 + b;\n}"
+      },
+      "answer": 10,
+      "tolerance": 0,
+      "explanation": "The default `<=>` compares fields in declaration order. `9 < 10` decides the first comparison, although 30 is more than 5. In the second, the hours are equal and `30 < 5` is false. The result is 1 * 10 + 0."
+    },
+    {
+      "id": "cpp-classes-q5",
+      "kind": "order-steps",
+      "prompt": "`Report` has the base class `Document`. It declares the fields `title_` and then `pages_`, but its initializer list names `pages_` before `title_`. In which order do these run when a `Report` is made?",
+      "steps": [
+        "The constructor of `Document`",
+        "The initializer of `title_`",
+        "The initializer of `pages_`",
+        "The body of the constructor of `Report`"
+      ],
+      "explanation": "The base class comes first, then the fields in declaration order, then the body. The order in the initializer list has no effect, and compilers warn when it differs."
+    },
+    {
+      "id": "cpp-classes-q6",
+      "kind": "multiple-choice",
+      "prompt": "Why does the full body of a template function normally go in the header?",
+      "options": [
+        "The compiler needs the body to generate code for each type",
+        "Code in a header runs faster than code in a `.cpp` file",
+        "The linker removes templates from `.cpp` files",
+        "A `.cpp` file may not contain the keyword `template`"
+      ],
+      "answer": 0,
+      "explanation": "A template is a recipe. The compiler makes the version for `int` where it is used, so it must see the body there. Otherwise the linker usually reports an undefined symbol."
+    }
+  ]
+}

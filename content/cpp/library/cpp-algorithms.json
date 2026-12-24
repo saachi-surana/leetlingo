@@ -1,0 +1,92 @@
+{
+  "id": "cpp-algorithms",
+  "track": "cpp",
+  "unit": "library",
+  "title": "Algorithms and lambdas",
+  "minutes": 7,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "cpp-maps"
+  ],
+  "skill": "C++ algorithms",
+  "body": "Library algorithms take two iterators, the first element and the position **after** the last one.\n\n- `std::sort(v.begin(), v.end())` is O(n log n) and **not stable**. `std::stable_sort` keeps equal elements in their old order, as Java does for objects.\n- `std::lower_bound(v.begin(), v.end(), x)` needs sorted data. It returns the first position whose value is at least x, or `v.end()`. Subtract `v.begin()` to get an index.\n- `std::accumulate(v.begin(), v.end(), 0)` computes in the type of the **last argument**. With `0` it adds in `int`, even for a vector of `double`. Use `0.0` or `0LL`.\n- Since C++20, `std::ranges::sort(v)` takes the whole container.\n\nA lambda is `[captures](parameters) { body }`. The captures say how it reaches outer variables:\n\n- `[x]` copies x **when the lambda is created**.\n- `[&x]` refers to the real x, so the lambda sees later changes and can write to it.\n- `[=]` and `[&]` do this for every local variable that is used.\n\nJava allows only local variables that never change. C++ has no such rule, and it does not warn you reliably when a captured reference outlives its variable.\n\n## Worked example\n\nThe largest number of meetings that fit in one room, with start times of 0 or later:\n\n```cpp\nstruct Meeting { int start; int end; };\n\nint mostMeetings(std::vector<Meeting> ms) {\n    std::sort(ms.begin(), ms.end(),\n              [](const Meeting& a, const Meeting& b) {\n                  return a.end < b.end;\n              });\n    int taken = 0, freeAt = 0;\n    for (const auto& m : ms) {\n        if (m.start >= freeAt) { ++taken; freeAt = m.end; }\n    }\n    return taken;\n}\n```\n\nThe parameter is a copy on purpose: the function sorts it, and the caller's order stays.\n\n> Use `[&]` for a lambda that you call right away, as in `std::sort`. Use `[x]` for one that you return or store.",
+  "exercises": [
+    {
+      "id": "cpp-algorithms-q1",
+      "kind": "numeric",
+      "prompt": "What does this print?",
+      "code": {
+        "lang": "cpp",
+        "source": "std::vector<double> v = {0.5, 0.5, 0.5, 0.5};\nstd::cout << std::accumulate(v.begin(), v.end(), 0);"
+      },
+      "answer": 0,
+      "tolerance": 0,
+      "explanation": "The last argument `0` is an `int`, so the running sum is an `int`. Each step computes 0 + 0.5 and cuts it back to 0. With `0.0`, the result would be 2."
+    },
+    {
+      "id": "cpp-algorithms-q2",
+      "kind": "numeric",
+      "prompt": "What does this print?",
+      "code": {
+        "lang": "cpp",
+        "source": "std::vector<int> v = {1, 3, 3, 7, 9};\nauto it = std::lower_bound(v.begin(), v.end(), 4);\nstd::cout << it - v.begin();"
+      },
+      "answer": 3,
+      "tolerance": 0,
+      "explanation": "4 is not in the vector. `lower_bound` gives the first element that is at least 4, which is the 7 at index 3."
+    },
+    {
+      "id": "cpp-algorithms-q3",
+      "kind": "numeric",
+      "prompt": "What does this print?",
+      "code": {
+        "lang": "cpp",
+        "source": "int x = 1;\nauto a = [x] { return x; };\nauto b = [&x] { return x; };\nx = 5;\nstd::cout << a() * 10 + b();"
+      },
+      "answer": 15,
+      "tolerance": 0,
+      "explanation": "`a` copied `x` when it was created, so it returns 1. `b` refers to the variable and sees 5. The result is 1 * 10 + 5."
+    },
+    {
+      "id": "cpp-algorithms-q4",
+      "kind": "find-the-bug",
+      "prompt": "The returned filter gives strange results. Tap the faulty line, or say there is no bug.",
+      "code": {
+        "lang": "cpp",
+        "source": "std::function<bool(int)> above(int limit) {\n    return [&](int x) { return x > limit; };\n}"
+      },
+      "bugLines": [
+        2
+      ],
+      "explanation": "`[&]` stores a reference to `limit`, which is gone when `above` returns. `[limit]` stores a copy inside the lambda. Java always copies the value, so this bug cannot happen there.",
+      "fix": "    return [limit](int x) { return x > limit; };"
+    },
+    {
+      "id": "cpp-algorithms-q5",
+      "kind": "multiple-choice",
+      "prompt": "`v` is sorted from high to low, and random access is O(1). Which call finds the first element that is **at most** x in O(log n)?",
+      "options": [
+        "`std::lower_bound(v.begin(), v.end(), x)`",
+        "`std::find(v.begin(), v.end(), x)`",
+        "`std::upper_bound(v.begin(), v.end(), x, std::greater<int>())`",
+        "`std::lower_bound(v.begin(), v.end(), x, std::greater<int>())`"
+      ],
+      "answer": 3,
+      "explanation": "The search must use the same order as the data. With `std::greater`, `lower_bound` skips everything above x and stops at the first element that is at most x. `upper_bound` would also skip elements equal to x."
+    },
+    {
+      "id": "cpp-algorithms-q6",
+      "kind": "multiple-choice",
+      "prompt": "A list of 1,000 people is sorted by name. Then `std::sort` sorts it by city only. Are people in the same city still in name order?",
+      "options": [
+        "Yes, because `std::sort` never moves equal elements",
+        "Not guaranteed: that needs `std::stable_sort`",
+        "No, they always end up in reverse name order",
+        "Yes, but only if the comparator uses `<=`"
+      ],
+      "answer": 1,
+      "explanation": "`std::sort` may put equal elements in any order. Java's sort for objects is stable, so this is easy to overlook. A comparator with `<=` is undefined behavior."
+    }
+  ]
+}

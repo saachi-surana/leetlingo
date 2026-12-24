@@ -1,0 +1,98 @@
+{
+  "id": "cpp-maps",
+  "track": "cpp",
+  "unit": "library",
+  "title": "Maps, sets and heaps",
+  "minutes": 7,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "cpp-vector",
+    "cpp-classes"
+  ],
+  "skill": "C++ containers",
+  "body": "| Java | C++ |\n|---|---|\n| `HashMap`, `HashSet` | `std::unordered_map`, `std::unordered_set` |\n| `TreeMap`, `TreeSet` | `std::map`, `std::set` |\n| `PriorityQueue`: smallest on top | `std::priority_queue`: **largest** on top |\n\n- **`m[key]` inserts** a default value when the key is missing. That makes `++count[word]` work, but a check should use `m.find(key)`, `m.count(key)` or `m.contains(key)` (C++20). `m.at(key)` throws when the key is missing.\n- **Ordered search.** `s.lower_bound(x)` is the first element that is at least x, and `s.upper_bound(x)` the first one greater than x. Both can return `s.end()`, which you must not read.\n- **A min-heap** is `std::priority_queue<int, std::vector<int>, std::greater<int>>`. `pop()` returns nothing, so read `top()` first.\n- **A comparator** returns `bool`: \"does a come before b?\". It must return false for equal elements. With `<=`, `std::sort` has undefined behavior and can crash.\n\n## Worked example\n\nThe library has no hash for `std::pair`, so a visited set of grid cells needs one:\n\n```cpp\nstruct CellHash {\n    std::size_t operator()(const std::pair<int, int>& c) const {\n        long long mixed = c.first * 1000003LL + c.second;\n        return std::hash<long long>{}(mixed);\n    }\n};\n\nstd::unordered_set<std::pair<int, int>, CellHash> seen;\n```\n\nTwo cells may share a hash. That costs time, but the result stays right, because `==` decides in the end. `std::set<std::pair<int, int>>` needs no hash, since pairs already have `<`. It costs O(log n) per step.\n\n> Under time pressure, `std::set` for pairs is a good answer. Say that you are trading O(1) on average for O(log n), and move on.",
+  "exercises": [
+    {
+      "id": "cpp-maps-q1",
+      "kind": "numeric",
+      "prompt": "What does this print?",
+      "code": {
+        "lang": "cpp",
+        "source": "std::map<std::string, int> stock = {{\"pen\", 2}};\nif (stock[\"ink\"] == 0) std::cerr << \"no ink\\n\";\nif (stock.count(\"cup\") == 0) std::cerr << \"no cup\\n\";\nstd::cout << stock.size();"
+      },
+      "answer": 2,
+      "tolerance": 0,
+      "explanation": "`stock[\"ink\"]` inserts `ink` with the value 0, although the code only wanted to look. `count(\"cup\")` inserts nothing. So the map holds `pen` and `ink`."
+    },
+    {
+      "id": "cpp-maps-q2",
+      "kind": "numeric",
+      "prompt": "What does this print?",
+      "code": {
+        "lang": "cpp",
+        "source": "std::priority_queue<int, std::vector<int>, std::greater<int>> q;\nq.push(5);\nq.push(1);\nq.push(8);\nq.push(9);\nq.pop();\nstd::cout << q.top();"
+      },
+      "answer": 5,
+      "tolerance": 0,
+      "explanation": "With `std::greater`, the smallest element is on top. `pop` removes 1, and 5 is next. Without the extra arguments, `pop` would remove 9 and the result would be 8."
+    },
+    {
+      "id": "cpp-maps-q3",
+      "kind": "multiple-choice",
+      "prompt": "`s` is a `std::set<int>` with a million elements. Why is `std::lower_bound(s.begin(), s.end(), x)` much slower than `s.lower_bound(x)`?",
+      "options": [
+        "It copies the set into a sorted array first",
+        "It walks the elements one by one, about O(n) steps",
+        "It sorts the elements again before it searches",
+        "It compares each element with all of the others"
+      ],
+      "answer": 1,
+      "explanation": "The free function can jump only in containers with random access, such as `std::vector`. A set iterator moves one element at a time. The member function goes down the tree in O(log n)."
+    },
+    {
+      "id": "cpp-maps-q4",
+      "kind": "find-the-bug",
+      "prompt": "Jobs with a higher priority should come first. With many jobs of equal priority, this sometimes crashes. Tap the faulty line, or say there is no bug.",
+      "code": {
+        "lang": "cpp",
+        "source": "struct Job { int id; int priority; };\n\nvoid arrange(std::vector<Job>& jobs) {\n    std::sort(jobs.begin(), jobs.end(),\n              [](const Job& a, const Job& b) {\n                  return a.priority >= b.priority;\n              });\n}"
+      },
+      "bugLines": [
+        6
+      ],
+      "explanation": "For two equal jobs, `>=` says that each comes before the other. `std::sort` relies on a strict order and may run past the end of the vector.",
+      "fix": "                  return a.priority > b.priority;"
+    },
+    {
+      "id": "cpp-maps-q5",
+      "kind": "multiple-choice",
+      "prompt": "`std::unordered_set<std::pair<int, int>> seen;` does not compile. What is missing?",
+      "options": [
+        "A `<` comparison for pairs",
+        "A `==` comparison for pairs",
+        "A hash function for pairs",
+        "A starting size for the set"
+      ],
+      "answer": 2,
+      "explanation": "The library defines `==` and `<` for pairs, but no `std::hash`. Pass your own hash type as the second template argument, or use `std::set`, which only needs `<`."
+    },
+    {
+      "id": "cpp-maps-q6",
+      "kind": "multi-select",
+      "prompt": "`s` is a `std::set<int>` with the elements 10, 20 and 30. Which statements are true?",
+      "options": [
+        "`*s.lower_bound(20)` is 20",
+        "`*s.lower_bound(15)` is 10",
+        "`*s.upper_bound(20)` is 30",
+        "`s.lower_bound(31)` equals `s.end()`"
+      ],
+      "answers": [
+        0,
+        2,
+        3
+      ],
+      "explanation": "`lower_bound(x)` is the first element that is at least x, so `lower_bound(15)` is 20. Java's `floor` has no direct match: take `upper_bound(x)` and step back once, unless it is `begin()`."
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "id": "cpp-smart-pointers",
+  "track": "cpp",
+  "unit": "values",
+  "title": "Smart pointers",
+  "minutes": 7,
+  "order": 5,
+  "version": 1,
+  "prerequisites": [
+    "cpp-raii"
+  ],
+  "skill": "C++ ownership",
+  "body": "A smart pointer is an object whose destructor frees what it points to. The type says who owns the object.\n\n- **`std::unique_ptr<T>`**: exactly one owner. It cannot be copied, only moved. By default it is as small and fast as a raw pointer. Start with this one.\n- **`std::shared_ptr<T>`**: several owners and a count. The last owner frees the object. The count is safe to change from several threads, which makes copies slower. The object itself is **not** protected.\n- **`std::weak_ptr<T>`**: watches a shared object without owning it. `lock()` returns a `shared_ptr`, which is empty if the object is gone.\n- **`T*` and `T&`**: use an object, and own nothing.\n\nCreate them with `std::make_unique<T>(...)` and `std::make_shared<T>(...)`.\n\n**Cycles leak.** If A and B hold a `shared_ptr` to each other, neither count reaches 0. Java's collector handles cycles, but a count cannot. Make one direction weak.\n\n## Worked example\n\n```cpp\nstruct Folder {\n    std::string name;\n    std::vector<std::shared_ptr<Folder>> children;\n    std::weak_ptr<Folder> parent;  // shared_ptr would leak\n};\n\nvoid attach(const std::shared_ptr<Folder>& parent,\n            std::shared_ptr<Folder> child) {\n    child->parent = parent;\n    parent->children.push_back(std::move(child));\n}\n```\n\nParents own children, and children only look up.\n\n| The function | Parameter |\n|---|---|\n| Only uses the object | `T&` or `const T&` |\n| Takes over the ownership | `std::unique_ptr<T>`, and the caller writes `std::move(p)` |\n| Keeps a share | `std::shared_ptr<T>` |\n\n> In an interview, say who owns each object. \"The list owns its nodes, and `prev` is only a view\" is worth more than the syntax.",
+  "exercises": [
+    {
+      "id": "cpp-smart-pointers-q1",
+      "kind": "numeric",
+      "prompt": "What does this print?",
+      "code": {
+        "lang": "cpp",
+        "source": "auto a = std::make_shared<int>(7);\nauto b = a;\nstd::weak_ptr<int> w = a;\n{\n    auto c = b;\n}\nstd::cout << a.use_count();"
+      },
+      "answer": 2,
+      "tolerance": 0,
+      "explanation": "`a` and `b` own the object. The copy `c` ended with its block, and a `weak_ptr` does not count as an owner."
+    },
+    {
+      "id": "cpp-smart-pointers-q2",
+      "kind": "find-the-bug",
+      "prompt": "A program holds only the first node of this list. When it lets go of that node, no memory is freed if the list has two or more nodes. Tap the line to change.",
+      "code": {
+        "lang": "cpp",
+        "source": "struct Node {\n    int val = 0;\n    std::shared_ptr<Node> next;\n    std::shared_ptr<Node> prev;\n};\n\nvoid link(const std::shared_ptr<Node>& a,\n          const std::shared_ptr<Node>& b) {\n    a->next = b;\n    b->prev = a;\n}"
+      },
+      "bugLines": [
+        4
+      ],
+      "explanation": "Each pair of neighbors owns each other, so no count reaches 0. `next` must own, because the program holds only the first node. So `prev` becomes the weak direction.",
+      "fix": "    std::weak_ptr<Node> prev;"
+    },
+    {
+      "id": "cpp-smart-pointers-q3",
+      "kind": "multiple-choice",
+      "prompt": "What happens at the end of this block?",
+      "code": {
+        "lang": "cpp",
+        "source": "{\n    int* raw = new int(5);\n    std::shared_ptr<int> a(raw);\n    std::shared_ptr<int> b(raw);\n}"
+      },
+      "options": [
+        "The two pointers share one count, and it is freed once",
+        "Nothing is freed, because the counts never reach 0",
+        "The second declaration does not compile",
+        "The `int` is freed twice, which is undefined behavior"
+      ],
+      "answer": 3,
+      "explanation": "Each `shared_ptr` built from a raw pointer starts its own count at 1, so both free the object. Copy the first `shared_ptr` instead, and use `std::make_shared`."
+    },
+    {
+      "id": "cpp-smart-pointers-q4",
+      "kind": "multiple-choice",
+      "prompt": "The caller has a `std::unique_ptr<Shape>` that is never null. `draw` only reads the shape and keeps nothing. `Shape` has derived classes. Which parameter fits best?",
+      "options": [
+        "`const Shape& s`",
+        "`std::unique_ptr<Shape> s`",
+        "`std::shared_ptr<Shape> s`",
+        "`Shape s`"
+      ],
+      "answer": 0,
+      "explanation": "Call it as `draw(*p)`. A smart pointer parameter would take or share the ownership, which `draw` does not need. `Shape s` would at best copy only the base part of a derived object."
+    },
+    {
+      "id": "cpp-smart-pointers-q5",
+      "kind": "multi-select",
+      "prompt": "`p` was made with `auto p = std::make_unique<int>(1);`. Which lines compile, each taken alone?",
+      "options": [
+        "`auto q = p;`",
+        "`auto q = std::move(p);`",
+        "`int* q = p;`",
+        "`std::shared_ptr<int> q = std::move(p);`"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "A `unique_ptr` can be moved, also into a `shared_ptr`. It cannot be copied, and it does not turn into a raw pointer by itself. For that, call `p.get()`."
+    },
+    {
+      "id": "cpp-smart-pointers-q6",
+      "kind": "short-answer",
+      "prompt": "An interviewer asks: \"You used `shared_ptr` everywhere. Why not `unique_ptr`?\" Explain when each one is right, and what `shared_ptr` costs.",
+      "modelAnswer": "I should start with `unique_ptr`. It says that there is one owner, and by default it costs the same as a raw pointer. Code that only uses the object gets a reference.\n\n`shared_ptr` is right when several parts must keep the object alive and nobody knows which one finishes last, for example a cached image used by several requests.\n\nIt costs extra memory for the count, and a thread-safe count change for each copy. It also hides who owns the object, and two objects that own each other are never freed. A `weak_ptr` breaks such a cycle.",
+      "checklist": [
+        "`unique_ptr` is the default, with one clear owner",
+        "`shared_ptr` only when the last user is not known in advance",
+        "Names a cost: the count, or the extra memory",
+        "Mentions cycles and `weak_ptr`"
+      ],
+      "explanation": "The question tests whether you think about ownership. Sharing is a design decision, not a safer default."
+    }
+  ]
+}

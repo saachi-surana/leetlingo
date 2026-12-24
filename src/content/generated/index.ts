@@ -197,6 +197,82 @@ export const TRACKS: Track[] = [
       "exerciseCount": 8
      }
     ]
+   },
+   {
+    "id": "ood",
+    "title": "Object-oriented design",
+    "blurb": "Design a parking garage without getting lost in classes.",
+    "lessons": [
+     {
+      "id": "ood-start",
+      "title": "From a sentence to classes",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [],
+      "skill": "Object-oriented design",
+      "exerciseCount": 4
+     },
+     {
+      "id": "ood-change",
+      "title": "Designing for the next request",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "ood-start"
+      ],
+      "skill": "Object-oriented design",
+      "exerciseCount": 4
+     },
+     {
+      "id": "ood-practice",
+      "title": "Design it yourself",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "ood-change"
+      ],
+      "skill": "Object-oriented design",
+      "exerciseCount": 3
+     }
+    ]
+   },
+   {
+    "id": "concurrency",
+    "title": "Concurrency",
+    "blurb": "Races, locks and deadlocks, in Java.",
+    "lessons": [
+     {
+      "id": "con-race",
+      "title": "What a race is",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [],
+      "skill": "Concurrency",
+      "exerciseCount": 4
+     },
+     {
+      "id": "con-locks",
+      "title": "Locks and deadlocks",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "con-race"
+      ],
+      "skill": "Concurrency",
+      "exerciseCount": 4
+     },
+     {
+      "id": "con-tools",
+      "title": "Use the tools, not raw threads",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "con-locks"
+      ],
+      "skill": "Concurrency",
+      "exerciseCount": 4
+     }
+    ]
    }
   ]
  },
@@ -1960,6 +2036,9 @@ export const LESSON_LOADERS: Record<string, () => Lesson> = {
   'beh-shape': () => require('../../../content/behavioral/stories/beh-shape.json'),
   'beh-what': () => require('../../../content/behavioral/stories/beh-what.json'),
   'beh-why': () => require('../../../content/behavioral/questions/beh-why.json'),
+  'con-locks': () => require('../../../content/dsa/concurrency/con-locks.json'),
+  'con-race': () => require('../../../content/dsa/concurrency/con-race.json'),
+  'con-tools': () => require('../../../content/dsa/concurrency/con-tools.json'),
   'dsa-array': () => require('../../../content/dsa/concepts/dsa-array.json'),
   'dsa-binary-search': () => require('../../../content/dsa/concepts/dsa-binary-search.json'),
   'dsa-dynamic-programming': () => require('../../../content/dsa/concepts/dsa-dynamic-programming.json'),
@@ -1979,6 +2058,9 @@ export const LESSON_LOADERS: Record<string, () => Lesson> = {
   'oa-time': () => require('../../../content/oa/build/oa-time.json'),
   'oa-triage': () => require('../../../content/oa/finish/oa-triage.json'),
   'oa-unseen-levels': () => require('../../../content/oa/plan/oa-unseen-levels.json'),
+  'ood-change': () => require('../../../content/dsa/ood/ood-change.json'),
+  'ood-practice': () => require('../../../content/dsa/ood/ood-practice.json'),
+  'ood-start': () => require('../../../content/dsa/ood/ood-start.json'),
   'pat-answer-search': () => require('../../../content/dsa/patterns/pat-answer-search.json'),
   'pat-drill-1': () => require('../../../content/dsa/name-the-pattern/pat-drill-1.json'),
   'pat-drill-2': () => require('../../../content/dsa/name-the-pattern/pat-drill-2.json'),

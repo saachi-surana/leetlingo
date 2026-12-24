@@ -1,0 +1,55 @@
+{
+  "id": "ood-practice",
+  "track": "dsa",
+  "unit": "ood",
+  "title": "Design it yourself",
+  "minutes": 7,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "ood-change"
+  ],
+  "skill": "Object-oriented design",
+  "body": "Work through each task on paper for about ten minutes before you compare. Write the actions, the data with its owner, and the method signatures.\n\n## Worked example\n\n**Design a vending machine.** Actions: insert a coin, choose a product, cancel.\n\n- Remembered between actions: the money inserted, the stock per slot, and the coins in the box.\n- Owner: one `VendingMachine`. `Slot(product, cents, count)` groups what belongs to one button.\n- The hard part: **choosing**. It fails if the slot is empty, if there is too little money, or if there is no change. It must check everything *before* it changes anything.\n\n```java\nsealed interface Result permits Sold, Refused {}\nrecord Sold(Product product, List<Coin> change) implements Result {}\nrecord Refused(Reason reason) implements Result {}\n\nResult choose(int slot) { … }\n```\n\nReturning a `Result` makes the ways to fail part of the design. The caller cannot forget them.\n\n> In the last minutes, test your own design aloud: \"A person pays, the slot is empty, they press cancel. What happens to the money?\"",
+  "exercises": [
+    {
+      "id": "ood-practice-q1",
+      "kind": "short-answer",
+      "prompt": "Design a library for a small town. Members borrow and return copies of books, and can reserve a title when all copies are out. Name the classes, what each one owns, and the methods for borrowing and returning.",
+      "modelAnswer": "**Actions:** borrow, return, reserve.\n\n- `Title(isbn, name)`: what people search for.\n- `Copy(id, isbn)`: the physical book. Two copies of a title are different things.\n- `Loan(copyId, memberId, due)`: exists only while a copy is out.\n- `Library` owns the loans by copy, the free copies by ISBN, and a queue of members waiting for each ISBN.\n\n`Optional<Loan> borrow(memberId, isbn, today)` fails if no copy is free, or if the free copies are held for others.\n\n`Optional<Member> giveBack(copyId, today)` ends the loan. If somebody waits, the copy is held for the first in the queue, and that member is returned so they can be told.",
+      "checklist": [
+        "Separates a title from its copies",
+        "A loan holds the member and the due date",
+        "Reservations wait for a title, in order",
+        "Says what happens on return when somebody is waiting"
+      ],
+      "explanation": "Title against copy is the point that most people miss. Without it, you cannot say which of three copies came back."
+    },
+    {
+      "id": "ood-practice-q2",
+      "kind": "short-answer",
+      "prompt": "Design an elevator controller for one elevator. People press up or down on a floor, and a floor number inside. How do you decide where it goes next, and what do you store?",
+      "modelAnswer": "**Stored:** the current floor, the direction (up, down or idle), and the requested stops: a sorted set of stops above and one below. Hall calls keep their direction.\n\n**Rule:** keep going in the current direction while there are stops that way, then turn around. If there are none at all, go idle. A hall call is picked up on the way if its direction matches.\n\n`void call(int floor, Direction d)`, `void select(int floor)` and `Step next()`, which moves one floor or opens the doors.\n\nThis serves everyone, since each pass covers all waiting floors. Always going to the nearest call can leave a far floor waiting forever.",
+      "checklist": [
+        "Stores the direction as well as the floor",
+        "Says how the next stop is chosen",
+        "Explains why nobody waits forever",
+        "A `step` or `next` method that can be tested without a clock"
+      ],
+      "explanation": "The rule matters more than the classes. Say it in one sentence before you draw anything."
+    },
+    {
+      "id": "ood-practice-q3",
+      "kind": "short-answer",
+      "prompt": "You designed a chess game with a class for each piece, and `Board` finds out which moves are legal. The interviewer asks: \"Where is the rule that you may not leave your own king in check?\" Where do you put it, and why?",
+      "modelAnswer": "Not in the pieces. A piece knows how it moves, but the rule depends on the whole board after the move.\n\nI would let each piece list its *possible* moves for a given board. Then `Game.legalMoves(color)` tries each one on a copy of the board, and drops it if the own king is attacked.\n\nThat keeps the piece classes small, and the rule exists once, not six times.",
+      "checklist": [
+        "Not inside each piece",
+        "Checks the board after the move",
+        "The rule is written once",
+        "Pieces still know how they move"
+      ],
+      "explanation": "Put a rule where all the facts it needs are available. Here, that is one level above the pieces."
+    }
+  ]
+}

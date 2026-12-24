@@ -18,6 +18,16 @@
       "id": "name-the-pattern",
       "title": "Name the pattern",
       "blurb": "Short original problems. Pick the approach before writing any code."
+    },
+    {
+      "id": "ood",
+      "title": "Object-oriented design",
+      "blurb": "Design a parking garage without getting lost in classes."
+    },
+    {
+      "id": "concurrency",
+      "title": "Concurrency",
+      "blurb": "Races, locks and deadlocks, in Java."
     }
   ]
 }

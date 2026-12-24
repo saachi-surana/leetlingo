@@ -6,7 +6,7 @@ of it. It works offline, has no accounts, and keeps your data on your phone.
 
 | Track | What you practice |
 | --- | --- |
-| Data structures & algorithms | Pattern lessons, plus daily LeetCode picks aimed at your weak topics |
+| Data structures & algorithms | Patterns, object-oriented design and concurrency lessons, plus daily LeetCode picks aimed at your weak topics |
 | Online assessments | Four-level projects, timed sets and API integrations you code on your laptop in Java or Python |
 | System design | Building blocks, then guided 45-minute interviews with a rubric |
 | SQL | Joins, NULL, window functions, indexes, and writing queries |

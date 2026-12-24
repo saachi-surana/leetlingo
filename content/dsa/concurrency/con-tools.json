@@ -1,0 +1,63 @@
+{
+  "id": "con-tools",
+  "track": "dsa",
+  "unit": "concurrency",
+  "title": "Use the tools, not raw threads",
+  "minutes": 5,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "con-locks"
+  ],
+  "skill": "Concurrency",
+  "body": "Interviewers like to see that you reach for the library first:\n\n- **ExecutorService:** a fixed number of threads that work through tasks. One thread per task falls over at 50,000 tasks.\n- **BlockingQueue:** passes work between threads. `put` waits when it is full, and `take` waits when it is empty. A full queue slows the producer down, which is called **backpressure**.\n- **Semaphore:** at most n at the same time, for example 5 calls to a slow service.\n- **CountDownLatch:** wait until n things have happened.\n\n## Worked example\n\nDownload 200 pages, with at most 8 at a time, and collect the results:\n\n```java\ntry (var pool = Executors.newFixedThreadPool(8)) {\n    List<Future<Page>> futures = new ArrayList<>();\n    for (String url : urls) futures.add(pool.submit(() -> download(url)));\n    for (Future<Page> f : futures) pages.add(f.get());\n}\n```\n\n`f.get()` waits for the result, and throws if the task failed. If you never call it, errors disappear silently. The `try` closes the pool at the end (Java 19 and newer).\n\n**How many threads?** For work that computes, about one per processor core. For work that mostly waits for a network, more: while one waits, another can run.\n\n> A queue without a limit does not solve overload. It hides it, until the memory is full.",
+  "exercises": [
+    {
+      "id": "con-tools-q1",
+      "kind": "numeric",
+      "prompt": "A task computes for 20 ms and then waits 180 ms for the network. About how many such tasks can one core keep going at the same time without being overloaded?",
+      "answer": 10,
+      "tolerance": 0,
+      "explanation": "Each task needs the core for 20 of 200 ms, a tenth. So ten of them fill one core."
+    },
+    {
+      "id": "con-tools-q2",
+      "kind": "multiple-choice",
+      "prompt": "A producer makes 1,000 items a second, and the consumer handles 800. What does a queue limited to 5,000 items do?",
+      "options": [
+        "It lets the consumer catch up over time",
+        "It fills up, and then slows the producer",
+        "It drops the 200 extra items each second",
+        "It makes the consumer work faster"
+      ],
+      "answer": 1,
+      "explanation": "The queue gains 200 a second and is full after 25 seconds. Then `put` waits. A buffer absorbs bursts, not a lasting difference."
+    },
+    {
+      "id": "con-tools-q3",
+      "kind": "multiple-choice",
+      "prompt": "A task in a thread pool throws an exception, and nothing is logged. Why?",
+      "options": [
+        "Pools restart failed tasks silently",
+        "Nobody called `get()` on its future",
+        "Exceptions cannot leave a lambda",
+        "The pool was closed too early"
+      ],
+      "answer": 1,
+      "explanation": "The exception is kept in the Future until somebody asks. Call `get()`, or catch and log inside the task."
+    },
+    {
+      "id": "con-tools-q4",
+      "kind": "multiple-choice",
+      "prompt": "At most 5 requests may run at once against a partner service, from any thread. Which tool says that most directly?",
+      "options": [
+        "A CountDownLatch set to 5",
+        "A Semaphore with 5 permits",
+        "A synchronized method",
+        "A volatile counter up to 5"
+      ],
+      "answer": 1,
+      "explanation": "`acquire` before the call, and `release` in a `finally` block. A volatile counter has the check-then-act race."
+    }
+  ]
+}

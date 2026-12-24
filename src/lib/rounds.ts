@@ -39,7 +39,8 @@ const probability = (minutes: number, counts: [number, number, number], from: (l
 });
 const trading: Section = { title: 'Trading problems', minutes: 8, build: (rng) => draw(bank().filter(isTrading), 3, rng) };
 const aloud: Section = { title: 'Think aloud', minutes: 8, build: (rng) => draw(lessonsOf('quant', (id) => id === 'quant-mm-talk'), 3, rng) };
-const concepts: Section = { title: 'Algorithms', minutes: 8, build: (rng) => draw(lessonsOf('dsa'), 8, rng, quick) };
+const algorithms = () => lessonsOf('dsa', (id) => !/^(ood|con)-/.test(id));
+const concepts: Section = { title: 'Algorithms', minutes: 8, build: (rng) => draw(algorithms(), 8, rng, quick) };
 const review: Section = { title: 'Code review', minutes: 10, build: (rng) => draw(lessonsOf('ai-assisted', (id) => id.startsWith('ai-review-set-')), 4, rng) };
 const design: Section = {
   title: 'System design',
@@ -53,7 +54,7 @@ export const QUANT_ROUNDS: RoundSpec[] = [
 ];
 export const MOCKS: RoundSpec[] = [
   { id: 'mock-swe', title: 'Software engineering', blurb: 'Algorithms, code review and system design', track: 'mock', sections: [concepts, review, design] },
-  { id: 'mock-quant', title: 'Quant trading', blurb: 'Probability, trading problems, coding concepts and thinking aloud', track: 'mock', sections: [probability(15, [2, 2, 1]), trading, { ...concepts, minutes: 5, build: (rng) => draw(lessonsOf('dsa'), 5, rng, quick) }, aloud] },
+  { id: 'mock-quant', title: 'Quant trading', blurb: 'Probability, trading problems, coding concepts and thinking aloud', track: 'mock', sections: [probability(15, [2, 2, 1]), trading, { ...concepts, minutes: 5, build: (rng) => draw(algorithms(), 5, rng, quick) }, aloud] },
   { id: 'mock-ai', title: 'AI-assisted round', blurb: 'Reviewing generated code, judgment and design', track: 'mock', sections: [review, { title: 'Working with AI', minutes: 8, build: (rng) => draw(lessonsOf('ai-assisted', (id) => !id.startsWith('ai-review-set-') && !id.startsWith('ai-prompts-')), 6, rng, quick) }, design] },
 ];
 export const getRound = (id: string) => [...QUANT_ROUNDS, ...MOCKS].find((r) => r.id === id);

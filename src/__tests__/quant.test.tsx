@@ -12,7 +12,7 @@ import { BETS, edge, kelly, moneyPath, newBettingGame, nextBet, placeBet, review
 import { parseNumber } from '@/lib/grading';
 import { cash, fairValue, finalValue, isOver, newMarketGame, playRound, position, profitAt, quoteProblem, reviewMarket, ROUNDS, type Quote } from '@/lib/marketGame';
 import { adjustLevel, isRight, makeQuestion, MATH_MODES, MATH_TYPES, MAX_LEVEL, summarize } from '@/lib/mentalMath';
-import { QUANT_ROUNDS } from '@/lib/rounds';
+import { MOCKS, QUANT_ROUNDS } from '@/lib/rounds';
 import { seededRandom } from '@/lib/shuffle';
 
 const { __setParams } = jest.requireMock('expo-router');
@@ -126,10 +126,11 @@ describe('betting game', () => {
 });
 
 it('rounds have distinct questions and the right length', () => {
-  for (const r of QUANT_ROUNDS)
+  for (const r of [...QUANT_ROUNDS, ...MOCKS])
     for (let s = 1; s < 20; s++) {
-      const items = r.build(seededRandom(s));
-      expect(items).toHaveLength(r.id === 'probability' ? 10 : 9);
+      const rng = seededRandom(s);
+      const items = r.sections.flatMap((x) => x.build(rng));
+      expect(items).toHaveLength({ probability: 10, trader: 9, 'mock-swe': 18, 'mock-quant': 16, 'mock-ai': 16 }[r.id]!);
       expect(new Set(items.map((i) => i.exercise.id)).size).toBe(items.length);
     }
 });
@@ -183,7 +184,7 @@ it('a mock round hides feedback until the end, and records every answer', async 
   await press('End the round');
   expect(await screen.findByText('0/10')).toBeTruthy();
   expect(screen.getByText('Not quite')).toBeTruthy();
-  expect(screen.getAllByText('Not reached in time.')).toHaveLength(9);
+  expect(screen.getAllByText('Not answered.')).toHaveLength(9);
   await waitFor(async () => expect((await getDrills('round'))[0]).toMatchObject({ correct: 0, total: 10 }));
   expect((await getSkillStats()).reduce((n, s) => n + s.answered, 0)).toBe(1);
 });

@@ -15,60 +15,83 @@ import { formatClock } from '@/hooks/use-countdown';
 import { grade, type Response } from '@/lib/grading';
 import { recordExerciseAnswer } from '@/lib/lessonProgress';
 import type { ExerciseResult } from '@/lib/lessonSession';
-import { QUANT_ROUNDS, type RoundItem, type RoundSpec } from '@/lib/rounds';
+import { getRound, MOCKS, roundMinutes, type RoundItem, type RoundSpec } from '@/lib/rounds';
 import { seededRandom } from '@/lib/shuffle';
 
 export default function RoundScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const spec = QUANT_ROUNDS.find((r) => r.id === id);
+  const spec = getRound(id);
   if (!spec) return <Screen><Message title="Round not found" action="Go back" onAction={() => router.back()} /></Screen>;
-  return <Round spec={spec} />;
+  return <Round key={id} spec={spec} />;
 }
 
-type Running = { seed: number; items: RoundItem[]; startedAt: number };
+type Results = Record<string, ExerciseResult>;
+type Run = {
+  seed: number;
+  /** Questions per section. */
+  items: RoundItem[][];
+  startedAt: number;
+  section: number;
+  /** Null between sections, while the next one waits to be started. */
+  endsAt: number | null;
+};
+const correctIn = (items: RoundItem[], results: Results) => items.filter((i) => results[i.exercise.id]?.correct).length;
 
 function Round({ spec }: { spec: RoundSpec }) {
   const router = useRouter();
-  const [run, setRun] = useState<Running | null>(null);
+  const [run, setRun] = useState<Run | null>(null);
   const [now, setNow] = useState(0);
   const [index, setIndex] = useState(0);
-  const [results, setResults] = useState<Record<string, ExerciseResult>>({});
+  const [results, setResults] = useState<Results>({});
   const [done, setDone] = useState(false);
   const [failed, setFailed] = useState(false);
   const stepStarted = useRef(0);
+  const several = spec.sections.length > 1;
 
-  const begin = () => {
-    const seed = Math.floor(Math.random() * 2 ** 31);
+  const startSection = (r: Run) => {
     const t = Date.now();
     stepStarted.current = t;
     setNow(t);
-    setResults({});
     setIndex(0);
+    setRun({ ...r, endsAt: t + spec.sections[r.section].minutes * 60_000 });
+  };
+  const begin = () => {
+    const seed = Math.floor(Math.random() * 2 ** 31);
+    const rng = seededRandom(seed);
+    setResults({});
     setDone(false);
-    setRun({ seed, items: spec.build(seededRandom(seed)), startedAt: t });
+    startSection({ seed, items: spec.sections.map((s) => s.build(rng)), startedAt: Date.now(), section: 0, endsAt: null });
   };
 
   const finish = () => {
     if (!run || done) return;
     setDone(true);
-    const correct = run.items.filter((i) => results[i.exercise.id]?.correct).length;
-    const total = run.items.length;
+    const all = run.items.flat();
+    const correct = correctIn(all, results);
     saveDrill({
       kind: 'round',
       mode: spec.id,
+      track: spec.track,
+      activity: MOCKS.includes(spec) ? 'mock' : 'drill',
       correct,
-      total,
-      score: Math.round((100 * correct) / total),
-      duration_sec: Math.min(spec.minutes * 60, (Date.now() - run.startedAt) / 1000),
-      detail: run.items.map((i) => ({ id: i.exercise.id, correct: results[i.exercise.id]?.correct ?? false })),
+      total: all.length,
+      score: Math.round((100 * correct) / all.length),
+      duration_sec: Math.min(roundMinutes(spec) * 60, (Date.now() - run.startedAt) / 1000),
+      detail: run.items.map((items, i) => ({ title: spec.sections[i].title, correct: correctIn(items, results), total: items.length })),
     }).catch(() => setFailed(true));
   };
+  const endSection = () => {
+    if (!run) return;
+    if (run.section + 1 === run.items.length) finish();
+    else setRun({ ...run, section: run.section + 1, endsAt: null });
+  };
+
   const onTimeUp = useRef<() => void>(() => {});
   useEffect(() => {
-    onTimeUp.current = finish;
+    onTimeUp.current = endSection;
   });
-  const endsAt = run ? run.startedAt + spec.minutes * 60_000 : null;
+  const endsAt = run?.endsAt ?? null;
   useEffect(() => {
     if (!endsAt || done) return;
     const i = setInterval(() => {
@@ -78,14 +101,22 @@ function Round({ spec }: { spec: RoundSpec }) {
     return () => clearInterval(i);
   }, [endsAt, done]);
 
-  if (!run || !endsAt) {
+  const header = <Stack.Screen options={{ title: spec.title }} />;
+  if (!run) {
     return (
       <Screen>
-        <Stack.Screen options={{ title: spec.title }} />
+        {header}
         <ThemedText type="heading">{spec.title}</ThemedText>
         <ThemedText type="body">
-          {spec.blurb}. {spec.minutes} minutes.
+          {spec.blurb}. {roundMinutes(spec)} minutes.
         </ThemedText>
+        {several
+          ? spec.sections.map((s, i) => (
+              <ThemedText key={s.title} type="body">
+                {i + 1}. {s.title}, {s.minutes} min
+              </ThemedText>
+            ))
+          : null}
         <ThemedText type="body" themeColor="textSecondary">
           Like the real thing: no hints, and no right or wrong until the end. Talk through your reasoning aloud.
         </ThemedText>
@@ -95,44 +126,35 @@ function Round({ spec }: { spec: RoundSpec }) {
   }
 
   if (done) {
-    const correct = run.items.filter((i) => results[i.exercise.id]?.correct).length;
     return (
       <Screen>
-        <Stack.Screen options={{ title: spec.title }} />
-        <ThemedText type="title" accessibilityLabel={`${correct} of ${run.items.length} right`}>
-          {correct}/{run.items.length}
-        </ThemedText>
-        <ThemedText type="body" themeColor="textSecondary">
-          Everything you missed comes back for review in 3 days.
-        </ThemedText>
-        {failed ? <ThemedText type="small" themeColor="danger">Some of this round could not be saved.</ThemedText> : null}
-        {run.items.map(({ exercise }, i) => (
-          <View key={exercise.id} style={styles.review}>
-            <InlineText type="smallBold" text={`${i + 1}. ${exercise.prompt}`} />
-            {results[exercise.id] ? (
-              <>
-                {results[exercise.id].response.kind === 'number' ? (
-                  <ThemedText type="small" themeColor="textSecondary">
-                    You answered {(results[exercise.id].response as { text: string }).text}
-                  </ThemedText>
-                ) : null}
-                <Feedback exercise={exercise} result={results[exercise.id]} silent />
-              </>
-            ) : (
-              <ThemedText type="small" themeColor="danger">
-                Not reached in time.
-              </ThemedText>
-            )}
-          </View>
-        ))}
+        {header}
+        <Report spec={spec} run={run} results={results} failed={failed} />
         <Button label="New round" onPress={begin} />
         <Button label="Done" variant="secondary" onPress={() => router.back()} />
       </Screen>
     );
   }
 
-  const { lesson, exercise } = run.items[index];
+  const section = spec.sections[run.section];
+  const items = run.items[run.section];
+  if (!endsAt) {
+    return (
+      <Screen>
+        {header}
+        <ProgressBar value={run.section / run.items.length} label="Interview progress" />
+        <ThemedText type="heading">Next: {section.title}</ThemedText>
+        <ThemedText type="body">
+          {items.length} questions, {section.minutes} minutes. Take a breath; the clock starts when you do.
+        </ThemedText>
+        <Button label="Start this part" onPress={() => startSection(run)} />
+      </Screen>
+    );
+  }
+
+  const { lesson, exercise } = items[index];
   const left = Math.max(0, Math.round((endsAt - now) / 1000));
+  const last = index + 1 === items.length;
   const onAnswer = (response: Response) => {
     if (results[exercise.id]) return;
     const correct = grade(exercise, response);
@@ -141,29 +163,100 @@ function Round({ spec }: { spec: RoundSpec }) {
   };
   const onNext = () => {
     stepStarted.current = Date.now();
-    if (index + 1 === run.items.length) finish();
+    if (last) endSection();
     else setIndex(index + 1);
   };
   return (
     <Screen key={exercise.id}>
-      <Stack.Screen options={{ title: spec.title }} />
-      <ProgressBar value={index / run.items.length} label="Round progress" />
+      {header}
+      <ProgressBar value={index / items.length} label={`${section.title} progress`} />
       <View style={styles.head}>
         <ThemedText type="small" themeColor="textSecondary">
-          Question {index + 1} of {run.items.length}
+          {several ? `${section.title}, question` : 'Question'} {index + 1} of {items.length}
         </ThemedText>
         <ThemedText type="smallBold" themeColor={left < 60 ? 'danger' : 'textSecondary'} style={styles.clock}>
           {formatClock(left)}
         </ThemedText>
       </View>
-      <ExerciseStep exercise={exercise} seed={run.seed} result={results[exercise.id]} onAnswer={onAnswer} onNext={onNext} hideFeedback nextLabel={index + 1 === run.items.length ? 'Finish' : 'Next question'} />
-      <Button label="End the round" variant="plain" onPress={finish} />
+      <ExerciseStep
+        exercise={exercise}
+        seed={run.seed}
+        result={results[exercise.id]}
+        onAnswer={onAnswer}
+        onNext={onNext}
+        hideFeedback
+        nextLabel={!last ? 'Next question' : run.section + 1 === run.items.length ? 'Finish' : 'Finish this part'}
+      />
+      {!last && !results[exercise.id] ? <Button label="Skip this question" variant="plain" onPress={onNext} /> : null}
+      <Button label={several && run.section + 1 < run.items.length ? 'End this part' : 'End the round'} variant="plain" onPress={endSection} />
     </Screen>
   );
 }
 
+/** One report for the whole round: the score, each part, then every question. */
+function Report({ spec, run, results, failed }: { spec: RoundSpec; run: Run; results: Results; failed: boolean }) {
+  const all = run.items.flat();
+  const correct = correctIn(all, results);
+  const parts = run.items.map((items, i) => ({ title: spec.sections[i].title, correct: correctIn(items, results), total: items.length }));
+  const weakest = parts.reduce((a, b) => (b.correct / b.total < a.correct / a.total ? b : a));
+  const unreached = all.filter((i) => !results[i.exercise.id]).length;
+  return (
+    <>
+      <ThemedText type="title" accessibilityLabel={`${correct} of ${all.length} right`}>
+        {correct}/{all.length}
+      </ThemedText>
+      {parts.length > 1 ? (
+        <>
+          {parts.map((p) => (
+            <View key={p.title} style={styles.head} accessible accessibilityLabel={`${p.title}: ${p.correct} of ${p.total}`}>
+              <ThemedText type="small">{p.title}</ThemedText>
+              <ThemedText type="smallBold">
+                {p.correct}/{p.total}
+              </ThemedText>
+            </View>
+          ))}
+          {weakest.correct < weakest.total ? <ThemedText type="body">Work on {weakest.title.toLowerCase()} first.</ThemedText> : null}
+        </>
+      ) : null}
+      <ThemedText type="body" themeColor="textSecondary">
+        {unreached > 0 ? `You did not answer ${unreached}, so watch your pace. ` : ''}Everything you got wrong comes back for review in 3 days.
+      </ThemedText>
+      {failed ? <ThemedText type="small" themeColor="danger">Some of this round could not be saved.</ThemedText> : null}
+      {run.items.map((items, s) => (
+        <View key={s} style={styles.part}>
+          {parts.length > 1 ? (
+            <ThemedText type="heading" accessibilityRole="header">
+              {spec.sections[s].title}
+            </ThemedText>
+          ) : null}
+          {items.map(({ exercise }, i) => (
+            <View key={exercise.id} style={styles.review}>
+              <InlineText type="smallBold" text={`${i + 1}. ${exercise.prompt}`} />
+              <Answered exercise={exercise} result={results[exercise.id]} />
+            </View>
+          ))}
+        </View>
+      ))}
+    </>
+  );
+}
+
+function Answered({ exercise, result }: { exercise: RoundItem['exercise']; result: ExerciseResult | undefined }) {
+  if (!result) return <ThemedText type="small" themeColor="danger">Not answered.</ThemedText>;
+  const { response } = result;
+  const yours = response.kind === 'number' ? response.text : response.kind === 'choice' && 'options' in exercise ? exercise.options[response.index] : null;
+  return (
+    <>
+      {yours ? <InlineText type="small" themeColor="textSecondary" text={`Your answer: ${yours}`} /> : null}
+      {exercise.kind === 'multiple-choice' && !result.correct ? <InlineText type="small" text={`Right answer: ${exercise.options[exercise.answer]}`} /> : null}
+      <Feedback exercise={exercise} result={result} silent />
+    </>
+  );
+}
+
 const styles = StyleSheet.create({
-  head: { flexDirection: 'row', justifyContent: 'space-between' },
+  head: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.two },
   clock: { fontVariant: ['tabular-nums'] },
+  part: { gap: Spacing.two, marginTop: Spacing.two },
   review: { gap: Spacing.two, marginTop: Spacing.two },
 });

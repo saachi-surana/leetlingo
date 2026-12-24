@@ -1,6 +1,6 @@
 // Results of timed drills and games.
 
-import { logActivity } from '@/db/activity';
+import { logActivity, type ActivityKind } from '@/db/activity';
 import { localDateString } from '@/db/attempts';
 import { getDb, newId } from '@/db/schema';
 import { notifySessionsChanged } from '@/db/sessions';
@@ -20,7 +20,7 @@ export type DrillResult<T = unknown> = {
 };
 
 /** Save a finished drill. It also counts toward the streak. */
-export async function saveDrill<T>(r: Omit<DrillResult<T>, 'id' | 'date' | 'created_at'> & { track?: string }): Promise<void> {
+export async function saveDrill<T>(r: Omit<DrillResult<T>, 'id' | 'date' | 'created_at'> & { track?: string; activity?: ActivityKind }): Promise<void> {
   const db = await getDb();
   const date = localDateString();
   await db.runAsync(
@@ -37,8 +37,15 @@ export async function saveDrill<T>(r: Omit<DrillResult<T>, 'id' | 'date' | 'crea
     date,
     new Date().toISOString(),
   );
-  await logActivity({ kind: 'drill', track: r.track ?? 'quant', ref_id: `${r.kind}-${r.mode}`, seconds: r.duration_sec, date });
+  await logActivity({ kind: r.activity ?? 'drill', track: r.track ?? 'quant', ref_id: `${r.kind}-${r.mode}`, seconds: r.duration_sec, date });
   notifySessionsChanged();
+}
+
+/** Every drill and game, newest first. */
+export async function getAllDrills(): Promise<DrillResult[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<DrillResult<string>>('SELECT * FROM DrillResult ORDER BY created_at DESC');
+  return rows.map((r) => ({ ...r, detail: JSON.parse(r.detail) as unknown }));
 }
 
 /** Newest first. */

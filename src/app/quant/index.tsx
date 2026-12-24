@@ -6,7 +6,7 @@ import { Screen } from '@/components/ui/screen';
 import { bestScores, getDrills } from '@/db/drills';
 import { useLive } from '@/hooks/use-live';
 import { MATH_MODES } from '@/lib/mentalMath';
-import { QUANT_ROUNDS } from '@/lib/rounds';
+import { QUANT_ROUNDS, roundMinutes } from '@/lib/rounds';
 
 const loadBests = async () => ({
   math: bestScores(await getDrills('math')),
@@ -33,10 +33,10 @@ export default function QuantScreen() {
       <Row title="Make a market" subtitle="Quote two prices on hidden dice, and trade with people who may know more" trailing={best(data?.market.get('dice'))} onPress={() => router.push('/quant/market')} />
       <Row title="Size your bets" subtitle="20 bets with known chances and play money" trailing={best(data?.betting.get('twenty'))} onPress={() => router.push('/quant/betting')} />
       <ThemedText type="heading" accessibilityRole="header">
-        Mock rounds
+        Timed rounds
       </ThemedText>
       {QUANT_ROUNDS.map((r) => (
-        <Row key={r.id} title={r.title} subtitle={`${r.blurb} · ${r.minutes} min`} trailing={best(data?.round.get(r.id), '%')} onPress={() => router.push({ pathname: '/round', params: { id: r.id } })} />
+        <Row key={r.id} title={r.title} subtitle={`${r.blurb} · ${roundMinutes(r)} min`} trailing={best(data?.round.get(r.id), '%')} onPress={() => router.push({ pathname: '/round', params: { id: r.id } })} />
       ))}
       <ThemedText type="small" themeColor="textSecondary">
         Practice with play money only. Nothing here is investment advice.

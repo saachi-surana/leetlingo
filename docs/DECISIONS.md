@@ -43,3 +43,11 @@ One or two lines each: the decision, then the reason. Newest at the bottom.
 - **Five reviews have no bug**, at varying positions, and the lesson says so. Otherwise people learn to always find something.
 - **Prompt exercises are self-graded** against a checklist and a strong example. Nothing calls a model.
 - **The four AI-draft projects use the same runner** as the others. The flawed draft is the starter, so the usual rule that a starter must fail also proves the draft is wrong.
+- **The Worker serves nothing until a token of at least 24 characters is set.** Failing closed is safer than an open backup route. The token is compared as a hash, in constant time.
+- **The app sends the token only over HTTPS**, or to a local network address for testing.
+- **All Worker calls go through `src/lib/workerClient.ts`**, which adds the token, a time limit and one set of error messages.
+- **A synced solve that could not be saved is no longer acknowledged.** Before, any database error made the Worker delete it for good.
+- **Settings now registers with the Worker** when saved. Nothing in the app called `/register` before, so server reminders never had a time or a push token.
+- **Claude features use the official SDK, Claude Opus 5.6 by default**, low effort, with Anthropic's refusal fallback on. The model and a daily cap (50) are Worker settings. Failed calls count toward the cap, because they can cost money.
+- **Claude's grade is advice.** The learner still picks the grade that drives review.
+- **An interview with Claude is stored on the phone as it goes**, so closing the app does not lose replies already paid for.

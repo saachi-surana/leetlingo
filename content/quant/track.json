@@ -1,0 +1,83 @@
+{
+  "id": "quant",
+  "title": "Quant from scratch",
+  "blurb": "From counting to market making, with every number checked.",
+  "order": 4,
+  "units": [
+    {
+      "id": "counting",
+      "title": "Counting",
+      "blurb": "How many ways? The base of all probability."
+    },
+    {
+      "id": "probability",
+      "title": "Probability",
+      "blurb": "Turning counts into chances."
+    },
+    {
+      "id": "conditional",
+      "title": "Conditional probability",
+      "blurb": "Updating when you learn something."
+    },
+    {
+      "id": "variables",
+      "title": "Random variables",
+      "blurb": "Numbers that depend on chance."
+    },
+    {
+      "id": "expectation",
+      "title": "Expected value",
+      "blurb": "The most used idea in trading interviews."
+    },
+    {
+      "id": "spread",
+      "title": "Variance",
+      "blurb": "How far from average things land."
+    },
+    {
+      "id": "distributions",
+      "title": "Distributions",
+      "blurb": "Shapes that show up again and again."
+    },
+    {
+      "id": "conditional-expectation",
+      "title": "Conditional expectation",
+      "blurb": "Solving games one step at a time."
+    },
+    {
+      "id": "chains",
+      "title": "Chains and walks",
+      "blurb": "Processes that move from state to state."
+    },
+    {
+      "id": "statistics",
+      "title": "Statistics",
+      "blurb": "What a sample can and cannot tell you."
+    },
+    {
+      "id": "regression",
+      "title": "Regression",
+      "blurb": "Fitting lines, and not fooling yourself."
+    },
+    {
+      "id": "betting",
+      "title": "Betting",
+      "blurb": "Edge, odds and how much to stake."
+    },
+    {
+      "id": "options",
+      "title": "Options",
+      "blurb": "What an option is worth, and why."
+    },
+    {
+      "id": "market-making",
+      "title": "Market making",
+      "blurb": "Quoting a price when others may know more."
+    },
+    {
+      "id": "bank",
+      "title": "Problem bank",
+      "blurb": "120 problems with hints and worked solutions."
+    }
+  ]
+}

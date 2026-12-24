@@ -1,0 +1,61 @@
+{
+  "id": "quant-reg-overfit",
+  "track": "quant",
+  "unit": "regression",
+  "title": "Overfitting",
+  "minutes": 6,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "quant-reg-quality"
+  ],
+  "skill": "Regression",
+  "body": "With enough knobs, a model can fit anything, including noise. A curve with 10 parameters passes exactly through 10 points, and says nothing about the 11th.\n\nAdding a variable never lowers R² on the data used for fitting, even if the variable is random. So measure on data the model has **not seen**.\n\n**With time series**, split by time: fit on the past, test on the future. Shuffling the days lets the model see tomorrow.\n\n**A test set wears out.** Each time you look at it and change something, you fit to it a little. Keep one final period that you touch once.\n\n## Worked example\n\nYou try 200 variants of a strategy on 5 years of data and pick the best, with a Sharpe ratio of 1.5. For strategies with **no skill at all**, the yearly Sharpe measured over 5 years has a standard error of about 1/√5 = 0.45. The best of 200 pure-luck values lies around 2.7 standard errors up: about 1.2. So 1.5 is much less impressive than it looks.\n\n> Ask of any result: how many variants did it take to find this?",
+  "exercises": [
+    {
+      "id": "quant-reg-overfit-q1",
+      "kind": "numeric",
+      "prompt": "A model has 8 free parameters, and is fitted to 8 data points. In general, what R² can it reach on those points?",
+      "answer": 1,
+      "tolerance": 0,
+      "explanation": "As many parameters as points can fit them exactly, whatever they are."
+    },
+    {
+      "id": "quant-reg-overfit-q2",
+      "kind": "numeric",
+      "prompt": "Without any skill, the measured yearly Sharpe ratio over T years has a standard error of about 1/√T. What is it for 4 years?",
+      "answer": 0.5,
+      "tolerance": 0.005,
+      "explanation": "1/√4 = 0.5. So a measured 0.5 over four years is entirely ordinary luck."
+    },
+    {
+      "id": "quant-reg-overfit-q3",
+      "kind": "multiple-choice",
+      "prompt": "You predict tomorrow's returns and test by picking random days from the whole period. What is wrong?",
+      "options": [
+        "Random days are always too few",
+        "Training days surround the test days",
+        "Returns cannot be predicted at all",
+        "Test days must be weekends"
+      ],
+      "answer": 1,
+      "explanation": "Neighboring days share information, so the model has effectively seen the test period. Train on the past and test on the future."
+    },
+    {
+      "id": "quant-reg-overfit-q4",
+      "kind": "multi-select",
+      "prompt": "Which make overfitting more likely?",
+      "options": [
+        "Testing on later data",
+        "Fewer input variables",
+        "Many parameters and little data",
+        "Trying hundreds of variants"
+      ],
+      "answers": [
+        2,
+        3
+      ],
+      "explanation": "Both of the first give chance more opportunities to look like skill."
+    }
+  ]
+}

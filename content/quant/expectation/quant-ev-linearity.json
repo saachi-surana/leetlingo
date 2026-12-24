@@ -1,0 +1,50 @@
+{
+  "id": "quant-ev-linearity",
+  "track": "quant",
+  "unit": "expectation",
+  "title": "Linearity",
+  "minutes": 6,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "quant-ev-basics"
+  ],
+  "skill": "Expected value",
+  "body": "The most useful fact in this subject:\n\n**E[X + Y] = E[X] + E[Y], even when X and Y depend on each other.**\n\nSo you can break something complicated into easy pieces, and add their averages.\n\n## Worked example\n\nRoll 10 dice. The expected sum is 10 × 3.5 = 35. You never needed the distribution of the sum.\n\nNow draw 5 cards from a deck. How many aces do you expect? The draws affect each other, and it does not matter. Each position is an ace with chance 4/52. So 5 × 4/52 = 0.385.\n\nAlso: E[aX + b] = a E[X] + b.\n\nWhat does **not** work in general is multiplying: E[XY] = E[X]E[Y] needs independence. And E[X²] is not (E[X])². For one die, E[X²] = 91/6 = 15.17, while 3.5² = 12.25.\n\n> When a question asks for \"the expected number of ...\", think linearity before anything else.",
+  "exercises": [
+    {
+      "id": "quant-ev-linearity-q1",
+      "kind": "numeric",
+      "prompt": "You roll 4 dice. What is the expected sum?",
+      "answer": 14,
+      "tolerance": 0,
+      "explanation": "4 × 3.5 = 14."
+    },
+    {
+      "id": "quant-ev-linearity-q2",
+      "kind": "numeric",
+      "prompt": "You are dealt 13 cards from 52. What is the expected number of hearts?",
+      "answer": 3.25,
+      "tolerance": 0.0006,
+      "explanation": "Each card is a heart with chance 1/4: 13/4 = 3.25.",
+      "answerText": "3.25"
+    },
+    {
+      "id": "quant-ev-linearity-q3",
+      "kind": "numeric",
+      "prompt": "One die is rolled, and X is the number. What is E[X²]?",
+      "answer": 15.166666666666666,
+      "tolerance": 0.0006,
+      "explanation": "(1 + 4 + 9 + 16 + 25 + 36)/6 = 91/6 = 15.17.",
+      "answerText": "91/6"
+    },
+    {
+      "id": "quant-ev-linearity-q4",
+      "kind": "numeric",
+      "prompt": "X is the higher and Y the lower of two dice. What is E[X] + E[Y]?",
+      "answer": 7,
+      "tolerance": 0,
+      "explanation": "The higher plus the lower is just the sum: 7. No need to find either average."
+    }
+  ]
+}

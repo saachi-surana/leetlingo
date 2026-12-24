@@ -1,0 +1,57 @@
+{
+  "id": "quant-mm-inventory",
+  "track": "quant",
+  "unit": "market-making",
+  "title": "Inventory and interviews",
+  "minutes": 7,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "quant-mm-spread"
+  ],
+  "skill": "Market making",
+  "body": "Each trade leaves you with a position. If you sold 5, you are **short** 5, and lose if the value turns out high. So move your quotes to attract the trade that brings you back.\n\n- **Long** (you own some): lower both prices. More people buy from you.\n- **Short:** raise both prices.\n\nYou give up a little profit to avoid a large risk.\n\n## In an interview\n\n\"Make me a market on the number of windows in this building.\"\n\n1. **Estimate aloud:** 10 floors × 40 = 400.\n2. **Say how unsure you are:** \"I would be surprised below 250 or above 650.\"\n3. **Quote around it:** \"350 at 450.\" Wide enough to protect you, narrow enough to be useful.\n4. **Update when they trade.** They buy at 450? They may know something: \"400 at 500.\"\n5. **Track your position.** \"I am short one at 450.\"\n\nThey judge whether your prices follow your beliefs, move after trades, and are never crossed. Nobody minds a wrong estimate.\n\n## Worked example\n\nYou sold at 450, then bought at 430. Whatever the true number is, you made **20**. Trades in both directions remove the risk.\n\n> Your new bid should not be above a price at which you just sold gladly, unless you have really changed your mind.",
+  "exercises": [
+    {
+      "id": "quant-mm-inventory-q1",
+      "kind": "numeric",
+      "prompt": "You sell 2 at 60 and then buy 3 at 55. The true value is 58. What is your total profit?",
+      "answer": 13,
+      "tolerance": 0,
+      "explanation": "Selling: 2 × (60 − 58) = 4. Buying: 3 × (58 − 55) = 9. Together 13."
+    },
+    {
+      "id": "quant-mm-inventory-q2",
+      "kind": "numeric",
+      "prompt": "You sold 4 at 105, and the true value turns out to be 112. What is your profit?",
+      "answer": -28,
+      "tolerance": 0,
+      "explanation": "4 × (105 − 112) = −28."
+    },
+    {
+      "id": "quant-mm-inventory-q3",
+      "kind": "multiple-choice",
+      "prompt": "You are long 10 units, and fair value has not changed. Which change to your quotes makes sense?",
+      "options": [
+        "Move both prices up a little",
+        "Move both prices down a little",
+        "Lower the bid and raise the ask",
+        "Raise the bid and lower the ask"
+      ],
+      "answer": 1,
+      "explanation": "A lower ask brings buyers who take units off you, and a lower bid makes you less likely to buy more."
+    },
+    {
+      "id": "quant-mm-inventory-q4",
+      "kind": "short-answer",
+      "prompt": "An interviewer says: \"Make me a market on the number of coffee shops in Manhattan.\" Give your estimate, your quote, and what you do if they sell to you.",
+      "modelAnswer": "About 1.6 million people live there, and perhaps 2 million come in to work, so say 3.5 million coffee drinkers on a workday. If a third buy one coffee, that is about 1.2 million. A shop sells maybe 500 a day, which gives about 2,400 shops.\n\nI am unsure by a factor of nearly two, so I quote **2,000 at 2,800**.\n\nIf they sell to me at 2,000, they think it is lower than that. I am now long, and both reasons point down: **1,600 at 2,300**.",
+      "checklist": [
+        "An estimate built from parts",
+        "A quote whose width matches the doubt",
+        "Moves both prices down after buying"
+      ],
+      "explanation": "The exact number does not matter. The logic from estimate, to width, to update is what is being tested."
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "quant-reg-line",
+  "track": "quant",
+  "unit": "regression",
+  "title": "Fitting a line",
+  "minutes": 7,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [
+    "quant-var-covariance",
+    "quant-stat-intervals"
+  ],
+  "skill": "Regression",
+  "body": "**Linear regression** finds the line y = a + bx with the smallest total of squared vertical errors. The result is neat:\n\n**b = Cov(x, y) / Var(x)**, and **a = mean(y) − b × mean(x)**\n\nSo the line always passes through the point of averages. Also b = ρ × σᵧ/σₓ.\n\n## Worked example\n\n| x | 1 | 2 | 3 |\n|---|---|---|---|\n| y | 2 | 3 | 7 |\n\nMeans: 2 and 4. Products of the deviations: (−1)(−2) + 0 × (−1) + (1)(3) = 5. Squared deviations of x: 1 + 0 + 1 = 2. So b = 5/2 = 2.5, and a = 4 − 5 = −1. The line is y = −1 + 2.5x.\n\nIn finance, regress a stock's returns on the market's. The slope is its **beta**: with a beta of 1.5, the stock moves 1.5% on average when the market moves 1%. Selling 1.5 times as much of the market as you hold of the stock removes that part of the risk.\n\n> Swapping x and y does **not** give the inverse slope. The product of the two slopes is ρ².",
+  "exercises": [
+    {
+      "id": "quant-reg-line-q1",
+      "kind": "numeric",
+      "prompt": "Points: (0, 1), (2, 3), (4, 8). What is the slope of the least-squares line?",
+      "answer": 1.75,
+      "tolerance": 0.0006,
+      "explanation": "Deviations: (−2)(−3) + 0 + (2)(4) = 14, and 4 + 0 + 4 = 8. So 14/8 = 1.75.",
+      "answerText": "1.75"
+    },
+    {
+      "id": "quant-reg-line-q2",
+      "kind": "numeric",
+      "prompt": "For the same points, what is the intercept?",
+      "answer": 0.5,
+      "tolerance": 0.0006,
+      "explanation": "The means are 2 and 4: 4 − 1.75 × 2 = 0.5.",
+      "answerText": "0.5"
+    },
+    {
+      "id": "quant-reg-line-q3",
+      "kind": "numeric",
+      "prompt": "A stock has a correlation of 0.6 with the market, and a standard deviation of 30%, against 20% for the market. What is its beta?",
+      "answer": 0.9,
+      "tolerance": 0.0006,
+      "explanation": "0.6 × 30/20 = 0.9.",
+      "answerText": "0.9"
+    },
+    {
+      "id": "quant-reg-line-q4",
+      "kind": "numeric",
+      "prompt": "The slope of y on x is 2, and the slope of x on y is 0.32. What is the correlation?",
+      "answer": 0.8,
+      "tolerance": 0.0006,
+      "explanation": "ρ² = 2 × 0.32 = 0.64, and both slopes are positive: 0.8.",
+      "answerText": "0.8"
+    }
+  ]
+}

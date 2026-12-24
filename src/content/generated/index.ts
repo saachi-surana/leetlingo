@@ -557,6 +557,759 @@ export const TRACKS: Track[] = [
     ]
    }
   ]
+ },
+ {
+  "id": "quant",
+  "title": "Quant from scratch",
+  "blurb": "From counting to market making, with every number checked.",
+  "order": 4,
+  "units": [
+   {
+    "id": "counting",
+    "title": "Counting",
+    "blurb": "How many ways? The base of all probability.",
+    "lessons": [
+     {
+      "id": "quant-count-multiply",
+      "title": "The multiplication rule",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [],
+      "skill": "Counting",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-count-orders",
+      "title": "Permutations",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "quant-count-multiply"
+      ],
+      "skill": "Counting",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-count-choose",
+      "title": "Combinations",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "quant-count-orders"
+      ],
+      "skill": "Counting",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-count-overlap",
+      "title": "Overlaps, and sharing identical things",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "quant-count-choose"
+      ],
+      "skill": "Counting",
+      "exerciseCount": 4
+     }
+    ]
+   },
+   {
+    "id": "probability",
+    "title": "Probability",
+    "blurb": "Turning counts into chances.",
+    "lessons": [
+     {
+      "id": "quant-prob-spaces",
+      "title": "Outcomes and events",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "quant-count-choose"
+      ],
+      "skill": "Basic probability",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-prob-complement",
+      "title": "At least one",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "quant-prob-spaces"
+      ],
+      "skill": "Basic probability",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-prob-independence",
+      "title": "And, or, and independence",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "quant-prob-complement"
+      ],
+      "skill": "Basic probability",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-prob-cards",
+      "title": "Cards, and drawing without replacement",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "quant-prob-independence"
+      ],
+      "skill": "Basic probability",
+      "exerciseCount": 4
+     }
+    ]
+   },
+   {
+    "id": "conditional",
+    "title": "Conditional probability",
+    "blurb": "Updating when you learn something.",
+    "lessons": [
+     {
+      "id": "quant-cond-basics",
+      "title": "Conditional probability",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "quant-prob-cards"
+      ],
+      "skill": "Conditional probability",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-cond-trees",
+      "title": "Splitting into cases",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "quant-cond-basics"
+      ],
+      "skill": "Conditional probability",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-cond-bayes",
+      "title": "Bayes' rule",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "quant-cond-trees"
+      ],
+      "skill": "Bayes",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-cond-traps",
+      "title": "Famous traps",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "quant-cond-bayes"
+      ],
+      "skill": "Bayes",
+      "exerciseCount": 4
+     }
+    ]
+   },
+   {
+    "id": "variables",
+    "title": "Random variables",
+    "blurb": "Numbers that depend on chance.",
+    "lessons": [
+     {
+      "id": "quant-rv-basics",
+      "title": "Random variables",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "quant-cond-basics"
+      ],
+      "skill": "Random variables",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-rv-joint",
+      "title": "Two variables together",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "quant-rv-basics"
+      ],
+      "skill": "Random variables",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-rv-continuous",
+      "title": "Continuous variables",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "quant-rv-joint"
+      ],
+      "skill": "Random variables",
+      "exerciseCount": 4
+     }
+    ]
+   },
+   {
+    "id": "expectation",
+    "title": "Expected value",
+    "blurb": "The most used idea in trading interviews.",
+    "lessons": [
+     {
+      "id": "quant-ev-basics",
+      "title": "Expected value",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "quant-rv-basics"
+      ],
+      "skill": "Expected value",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-ev-linearity",
+      "title": "Linearity",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "quant-ev-basics"
+      ],
+      "skill": "Expected value",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-ev-indicators",
+      "title": "Counting with indicators",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "quant-ev-linearity"
+      ],
+      "skill": "Expected value",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-ev-stop",
+      "title": "When to stop",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "quant-ev-indicators"
+      ],
+      "skill": "Optimal stopping",
+      "exerciseCount": 4
+     }
+    ]
+   },
+   {
+    "id": "spread",
+    "title": "Variance",
+    "blurb": "How far from average things land.",
+    "lessons": [
+     {
+      "id": "quant-var-basics",
+      "title": "Variance and standard deviation",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "quant-ev-linearity"
+      ],
+      "skill": "Variance",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-var-sums",
+      "title": "Adding independent risks",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "quant-var-basics"
+      ],
+      "skill": "Variance",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-var-covariance",
+      "title": "Covariance and correlation",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "quant-var-sums"
+      ],
+      "skill": "Variance",
+      "exerciseCount": 4
+     }
+    ]
+   },
+   {
+    "id": "distributions",
+    "title": "Distributions",
+    "blurb": "Shapes that show up again and again.",
+    "lessons": [
+     {
+      "id": "quant-dist-binomial",
+      "title": "Binomial",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "quant-var-sums"
+      ],
+      "skill": "Distributions",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-dist-geometric",
+      "title": "Waiting for a success",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "quant-dist-binomial"
+      ],
+      "skill": "Distributions",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-dist-poisson",
+      "title": "Poisson",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "quant-dist-geometric"
+      ],
+      "skill": "Distributions",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-dist-normal",
+      "title": "The normal distribution",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "quant-dist-poisson"
+      ],
+      "skill": "Distributions",
+      "exerciseCount": 4
+     }
+    ]
+   },
+   {
+    "id": "conditional-expectation",
+    "title": "Conditional expectation",
+    "blurb": "Solving games one step at a time.",
+    "lessons": [
+     {
+      "id": "quant-ce-tower",
+      "title": "Averages in stages",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "quant-ev-indicators",
+       "quant-cond-trees"
+      ],
+      "skill": "Conditional expectation",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-ce-first-step",
+      "title": "First-step analysis",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "quant-ce-tower"
+      ],
+      "skill": "Conditional expectation",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-ce-stopping",
+      "title": "Games with choices",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "quant-ce-first-step"
+      ],
+      "skill": "Optimal stopping",
+      "exerciseCount": 4
+     }
+    ]
+   },
+   {
+    "id": "chains",
+    "title": "Chains and walks",
+    "blurb": "Processes that move from state to state.",
+    "lessons": [
+     {
+      "id": "quant-mc-basics",
+      "title": "Markov chains",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "quant-ce-first-step"
+      ],
+      "skill": "Markov chains",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-mc-ruin",
+      "title": "Random walks and ruin",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "quant-mc-basics"
+      ],
+      "skill": "Random walks",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-mc-stationary",
+      "title": "The long run",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "quant-mc-ruin"
+      ],
+      "skill": "Markov chains",
+      "exerciseCount": 4
+     }
+    ]
+   },
+   {
+    "id": "statistics",
+    "title": "Statistics",
+    "blurb": "What a sample can and cannot tell you.",
+    "lessons": [
+     {
+      "id": "quant-stat-lln-clt",
+      "title": "Averages settle down",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "quant-dist-normal"
+      ],
+      "skill": "Statistics",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-stat-intervals",
+      "title": "Confidence intervals",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "quant-stat-lln-clt"
+      ],
+      "skill": "Statistics",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-stat-tests",
+      "title": "Hypothesis tests",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "quant-stat-intervals"
+      ],
+      "skill": "Statistics",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-stat-biases",
+      "title": "Fooling yourself with data",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "quant-stat-tests"
+      ],
+      "skill": "Statistics",
+      "exerciseCount": 4
+     }
+    ]
+   },
+   {
+    "id": "regression",
+    "title": "Regression",
+    "blurb": "Fitting lines, and not fooling yourself.",
+    "lessons": [
+     {
+      "id": "quant-reg-line",
+      "title": "Fitting a line",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "quant-var-covariance",
+       "quant-stat-intervals"
+      ],
+      "skill": "Regression",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-reg-quality",
+      "title": "How good is the fit?",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "quant-reg-line"
+      ],
+      "skill": "Regression",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-reg-overfit",
+      "title": "Overfitting",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "quant-reg-quality"
+      ],
+      "skill": "Regression",
+      "exerciseCount": 4
+     }
+    ]
+   },
+   {
+    "id": "betting",
+    "title": "Betting",
+    "blurb": "Edge, odds and how much to stake.",
+    "lessons": [
+     {
+      "id": "quant-bet-odds",
+      "title": "Odds and edge",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "quant-ev-basics",
+       "quant-cond-bayes"
+      ],
+      "skill": "Betting",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-bet-kelly",
+      "title": "How much to bet",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "quant-bet-odds"
+      ],
+      "skill": "Betting",
+      "exerciseCount": 4
+     }
+    ]
+   },
+   {
+    "id": "options",
+    "title": "Options",
+    "blurb": "What an option is worth, and why.",
+    "lessons": [
+     {
+      "id": "quant-opt-payoffs",
+      "title": "Options and parity",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "quant-ce-stopping"
+      ],
+      "skill": "Options",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-opt-pricing",
+      "title": "What an option is worth",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "quant-opt-payoffs"
+      ],
+      "skill": "Options",
+      "exerciseCount": 4
+     }
+    ]
+   },
+   {
+    "id": "market-making",
+    "title": "Market making",
+    "blurb": "Quoting a price when others may know more.",
+    "lessons": [
+     {
+      "id": "quant-mm-spread",
+      "title": "Quoting two prices",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "quant-ev-stop",
+       "quant-bet-odds"
+      ],
+      "skill": "Market making",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-mm-inventory",
+      "title": "Inventory and interviews",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "quant-mm-spread"
+      ],
+      "skill": "Market making",
+      "exerciseCount": 4
+     },
+     {
+      "id": "quant-mm-talk",
+      "title": "Thinking aloud: trader questions",
+      "minutes": 15,
+      "version": 1,
+      "prerequisites": [
+       "quant-mm-inventory"
+      ],
+      "skill": "Trading judgment",
+      "exerciseCount": 6
+     }
+    ]
+   },
+   {
+    "id": "bank",
+    "title": "Problem bank",
+    "blurb": "120 problems with hints and worked solutions.",
+    "lessons": [
+     {
+      "id": "quant-set-counting",
+      "title": "Set 1: Counting",
+      "minutes": 20,
+      "version": 1,
+      "prerequisites": [
+       "quant-count-overlap"
+      ],
+      "skill": "Counting",
+      "exerciseCount": 10
+     },
+     {
+      "id": "quant-set-spread",
+      "title": "Set 7: Variance and distributions",
+      "minutes": 20,
+      "version": 1,
+      "prerequisites": [
+       "quant-dist-normal"
+      ],
+      "skill": "Distributions",
+      "exerciseCount": 10
+     },
+     {
+      "id": "quant-set-continuous",
+      "title": "Set 8: Random points and times",
+      "minutes": 20,
+      "version": 1,
+      "prerequisites": [
+       "quant-rv-continuous"
+      ],
+      "skill": "Random variables",
+      "exerciseCount": 10
+     },
+     {
+      "id": "quant-set-dice",
+      "title": "Set 2: Dice and coins",
+      "minutes": 20,
+      "version": 1,
+      "prerequisites": [
+       "quant-prob-independence"
+      ],
+      "skill": "Basic probability",
+      "exerciseCount": 10
+     },
+     {
+      "id": "quant-set-cards",
+      "title": "Set 3: Cards and draws",
+      "minutes": 20,
+      "version": 1,
+      "prerequisites": [
+       "quant-prob-cards"
+      ],
+      "skill": "Basic probability",
+      "exerciseCount": 10
+     },
+     {
+      "id": "quant-set-games",
+      "title": "Set 9: Games and stopping",
+      "minutes": 20,
+      "version": 1,
+      "prerequisites": [
+       "quant-ce-stopping"
+      ],
+      "skill": "Optimal stopping",
+      "exerciseCount": 10
+     },
+     {
+      "id": "quant-set-bayes",
+      "title": "Set 4: Conditional and Bayes",
+      "minutes": 20,
+      "version": 1,
+      "prerequisites": [
+       "quant-cond-traps"
+      ],
+      "skill": "Bayes",
+      "exerciseCount": 10
+     },
+     {
+      "id": "quant-set-walks",
+      "title": "Set 10: Walks and chains",
+      "minutes": 20,
+      "version": 1,
+      "prerequisites": [
+       "quant-mc-stationary"
+      ],
+      "skill": "Markov chains",
+      "exerciseCount": 10
+     },
+     {
+      "id": "quant-set-ev1",
+      "title": "Set 5: Expected value",
+      "minutes": 20,
+      "version": 1,
+      "prerequisites": [
+       "quant-ev-basics"
+      ],
+      "skill": "Expected value",
+      "exerciseCount": 10
+     },
+     {
+      "id": "quant-set-stats",
+      "title": "Set 11: Statistics and regression",
+      "minutes": 20,
+      "version": 1,
+      "prerequisites": [
+       "quant-reg-overfit"
+      ],
+      "skill": "Statistics",
+      "exerciseCount": 10
+     },
+     {
+      "id": "quant-set-ev2",
+      "title": "Set 6: Linearity and indicators",
+      "minutes": 20,
+      "version": 1,
+      "prerequisites": [
+       "quant-ev-indicators"
+      ],
+      "skill": "Expected value",
+      "exerciseCount": 10
+     },
+     {
+      "id": "quant-set-trading",
+      "title": "Set 12: Betting, options and quoting",
+      "minutes": 20,
+      "version": 1,
+      "prerequisites": [
+       "quant-mm-inventory"
+      ],
+      "skill": "Market making",
+      "exerciseCount": 10
+     }
+    ]
+   }
+  ]
  }
 ];
 
@@ -581,6 +1334,64 @@ export const LESSON_LOADERS: Record<string, () => Lesson> = {
   'oa-time': () => require('../../../content/oa/build/oa-time.json'),
   'oa-triage': () => require('../../../content/oa/finish/oa-triage.json'),
   'oa-unseen-levels': () => require('../../../content/oa/plan/oa-unseen-levels.json'),
+  'quant-bet-kelly': () => require('../../../content/quant/betting/quant-bet-kelly.json'),
+  'quant-bet-odds': () => require('../../../content/quant/betting/quant-bet-odds.json'),
+  'quant-ce-first-step': () => require('../../../content/quant/conditional-expectation/quant-ce-first-step.json'),
+  'quant-ce-stopping': () => require('../../../content/quant/conditional-expectation/quant-ce-stopping.json'),
+  'quant-ce-tower': () => require('../../../content/quant/conditional-expectation/quant-ce-tower.json'),
+  'quant-cond-basics': () => require('../../../content/quant/conditional/quant-cond-basics.json'),
+  'quant-cond-bayes': () => require('../../../content/quant/conditional/quant-cond-bayes.json'),
+  'quant-cond-traps': () => require('../../../content/quant/conditional/quant-cond-traps.json'),
+  'quant-cond-trees': () => require('../../../content/quant/conditional/quant-cond-trees.json'),
+  'quant-count-choose': () => require('../../../content/quant/counting/quant-count-choose.json'),
+  'quant-count-multiply': () => require('../../../content/quant/counting/quant-count-multiply.json'),
+  'quant-count-orders': () => require('../../../content/quant/counting/quant-count-orders.json'),
+  'quant-count-overlap': () => require('../../../content/quant/counting/quant-count-overlap.json'),
+  'quant-dist-binomial': () => require('../../../content/quant/distributions/quant-dist-binomial.json'),
+  'quant-dist-geometric': () => require('../../../content/quant/distributions/quant-dist-geometric.json'),
+  'quant-dist-normal': () => require('../../../content/quant/distributions/quant-dist-normal.json'),
+  'quant-dist-poisson': () => require('../../../content/quant/distributions/quant-dist-poisson.json'),
+  'quant-ev-basics': () => require('../../../content/quant/expectation/quant-ev-basics.json'),
+  'quant-ev-indicators': () => require('../../../content/quant/expectation/quant-ev-indicators.json'),
+  'quant-ev-linearity': () => require('../../../content/quant/expectation/quant-ev-linearity.json'),
+  'quant-ev-stop': () => require('../../../content/quant/expectation/quant-ev-stop.json'),
+  'quant-mc-basics': () => require('../../../content/quant/chains/quant-mc-basics.json'),
+  'quant-mc-ruin': () => require('../../../content/quant/chains/quant-mc-ruin.json'),
+  'quant-mc-stationary': () => require('../../../content/quant/chains/quant-mc-stationary.json'),
+  'quant-mm-inventory': () => require('../../../content/quant/market-making/quant-mm-inventory.json'),
+  'quant-mm-spread': () => require('../../../content/quant/market-making/quant-mm-spread.json'),
+  'quant-mm-talk': () => require('../../../content/quant/market-making/quant-mm-talk.json'),
+  'quant-opt-payoffs': () => require('../../../content/quant/options/quant-opt-payoffs.json'),
+  'quant-opt-pricing': () => require('../../../content/quant/options/quant-opt-pricing.json'),
+  'quant-prob-cards': () => require('../../../content/quant/probability/quant-prob-cards.json'),
+  'quant-prob-complement': () => require('../../../content/quant/probability/quant-prob-complement.json'),
+  'quant-prob-independence': () => require('../../../content/quant/probability/quant-prob-independence.json'),
+  'quant-prob-spaces': () => require('../../../content/quant/probability/quant-prob-spaces.json'),
+  'quant-reg-line': () => require('../../../content/quant/regression/quant-reg-line.json'),
+  'quant-reg-overfit': () => require('../../../content/quant/regression/quant-reg-overfit.json'),
+  'quant-reg-quality': () => require('../../../content/quant/regression/quant-reg-quality.json'),
+  'quant-rv-basics': () => require('../../../content/quant/variables/quant-rv-basics.json'),
+  'quant-rv-continuous': () => require('../../../content/quant/variables/quant-rv-continuous.json'),
+  'quant-rv-joint': () => require('../../../content/quant/variables/quant-rv-joint.json'),
+  'quant-set-bayes': () => require('../../../content/quant/bank/quant-set-bayes.json'),
+  'quant-set-cards': () => require('../../../content/quant/bank/quant-set-cards.json'),
+  'quant-set-continuous': () => require('../../../content/quant/bank/quant-set-continuous.json'),
+  'quant-set-counting': () => require('../../../content/quant/bank/quant-set-counting.json'),
+  'quant-set-dice': () => require('../../../content/quant/bank/quant-set-dice.json'),
+  'quant-set-ev1': () => require('../../../content/quant/bank/quant-set-ev1.json'),
+  'quant-set-ev2': () => require('../../../content/quant/bank/quant-set-ev2.json'),
+  'quant-set-games': () => require('../../../content/quant/bank/quant-set-games.json'),
+  'quant-set-spread': () => require('../../../content/quant/bank/quant-set-spread.json'),
+  'quant-set-stats': () => require('../../../content/quant/bank/quant-set-stats.json'),
+  'quant-set-trading': () => require('../../../content/quant/bank/quant-set-trading.json'),
+  'quant-set-walks': () => require('../../../content/quant/bank/quant-set-walks.json'),
+  'quant-stat-biases': () => require('../../../content/quant/statistics/quant-stat-biases.json'),
+  'quant-stat-intervals': () => require('../../../content/quant/statistics/quant-stat-intervals.json'),
+  'quant-stat-lln-clt': () => require('../../../content/quant/statistics/quant-stat-lln-clt.json'),
+  'quant-stat-tests': () => require('../../../content/quant/statistics/quant-stat-tests.json'),
+  'quant-var-basics': () => require('../../../content/quant/spread/quant-var-basics.json'),
+  'quant-var-covariance': () => require('../../../content/quant/spread/quant-var-covariance.json'),
+  'quant-var-sums': () => require('../../../content/quant/spread/quant-var-sums.json'),
   'sd-api-design': () => require('../../../content/system-design/foundations/sd-api-design.json'),
   'sd-blobs': () => require('../../../content/system-design/specials/sd-blobs.json'),
   'sd-cache-problems': () => require('../../../content/system-design/flow/sd-cache-problems.json'),

@@ -1,0 +1,59 @@
+{
+  "id": "quant-ev-basics",
+  "track": "quant",
+  "unit": "expectation",
+  "title": "Expected value",
+  "minutes": 6,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [
+    "quant-rv-basics"
+  ],
+  "skill": "Expected value",
+  "body": "The **expected value** of a random number is its average over many repetitions: multiply each value by its probability, and add.\n\n**E[X] = x₁p₁ + x₂p₂ + ...**\n\nOne die: (1 + 2 + 3 + 4 + 5 + 6)/6 = 3.5. You never roll 3.5; it is the long-run average.\n\nIn trading terms, it is the **fair price** of a game. If a game pays your roll in dollars, then paying less than $3.50 is good for you on average, and paying more is bad.\n\n## Worked example\n\nYou pay $5 to roll two dice. You win $30 on a double six, $10 on any other double, and nothing otherwise.\n\n- 1/36 × 30 = 0.83\n- 5/36 × 10 = 1.39\n\nThe expected payout is $2.22, so you lose $2.78 per game on average.\n\n> A good bet can lose, and a bad bet can win. Judge the decision by its expected value, not by one result.",
+  "exercises": [
+    {
+      "id": "quant-ev-basics-q1",
+      "kind": "numeric",
+      "prompt": "A game pays $12 if you roll a six, and $3 if you roll a five. Otherwise it pays nothing. What is a fair price in dollars?",
+      "answer": 2.5,
+      "tolerance": 0.0006,
+      "explanation": "12/6 + 3/6 = 2 + 0.5 = $2.50.",
+      "answerText": "2.50",
+      "unit": "dollars"
+    },
+    {
+      "id": "quant-ev-basics-q2",
+      "kind": "numeric",
+      "prompt": "You flip 2 coins, and win $1 for one head, or $5 for two. What is the expected payout in dollars?",
+      "answer": 1.75,
+      "tolerance": 0.0006,
+      "explanation": "1/2 × 1 + 1/4 × 5 = $1.75.",
+      "answerText": "1.75",
+      "unit": "dollars"
+    },
+    {
+      "id": "quant-ev-basics-q3",
+      "kind": "numeric",
+      "prompt": "You bet $10 on a roulette number. With 1 chance in 38, you get your $10 back plus $350. Otherwise you lose the $10. What is your expected profit in dollars?",
+      "answer": -0.5263157894736842,
+      "tolerance": 0.0006,
+      "explanation": "350/38 − 10 × 37/38 = −20/38 = −0.526.",
+      "answerText": "-0.5263",
+      "unit": "dollars"
+    },
+    {
+      "id": "quant-ev-basics-q4",
+      "kind": "multiple-choice",
+      "prompt": "You take a bet with a positive expected value, and lose. Was it a mistake?",
+      "options": [
+        "Yes, because good bets win",
+        "Not on that evidence",
+        "Yes, unless the loss was small",
+        "Only if you repeat the bet"
+      ],
+      "answer": 1,
+      "explanation": "One result says almost nothing. Ask whether the probabilities and payouts were judged well, and whether the stake was sensible."
+    }
+  ]
+}

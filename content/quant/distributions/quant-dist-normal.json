@@ -1,0 +1,52 @@
+{
+  "id": "quant-dist-normal",
+  "track": "quant",
+  "unit": "distributions",
+  "title": "The normal distribution",
+  "minutes": 6,
+  "order": 4,
+  "version": 1,
+  "prerequisites": [
+    "quant-dist-poisson"
+  ],
+  "skill": "Distributions",
+  "body": "Add many small independent effects, and the total takes the bell shape of the **normal** distribution, almost whatever the pieces look like. Two numbers describe it: the mean μ and the standard deviation σ.\n\nTo use one table for all, **standardize**: z = (x − μ)/σ tells how many standard deviations x is from the mean.\n\nKnow these by heart:\n\n| Range | Chance |\n|---|---|\n| within 1σ | 68% |\n| within 2σ | 95% |\n| within 3σ | 99.7% |\n\nBy symmetry, the chance of being more than 2σ **above** is about 2.3%.\n\n## Worked example\n\nFlip 400 coins. The mean is 200, and σ = √(400 × 1/4) = 10. What is the chance of 220 heads or more? z = 2, so roughly 2.3%. With exact counting it is 2.6%, because whole numbers come in steps.\n\nSums of independent normals are normal: add the means, and add the variances.\n\n> Real market moves have fatter tails. A \"5σ day\" should almost never come under a normal curve, and it comes every few years.",
+  "exercises": [
+    {
+      "id": "quant-dist-normal-q1",
+      "kind": "numeric",
+      "prompt": "Heights are normal with mean 170 cm and standard deviation 8 cm. What percent of people are between 162 and 178 cm?",
+      "answer": 68.3,
+      "tolerance": 1,
+      "explanation": "That is within 1σ: about 68%.",
+      "unit": "%",
+      "answerText": "68.3"
+    },
+    {
+      "id": "quant-dist-normal-q2",
+      "kind": "numeric",
+      "prompt": "X is normal with mean 50 and standard deviation 10. What is P(X > 70), in percent?",
+      "answer": 2.28,
+      "tolerance": 0.4,
+      "explanation": "z = 2. Above 2σ: about 2.3%.",
+      "unit": "%",
+      "answerText": "2.28"
+    },
+    {
+      "id": "quant-dist-normal-q3",
+      "kind": "numeric",
+      "prompt": "A fair coin is flipped 900 times. How many standard deviations above the mean is 480 heads?",
+      "answer": 2,
+      "tolerance": 0,
+      "explanation": "The mean is 450, and σ = √225 = 15. 30/15 = 2."
+    },
+    {
+      "id": "quant-dist-normal-q4",
+      "kind": "numeric",
+      "prompt": "X and Y are independent and normal, with means 10 and 4, and standard deviations 3 and 4. What is the standard deviation of X − Y?",
+      "answer": 5,
+      "tolerance": 0,
+      "explanation": "√(9 + 16) = 5."
+    }
+  ]
+}

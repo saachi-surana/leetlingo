@@ -1,0 +1,57 @@
+{
+  "id": "quant-cond-trees",
+  "track": "quant",
+  "unit": "conditional",
+  "title": "Splitting into cases",
+  "minutes": 6,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "quant-cond-basics"
+  ],
+  "skill": "Conditional probability",
+  "body": "If you do not know which situation you are in, split into cases that do not overlap and cover everything. Work out each, and weight by its chance:\n\n**P(A) = P(A given case 1) × P(case 1) + P(A given case 2) × P(case 2) + ...**\n\nThis is the **law of total probability**. It is a weighted average.\n\n## Worked example\n\nBox 1 has 3 gold coins and 1 silver one. Box 2 has 1 gold and 3 silver. You pick a box with a coin flip, then a coin at random. What is the chance of gold?\n\n1/2 × 3/4 + 1/2 × 1/4 = 1/2.\n\nNow you put it back and draw again **from the same box**. Given that the first was gold, is the second more likely to be? Both gold: 1/2 × 9/16 + 1/2 × 1/16 = 5/16. So P(second given first) = (5/16) / (1/2) = 5/8. The first coin hinted at which box you have.\n\n> The draws are independent once you know the box. Without knowing it, they are not.",
+  "exercises": [
+    {
+      "id": "quant-cond-trees-q1",
+      "kind": "numeric",
+      "prompt": "A factory gets 70% of its parts from A, with 1% faulty, and 30% from B, with 4% faulty. What percent of all parts are faulty?",
+      "answer": 1.9,
+      "tolerance": 0.0006,
+      "explanation": "0.7 × 1% + 0.3 × 4% = 0.7% + 1.2% = 1.9%.",
+      "answerText": "1.9",
+      "unit": "%"
+    },
+    {
+      "id": "quant-cond-trees-q2",
+      "kind": "numeric",
+      "prompt": "You roll a die, and then flip that many coins. What is the probability of no heads at all?",
+      "answer": 0.1640625,
+      "tolerance": 0.0006,
+      "explanation": "The average of 1/2, 1/4, ..., 1/64 is (63/64)/6 = 21/128.",
+      "answerText": "21/128"
+    },
+    {
+      "id": "quant-cond-trees-q3",
+      "kind": "numeric",
+      "prompt": "One coin is fair, and one has two heads. You pick one at random, and flip it twice. What is the probability of two heads?",
+      "answer": 0.625,
+      "tolerance": 0.0006,
+      "explanation": "1/2 × 1/4 + 1/2 × 1 = 5/8.",
+      "answerText": "5/8"
+    },
+    {
+      "id": "quant-cond-trees-q4",
+      "kind": "multiple-choice",
+      "prompt": "In the last question, the first flip is heads. Is the second flip now more likely than before to be heads?",
+      "options": [
+        "No, separate flips are always independent",
+        "Yes, the double-headed coin is more likely",
+        "No, because one of the coins is fair",
+        "Yes, because heads tend to come in runs"
+      ],
+      "answer": 1,
+      "explanation": "Before any flip, heads had a chance of 3/4. After one head it is (5/8) / (3/4) = 5/6."
+    }
+  ]
+}

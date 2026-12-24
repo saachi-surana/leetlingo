@@ -1,0 +1,48 @@
+{
+  "id": "quant-count-orders",
+  "track": "quant",
+  "unit": "counting",
+  "title": "Permutations",
+  "minutes": 5,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "quant-count-multiply"
+  ],
+  "skill": "Counting",
+  "body": "A **permutation** is an ordering. Five people can stand in line in 5 × 4 × 3 × 2 × 1 = 120 ways, written **5!** (\"five factorial\").\n\nIf you order only k of n items, stop after k steps: n × (n − 1) × ... That equals **n! / (n − k)!**.\n\n**Repeated items** make some orderings look the same. The letters of LEVEL have 5! = 120 orderings, but swapping the two Ls or the two Es changes nothing. Divide by 2! for each pair: 120 / (2 × 2) = 30.\n\n## Worked example\n\nEight runners race for gold, silver and bronze: 8 × 7 × 6 = 336 results.\n\n**Around a table**, turning everyone by one seat gives the same arrangement. So n people have (n − 1)! seatings: fix one person, and order the rest.\n\n> Factorials worth knowing: 4! = 24, 5! = 120, 6! = 720, 7! = 5,040, 10! = 3,628,800.",
+  "exercises": [
+    {
+      "id": "quant-count-orders-q1",
+      "kind": "numeric",
+      "prompt": "In how many ways can 6 different books stand on a shelf?",
+      "answer": 720,
+      "tolerance": 0,
+      "explanation": "6! = 720."
+    },
+    {
+      "id": "quant-count-orders-q2",
+      "kind": "numeric",
+      "prompt": "How many different orderings do the letters of BANANA have?",
+      "answer": 60,
+      "tolerance": 0,
+      "explanation": "6! / (3! × 2!) = 720 / 12 = 60, for three As and two Ns."
+    },
+    {
+      "id": "quant-count-orders-q3",
+      "kind": "numeric",
+      "prompt": "Six people sit around a round table. Only who sits next to whom, going clockwise, matters. How many seatings are there?",
+      "answer": 120,
+      "tolerance": 0,
+      "explanation": "Fix one person and order the other five: 5! = 120."
+    },
+    {
+      "id": "quant-count-orders-q4",
+      "kind": "numeric",
+      "prompt": "Ana and Bo must stand next to each other in a line of 5 people. How many lines are possible?",
+      "answer": 48,
+      "tolerance": 0,
+      "explanation": "Treat the pair as one person: 4! = 24 orders, times 2 for who comes first."
+    }
+  ]
+}

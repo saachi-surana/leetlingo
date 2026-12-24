@@ -1,0 +1,56 @@
+{
+  "id": "quant-prob-spaces",
+  "track": "quant",
+  "unit": "probability",
+  "title": "Outcomes and events",
+  "minutes": 5,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [
+    "quant-count-choose"
+  ],
+  "skill": "Basic probability",
+  "body": "List all possible outcomes: that is the **sample space**. An **event** is a set of outcomes. If all outcomes are equally likely,\n\n**P(event) = outcomes in the event / all outcomes**\n\nThe important words are *equally likely*. Two dice have sums from 2 to 12, but those 11 sums are not equally likely. The 36 ordered pairs are.\n\n## Worked example\n\nWhat is the chance that two dice add to 7? The pairs are (1,6), (2,5), (3,4), (4,3), (5,2), (6,1): 6 of 36, or 1/6.\n\nFor 11 there are only (5,6) and (6,5): 2/36 = 1/18. The pairs are ordered: imagine one red die and one blue.\n\n| Sum | 2 | 3 | 4 | 5 | 6 | 7 |\n|---|---|---|---|---|---|---|\n| Ways | 1 | 2 | 3 | 4 | 5 | 6 |\n\nAfter 7 it goes back down the same way.\n\n> If an answer looks strange, check whether your outcomes were really equally likely.",
+  "exercises": [
+    {
+      "id": "quant-prob-spaces-q1",
+      "kind": "numeric",
+      "prompt": "Two dice are rolled. What is the probability that the sum is 9?",
+      "answer": 0.1111111111111111,
+      "tolerance": 0.0006,
+      "explanation": "(3,6), (4,5), (5,4), (6,3): 4/36 = 1/9.",
+      "answerText": "1/9"
+    },
+    {
+      "id": "quant-prob-spaces-q2",
+      "kind": "numeric",
+      "prompt": "Three coins are flipped. What is the probability of exactly two heads?",
+      "answer": 0.375,
+      "tolerance": 0.0006,
+      "explanation": "HHT, HTH and THH: 3 of 8.",
+      "answerText": "3/8"
+    },
+    {
+      "id": "quant-prob-spaces-q3",
+      "kind": "numeric",
+      "prompt": "Two dice are rolled. What is the probability that the higher number is exactly 4?",
+      "answer": 0.19444444444444445,
+      "tolerance": 0.0006,
+      "explanation": "Both at most 4: 16 pairs. Both at most 3: 9 pairs. The difference is 7.",
+      "answerText": "7/36"
+    },
+    {
+      "id": "quant-prob-spaces-q4",
+      "kind": "multiple-choice",
+      "prompt": "Someone says: \"Flipping two coins gives two heads, two tails or one of each, so each has a chance of 1/3.\" What is the mistake?",
+      "options": [
+        "Two coins can never both be heads",
+        "The three results are not equally likely",
+        "The chances should add up to 2",
+        "One of each is counted as impossible"
+      ],
+      "answer": 1,
+      "explanation": "\"One of each\" happens two ways, HT and TH. The chances are 1/4, 1/4 and 1/2."
+    }
+  ]
+}

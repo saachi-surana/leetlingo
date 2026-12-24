@@ -1,0 +1,60 @@
+{
+  "id": "quant-stat-biases",
+  "track": "quant",
+  "unit": "statistics",
+  "title": "Fooling yourself with data",
+  "minutes": 6,
+  "order": 4,
+  "version": 1,
+  "prerequisites": [
+    "quant-stat-tests"
+  ],
+  "skill": "Statistics",
+  "body": "Most wrong conclusions come from how the data was chosen, not from the arithmetic.\n\n**Trying many things.** Test 20 useless strategies at the 5% level. The chance that at least one looks significant is 1 − 0.95^20 = **64%**. The simplest repair, called Bonferroni, is to divide the limit by the number of tests.\n\n**Survivorship.** \"These 50 funds beat the market for 10 years\" leaves out those that closed. Lists of today's companies leave out the bankrupt ones.\n\n**Looking ahead.** Using a day's closing price to decide a trade at noon. In a backtest it happens silently, for instance with data that was corrected later.\n\n**Regression to the mean.** Extreme results are partly luck, and luck does not repeat. Last year's best trader is usually good, but less good next year.\n\n## Worked example\n\n1,000 people each flip a fair coin 10 times. About one gets 10 heads: 1,000/1,024. Interviewing that person about their technique would be a mistake.\n\n> Ask: \"How many things were tried, and would I have seen the failures?\"",
+  "exercises": [
+    {
+      "id": "quant-stat-biases-q1",
+      "kind": "numeric",
+      "prompt": "You test 10 useless signals, each at the 5% level, independently. What is the probability, in percent, that at least one looks significant?",
+      "answer": 40.1,
+      "tolerance": 1,
+      "explanation": "1 − 0.95^10 = 40.1%.",
+      "unit": "%",
+      "answerText": "40.1"
+    },
+    {
+      "id": "quant-stat-biases-q2",
+      "kind": "numeric",
+      "prompt": "4,096 people each flip a fair coin 10 times. How many do you expect to get all heads?",
+      "answer": 4,
+      "tolerance": 0,
+      "explanation": "4,096/1,024 = 4."
+    },
+    {
+      "id": "quant-stat-biases-q3",
+      "kind": "multiple-choice",
+      "prompt": "A backtest uses the list of companies in an index today, over the last 15 years. What is wrong?",
+      "options": [
+        "Fifteen years is too short a time",
+        "Failed companies are missing",
+        "Indexes cannot be used in tests",
+        "The prices are too precise"
+      ],
+      "answer": 1,
+      "explanation": "You only trade companies that you already know did well enough to survive. Use the list as it was on each date."
+    },
+    {
+      "id": "quant-stat-biases-q4",
+      "kind": "multiple-choice",
+      "prompt": "The ten best salespeople of the year do worse the next year, on average. What is the most likely reason?",
+      "options": [
+        "They were paid too much",
+        "Part of their result was luck",
+        "They became tired of the job",
+        "The market always gets worse"
+      ],
+      "answer": 1,
+      "explanation": "Selecting the top also selects the lucky. Without any change in skill, their next result falls back toward the average."
+    }
+  ]
+}

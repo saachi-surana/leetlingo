@@ -1,0 +1,54 @@
+{
+  "id": "quant-stat-intervals",
+  "track": "quant",
+  "unit": "statistics",
+  "title": "Confidence intervals",
+  "minutes": 6,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "quant-stat-lln-clt"
+  ],
+  "skill": "Statistics",
+  "body": "A single estimate hides how unsure it is. A **95% confidence interval** is roughly\n\n**estimate ± 2 × standard error** (1.96, to be exact).\n\nFor a share p from n trials, the standard error is √(p(1 − p)/n).\n\n## Worked example\n\nIn 100 trades, 58 won. The standard error is √(0.58 × 0.42/100) = 0.049. The interval is 58% ± 9.7%: from 48% to 68%. A strategy with no skill, at 50%, is well inside. It takes about 400 trades at 58% to rule that out comfortably.\n\n**What it means:** if you repeated the whole experiment many times, 95% of such intervals would contain the true value. It is a promise about the method.\n\nA quick rule: for a share near one half, the margin is about **1/√n**. A poll of 1,000 people has a margin of about 3 points.\n\n> If the interval includes \"no effect\", the data has not shown an effect. Nor has it shown that there is none.",
+  "exercises": [
+    {
+      "id": "quant-stat-intervals-q1",
+      "kind": "numeric",
+      "prompt": "A coin lands heads 540 times in 1,000 flips. What is the standard error of the share of heads? Give 4 decimals.",
+      "answer": 0.0158,
+      "tolerance": 0.0004,
+      "explanation": "√(0.54 × 0.46/1000) = 0.0158.",
+      "answerText": "0.0158"
+    },
+    {
+      "id": "quant-stat-intervals-q2",
+      "kind": "numeric",
+      "prompt": "An average of 2.0 has a standard error of 0.5. What is the lower end of the 95% interval (use 1.96)?",
+      "answer": 1.02,
+      "tolerance": 0.03,
+      "explanation": "2 − 1.96 × 0.5 = 1.02."
+    },
+    {
+      "id": "quant-stat-intervals-q3",
+      "kind": "numeric",
+      "prompt": "Roughly how many people must a poll ask for a margin of 2 percentage points, using the rule 1/√n?",
+      "answer": 2500,
+      "tolerance": 0,
+      "explanation": "1/0.02² = 2,500."
+    },
+    {
+      "id": "quant-stat-intervals-q4",
+      "kind": "multiple-choice",
+      "prompt": "A 95% interval for a strategy's daily profit runs from −$20 to $180. What can you say?",
+      "options": [
+        "There is a 95% chance that tomorrow is in this range",
+        "The data fits both a small loss and a good profit",
+        "The strategy has been proven to be profitable",
+        "The strategy loses money on 5% of all days"
+      ],
+      "answer": 1,
+      "explanation": "The interval is about the true average, not about single days. It leaves zero possible."
+    }
+  ]
+}

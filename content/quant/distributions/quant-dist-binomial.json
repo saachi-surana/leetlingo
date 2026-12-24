@@ -1,0 +1,51 @@
+{
+  "id": "quant-dist-binomial",
+  "track": "quant",
+  "unit": "distributions",
+  "title": "Binomial",
+  "minutes": 6,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [
+    "quant-var-sums"
+  ],
+  "skill": "Distributions",
+  "body": "Repeat the same independent yes/no trial n times, each succeeding with probability p. The number of successes is **binomial**:\n\n**P(X = k) = C(n, k) p^k (1 − p)^(n − k)**\n\nC(n, k) counts which trials succeed; the rest is the chance of one such pattern.\n\nMean **np**, and variance **np(1 − p)**. Both follow from adding n indicators.\n\n## Worked example\n\nA basketball player makes 70% of free throws. What is the chance of exactly 8 out of 10?\n\n45 × 0.7^8 × 0.3^2 = 45 × 0.0576 × 0.09 = 0.233.\n\nEven the most likely result, 7, has a chance of only 0.267. \"Expected 7\" does not mean \"probably 7\".\n\n> Check three things: a fixed number of trials, the same p each time, and independence. Drawing cards without replacement fails the last one.",
+  "exercises": [
+    {
+      "id": "quant-dist-binomial-q1",
+      "kind": "numeric",
+      "prompt": "A fair coin is flipped 6 times. What is the probability of exactly 3 heads?",
+      "answer": 0.3125,
+      "tolerance": 0.0006,
+      "explanation": "20 / 64 = 5/16.",
+      "answerText": "5/16"
+    },
+    {
+      "id": "quant-dist-binomial-q2",
+      "kind": "numeric",
+      "prompt": "A die is rolled 4 times. What is the probability of exactly one six?",
+      "answer": 0.38580246913580246,
+      "tolerance": 0.0006,
+      "explanation": "4 × 1/6 × (5/6)^3 = 500/1296 = 125/324.",
+      "answerText": "125/324"
+    },
+    {
+      "id": "quant-dist-binomial-q3",
+      "kind": "numeric",
+      "prompt": "A fair coin is flipped 100 times. What is the standard deviation of the number of heads?",
+      "answer": 5,
+      "tolerance": 0,
+      "explanation": "√(100 × 1/2 × 1/2) = 5."
+    },
+    {
+      "id": "quant-dist-binomial-q4",
+      "kind": "numeric",
+      "prompt": "Each of 5 orders is filled with probability 0.8, independently. What is the probability that at least 4 are filled?",
+      "answer": 0.7373,
+      "tolerance": 0.002,
+      "explanation": "5 × 0.8^4 × 0.2 + 0.8^5 = 0.4096 + 0.3277 = 0.7373.",
+      "answerText": "0.7373"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "quant-rv-continuous",
+  "track": "quant",
+  "unit": "variables",
+  "title": "Continuous variables",
+  "minutes": 6,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "quant-rv-joint"
+  ],
+  "skill": "Random variables",
+  "body": "Some variables can take any value in a range, such as an arrival time. Each single value has probability 0. Chances belong to **intervals**, and are **areas** under a curve called the density.\n\nThe simplest is the **uniform** distribution: every point between a and b is equally likely. The chance of landing in a part is its length divided by the whole.\n\nWith two uniform variables, draw a **square**. Each point is one outcome, and probability is area.\n\n## Worked example\n\nYou and a friend each arrive at a random time between 12:00 and 13:00, and wait 15 minutes. What is the chance that you meet?\n\nIn hours, you meet if the two times differ by at most 1/4. The part of the unit square where they do not is two triangles with sides 3/4. Their area together is (3/4)^2 = 9/16. So you meet with a chance of **7/16**.\n\n> Two random times? Draw the square, shade the event, and find the area. Usually the unshaded triangles are easier.",
+  "exercises": [
+    {
+      "id": "quant-rv-continuous-q1",
+      "kind": "numeric",
+      "prompt": "A bus comes at a random time in the next 20 minutes. What is the probability that you wait more than 15?",
+      "answer": 0.25,
+      "tolerance": 0.0006,
+      "explanation": "The last 5 of 20 minutes: 1/4.",
+      "answerText": "1/4"
+    },
+    {
+      "id": "quant-rv-continuous-q2",
+      "kind": "numeric",
+      "prompt": "Two people arrive at random times within one hour, and each waits 10 minutes. What is the probability that they meet?",
+      "answer": 0.3055555555555556,
+      "tolerance": 0.0006,
+      "explanation": "They miss each other with (5/6)^2 = 25/36, so they meet with 11/36.",
+      "answerText": "11/36"
+    },
+    {
+      "id": "quant-rv-continuous-q3",
+      "kind": "numeric",
+      "prompt": "X and Y are independent and uniform between 0 and 1. What is P(X + Y < 1/2)?",
+      "answer": 0.125,
+      "tolerance": 0.0006,
+      "explanation": "A triangle with both sides 1/2: area 1/2 × 1/2 × 1/2 = 1/8.",
+      "answerText": "1/8"
+    },
+    {
+      "id": "quant-rv-continuous-q4",
+      "kind": "numeric",
+      "prompt": "X, Y and Z are independent and uniform between 0 and 1. What is the probability that X is the largest?",
+      "answer": 0.3333333333333333,
+      "tolerance": 0.0006,
+      "explanation": "By symmetry, each of the three is equally likely to be the largest.",
+      "answerText": "1/3"
+    }
+  ]
+}

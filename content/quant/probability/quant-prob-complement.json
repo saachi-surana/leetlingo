@@ -1,0 +1,52 @@
+{
+  "id": "quant-prob-complement",
+  "track": "quant",
+  "unit": "probability",
+  "title": "At least one",
+  "minutes": 5,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "quant-prob-spaces"
+  ],
+  "skill": "Basic probability",
+  "body": "\"At least one\" covers many cases. Its opposite, \"none\", is a single case. So:\n\n**P(at least one) = 1 − P(none)**\n\nIf the tries do not affect each other, multiply the chances of failing each time.\n\n## Worked example\n\nWhat is the chance of at least one six in 4 rolls of a die? Each roll misses with probability 5/6. All four miss with (5/6)^4 = 625/1296, about 0.482. So at least one six has a chance of 0.518: slightly better than even.\n\nA famous case is the **birthday problem**. With 23 people, the chance that all birthdays differ is\n\n365/365 × 364/365 × ... × 343/365 ≈ 0.493\n\nso the chance of a shared birthday is over 50%. It feels wrong because we think of our own birthday. But 23 people make 253 pairs.\n\n> When you see \"at least one\", write \"1 −\" before you think about anything else.",
+  "exercises": [
+    {
+      "id": "quant-prob-complement-q1",
+      "kind": "numeric",
+      "prompt": "A die is rolled 3 times. What is the probability of at least one six?",
+      "answer": 0.4212962962962963,
+      "tolerance": 0.0006,
+      "explanation": "1 − (5/6)^3 = 1 − 125/216 = 91/216, about 0.421.",
+      "answerText": "91/216"
+    },
+    {
+      "id": "quant-prob-complement-q2",
+      "kind": "numeric",
+      "prompt": "Five coins are flipped. What is the probability of at least one tail?",
+      "answer": 0.96875,
+      "tolerance": 0.0006,
+      "explanation": "1 − (1/2)^5 = 31/32.",
+      "answerText": "31/32"
+    },
+    {
+      "id": "quant-prob-complement-q3",
+      "kind": "numeric",
+      "prompt": "A machine fails on any day with probability 2%, independently. What is the probability that it fails at least once in 30 days?",
+      "answer": 0.4545,
+      "tolerance": 0.003,
+      "explanation": "1 − 0.98^30 = 1 − 0.5455 = 0.4545.",
+      "answerText": "0.4545"
+    },
+    {
+      "id": "quant-prob-complement-q4",
+      "kind": "numeric",
+      "prompt": "Two people each pick a whole number from 1 to 10 at random. What is the probability that the numbers differ?",
+      "answer": 0.9,
+      "tolerance": 0.0006,
+      "explanation": "Whatever the first picks, 9 of the 10 choices differ.",
+      "answerText": "9/10"
+    }
+  ]
+}

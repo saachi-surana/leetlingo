@@ -1,0 +1,51 @@
+{
+  "id": "quant-mc-ruin",
+  "track": "quant",
+  "unit": "chains",
+  "title": "Random walks and ruin",
+  "minutes": 7,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "quant-mc-basics"
+  ],
+  "skill": "Random walks",
+  "body": "A **random walk** moves up or down one step at a time. You start with $i, bet $1 each time, and stop at $0 or $N. What is the chance of reaching N first?\n\n**Fair game** (p = 1/2): **i / N**. With $3, aiming for $10: 30%.\n\nWhy: a fair game keeps your average money constant. At the end you hold N with chance P and 0 otherwise, so P × N = i.\n\nThe expected number of bets is **i(N − i)**: here 3 × 7 = 21.\n\n**Unfair game:** with r = q/p, the chance is **(1 − r^i) / (1 − r^N)**.\n\n## Worked example\n\nRoulette, betting on red: p = 18/38. You have $50 and want $100, one dollar at a time. r = 20/18 = 1.111. The chance is (1 − r^50)/(1 − r^100) = 1/(1 + r^50) ≈ **0.5%**. Betting all $50 at once wins with 47%.\n\nA small disadvantage, repeated, is nearly certain ruin. So if you must play a losing game, make few, large bets; with an edge, make many small ones.\n\n> For a fair walk, use \"the average stays the same\". It turns a hard sum into one line.",
+  "exercises": [
+    {
+      "id": "quant-mc-ruin-q1",
+      "kind": "numeric",
+      "prompt": "Fair $1 bets. You start with $4 and stop at $0 or $16. What is the probability of reaching $16?",
+      "answer": 0.25,
+      "tolerance": 0.0006,
+      "explanation": "4/16.",
+      "answerText": "1/4"
+    },
+    {
+      "id": "quant-mc-ruin-q2",
+      "kind": "numeric",
+      "prompt": "In the same game, what is the expected number of bets?",
+      "answer": 48,
+      "tolerance": 0,
+      "explanation": "4 × 12 = 48."
+    },
+    {
+      "id": "quant-mc-ruin-q3",
+      "kind": "numeric",
+      "prompt": "You win each $1 bet with probability 2/3. You start with $1, and stop at $0 or $3. What is the probability of reaching $3?",
+      "answer": 0.5714285714285714,
+      "tolerance": 0.0006,
+      "explanation": "r = 1/2: (1 − 1/2)/(1 − 1/8) = 4/7.",
+      "answerText": "4/7"
+    },
+    {
+      "id": "quant-mc-ruin-q4",
+      "kind": "numeric",
+      "prompt": "A fair walk starts at 0. What is the probability of being back at 0 after exactly 6 steps?",
+      "answer": 0.3125,
+      "tolerance": 0.0006,
+      "explanation": "Three up and three down: 20/64.",
+      "answerText": "5/16"
+    }
+  ]
+}

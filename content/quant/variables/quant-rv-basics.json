@@ -1,0 +1,52 @@
+{
+  "id": "quant-rv-basics",
+  "track": "quant",
+  "unit": "variables",
+  "title": "Random variables",
+  "minutes": 5,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [
+    "quant-cond-basics"
+  ],
+  "skill": "Random variables",
+  "body": "A **random variable** is a number decided by chance: the sum of two dice, or tomorrow's price change. Its **distribution** lists each value with its probability, and they add up to 1.\n\nTwo ways to describe it:\n\n- **P(X = x)**, the chance of one value.\n- **F(x) = P(X ≤ x)**, the running total, called the **CDF**.\n\nThe running total is handy for maximums and minimums. The highest of several numbers is at most x exactly when **all** of them are.\n\n## Worked example\n\nRoll three dice. What is the chance that the highest is exactly 5?\n\n- All at most 5: (5/6)^3 = 125/216.\n- All at most 4: (4/6)^3 = 64/216.\n- Exactly 5: the difference, 61/216.\n\nFor the lowest, use \"all at least x\" in the same way.\n\n> For a maximum, find P(max ≤ x) first, and then subtract neighbors.",
+  "exercises": [
+    {
+      "id": "quant-rv-basics-q1",
+      "kind": "numeric",
+      "prompt": "Two dice are rolled. What is the probability that the lower number is at least 3?",
+      "answer": 0.4444444444444444,
+      "tolerance": 0.0006,
+      "explanation": "Both must be at least 3: (4/6)^2 = 4/9.",
+      "answerText": "4/9"
+    },
+    {
+      "id": "quant-rv-basics-q2",
+      "kind": "numeric",
+      "prompt": "Four dice are rolled. What is the probability that the highest number is 6?",
+      "answer": 0.5177469135802469,
+      "tolerance": 0.0006,
+      "explanation": "1 − (5/6)^4 = 671/1296, about 0.518.",
+      "answerText": "671/1296"
+    },
+    {
+      "id": "quant-rv-basics-q3",
+      "kind": "numeric",
+      "prompt": "X is 1, 2 or 3, with P(X = k) proportional to k. What is P(X = 3)?",
+      "answer": 0.5,
+      "tolerance": 0.0006,
+      "explanation": "The weights 1, 2 and 3 add to 6, so P(X = 3) = 3/6.",
+      "answerText": "1/2"
+    },
+    {
+      "id": "quant-rv-basics-q4",
+      "kind": "numeric",
+      "prompt": "Two dice are rolled. What is the probability that they differ by exactly 2?",
+      "answer": 0.2222222222222222,
+      "tolerance": 0.0006,
+      "explanation": "(1,3), (2,4), (3,5), (4,6) and their reverses: 8/36.",
+      "answerText": "2/9"
+    }
+  ]
+}

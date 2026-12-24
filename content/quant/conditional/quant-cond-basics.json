@@ -1,0 +1,52 @@
+{
+  "id": "quant-cond-basics",
+  "track": "quant",
+  "unit": "conditional",
+  "title": "Conditional probability",
+  "minutes": 6,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [
+    "quant-prob-cards"
+  ],
+  "skill": "Conditional probability",
+  "body": "When you learn that B happened, throw away every outcome where it did not. What remains is your new sample space:\n\n**P(A given B) = P(A and B) / P(B)**\n\n## Worked example\n\nTwo dice are rolled, and you hear that the sum is at least 10. What is the chance of a double?\n\nThe outcomes left are (4,6), (5,5), (6,4), (5,6), (6,5), (6,6): six of them. Doubles: (5,5) and (6,6). So 2/6 = 1/3, up from 1/6.\n\n**Direction matters.** P(A given B) is not P(B given A). Most professional basketball players are tall. Most tall people are not professional basketball players.\n\n**Turned around**, the formula says P(A and B) = P(B) × P(A given B). That is what you do in a tree: multiply along the branches.\n\n> Say the condition out loud, and then shrink the world to it.",
+  "exercises": [
+    {
+      "id": "quant-cond-basics-q1",
+      "kind": "numeric",
+      "prompt": "Two dice are rolled, and the sum is 8. What is the probability that one of them shows a 3?",
+      "answer": 0.4,
+      "tolerance": 0.0006,
+      "explanation": "The outcomes are (2,6), (3,5), (4,4), (5,3), (6,2). Two of the five contain a 3.",
+      "answerText": "2/5"
+    },
+    {
+      "id": "quant-cond-basics-q2",
+      "kind": "numeric",
+      "prompt": "Three coins are flipped, and at least one is heads. What is the probability that all three are?",
+      "answer": 0.14285714285714285,
+      "tolerance": 0.0006,
+      "explanation": "Seven outcomes have at least one head, and one of them is HHH.",
+      "answerText": "1/7"
+    },
+    {
+      "id": "quant-cond-basics-q3",
+      "kind": "numeric",
+      "prompt": "In a class, 60% study maths, 30% study physics, and 20% study both. A student studies physics. What is the probability that they study maths?",
+      "answer": 0.6666666666666666,
+      "tolerance": 0.0006,
+      "explanation": "0.2 / 0.3 = 2/3.",
+      "answerText": "2/3"
+    },
+    {
+      "id": "quant-cond-basics-q4",
+      "kind": "numeric",
+      "prompt": "A drawer has 4 black and 6 white socks. You pull 2 at random. Given that they match, what is the probability that they are black?",
+      "answer": 0.2857142857142857,
+      "tolerance": 0.0006,
+      "explanation": "Black pairs: 6. White pairs: 15. So 6/21 = 2/7.",
+      "answerText": "2/7"
+    }
+  ]
+}

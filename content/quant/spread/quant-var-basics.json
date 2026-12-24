@@ -1,0 +1,51 @@
+{
+  "id": "quant-var-basics",
+  "track": "quant",
+  "unit": "spread",
+  "title": "Variance and standard deviation",
+  "minutes": 6,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [
+    "quant-ev-linearity"
+  ],
+  "skill": "Variance",
+  "body": "Two games both pay $10 on average. One always pays $10; the other pays $0 or $20. The average hides the difference. **Variance** measures it: the average squared distance from the mean.\n\n**Var(X) = E[(X − μ)²] = E[X²] − (E[X])²**\n\nIts square root is the **standard deviation**, in the same units as X.\n\n## Worked example: one die\n\nE[X] = 3.5, and E[X²] = 91/6. So Var = 91/6 − 49/4 = **35/12** ≈ 2.92, and the standard deviation is about 1.71.\n\nRules:\n\n- Adding a constant changes nothing: Var(X + 5) = Var(X).\n- Scaling squares: **Var(3X) = 9 Var(X)**. The standard deviation triples.\n\nA bet that wins a with chance p, and otherwise nothing, has variance a²p(1 − p).\n\n> Never add standard deviations. Add variances, and take the root at the end.",
+  "exercises": [
+    {
+      "id": "quant-var-basics-q1",
+      "kind": "numeric",
+      "prompt": "A coin pays $0 or $20 with equal chance. What is the standard deviation in dollars?",
+      "answer": 10,
+      "tolerance": 0,
+      "explanation": "Both results are 10 away from the mean of 10.",
+      "unit": "dollars"
+    },
+    {
+      "id": "quant-var-basics-q2",
+      "kind": "numeric",
+      "prompt": "X has variance 4. What is the variance of 3X + 7?",
+      "answer": 36,
+      "tolerance": 0,
+      "explanation": "9 × 4 = 36. The 7 does nothing."
+    },
+    {
+      "id": "quant-var-basics-q3",
+      "kind": "numeric",
+      "prompt": "X is 1, 2, 3 or 4 with equal chance. What is Var(X)?",
+      "answer": 1.25,
+      "tolerance": 0.0006,
+      "explanation": "E[X²] = 30/4 = 7.5, and 2.5² = 6.25. The difference is 1.25.",
+      "answerText": "1.25"
+    },
+    {
+      "id": "quant-var-basics-q4",
+      "kind": "numeric",
+      "prompt": "A bet pays $100 with probability 0.2, and nothing otherwise. What is its standard deviation in dollars?",
+      "answer": 40,
+      "tolerance": 0,
+      "explanation": "100² × 0.2 × 0.8 = 1,600, and the root is 40.",
+      "unit": "dollars"
+    }
+  ]
+}

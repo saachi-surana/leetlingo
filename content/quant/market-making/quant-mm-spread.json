@@ -1,0 +1,55 @@
+{
+  "id": "quant-mm-spread",
+  "track": "quant",
+  "unit": "market-making",
+  "title": "Quoting two prices",
+  "minutes": 7,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [
+    "quant-ev-stop",
+    "quant-bet-odds"
+  ],
+  "skill": "Market making",
+  "body": "A **market maker** offers to buy at the **bid** and to sell at the **ask**. \"47 at 53\" means: I pay 47, or I sell at 53. The gap is the **spread**. If buyers and sellers arrive equally, and nobody knows more than you, each pair of trades earns the full spread.\n\nBut some people do know more.\n\n## Worked example: adverse selection\n\nAn item is worth 40 or 60, each with chance 1/2. You quote 47 at 53. Half your visitors are **informed**: they know the value, and trade only when it helps them. The other half buy or sell at random.\n\n- Against an uninformed visitor, you make 53 − 50 = 3 on average.\n- Against an informed one, you lose: they buy at 53 what is worth 60: −7.\n\nOn average (3 − 7)/2 = **−2**. Your spread is too narrow. Break even needs a half-spread h with h = 10 − h: **h = 5**, so 45 at 55.\n\nSo **the more informed traders, and the more uncertain the value, the wider you quote**.\n\n> When someone trades with you, ask what that tells you. A buyer who is keen at 53 is evidence that it is worth more.",
+  "exercises": [
+    {
+      "id": "quant-mm-spread-q1",
+      "kind": "numeric",
+      "prompt": "You quote 98 at 102 for something worth 100 on average, and all visitors trade at random. What is your expected profit per trade?",
+      "answer": 2,
+      "tolerance": 0,
+      "explanation": "Half the spread."
+    },
+    {
+      "id": "quant-mm-spread-q2",
+      "kind": "numeric",
+      "prompt": "The value is 0 or 100, with equal chance. 20% of visitors are informed, and the others trade at random. What half-spread around 50 breaks even?",
+      "answer": 10,
+      "tolerance": 0,
+      "explanation": "0.8h = 0.2(50 − h), so h = 0.2 × 50 = 10."
+    },
+    {
+      "id": "quant-mm-spread-q3",
+      "kind": "numeric",
+      "prompt": "In that market, someone buys. Informed visitors always buy when the value is 100, and random ones buy half the time. What is now the probability that the value is 100?",
+      "answer": 0.6,
+      "tolerance": 0.0006,
+      "explanation": "P(buy given 100) = 0.2 + 0.4 = 0.6, and P(buy given 0) = 0.4. So 0.6/(0.6 + 0.4) = 0.6.",
+      "answerText": "0.6"
+    },
+    {
+      "id": "quant-mm-spread-q4",
+      "kind": "multiple-choice",
+      "prompt": "Your fair value is 50, and three people in a row buy from you at 53. What should you do?",
+      "options": [
+        "Keep the same prices, since trades are random",
+        "Raise your estimate and both prices",
+        "Lower both prices to attract sellers",
+        "Stop quoting for the rest of the day"
+      ],
+      "answer": 1,
+      "explanation": "Repeated buying is evidence that the value is higher. It also leaves you short, which is a second reason to move up."
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "quant-stat-tests",
+  "track": "quant",
+  "unit": "statistics",
+  "title": "Hypothesis tests",
+  "minutes": 7,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "quant-stat-intervals"
+  ],
+  "skill": "Statistics",
+  "body": "A test asks: **if nothing special were going on, how surprising would this data be?**\n\n1. State the dull explanation, the **null hypothesis**: \"the coin is fair\".\n2. Compute how many standard errors away the data is.\n3. The **p-value** is the chance of something at least this extreme, if the null is true.\n\nA common limit is 5%. Below it, the result is called **significant**.\n\n## Worked example\n\n60 heads in 100 flips. Under a fair coin, the mean is 50, and σ = 5. So z = 2, and the two-sided p-value is about 4.6%. Somewhat surprising, not proof.\n\n**The p-value is not the chance that the null is true.** If you test coins from a bank, nearly all are fair, and 60 heads is probably luck. If the coin belongs to a magician, think again. Bayes still applies.\n\nTwo errors are possible: a **false alarm** (rejecting a true null) and a **miss** (failing to see a real effect). Small samples mostly miss.\n\n> Significant means \"hard to explain by luck\". It does not mean \"large\" or \"useful\".",
+  "exercises": [
+    {
+      "id": "quant-stat-tests-q1",
+      "kind": "numeric",
+      "prompt": "A fair coin is flipped 400 times. How many standard deviations from the mean is 230 heads?",
+      "answer": 3,
+      "tolerance": 0,
+      "explanation": "(230 − 200)/10 = 3."
+    },
+    {
+      "id": "quant-stat-tests-q2",
+      "kind": "numeric",
+      "prompt": "A coin shows heads 5 times in 5 flips. What is the probability of a result this one-sided, all heads or all tails, if the coin is fair?",
+      "answer": 0.0625,
+      "tolerance": 0.000375,
+      "explanation": "2/32 = 1/16, about 6%.",
+      "answerText": "1/16"
+    },
+    {
+      "id": "quant-stat-tests-q3",
+      "kind": "multiple-choice",
+      "prompt": "A test gives p = 0.03. What does it mean?",
+      "options": [
+        "There is a 3% chance that the null is true",
+        "Such data would be rare under the null",
+        "There is a 97% chance that the effect is real",
+        "The effect has a size of 3 percent"
+      ],
+      "answer": 1,
+      "explanation": "It is the chance of data like this given the null, not the chance of the null given the data."
+    },
+    {
+      "id": "quant-stat-tests-q4",
+      "kind": "multiple-choice",
+      "prompt": "A study of 10 million users finds a click rate of 5.01% against 5.00%, with p = 0.0001. What should you conclude?",
+      "options": [
+        "A large and important effect",
+        "A real but tiny difference",
+        "A result that must be an error",
+        "That the null hypothesis is true"
+      ],
+      "answer": 1,
+      "explanation": "With so much data, even a trivial difference is detectable. Ask whether it is worth acting on."
+    }
+  ]
+}

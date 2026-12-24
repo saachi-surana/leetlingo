@@ -534,6 +534,61 @@ export const TRACKS: Track[] = [
       ],
       "skill": "Concurrency",
       "exerciseCount": 4
+     },
+     {
+      "id": "con-queue",
+      "title": "Build a bounded blocking queue",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "con-tools"
+      ],
+      "skill": "Concurrency",
+      "exerciseCount": 6
+     },
+     {
+      "id": "con-cache",
+      "title": "A thread-safe cache",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "con-tools"
+      ],
+      "skill": "Concurrency",
+      "exerciseCount": 6
+     },
+     {
+      "id": "con-limiter",
+      "title": "A rate limiter many threads share",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "con-cache"
+      ],
+      "skill": "Concurrency",
+      "exerciseCount": 5
+     },
+     {
+      "id": "con-rw",
+      "title": "Read-write locks and snapshots",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "con-cache"
+      ],
+      "skill": "Concurrency",
+      "exerciseCount": 5
+     },
+     {
+      "id": "con-debug",
+      "title": "Find a concurrency bug",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "con-queue"
+      ],
+      "skill": "Concurrency",
+      "exerciseCount": 6
      }
     ]
    }
@@ -2626,8 +2681,13 @@ export const LESSON_LOADERS: Record<string, () => Lesson> = {
   'beh-shape': () => require('../../../content/behavioral/stories/beh-shape.json'),
   'beh-what': () => require('../../../content/behavioral/stories/beh-what.json'),
   'beh-why': () => require('../../../content/behavioral/questions/beh-why.json'),
+  'con-cache': () => require('../../../content/dsa/concurrency/con-cache.json'),
+  'con-debug': () => require('../../../content/dsa/concurrency/con-debug.json'),
+  'con-limiter': () => require('../../../content/dsa/concurrency/con-limiter.json'),
   'con-locks': () => require('../../../content/dsa/concurrency/con-locks.json'),
+  'con-queue': () => require('../../../content/dsa/concurrency/con-queue.json'),
   'con-race': () => require('../../../content/dsa/concurrency/con-race.json'),
+  'con-rw': () => require('../../../content/dsa/concurrency/con-rw.json'),
   'con-tools': () => require('../../../content/dsa/concurrency/con-tools.json'),
   'cpp-algorithms': () => require('../../../content/cpp/library/cpp-algorithms.json'),
   'cpp-classes': () => require('../../../content/cpp/values/cpp-classes.json'),

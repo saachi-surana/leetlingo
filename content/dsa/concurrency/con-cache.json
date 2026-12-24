@@ -1,0 +1,94 @@
+{
+  "id": "con-cache",
+  "track": "dsa",
+  "unit": "concurrency",
+  "title": "A thread-safe cache",
+  "minutes": 7,
+  "order": 5,
+  "version": 1,
+  "prerequisites": [
+    "con-tools"
+  ],
+  "skill": "Concurrency",
+  "body": "\"Make this LRU cache thread-safe\" is a common follow-up. LRU means that a full cache removes the entry that was used least recently.\n\n## A read is a write\n\nIn an LRU cache, `get` moves the entry to the \"newest\" end. So it changes the order list, and two `get` calls at the same time can break it. The JDK says this too: in an access-ordered `LinkedHashMap`, `get` counts as a structural modification. A read-write lock does not help, because there are no pure reads.\n\n## One lock, or stripes\n\nStart with **one lock** around `get` and `put`. Both are O(1) and very short. If measurements show that threads wait for it, use **striping**: split the keys by hash over, say, 16 small caches with a lock each. The price is that each stripe only knows its own oldest entry.\n\n## Loading a missing key\n\nTwo mistakes are common:\n\n- Loading **while holding the lock**. One slow load stops every other key.\n- Loading **without any coordination**. If 500 threads miss the same key, the database gets 500 queries.\n\n## Worked example\n\nStore a *future* instead of the value. The first thread puts it in and loads. The others find it and wait for that key only.\n\n```java\nclass LoadingCache<K, V> {\n    private final ConcurrentMap<K, CompletableFuture<V>> map = new ConcurrentHashMap<>();\n    private final Function<K, V> loader;\n\n    LoadingCache(Function<K, V> loader) { this.loader = loader; }\n\n    V get(K key) {\n        CompletableFuture<V> mine = new CompletableFuture<>();\n        CompletableFuture<V> found = map.putIfAbsent(key, mine);\n        if (found != null) return found.join();   // someone else loads it\n        try {\n            mine.complete(loader.apply(key));     // no lock is held here\n        } catch (Throwable t) {\n            map.remove(key, mine);                // let a later call try again\n            mine.completeExceptionally(t);\n        }\n        return mine.join();\n    }\n}\n```\n\nA failed load is removed, or the error would stay in the cache. This version never evicts. To limit it, keep the futures in an LRU map with a short lock, and still load outside the lock.\n\n`ConcurrentHashMap.computeIfAbsent` also loads once, with less code. But while the function runs, updates of some *other* keys may be blocked, so the JDK asks for a short and simple function.\n\n> Say it in one sentence: \"The lock protects the map, and the future protects the load.\"",
+  "exercises": [
+    {
+      "id": "con-cache-q1",
+      "kind": "multiple-choice",
+      "prompt": "An LRU cache is built on an access-ordered `LinkedHashMap`. A teammate puts `get` under the read lock of a `ReentrantReadWriteLock` and `put` under the write lock. What is the problem?",
+      "options": [
+        "Readers block each other, so nothing is gained",
+        "`get` could return an entry that was evicted",
+        "The write lock is never granted while readers wait",
+        "`get` changes the order, and readers run together"
+      ],
+      "answer": 3,
+      "explanation": "Moving an entry to the newest end changes the links inside the map. Several threads can hold the read lock at once, so they can corrupt those links."
+    },
+    {
+      "id": "con-cache-q2",
+      "kind": "find-the-bug",
+      "prompt": "Several threads use this cache, which removes the least recently used entry when it is full. Under load it grows beyond its limit. Tap a faulty line, or say there is no bug.",
+      "code": {
+        "lang": "java",
+        "source": "class LruCache<K, V> {\n    private final Map<K, V> map;\n\n    LruCache(int max) {\n        map = new LinkedHashMap<>(16, 0.75f, true) {   // true: order by last access\n            @Override\n            protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {\n                return size() > max;\n            }\n        };\n    }\n    V get(K key) {\n        return map.get(key);\n    }\n    synchronized void put(K key, V value) {\n        map.put(key, value);\n    }\n}"
+      },
+      "bugLines": [
+        12,
+        13
+      ],
+      "explanation": "In an access-ordered map, `get` also changes the order, so it needs the same lock as `put`. Without it, the links between entries break, and eviction no longer finds the oldest entry.",
+      "fix": "    synchronized V get(K key) {"
+    },
+    {
+      "id": "con-cache-q3",
+      "kind": "numeric",
+      "prompt": "A cache holds one global lock during the whole of `get`, including the load of a missing key. Ten threads ask for ten different missing keys at the same moment. Each load takes 200 ms. After how many milliseconds does the last thread have its value? Ignore everything but the loads.",
+      "answer": 2000,
+      "tolerance": 0,
+      "explanation": "The lock lets only one load run at a time, so the ten loads take 10 × 200 ms. If loads ran outside the lock, all ten could finish after about 200 ms."
+    },
+    {
+      "id": "con-cache-q4",
+      "kind": "multiple-choice",
+      "prompt": "An LRU cache for 16,000 entries is split into 16 stripes of 1,000 entries, each with its own lock and its own order. What do you give up compared with one lock?",
+      "options": [
+        "The evicted entry may not be the oldest overall",
+        "Two threads may insert the same key twice",
+        "A `get` has to take all of the 16 locks",
+        "A key may move to another stripe over time"
+      ],
+      "answer": 0,
+      "explanation": "Each stripe evicts its own oldest entry when it is full, although another stripe may hold an older one. A key always belongs to one stripe, so its lock is enough."
+    },
+    {
+      "id": "con-cache-q5",
+      "kind": "multi-select",
+      "prompt": "A Java service calls `map.computeIfAbsent(key, this::load)` on a `ConcurrentHashMap`, and `load` takes 2 seconds. Which statements are true?",
+      "options": [
+        "Another thread that calls it for the same key waits for the load",
+        "`load` may safely put other entries into the same map",
+        "A `put` of a different key may have to wait as well",
+        "Every `get` of a different key waits for the load"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "The map locks one bin while the function runs, and different keys can share a bin. Reads generally do not lock. The documentation forbids the function to change other mappings of the map."
+    },
+    {
+      "id": "con-cache-q6",
+      "kind": "multiple-choice",
+      "prompt": "A cache maps each key to a `CompletableFuture`, so that a missing value is loaded only once. A load fails because the database is down for a second. The failed future is completed with the error but stays in the map. What do later calls for that key see?",
+      "options": [
+        "A new load, because the future has no value",
+        "`null`, until somebody writes the key",
+        "The old error, even when the database is back",
+        "They block, because the future never completes"
+      ],
+      "answer": 2,
+      "explanation": "The future is complete, with an error as its result, and everybody who finds it gets that error. Remove the entry when a load fails, so that a later call tries again."
+    }
+  ]
+}

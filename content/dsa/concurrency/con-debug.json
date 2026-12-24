@@ -1,0 +1,100 @@
+{
+  "id": "con-debug",
+  "track": "dsa",
+  "unit": "concurrency",
+  "title": "Find a concurrency bug",
+  "minutes": 7,
+  "order": 8,
+  "version": 1,
+  "prerequisites": [
+    "con-queue"
+  ],
+  "skill": "Concurrency",
+  "body": "A concurrency bug rarely fails on demand. First find out what kind it is: does the program **hang**, or are the results **wrong**?\n\n## It hangs: take a thread dump\n\n`jstack <pid>` or `jcmd <pid> Thread.print` shows what every platform thread is doing. Look at three things:\n\n- **The state.** `BLOCKED` waits to enter a `synchronized` block. `WAITING` waits without a time limit, for example in `take()`, `Future.get()` or `ReentrantLock.lock()`.\n- **The first line of your own code** in each stack. It says what the thread wants.\n- **\"Found one Java-level deadlock\"** near the end. The JVM reports circles of `synchronized` locks and `ReentrantLock`s.\n\nNo such message does **not** mean that there is no deadlock. The JVM cannot see that a pool's tasks wait for each other.\n\n## Pool starvation\n\nA task submits a second task to the **same** fixed pool and waits for it. If all threads hold waiting parents, no thread is left for the children. Do not wait inside the pool, or give the children their own pool.\n\n## Interrupts\n\nAn interrupt is a polite request to stop. `take()`, `sleep()` and `await()` answer it with an `InterruptedException`, and they **clear** the interrupt flag. If you catch it and carry on, the request is lost, and `shutdownNow()` cannot stop your thread. Either pass the exception on, or call `Thread.currentThread().interrupt()` and leave.\n\n## Worked example\n\nThe results are wrong: `Quota(1)` should allow one `tryTake()`, but sometimes allows two. To make the race likely, let all threads start at the same moment, and repeat it many times with a fresh object:\n\n```java\nint threads = 8;\ntry (var pool = Executors.newFixedThreadPool(threads)) {\n    for (int round = 0; round < 10_000; round++) {\n        Quota quota = new Quota(1);\n        var start = new CountDownLatch(1);\n        List<Future<Boolean>> results = new ArrayList<>();\n        for (int t = 0; t < threads; t++)\n            results.add(pool.submit(() -> { start.await(); return quota.tryTake(); }));\n        start.countDown();                    // all go at once\n        int taken = 0;\n        for (var r : results) if (r.get()) taken++;\n        if (taken != 1) throw new AssertionError(\"round \" + round + \": \" + taken);\n    }\n}\n```\n\nWithout the latch, the first task may be finished before the last one is submitted. Do not add `println` to look closer: it takes a lock and changes the timing, so the bug may hide. A passing test does not prove that the code is right, so also explain which lock protects what.\n\n> Say your plan out loud: \"Hang or wrong result? For a hang I take a thread dump. For a wrong result I look for a check and an act that are not one step.\"",
+  "exercises": [
+    {
+      "id": "con-debug-q1",
+      "kind": "multiple-choice",
+      "prompt": "A Java service stopped answering, and its CPU use is near zero. A thread dump shows no deadlock message. Both threads of `Executors.newFixedThreadPool(2)` look like the one shown. What is the most likely cause?",
+      "code": {
+        "lang": "text",
+        "source": "\"pool-1-thread-1\"\n   java.lang.Thread.State: WAITING (parking)\n    at jdk.internal.misc.Unsafe.park(Native Method)\n    - parking to wait for <0x70063fba0> (a FutureTask)\n    at java.util.concurrent.FutureTask.get\n    at shop.ReportTask.call(ReportTask.java:31)\n    at java.util.concurrent.FutureTask.run\n    at java.util.concurrent.ThreadPoolExecutor.runWorker"
+      },
+      "options": [
+        "The tasks are in an endless loop",
+        "Two locks are taken in different orders",
+        "The tasks wait for tasks in their own full pool",
+        "The pool was shut down while tasks were running"
+      ],
+      "answer": 2,
+      "explanation": "Both threads run a task that waits in `Future.get()`. If the awaited tasks sit in the queue of the same pool, no thread is left to run them. A circle of locks would have been reported, and an endless loop would use CPU."
+    },
+    {
+      "id": "con-debug-q2",
+      "kind": "find-the-bug",
+      "prompt": "`Poller` runs in a thread pool. After `pool.shutdownNow()`, which interrupts the thread, it keeps waiting for messages. Tap a faulty line, or say there is no bug.",
+      "code": {
+        "lang": "java",
+        "source": "class Poller implements Runnable {\n    private final BlockingQueue<String> queue;\n\n    Poller(BlockingQueue<String> queue) { this.queue = queue; }\n\n    public void run() {\n        while (!Thread.currentThread().isInterrupted()) {\n            try {\n                handle(queue.take());\n            } catch (InterruptedException e) {\n                System.err.println(\"interrupted\");\n            }\n        }\n    }\n    private void handle(String message) { System.out.println(message); }\n}"
+      },
+      "bugLines": [
+        10,
+        11
+      ],
+      "explanation": "`take()` clears the interrupt flag when it throws `InterruptedException`. The handler only prints, so the loop sees no interrupt and calls `take()` again. Set the flag again, and the loop ends.",
+      "fix": "                Thread.currentThread().interrupt();"
+    },
+    {
+      "id": "con-debug-q3",
+      "kind": "find-the-bug",
+      "prompt": "When `total` is called twice at nearly the same time, often neither result ever arrives. The pool must stay at 2 threads. Tap a faulty line, or say there is no bug.",
+      "code": {
+        "lang": "java",
+        "source": "class Report {\n    private final ExecutorService pool = Executors.newFixedThreadPool(2);\n\n    Future<Integer> total(List<Integer> a, List<Integer> b) {\n        return pool.submit(() -> {\n            Future<Integer> left = pool.submit(() -> sum(a));\n            int right = sum(b);\n            return left.get() + right;\n        });\n    }\n    private int sum(List<Integer> xs) {\n        return xs.stream().mapToInt(x -> x).sum();\n    }\n}"
+      },
+      "bugLines": [
+        6,
+        8
+      ],
+      "explanation": "Both threads can be busy with an outer task that waits for `left`. The inner tasks sit in the queue of the same pool, and no thread is free to run them. Run the inner tasks in a second pool, or compute both sums in the outer task.",
+      "fix": "            Future<Integer> left = helpers.submit(() -> sum(a));   // a second pool"
+    },
+    {
+      "id": "con-debug-q4",
+      "kind": "numeric",
+      "prompt": "A fixed thread pool gets 6 parent tasks at the same time. Each parent submits one child task to the same pool and waits for its result. Children never wait. What is the smallest pool size that can never get stuck?",
+      "answer": 7,
+      "tolerance": 0,
+      "explanation": "With 6 threads, all of them can hold a waiting parent, and no child runs. With 7, at least one thread is always free for children, so each parent gets its result sooner or later."
+    },
+    {
+      "id": "con-debug-q5",
+      "kind": "multi-select",
+      "prompt": "A test should reveal a race between threads that call the same method. Which changes make it more likely that the race shows up?",
+      "options": [
+        "Hold all threads at a latch and release them together",
+        "Print a line inside the method on every call",
+        "Join each thread before you start the next one",
+        "Repeat the test thousands of times with a fresh object"
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "A race needs two threads in the same few instructions at the same time, so let them overlap and try often. Printing takes a lock and changes the timing, and joining each thread first removes all overlap."
+    },
+    {
+      "id": "con-debug-q6",
+      "kind": "short-answer",
+      "prompt": "A Java service in production has stopped answering requests. The process is alive, and its CPU use is near zero. Explain how you find the cause.",
+      "modelAnswer": "Near-zero CPU means that threads are waiting, not looping. I take two or three thread dumps with `jstack` or `jcmd`, a few seconds apart, before anyone restarts the process. I look for a reported deadlock first. Then I group the request threads by the first line of our own code: many threads at the same place show what they wait for. If it is a lock, I find the thread that holds it and what that one is doing. If it is `Future.get()`, I check whether the awaited task sits in the same full pool. If it is a socket or a connection pool, a dependency is slow and a timeout is missing. Then I reproduce it in a test and fix the cause.",
+      "checklist": [
+        "Concludes from the low CPU use that threads are waiting",
+        "Takes thread dumps before a restart, ideally more than one",
+        "Finds what most threads wait for, and who holds it",
+        "Names a cause that the JVM does not report as a deadlock"
+      ],
+      "explanation": "A restart brings the service back, but destroys the evidence. Several dumps show whether threads are stuck or only slow."
+    }
+  ]
+}

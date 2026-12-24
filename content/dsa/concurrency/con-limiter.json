@@ -1,0 +1,78 @@
+{
+  "id": "con-limiter",
+  "track": "dsa",
+  "unit": "concurrency",
+  "title": "A rate limiter many threads share",
+  "minutes": 6,
+  "order": 6,
+  "version": 1,
+  "prerequisites": [
+    "con-cache"
+  ],
+  "skill": "Concurrency",
+  "body": "A **token bucket** allows short bursts and limits the average. The bucket holds at most `capacity` tokens and refills at a fixed rate. Each request takes one token, or is rejected.\n\n## No background thread\n\nYou do not need a timer that adds tokens. Remember the time of the last refill, and compute the refill **when a request arrives**: elapsed time × rate, but never more than the capacity. An idle bucket costs nothing.\n\n## Check and take are one step\n\n\"Is there a token?\" and \"take it\" must happen under the same lock. Otherwise two threads both see the last token. The refill changes the same two fields, so it belongs under that lock too.\n\nRead the clock **inside** the lock as well. A thread that reads the time first and then waits for the lock may arrive with a time that is older than the last refill.\n\n## Which clock\n\n`System.currentTimeMillis()` is the time of day. It can jump when the machine corrects its clock. `System.nanoTime()` is made for measuring elapsed time. Its value alone means nothing: only the difference between two values from the same JVM does.\n\n## Worked example\n\n```java\nclass TokenBucket {\n    private final long capacity;\n    private final double perSecond;\n    private final LongSupplier clock;   // nanoseconds\n    private double tokens;\n    private long last;\n\n    TokenBucket(long capacity, double perSecond, LongSupplier clock) {\n        this.capacity = capacity;\n        this.perSecond = perSecond;\n        this.clock = clock;\n        tokens = capacity;\n        last = clock.getAsLong();\n    }\n\n    synchronized boolean tryAcquire() {\n        long now = clock.getAsLong();\n        tokens = Math.min(capacity, tokens + (now - last) * perSecond / 1e9);\n        last = now;\n        if (tokens < 1) return false;\n        tokens -= 1;\n        return true;\n    }\n}\n```\n\nIn production you pass `System::nanoTime`. In a test you pass a clock that you move by hand:\n\n```java\nlong[] now = {0};\nvar bucket = new TokenBucket(10, 5, () -> now[0]);\n// use up 10 tokens, then:\nnow[0] += 1_500_000_000L;   // 1.5 seconds later, without waiting\n```\n\nFor one limit per user, keep one bucket per user in a `ConcurrentHashMap`. Then users do not wait for each other. Remove buckets that have been idle long enough to be full.\n\n> Offer the injected clock before you are asked. It shows that you think about tests, and it makes the edge cases easy to demonstrate.",
+  "exercises": [
+    {
+      "id": "con-limiter-q1",
+      "kind": "numeric",
+      "prompt": "A token bucket holds at most 10 tokens, refills 5 tokens per second, and starts full. Ten requests arrive at time 0 and use all tokens. Nothing happens until 1.5 seconds later, when 20 requests arrive at the same instant. Each request needs one whole token. How many of these 20 are accepted?",
+      "answer": 7,
+      "tolerance": 0,
+      "explanation": "The refill gives 1.5 × 5 = 7.5 tokens, which is below the limit of 10. Seven whole tokens can be taken, and half a token stays for later."
+    },
+    {
+      "id": "con-limiter-q2",
+      "kind": "find-the-bug",
+      "prompt": "`tryTake` must succeed exactly `n` times in total, however many threads call it. Sometimes it succeeds more often. Tap a faulty line, or say there is no bug.",
+      "code": {
+        "lang": "java",
+        "source": "class Quota {\n    private final AtomicInteger left;\n\n    Quota(int n) { left = new AtomicInteger(n); }\n\n    boolean tryTake() {\n        if (left.get() <= 0) return false;\n        left.decrementAndGet();\n        return true;\n    }\n}"
+      },
+      "bugLines": [
+        7,
+        8
+      ],
+      "explanation": "Each call on the atomic is safe, but the check and the decrement are two calls. Two threads can both see 1, and both take it. The fix replaces the whole method body with one atomic step.",
+      "fix": "        return left.getAndUpdate(n -> n > 0 ? n - 1 : n) > 0;"
+    },
+    {
+      "id": "con-limiter-q3",
+      "kind": "multiple-choice",
+      "prompt": "A Java rate limiter computes its refill from elapsed time. Why should it use `System.nanoTime()` and not `System.currentTimeMillis()`?",
+      "options": [
+        "It returns the same value on all servers",
+        "It is not affected by changes to the system clock",
+        "It is always accurate to one nanosecond",
+        "It can be stored and used after a restart"
+      ],
+      "answer": 1,
+      "explanation": "The time of day can jump forward or back when the clock is corrected, which would give free tokens or a negative refill. `nanoTime` has nanosecond units but no promise of nanosecond accuracy, and its values are meaningless in another JVM."
+    },
+    {
+      "id": "con-limiter-q4",
+      "kind": "order-steps",
+      "prompt": "Order the steps of `tryAcquire()` for a token bucket that many threads share. No background thread refills it, and one lock protects everything, including the reading of the clock.",
+      "steps": [
+        "Take the lock",
+        "Read the clock",
+        "Add the tokens earned since the last refill, up to the capacity",
+        "If at least one token is there, subtract one",
+        "Release the lock and return whether a token was taken"
+      ],
+      "explanation": "The refill needs the current time, and the check needs the refilled count. One lock around all of it makes sure that no two threads take the same token."
+    },
+    {
+      "id": "con-limiter-q5",
+      "kind": "multiple-choice",
+      "prompt": "A test uses up a token bucket (capacity 10, 5 tokens per second), calls `Thread.sleep(1000)`, and expects exactly 5 accepted requests. On a busy build server it sometimes sees 6. What is the best repair?",
+      "options": [
+        "Sleep for 900 ms instead of 1000 ms",
+        "Repeat the test until it passes once",
+        "Accept any result from 0 to 10",
+        "Pass in a clock that the test controls"
+      ],
+      "answer": 3,
+      "explanation": "A sleep can last longer than asked, and extra time earns extra tokens. With an injected clock the test moves time by exactly one second, and it also runs faster."
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "id": "design-metrics",
+  "title": "Metrics pipeline",
+  "summary": "Millions of measurements a second, and alerts you can trust",
+  "difficulty": 3,
+  "prompt": "Your company runs 50,000 servers. Design the system that collects measurements from them, draws graphs, and wakes someone up when something is wrong.",
+  "steps": {
+    "requirements": {
+      "hints": [
+        "Which is worse: a gap in a graph, or an alert that never comes?",
+        "Does anyone need second-by-second data from last year?"
+      ],
+      "model": "**Does:** every server sends numbers such as CPU and error counts; engineers draw graphs; rules raise alerts.\n\n**Leaves out:** logs and traces.\n\n**Qualities, in order:** alerts work even when much else is broken; recent data shows up within 15 seconds; graphs of a day load in a second or two; losing a few points is acceptable."
+    },
+    "estimates": {
+      "hints": [
+        "Points per second depend on servers, measurements per server, and how often.",
+        "How many bytes does one point really need?"
+      ],
+      "model": "50,000 servers × 200 measurements, every 10 seconds: **1 million points a second**.\n\nStored plainly, at 16 bytes plus names, that is terabytes a day. Within one series, times are regular and values change little, so compression brings a point down to about 1.5 bytes: 130 GB a day.\n\nReads are rare by comparison: a few hundred graphs a second, mostly of the last hours. **This is a write problem with a compression answer.**"
+    },
+    "api": {
+      "hints": [
+        "What identifies one line on a graph?",
+        "Should a server send each number by itself?"
+      ],
+      "model": "- Agents send a batch every 10 seconds: `POST /write` with series, time and value.\n- A **series** is a name and labels: `http_errors{service=\"cart\", zone=\"b\"}`.\n- `GET /query?expr=sum(rate(http_errors)) by (service)&from=...&step=60`\n- Alert rules are queries with a limit and a duration: \"above 2% for 5 minutes\"."
+    },
+    "data": {
+      "hints": [
+        "Data is always added at the end and read by time range.",
+        "What if a label contains a user id?"
+      ],
+      "model": "A **time-series store**. Points of a series are kept in blocks of 2 hours, compressed. An index leads from labels to series, like a search index.\n\n| Age | Detail |\n|---|---|\n| Up to 7 days | Every 10 seconds |\n| Up to 90 days | Every 5 minutes |\n| Up to 2 years | Every hour |\n\nFor reduced data, keep the minimum, maximum, sum and count. An average alone hides the spikes.\n\n**Number of series is the danger.** A label with user ids makes millions of series, and the index no longer fits in memory. Refuse such labels."
+    },
+    "architecture": {
+      "hints": [
+        "What absorbs a surge if storage is slow?",
+        "Should alerts depend on the same path as graphs?"
+      ],
+      "model": "```diagram\nAgents {client}\nCollectors\nStream {queue}\nStorage nodes {store} | Alert checker\nQuery service | Pager {external}\n---\nAgents -> Collectors\nCollectors -> Stream\nStream -> Storage nodes\nStream -> Alert checker\nStorage nodes -> Query service\nAlert checker -> Pager\n```\n\nCollectors check batches and append them to a stream, split by series. Storage nodes keep the latest 2 hours in memory, and write finished blocks to object storage. The alert checker reads the stream itself and holds the few minutes it needs, so alerts continue when storage is down."
+    },
+    "deep-dive": {
+      "hints": [
+        "A graph of 30 days for 500 servers is how many points?",
+        "An agent restarts, and its counter goes back to zero."
+      ],
+      "model": "**Fast graphs.** 30 days for 500 servers at 10 seconds is 130 million points, for a screen about 1,000 pixels wide. So choose the detail to fit the range: hourly data gives 360,000 points. Queries are split by time and run in parallel, and finished days are cached, because they no longer change.\n\n**Counters.** Agents send totals that only grow. A lost batch then costs detail, not correctness: the next total includes everything. A rate is the increase over time. If a total gets smaller, the process restarted, and the count starts from zero.\n\n**Alerts that can be trusted.** \"Above 2% for 5 minutes\" ignores a single spike. And if a series **stops**, the value is not above 2%, so nothing happens. Missing data needs its own rule."
+    },
+    "bottlenecks": {
+      "hints": [
+        "Who watches the watcher?",
+        "A bad network makes 5,000 servers unreachable. How many messages does the person on call get?"
+      ],
+      "model": "- **Storage down:** the stream keeps data for hours, and storage catches up.\n- **The alert checker dies:** run two copies, which use the same alert id so the pager shows one. An outside service expects a sign of life each minute, and calls if it stops.\n- **A flood of alerts:** group them by service and cause. One message saying \"zone b: 5,000 servers unreachable\" helps; 5,000 do not.\n- **A team adds a bad label:** limit the number of series per team, and drop the extra ones with a clear error.\n- **Where it runs:** not on the same machines it monitors."
+    }
+  },
+  "rubric": {
+    "scope": "Puts alerts ahead of graphs, and asks how long detailed data is needed.",
+    "numbers": "Reaches about a million points a second, and sees compression and reduced detail as the answer.",
+    "interfaces": "Defines a series by name and labels, sends batches, and sees the danger of too many series.",
+    "architecture": "Uses a stream to absorb surges, and keeps the alert path independent of storage.",
+    "depth": "Explains growing counters, choosing detail by range, and alerts on missing data.",
+    "tradeoffs": "Monitors the monitoring, groups floods of alerts, and limits what one team can break."
+  },
+  "followUps": [
+    {
+      "question": "Should servers push measurements, or should the system fetch them?",
+      "answer": "Fetching shows at once which servers are down, and controls the pace. Pushing suits short jobs and machines behind a firewall. Both work. I would push here, and use the absence of data as the sign of a dead server."
+    },
+    {
+      "question": "How do you calculate the 99th percentile across 500 servers?",
+      "answer": "Not by averaging each server's percentile, which is wrong. Send histograms, meaning counts per range of durations. Counts can be added up, and the percentile is read from the total."
+    },
+    {
+      "question": "An engineer wants to alert on everything. What do you advise?",
+      "answer": "Alert on what users notice, such as errors and slowness, and let causes such as CPU appear on graphs. Every alert should need action now. Review those that did not."
+    }
+  ]
+}

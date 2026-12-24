@@ -20,3 +20,4 @@ for (const t of content.tracks) {
   const own = content.lessons.filter((l) => l.folder === t.folder);
   console.log(`${t.id}: ${own.length} lessons, ${own.reduce((n, l) => n + l.lesson.exercises.length, 0)} exercises`);
 }
+if (content.scenarios.length > 0) console.log(`design scenarios: ${content.scenarios.length}`);

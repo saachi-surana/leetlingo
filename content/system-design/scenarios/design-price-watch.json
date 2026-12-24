@@ -1,0 +1,80 @@
+{
+  "id": "design-price-watch",
+  "title": "Price watcher",
+  "summary": "Check millions of product pages politely",
+  "difficulty": 2,
+  "prompt": "Users paste a link to a product in any online shop, and get a message when its price drops. Design the service that checks the prices.",
+  "steps": {
+    "requirements": {
+      "hints": [
+        "Two users may watch the same product. Does that mean two checks?",
+        "How often is often enough? Does every product need the same?"
+      ],
+      "model": "**Does:** a user adds a link and a target price; the service checks regularly, and sends a message once when the price falls below the target; users see the price history.\n\n**Leaves out:** comparing shops and finding the product elsewhere.\n\n**Qualities, in order:** never overload a shop's site; a drop is noticed within a few hours; no false alarms."
+    },
+    "estimates": {
+      "hints": [
+        "Count different products, not users.",
+        "What limits you: your machines, or how often one shop may be visited?"
+      ],
+      "model": "2 million users watch 5 items each: 10 million watches on about **3 million different products**.\n\nChecking each every 6 hours is 12 million fetches a day, or 140 a second. At 500 KB a page that is 70 MB a second. Easy to handle.\n\nThe real limit is politeness. If one shop has 600,000 of the products, 4 checks a day means 28 a second to that shop. At 1 request a second it would take **a week** for one round."
+    },
+    "api": {
+      "hints": [
+        "What should happen while the first price is unknown?",
+        "How do you recognise two links to the same product?"
+      ],
+      "model": "- `POST /watches` with `{ \"url\": \"...\", \"targetCents\": 4500 }` returns 201 with status \"checking\". The first price arrives moments later.\n- `GET /watches` lists them with the latest price.\n- `DELETE /watches/{id}`\n- `GET /products/{id}/history`\n\nClean the link before storing: remove tracking parameters, and follow the page's own \"canonical\" address. Then two links to one product meet."
+    },
+    "data": {
+      "hints": [
+        "How does the scheduler find what is due?",
+        "Which rows grow without end?"
+      ],
+      "model": "- `products(id, canonical_url UNIQUE, shop, price_cents, next_check_at, check_every)`, indexed on `(shop, next_check_at)`.\n- `watches(user_id, product_id, target_cents, alerted_at)`, indexed on `product_id`.\n- `prices(product_id, seen_at, cents)`\n\nSave a price only when it **changes**. Most checks find the same number, so this cuts the history table by over 90%."
+    },
+    "architecture": {
+      "hints": [
+        "Which part makes sure that one shop is not visited too often?",
+        "What happens after a new price is found?"
+      ],
+      "model": "```diagram\nScheduler\nQueue per shop {queue}\nFetchers | Shops {external}\nPrice reader\nPrice events {queue} | Products {store}\nAlert service\n---\nScheduler -> Queue per shop: due items\nQueue per shop -> Fetchers\nFetchers -> Shops: at a set pace\nFetchers -> Price reader: page\nPrice reader -> Price events: changed\nPrice reader -> Products\nPrice events -> Alert service\n```\n\nThe scheduler puts due products into a queue for their shop. Fetchers take from each queue at that shop's pace. The reader finds the price, and saves it. If it changed, an event goes to the alert service, which looks up who is watching."
+    },
+    "deep-dive": {
+      "hints": [
+        "Prices that never change are checked as often as ones that change daily.",
+        "A page may load fine and still show the wrong number."
+      ],
+      "model": "**Checking what matters.** We cannot check everything often, so adapt. If the price changed, halve the interval, down to 1 hour. If it did not, lengthen it by half, up to 3 days. Move products with many watchers forward. Most fetches then go where prices move.\n\n**Being polite.** Follow the shop's robots.txt, identify ourselves, and keep to one request a second, unless the shop offers an official feed, which is better for everyone. On a 429 or 503, double the pause.\n\n**Trusting a price.** Pages show several numbers: old price, price per month, shipping. Prefer the structured data many shops include. If a price falls by more than 70%, check again after 10 minutes before telling anyone."
+    },
+    "bottlenecks": {
+      "hints": [
+        "A shop changes its page layout. How would you find out?",
+        "What if the alert service receives the same event twice?"
+      ],
+      "model": "- **Layout change:** suddenly no price is found for one shop. Alert when the success rate per shop falls, and keep the last good price instead of saving an empty one.\n- **Repeat events:** set `alerted_at` in the same step that decides to send. A second event finds it already set. Clear it when the price rises above the target again.\n- **A slow shop:** it has its own queue, so others are not delayed.\n- **Growth:** fetchers hold no state, so add more. The pace per shop is still the limit, and shared watching helps most."
+    }
+  },
+  "rubric": {
+    "scope": "Checks products rather than watches, and puts politeness to shops among the requirements.",
+    "numbers": "Finds that the pace per shop, not bandwidth or machines, is what limits the design.",
+    "interfaces": "Accepts a watch before the price is known, and brings different links to one product together.",
+    "architecture": "Has a scheduler, a queue per shop, and separates fetching, reading and alerting.",
+    "depth": "Adapts how often each product is checked, and describes how to avoid false alarms.",
+    "tradeoffs": "Notices broken layouts, prevents repeated alerts, and keeps one slow shop from affecting the rest."
+  },
+  "followUps": [
+    {
+      "question": "Some pages only show the price after running JavaScript. What then?",
+      "answer": "Run a real browser for those shops only, since it costs perhaps 50 times as much. First look for the data request the page itself makes, which is often simple to read."
+    },
+    {
+      "question": "A user wants to know within five minutes of a drop. Can you offer it?",
+      "answer": "Not for every product. It could be a limited option for a few items per user, and only at shops that allow it. Shops that send updates through a feed or a webhook make it easy."
+    },
+    {
+      "question": "How do you test the price reader?",
+      "answer": "Save real pages with their known prices, and run the reader against them on every change. Add each page that ever went wrong."
+    }
+  ]
+}

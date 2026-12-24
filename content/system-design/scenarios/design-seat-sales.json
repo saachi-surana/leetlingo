@@ -1,0 +1,84 @@
+{
+  "id": "design-seat-sales",
+  "title": "Festival ticket sales",
+  "summary": "Half a million people, forty thousand seats, one second",
+  "difficulty": 3,
+  "prompt": "A festival puts 40,000 numbered seats on sale at 10:00. Half a million people will be waiting. Design the sale so that no seat is sold twice and the site stays up.",
+  "steps": {
+    "requirements": {
+      "hints": [
+        "What does a person experience between choosing a seat and paying?",
+        "Is it better to be fair, or fast?"
+      ],
+      "model": "**Does:** show which seats are free, hold a chosen seat for 8 minutes, take payment, and confirm. Unpaid holds go back on sale.\n\n**Leaves out:** resale and creating events.\n\n**Qualities, in order:** never two people with one seat; the site stays up; the order people are let in is fair; the seat map may be a few seconds old."
+    },
+    "estimates": {
+      "hints": [
+        "How many requests come in the first ten seconds?",
+        "How many purchases can there be in total?"
+      ],
+      "model": "500,000 people reload at 10:00. If each sends 5 requests in 10 seconds, that is **250,000 a second**.\n\nYet there are only 40,000 seats. Even if all sold in 5 minutes, that is 130 sales a second. **The selling is easy; the crowd is the problem.** So keep the crowd away from the part that sells."
+    },
+    "api": {
+      "hints": [
+        "Which call must be impossible to get wrong when repeated?",
+        "How does the server know whose turn it is?"
+      ],
+      "model": "- `POST /queue` returns a place in line. `GET /queue/me` returns the position, and an entry pass when it is your turn.\n- `GET /seats` returns the map. Cached for 2 seconds.\n- `POST /holds` with `{ \"seat\": \"B-14\" }` returns 201 and an expiry, or 409 if it is taken. Needs a pass.\n- `POST /orders` with a hold and an idempotency key."
+    },
+    "data": {
+      "hints": [
+        "What single database statement can take a seat safely?",
+        "How does a hold end if nobody does anything?"
+      ],
+      "model": "`seats(id PRIMARY KEY, status, held_by, held_until, order_id)`\n\nOne row per seat, 40,000 in all. Take one like this:\n\n```sql\nUPDATE seats SET held_by = :me, held_until = now() + interval '8 min'\nWHERE id = 'B-14' AND order_id IS NULL\n  AND (held_until IS NULL OR held_until < now());\n```\n\nOne changed row means it is yours. Zero means someone was quicker. An expired hold needs no cleaning up: the condition ignores it."
+    },
+    "architecture": {
+      "hints": [
+        "How many people should be choosing seats at the same moment?",
+        "Which parts should 500,000 people be able to touch?"
+      ],
+      "model": "```diagram\nBrowsers {client}\nCDN | Waiting line\nSales API\nSeats {store} | Payment provider {external}\n---\nBrowsers -> CDN: page and map\nBrowsers -> Waiting line: position\nWaiting line -> Sales API: 2,000 at a time\nSales API -> Seats\nSales API -> Payment provider\n```\n\nEveryone meets static pages on the CDN and a simple waiting line. The line lets in about 2,000 people, and another each time someone leaves or finishes. Behind it, traffic is steady and small enough for one well-kept database."
+    },
+    "deep-dive": {
+      "hints": [
+        "Two people click the same seat in the same millisecond.",
+        "Payment succeeds one second after the hold ends. Who gets the seat?"
+      ],
+      "model": "**Fair line.** Everybody who arrives before 10:00 gets a random place at 10:00, so there is nothing to gain from hammering the site. Later arrivals join the end. The pass is signed and lasts 15 minutes, so the sales API can check it without asking the line.\n\n**Same seat.** The database handles the two updates one after the other. The second finds the condition false, and changes nothing.\n\n**Late payment.** Never charge first and check later:\n\n1. Extend the hold by 2 minutes, only if it is still ours.\n2. **Authorize** the card, which reserves the money.\n3. Mark the seat sold, only if the hold is still ours.\n4. Capture the money, or release it if step 3 failed.\n\nEvery step uses the order's idempotency key, so a retry repeats nothing."
+    },
+    "bottlenecks": {
+      "hints": [
+        "The payment provider slows down at 10:01.",
+        "What if the server fails between marking a seat sold and capturing the payment?"
+      ],
+      "model": "- **Payments slow:** holds would run out. Pause letting people in, and extend holds by a few minutes.\n- **Crash after \"sold\":** a job looks for orders sold but not captured, and finishes them. The idempotency key makes that safe.\n- **Database fails:** a synchronous replica takes over. No confirmed sale is lost; the sale stops for half a minute.\n- **Bots:** require an account from before the sale, limit seats per person, and check payment details for repeats.\n- **The start:** have capacity running at 9:30, since automatic scaling cannot react in seconds."
+    }
+  },
+  "rubric": {
+    "scope": "Describes holding a seat and releasing it, and puts correctness and staying up ahead of speed.",
+    "numbers": "Notices that arrivals outnumber possible sales by over a thousand to one, and uses it.",
+    "interfaces": "Shows a single conditional update that takes a seat, and lets expired holds end by themselves.",
+    "architecture": "Puts a waiting line and a CDN between the crowd and the database.",
+    "depth": "Works through two people on one seat, and a payment that completes too late.",
+    "tradeoffs": "Says what happens when payments slow down, or a crash falls between two steps, and considers bots."
+  },
+  "followUps": [
+    {
+      "question": "Why not hold seats in Redis instead of the database?",
+      "answer": "It would be faster, and an expiry comes built in. But then the seat's state is in two places, and a lost hold can lead to a double sale. At 130 sales a second, the database alone is simpler and safer."
+    },
+    {
+      "question": "People want four seats together. What changes?",
+      "answer": "Take all four in one transaction, always in the same order by seat id, so that two groups cannot block each other. If any is taken, undo the rest."
+    },
+    {
+      "question": "How do you show the seat map to 500,000 people?",
+      "answer": "They do not need it until they are let in; show the waiting page. For the 2,000 inside, a map cached for 2 seconds is enough, since the hold gives the final answer."
+    },
+    {
+      "question": "How would you test this before the day?",
+      "answer": "Send simulated crowds at several times the expected rate against a full copy, with a fake payment provider that is sometimes slow. Then check that the number sold never exceeds the seats, and that no seat has two orders."
+    }
+  ]
+}

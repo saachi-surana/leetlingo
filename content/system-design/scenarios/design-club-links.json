@@ -1,0 +1,85 @@
+{
+  "id": "design-club-links",
+  "title": "Campus link shortener",
+  "summary": "Short links for posters, with click counts",
+  "difficulty": 1,
+  "prompt": "Student clubs put short links on posters. Design a service that turns a long address into a short one, sends people to the right place, and shows clubs how many people clicked.",
+  "steps": {
+    "requirements": {
+      "hints": [
+        "Who creates links, and who follows them? Are those two groups the same size?",
+        "What should happen if a poster is printed and the destination later moves?",
+        "Which matters more here: exact click counts, or never sending someone to an error page?"
+      ],
+      "model": "**Does:** a club member creates a short link, anyone follows it, and the club sees clicks per day. The destination can be changed later, because posters cannot.\n\n**Leaves out:** custom domains and detailed visitor analytics.\n\n**Qualities, in order:** redirects always work; redirects are fast, under 100 ms; counts may be a minute late."
+    },
+    "estimates": {
+      "hints": [
+        "Start from clubs, not from the whole internet. How many links might 2,000 clubs make in a week?",
+        "Compare the number of clicks with the number of new links."
+      ],
+      "model": "Say 100 universities with 2,000 clubs each, making 5 links a week: 1 million links a week, or about 2 a second.\n\nAt 50 clicks per link, that is 50 million clicks a week, or about 80 a second. A popular poster might bring 1,000 a second for a short time.\n\nStorage: 50 million links a year at 500 bytes is 25 GB. **So this is small.** One database is enough, and reads outnumber writes by 50 to 1."
+    },
+    "api": {
+      "hints": [
+        "You need one call to create, one to follow and one for statistics.",
+        "Which redirect status lets you change the destination later?"
+      ],
+      "model": "- `POST /links` with `{ \"url\": \"...\" }` returns 201 and the code. Needs a login.\n- `GET /{code}` returns **302** and the destination, or 404.\n- `PATCH /links/{code}` changes the destination. Owner only.\n- `GET /links/{code}/clicks?from=...` returns clicks per day.\n\n302 rather than 301: browsers remember a 301, so later clicks would not be counted, and a changed destination would be ignored."
+    },
+    "data": {
+      "hints": [
+        "What is the lookup key for a redirect?",
+        "Would you store one row per click, or a number per day?"
+      ],
+      "model": "- `links(code PRIMARY KEY, url, owner_id, created_at, disabled)`, with an index on `owner_id` for \"my links\".\n- `clicks_daily(code, day, count, PRIMARY KEY (code, day))`\n\nA relational database fits: small, with simple lookups and owners to join. Counting per day keeps the click table tiny. The cost is that we cannot answer questions we did not think of, such as clicks per hour."
+    },
+    "architecture": {
+      "hints": [
+        "Trace a click. What must finish before the person is redirected, and what can wait?",
+        "Where would a cache help most?"
+      ],
+      "model": "```diagram\nBrowser {client}\nAPI servers\nCache {store} | Links database {store} | Click queue {queue}\n---\nBrowser -> API servers\nAPI servers -> Cache: 1. look\nAPI servers -> Links database: 2. miss\nAPI servers -> Click queue: 3. count\n```\n\n**Follow:** look up the code in the cache, or else the database. Send the redirect, then put a click event in the queue. A worker adds up events and updates the daily counts once a minute.\n\n**Create:** pick a random code, insert it, return it."
+    },
+    "deep-dive": {
+      "hints": [
+        "How do you pick a code? Compare random codes with a counter.",
+        "How long must a code be, using 62 letters and digits?"
+      ],
+      "model": "**Making codes.** A counter in base 62 is short and never collides, but anyone can guess the next link, and every server needs numbers from one place.\n\nRandom codes avoid both. Seven characters give 62^7, about 3.5 trillion. With 1 billion links stored, a new code collides about once in 3,500 tries. The primary key rejects it, and we pick another.\n\nOn posters, people type codes by hand. So leave out look-alikes such as 0 and O, or 1 and l. With 54 characters, 7 still give over a trillion."
+    },
+    "bottlenecks": {
+      "hints": [
+        "What happens to redirects if the database is down for five minutes?",
+        "What would someone with bad intentions do with this service?"
+      ],
+      "model": "- **Database down:** popular links keep working from the cache. Add a replica with automatic failover for the rest.\n- **Queue down:** redirect anyway and lose some counts. That matches our ranking.\n- **Sudden fame:** one hot code is served from cache memory.\n- **Abuse:** links to scams. Check new addresses against a blocklist, limit creation per account, and keep a way to disable a code.\n- **At ten times the load:** more API servers and a read replica. Still no sharding."
+    }
+  },
+  "rubric": {
+    "scope": "Names creating, following and counting; notices that printed links cannot change, so destinations must; ranks redirects above exact counts.",
+    "numbers": "Gets to roughly tens of clicks a second, and concludes out loud that one database is enough.",
+    "interfaces": "Three or four calls with error cases; picks 302 and says why; uses the code as the primary key.",
+    "architecture": "Separates the redirect from the counting, so that a click never waits for a statistic.",
+    "depth": "Compares random codes with a counter, works out the length, and lets the primary key handle collisions.",
+    "tradeoffs": "Says what happens when each part fails, and brings up abuse without being asked."
+  },
+  "followUps": [
+    {
+      "question": "How would you support custom codes such as /chess-club?",
+      "answer": "Accept an optional code when creating a link, and insert it. The primary key says whether it is free. Reserve words used by the site itself, such as \"login\"."
+    },
+    {
+      "question": "Clubs now want clicks from unique people. What changes?",
+      "answer": "Exact counts need to remember visitors, which costs storage and privacy. An estimate, such as HyperLogLog, uses a few kilobytes per link and is within about 2%."
+    },
+    {
+      "question": "Why not store every click as a row?",
+      "answer": "At 50 million a week it is possible, and it allows new questions later. It grows forever, though, and totals get slow. Raw events in cheap storage plus daily totals in the database gives both."
+    },
+    {
+      "question": "How would you expire old links?",
+      "answer": "Store an expiry time, check it on every read, and delete old rows with a daily job. Do not reuse codes, since old posters may still be up."
+    }
+  ]
+}

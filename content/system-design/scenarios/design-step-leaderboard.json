@@ -1,0 +1,80 @@
+{
+  "id": "design-step-leaderboard",
+  "title": "Step challenge leaderboard",
+  "summary": "Company-wide rankings that stay fresh",
+  "difficulty": 1,
+  "prompt": "A fitness app runs month-long step challenges. Each challenge has up to 200,000 people. Show the top 100, and show each person their own rank and the people just around them. Design it.",
+  "steps": {
+    "requirements": {
+      "hints": [
+        "How often do phones send steps, and can a number go down?",
+        "Must the rank be exact and instant?"
+      ],
+      "model": "**Does:** phones send steps; anyone sees the top 100; each person sees their rank and five people either side.\n\n**Leaves out:** prizes and friend lists.\n\n**Qualities, in order:** nobody loses steps; reads are fast; ranks may be up to a minute old, except that your own total should appear at once."
+    },
+    "estimates": {
+      "hints": [
+        "Phones can sync every 15 minutes. How many updates a second is that?",
+        "How much memory does one entry in a ranking need?"
+      ],
+      "model": "50 challenges of 200,000 people is 10 million people. A sync every 15 minutes gives about **11,000 updates a second**.\n\nIf each person looks 5 times a day, that is 50 million reads, or 600 a second on average and perhaps 3,000 at lunch.\n\nIn memory, an entry takes around 100 bytes: 1 GB for everyone. **It fits in the memory of one machine.**"
+    },
+    "api": {
+      "hints": [
+        "Should the phone send \"500 more steps\" or \"today's total is 8,200\"?",
+        "What does \"around me\" need as input?"
+      ],
+      "model": "- `PUT /challenges/{id}/steps/{date}` with `{ \"total\": 8200 }`. A daily total, not an increase: a repeat, or two syncs out of order, cannot count twice. The server keeps the larger number.\n- `GET /challenges/{id}/top?limit=100`\n- `GET /challenges/{id}/me` returns my rank, my total, and five people either side."
+    },
+    "data": {
+      "hints": [
+        "What is the source of truth, and what is only for ranking?",
+        "Which structure finds a rank without counting everyone?"
+      ],
+      "model": "- **Truth:** `daily_steps(challenge_id, user_id, date, steps, PRIMARY KEY (challenge_id, user_id, date))` in a relational database.\n- **Ranking:** one sorted set per challenge in Redis, with the user as the member and the month's total as the score. Adding, finding a rank, and reading a range take about log(n) steps.\n\nIn SQL, \"how many have more than me?\" must count up to 200,000 index entries on every view."
+    },
+    "architecture": {
+      "hints": [
+        "Trace one sync, from the phone to a changed rank.",
+        "What if the ranking is lost?"
+      ],
+      "model": "```diagram\nPhones {client}\nAPI servers\nSteps database {store} | Rankings {store}\n---\nPhones -> API servers\nAPI servers -> Steps database: 1. save\nAPI servers -> Rankings: 2. new total\n```\n\n**Sync:** save the daily total, work out by how much it grew, and add that to the person's score in the sorted set.\n\n**Top 100:** read the first 100 entries. Keep the answer for 10 seconds, since it is the same for everyone.\n\n**Me:** ask for my rank, then read ranks from five above to five below."
+    },
+    "deep-dive": {
+      "hints": [
+        "Two phones, or a retry, may sync at the same moment.",
+        "How should people with equal steps be ordered?"
+      ],
+      "model": "**Keeping the two stores in step.** Saving to the database and updating the ranking are separate, and a crash between them leaves the ranking behind.\n\nSo never treat the ranking as truth. In one database transaction, update the daily row if the new total is larger, and read back the month's sum. Then **set** the score to that sum, rather than adding a difference. Setting is safe to repeat, and the next sync repairs any miss. A nightly job rebuilds every ranking.\n\n**Ties.** Redis orders equal scores by name, which is arbitrary. To favor whoever got there first, add a small fraction to the score that shrinks as time passes."
+    },
+    "bottlenecks": {
+      "hints": [
+        "What would someone do to win dishonestly?",
+        "What if one challenge has 20 million people?"
+      ],
+      "model": "- **Rankings lost:** rebuild from the database. At 100,000 rows a second, 10 million totals take under two minutes. Show a \"being updated\" note meanwhile.\n- **Cheating:** 200,000 steps in a day is not walking. Cap daily totals, and flag jumps.\n- **A huge challenge:** one sorted set lives on one machine. Split it by score range, keep a count per range, and add up the ranges above to get a rank.\n- **End of the month:** everybody looks at once. The final table never changes, so cache it."
+    }
+  },
+  "rubric": {
+    "scope": "Asks how fresh and exact ranks must be, and separates my own total from everybody's rank.",
+    "numbers": "Finds about ten thousand updates a second and about a gigabyte of ranking, and says it fits in memory.",
+    "interfaces": "Sends daily totals rather than increases, and explains why that makes repeats safe.",
+    "architecture": "Has a durable source of truth and a separate structure for ranking.",
+    "depth": "Explains why counting in SQL is slow, how a sorted set answers a rank, and how the two stores are kept in agreement.",
+    "tradeoffs": "Covers rebuilding the ranking, cheating, and what changes for a much larger challenge."
+  },
+  "followUps": [
+    {
+      "question": "How would you show a ranking among my friends only?",
+      "answer": "A person has perhaps 200 friends. Fetch those scores and sort them on the spot. No stored ranking is needed."
+    },
+    {
+      "question": "A phone was offline for three days. What happens when it syncs?",
+      "answer": "It sends three daily totals. Each is stored by date, so the month's sum corrects itself. If a challenge has ended, accept late data only for a short grace period."
+    },
+    {
+      "question": "Why not use only Redis?",
+      "answer": "It can save to disk, but a crash may lose the last moments, and it is a poor place for questions such as \"steps per day\". Keep facts in a database, and use Redis for speed."
+    }
+  ]
+}

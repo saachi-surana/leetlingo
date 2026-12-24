@@ -1,0 +1,80 @@
+{
+  "id": "design-photo-feed",
+  "title": "Photo feed",
+  "summary": "Fast home feeds, with very popular accounts",
+  "difficulty": 2,
+  "prompt": "Design the home feed of a photo app. People follow each other, post photos, and open the app to see recent photos from the people they follow, newest first.",
+  "steps": {
+    "requirements": {
+      "hints": [
+        "How soon after posting must followers see a photo?",
+        "What is the largest number of followers one account can have?"
+      ],
+      "model": "**Does:** post a photo, follow someone, and see a feed of recent photos from people you follow.\n\n**Leaves out:** comments, stories, and ranking by interest.\n\n**Qualities, in order:** opening the feed is fast, under 200 ms; it always shows something; new posts may take a minute to appear. A photo that was accepted is never lost."
+    },
+    "estimates": {
+      "hints": [
+        "Work out feed opens and posts per second separately.",
+        "If a post is copied to every follower, how many copies a second is that?"
+      ],
+      "model": "50 million daily users open the feed 10 times: 500 million a day, or about **5,000 a second**, with peaks near 15,000.\n\nIf 1 in 10 posts daily, that is 5 million posts, or **50 a second**. With 200 followers on average, copying each post to followers makes 10,000 small writes a second. That is manageable.\n\nPhotos: 5 million × 2 MB is 10 TB a day. Files are the storage problem; feed entries are not."
+    },
+    "api": {
+      "hints": [
+        "How does the app ask for the next page while new posts keep arriving?",
+        "Does the photo file need to pass through your servers?"
+      ],
+      "model": "- `POST /uploads` returns a signed link; the phone sends the file straight to storage.\n- `POST /posts` with the upload's key and a caption.\n- `GET /feed?before={postId}&limit=20`. A cursor, so that new posts do not shift the pages.\n- `PUT /following/{userId}` and `DELETE` to undo it."
+    },
+    "data": {
+      "hints": [
+        "Which question do you ask most: \"who follows X?\" or \"whom does X follow?\"",
+        "What exactly would a stored feed contain?"
+      ],
+      "model": "- `posts(id, author_id, photo_key, caption, created_at)`, indexed on `(author_id, id)`, with ids that sort by time.\n- `follows(follower_id, followee_id)`, indexed both ways.\n- **Feeds:** for each user, a list of the latest 500 post ids, in memory. Only ids, never captions, so editing a post changes one row.\n\nPhotos live in object storage, in several sizes."
+    },
+    "architecture": {
+      "hints": [
+        "There are two ways to build a feed: when someone posts, or when someone opens the app.",
+        "Trace a new post until a follower sees it."
+      ],
+      "model": "```diagram\nPhone {client}\nCDN | API servers\nPost queue {queue} | Databases {store}\nFeed workers\nFeed lists {store}\n---\nPhone -> CDN: photos\nPhone -> API servers\nAPI servers -> Post queue: new post\nAPI servers -> Databases\nPost queue -> Feed workers\nFeed workers -> Feed lists\n```\n\n**Post:** save it, and queue a job. Workers find the followers and add the post id to each feed list.\n\n**Open:** read 20 ids from the list, fetch those posts from a cache, and return them. The CDN serves the photos."
+    },
+    "deep-dive": {
+      "hints": [
+        "An account with 30 million followers posts. How many list updates is that?",
+        "Could ordinary and very popular accounts be handled differently?"
+      ],
+      "model": "**Copy on write, or gather on read?**\n\n- **Write to followers' lists when someone posts:** opening is one quick read. An account with 30 million followers causes 30 million writes, which takes minutes.\n- **Gather when someone opens the app:** posting is cheap. Opening means asking for the latest posts of 200 people and merging them, 15,000 times a second.\n\n**Use both.** Copy posts from ordinary accounts. For accounts above, say, 100,000 followers, do not copy. When a user opens the feed, take their list and merge in recent posts from the few popular accounts they follow, which are in cache anyway.\n\nAlso skip people who have not opened the app in a month, and build their feed when they return."
+    },
+    "bottlenecks": {
+      "hints": [
+        "What does the user see if the feed lists are lost?",
+        "What must happen in a feed when somebody unfollows, or deletes a photo?"
+      ],
+      "model": "- **Feed list lost:** gather it from the posts table, a bit slowly, and save it again. Lists are a copy, not the truth.\n- **Workers behind:** feeds get older but still open. Watch the age of the oldest job.\n- **Deleted photo:** its id stays in lists. When fetching posts, skip those that are gone.\n- **Unfollow:** filter on reading, and clean up in the background.\n- **Ten times the load:** split feed lists by user and posts by author."
+    }
+  },
+  "rubric": {
+    "scope": "Chooses a small feature set, and asks how fresh the feed must be and how large accounts get.",
+    "numbers": "Separates opens, posts and copies per second, and notices that photo files dominate storage.",
+    "interfaces": "Uses a cursor for pages, uploads files directly to storage, and stores ids rather than whole posts in feeds.",
+    "architecture": "Does the copying in the background, and traces both a post and an open.",
+    "depth": "Compares building feeds on write and on read, and handles very popular accounts with a mix.",
+    "tradeoffs": "Treats feed lists as rebuildable, and covers unfollowing, deletion and workers falling behind."
+  },
+  "followUps": [
+    {
+      "question": "How would you rank the feed by interest instead of time?",
+      "answer": "Gather a few hundred candidates as now, then score them by things such as closeness and age, and return the best. The score must be fast, so prepare its inputs in advance. Show something in time order if scoring is slow."
+    },
+    {
+      "question": "Someone posts and does not see it in their own feed. How do you prevent that?",
+      "answer": "Add the author's own post to their list directly, before answering, or have the app show it at once."
+    },
+    {
+      "question": "How do private accounts change this?",
+      "answer": "Check permission when reading, not only when copying, because someone may be removed later. Photo links should be signed and short-lived."
+    }
+  ]
+}

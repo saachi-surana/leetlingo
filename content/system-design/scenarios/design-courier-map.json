@@ -1,0 +1,80 @@
+{
+  "id": "design-courier-map",
+  "title": "Courier tracking",
+  "summary": "Live positions and finding the nearest courier",
+  "difficulty": 3,
+  "prompt": "Design the part of a delivery app that knows where couriers are. Customers watch their courier move on a map, and the system finds nearby couriers for new orders.",
+  "steps": {
+    "requirements": {
+      "hints": [
+        "There are two very different readers of the same positions. Who are they?",
+        "What happens to a position after a minute?"
+      ],
+      "model": "**Does:** couriers' phones report their position; a customer watches one courier during a delivery; the matching system asks for free couriers near a restaurant.\n\n**Leaves out:** choosing the best courier, routes and payments.\n\n**Qualities, in order:** new positions keep coming in even when other parts fail; a position is at most 5 seconds old; losing one is fine, because another follows. Customers see only their own courier, and only during delivery."
+    },
+    "estimates": {
+      "hints": [
+        "How often does a phone report, and how many are there?",
+        "Do you need to keep each position?"
+      ],
+      "model": "200,000 couriers at work, reporting every 4 seconds: **50,000 writes a second**.\n\n100,000 customers watching: 25,000 updates to send out each second.\n\nMatching: 2 million orders a day is about 25 searches a second, or 200 at dinner time.\n\nCurrent positions: 200,000 × 100 bytes is 20 MB. **Tiny, and constantly overwritten.** All positions of a day: 50,000 × 100 bytes × 40,000 working seconds is 200 GB, so history needs its own cheap place."
+    },
+    "api": {
+      "hints": [
+        "Why might you send several positions in one message?",
+        "How does the customer's app receive movement?"
+      ],
+      "model": "- Courier: `position { lat, lng, at, status }` over an open connection, every 4 seconds while moving, and every 30 when still. It saves battery and traffic.\n- Customer: `GET /deliveries/{id}/position` opens a stream of events. The server checks that the delivery is theirs and is under way.\n- Internal: `nearby(lat, lng, radius, limit)` returns free couriers with distances."
+    },
+    "data": {
+      "hints": [
+        "A normal index sorts by one value. A position has two.",
+        "How could you divide the city into squares?"
+      ],
+      "model": "**Current positions**, in memory: courier id to latitude, longitude, time and status, expiring after 30 seconds of silence.\n\n**Finding nearby:** divide the map into cells about 500 m wide, using a geohash or a similar grid. Keep a set of free couriers for each cell. To search, read the cell and its 8 neighbors, then calculate exact distances.\n\n**History:** append to a log and store it compressed by day, for disputes and for improving routes. Delete it after 30 days, since positions are personal data."
+    },
+    "architecture": {
+      "hints": [
+        "Follow one position from the phone to both readers.",
+        "Which part could fail without stopping new positions?"
+      ],
+      "model": "```diagram\nCourier phones {client}\nGateways\nPosition stream {queue}\nCell index {store} | Live fan-out | History {store}\nMatching | Customer apps {client}\n---\nCourier phones -> Gateways\nGateways -> Position stream\nPosition stream -> Cell index\nPosition stream -> Live fan-out\nPosition stream -> History\nCell index -> Matching: nearby\nLive fan-out -> Customer apps\n```\n\nGateways hold the connections, and only append to the stream, split by courier. Three readers work independently: one keeps the cell index up to date, one sends movement to watching customers, and one writes history. If history is slow, the others do not notice."
+    },
+    "deep-dive": {
+      "hints": [
+        "A courier moves from one cell to the next. What must change?",
+        "City center and countryside have very different numbers of couriers per cell."
+      ],
+      "model": "**Keeping cells right.** When a position arrives, work out its cell. If it is the same as before, only update the coordinates. If not, remove the courier from the old set and add them to the new. The stream is split by courier, so one worker sees each courier's positions in order. It also drops any that are older than the last.\n\nA courier who goes silent would stay in a cell forever. So each search checks the time and ignores positions older than 30 seconds, and a cleaner removes them.\n\n**Uneven density.** In the center, one cell may hold 300 couriers; in a suburb, nine cells may hold none. Start with the nearest cells, and widen the ring until there are enough or a limit is reached.\n\n**Edges.** Two people 10 m apart can be in different cells. That is why neighbors are always included."
+    },
+    "bottlenecks": {
+      "hints": [
+        "A stadium concert ends. What gets hot?",
+        "What if the memory store with all positions is lost?"
+      ],
+      "model": "- **Positions lost:** every courier reports again within 4 seconds, so it repairs itself. No backup needed.\n- **A hot cell:** split the index by city and then by cell, and use smaller cells where it is crowded.\n- **Gateway failure:** phones reconnect after a random delay. The stream continues through the others.\n- **Too much traffic:** ask phones to report every 8 seconds instead of 4. Quality falls a little; nothing breaks.\n- **Privacy:** stop the customer's stream the moment the delivery ends."
+    }
+  },
+  "rubric": {
+    "scope": "Separates watching one courier from finding many, says that a lost position is acceptable, and mentions privacy.",
+    "numbers": "Finds tens of thousands of writes a second on a tiny set of current data, with history kept apart.",
+    "interfaces": "Explains why an ordinary index does not suit positions, and proposes cells or something similar.",
+    "architecture": "Lets positions flow through a stream to independent readers.",
+    "depth": "Handles moving between cells, old positions, cell edges and uneven density.",
+    "tradeoffs": "Uses the fact that data renews itself, and reduces quality instead of failing under load."
+  },
+  "followUps": [
+    {
+      "question": "How would you estimate the time of arrival?",
+      "answer": "Take the route from a map service, and adjust it with recent speeds on the same streets from the history. Recalculate every minute, or when the courier leaves the route, and show a range rather than a single minute."
+    },
+    {
+      "question": "GPS jumps around between tall buildings. What do you do?",
+      "answer": "Ignore points that would mean an impossible speed, smooth the rest, and snap them to the nearest street for display. Keep the raw point in history."
+    },
+    {
+      "question": "Two orders pick the same courier at once. How do you prevent that?",
+      "answer": "Position data only suggests candidates. Assigning is a separate step in a database: set the order on the courier's row only if they are free. The loser takes the next candidate."
+    }
+  ]
+}

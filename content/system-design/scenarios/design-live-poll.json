@@ -1,0 +1,80 @@
+{
+  "id": "design-live-poll",
+  "title": "Live event poll",
+  "summary": "A million votes in two minutes",
+  "difficulty": 1,
+  "prompt": "During a TV final, viewers vote for one of four contestants on their phones. Voting is open for two minutes, and results update on screen while people vote. Design it.",
+  "steps": {
+    "requirements": {
+      "hints": [
+        "Is a person allowed to vote twice, or change their vote?",
+        "How fresh do the live numbers need to be? And the final result?"
+      ],
+      "model": "**Does:** a logged-in viewer votes once per round; everyone sees totals about every second; the final result is exact.\n\n**Leaves out:** creating polls and paid votes.\n\n**Qualities, in order:** one vote per person; no accepted vote is lost; live totals may be a second or two behind."
+    },
+    "estimates": {
+      "hints": [
+        "Votes will not be spread evenly over two minutes.",
+        "How many people watch the results compared with voting?"
+      ],
+      "model": "10 million viewers, of whom 2 million vote. Spread over 120 seconds that is 17,000 votes a second, but most people vote right away. Plan for a peak of **100,000 a second**.\n\nIf 10 million phones ask for results every 2 seconds, that is **5 million reads a second** of the same four numbers.\n\nA vote is about 50 bytes: 100 MB in total. Storage is nothing. The spike is everything."
+    },
+    "api": {
+      "hints": [
+        "How can a repeated request avoid counting twice?",
+        "What does the results call return, and who can share the answer?"
+      ],
+      "model": "- `PUT /rounds/{id}/vote` with `{ \"choice\": 3 }`. The user comes from the login. PUT, because sending it twice leaves one vote. Returns 200, or 409 once voting has closed.\n- `GET /rounds/{id}/results` returns four totals and the time they were calculated. The same for everyone, so it can be cached."
+    },
+    "data": {
+      "hints": [
+        "What key guarantees one vote per person?",
+        "How would you count to a million without one very busy row?"
+      ],
+      "model": "`votes(round_id, user_id, choice, created_at, PRIMARY KEY (round_id, user_id))`\n\nThe key enforces one vote each. Partition by `user_id`, so that writes spread evenly over machines. Partitioning by round would send everything to one.\n\nTotals are kept separately, and can always be recounted from the votes."
+    },
+    "architecture": {
+      "hints": [
+        "Which part must be correct, and which only has to be quick?",
+        "Can the phones be kept away from your servers when they ask for results?"
+      ],
+      "model": "```diagram\nPhones {client}\nCDN | Vote API\nResults file {store} | Vote log {queue}\nCounters | Vote database {store}\n---\nPhones -> CDN: results\nPhones -> Vote API: vote\nCDN -> Results file\nVote API -> Vote log\nVote log -> Counters\nVote log -> Vote database\n```\n\n**Vote:** the API checks the login and the clock, appends to a log split by user, and answers once the log has it safely.\n\n**Results:** counters read the log, add up each second, and write one small file. The CDN serves it with a 1-second lifetime, so 5 million reads a second become a few per CDN location."
+    },
+    "deep-dive": {
+      "hints": [
+        "A single counter row can take perhaps a few thousand updates a second. You have 100,000.",
+        "If the same user votes twice, their votes go to the same partition. How does that help?"
+      ],
+      "model": "**Counting without a hot spot.** Split the log into 50 partitions by user. Each partition has one counter process that keeps the users it has seen, and four local totals. A second vote from the same user reaches the same process, which ignores it, or moves the vote if changes are allowed.\n\nOnce a second, each process reports its totals. One small job adds the 50 reports together and writes the results file. That is 50 updates a second instead of 100,000.\n\nAfter voting closes, a final count from the vote database gives the official result."
+    },
+    "bottlenecks": {
+      "hints": [
+        "What if a counter process crashes halfway?",
+        "What stops one person from using a thousand accounts?"
+      ],
+      "model": "- **Counter crash:** a new process rereads its partition of the log from the last saved point.\n- **Log slow:** answer \"try again\" to phones, which retry with random delays. PUT makes that safe.\n- **The start of voting:** traffic goes from nothing to 100,000 a second. Automatic scaling reacts too slowly, so start the servers before the show.\n- **Cheating:** require an account made before the show, and limit votes per device. Suspicious votes can be removed before the final count."
+    }
+  },
+  "rubric": {
+    "scope": "Asks about repeat votes and result freshness; separates live totals from the official result.",
+    "numbers": "Spots the peak at the start rather than the average, and that reads outnumber votes enormously.",
+    "interfaces": "Uses PUT or a unique key so that a repeat is harmless; keeps the results call identical for everyone.",
+    "architecture": "Keeps the voting path separate from the results path, and puts a CDN or cache in front of results.",
+    "depth": "Avoids one hot counter by counting in partitions, and explains how duplicates are caught.",
+    "tradeoffs": "Starts capacity in advance, recovers a lost counter, and accepts slightly old live numbers for a reason."
+  },
+  "followUps": [
+    {
+      "question": "Viewers may now change their vote until the end. What changes?",
+      "answer": "The log carries each choice with a time. The counter keeps each user's current choice, takes one away from the old total, and adds one to the new. The database row is updated in place."
+    },
+    {
+      "question": "Why not simply add one to a number in Redis for each vote?",
+      "answer": "It is fast enough for the totals, but it cannot tell a repeat from a new vote. You would also need a set of voters, and a crash could lose recent votes. It works well as the live counter beside a durable log."
+    },
+    {
+      "question": "How do you decide whether a vote arrived in time?",
+      "answer": "By the server's clock when the API receives it, not the phone's. Allow a second or two after the on-screen end, and say so in the rules."
+    }
+  ]
+}

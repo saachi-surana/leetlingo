@@ -1,0 +1,80 @@
+{
+  "id": "design-group-chat",
+  "title": "Study group chat",
+  "summary": "Messages that arrive once, in order, on every device",
+  "difficulty": 2,
+  "prompt": "Design a chat app for study groups of up to 200 people. Messages should appear instantly, in order, on all of a person's devices, including after being offline.",
+  "steps": {
+    "requirements": {
+      "hints": [
+        "What should happen to a message sent to someone who is offline?",
+        "Is it acceptable for two people to see messages in a different order?"
+      ],
+      "model": "**Does:** send text to a group; receive it live on every device; catch up after being offline; see what has been read.\n\n**Leaves out:** calls, file sharing, and end-to-end encryption, which I would mention.\n\n**Qualities, in order:** an accepted message is never lost; everyone sees one order per group; delivery takes under half a second when online."
+    },
+    "estimates": {
+      "hints": [
+        "How many connections are open at once? That may matter more than messages.",
+        "One message to a group becomes how many deliveries?"
+      ],
+      "model": "5 million daily users sending 40 messages: 200 million a day, or 2,000 a second, with a peak of 10,000.\n\nWith 20 people online per group, that is **200,000 deliveries a second** at peak.\n\n2 million devices connected at once, with 50,000 per server: 40 connection servers.\n\nStorage: 200 million × 300 bytes is 60 GB a day, or 22 TB a year. That needs more than one machine in time."
+    },
+    "api": {
+      "hints": [
+        "Which parts need a permanent connection, and which are ordinary requests?",
+        "What does a phone send when it reconnects?"
+      ],
+      "model": "Over a WebSocket:\n\n- Client sends `send { groupId, clientId, text }`. The `clientId` is made on the phone, so a retry is recognised.\n- Server replies `ack { clientId, seq }`, and pushes `message { groupId, seq, sender, text }`.\n\nOver HTTP: `GET /groups/{id}/messages?after=1842` for catching up, and `PUT /groups/{id}/read` with the last sequence number read."
+    },
+    "data": {
+      "hints": [
+        "What is the most common read?",
+        "Which key keeps a group's messages together?"
+      ],
+      "model": "- `messages(group_id, seq, sender_id, client_id, text, sent_at)`, with key `(group_id, seq)` and a unique constraint on `(group_id, sender_id, client_id)`.\n- `members(group_id, user_id, last_read_seq)`\n\nEvery read is \"this group, after this number\", so partition by group. A wide-column store suits the volume; a sharded relational database also works.\n\nRead marks are one number per person and group, not a flag on each message."
+    },
+    "architecture": {
+      "hints": [
+        "Ana and Bo are connected to different servers. How does her message reach him?",
+        "When is it safe to tell Ana \"sent\"?"
+      ],
+      "model": "```diagram\nAna {client} | Bo {client}\nSocket server 1 | Socket server 2\nChat service | Message bus {queue}\nMessages {store}\n---\nAna -> Socket server 1\nSocket server 1 -> Chat service: send\nChat service -> Messages: 1. save\nChat service -> Message bus: 2. publish\nMessage bus -> Socket server 2\nSocket server 2 -> Bo\n```\n\nThe chat service checks membership, gives the message the next number, saves it, and only then confirms to Ana and publishes. Socket servers subscribe to the groups their users are in. For phones that are offline, a push notification is sent."
+    },
+    "deep-dive": {
+      "hints": [
+        "Who decides the order when two people send at the same moment?",
+        "How does a phone notice that it missed a message?"
+      ],
+      "model": "**Order and gaps.** Each group has a counter. The database increases it in the same transaction that saves the message, so numbers are unique and have no gaps. Everyone sorts by `seq`. Clocks are only for display.\n\nOne group sees at most a few messages a second, so a counter per group is no bottleneck.\n\n**Missing messages.** If a phone has 1842 and receives 1844, it asks for everything after 1842. On reconnecting it does the same. So live delivery may fail at any time without harm: the numbers reveal it, and the database repairs it.\n\n**Repeats.** If the confirmation is lost, the phone sends again with the same `clientId`. The unique constraint finds the first copy, and the server returns its number."
+    },
+    "bottlenecks": {
+      "hints": [
+        "A socket server with 50,000 connections restarts. What happens next?",
+        "How would groups of 100,000 people change the design?"
+      ],
+      "model": "- **Socket server restarts:** 50,000 phones reconnect at once. Have them wait a random few seconds, and spread restarts over time.\n- **Bus down:** live delivery stops, but messages are saved. Phones fall back to asking every few seconds.\n- **Database slow:** tell the sender \"not sent yet\" and retry. Never confirm before saving.\n- **Very large groups:** sending 100,000 deliveries per message is too much. Tell clients \"there is something new\" and let them fetch it when the group is open."
+    }
+  },
+  "rubric": {
+    "scope": "Asks about offline users, order and several devices; puts \"never lose a message\" first.",
+    "numbers": "Works out open connections and deliveries, not only messages sent.",
+    "interfaces": "Uses a client-made id for retries and a number to catch up from; partitions by group.",
+    "architecture": "Saves before confirming, and explains how a message travels between two servers.",
+    "depth": "Orders by a number per group, finds gaps with it, and does not trust clocks.",
+    "tradeoffs": "Handles mass reconnection, shows how delivery recovers, and sees that huge groups need another approach."
+  },
+  "followUps": [
+    {
+      "question": "How do you show who is online?",
+      "answer": "Each socket server refreshes a key per user in Redis that expires after 30 seconds. Send changes only to people who have that chat open. Being a few seconds wrong is fine."
+    },
+    {
+      "question": "How would end-to-end encryption change it?",
+      "answer": "Servers store and forward text they cannot read, so search and previews move to the phone. The hard part becomes managing keys for each device, and when members join or leave."
+    },
+    {
+      "question": "Can someone edit a message?",
+      "answer": "Save an edit as a new event with its own number that points to the original. Phones that catch up apply it in order."
+    }
+  ]
+}

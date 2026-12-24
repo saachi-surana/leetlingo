@@ -9,6 +9,7 @@ import { after, describe, test } from 'node:test';
 
 import { parseCases, sameValue, splitWords } from '../lib/cases.mjs';
 import { explainCppCrash, LANGUAGES } from '../lib/languages.mjs';
+import { describeRequests, mockServer } from '../lib/mock-server.mjs';
 import { loadProject, PRACTICE } from '../lib/projects.mjs';
 import { runGroups } from '../lib/run.mjs';
 import { decodeResult } from '../../src/lib/resultCode.ts';
@@ -25,6 +26,15 @@ test('test files parse into calls', () => {
   assert.throws(() => parseCases('get 1 -> 2'), /before the first/);
   assert.throws(() => parseCases('# x\nget -> 1 2'), /one value/);
   assert.throws(() => parseCases('# empty'), /no calls/);
+});
+
+test('a failed integration case shows what the server got', async () => {
+  const server = await mockServer(({ query }) => (query.page ? { status: 429 } : { body: {} }));
+  await fetch(`${server.base}/a`);
+  await fetch(`${server.base}/a?page=x%2B1`, { method: 'POST', body: '{"n":1}' });
+  await server.close();
+  assert.deepEqual(describeRequests(server.log), ['1. GET /a → 200', '2. POST /a?page=x+1 {"n":1} → 429']);
+  assert.deepEqual(describeRequests(server.log, 1), ['2. POST /a?page=x+1 {"n":1} → 429']);
 });
 
 test('values compare loosely for decimals and strictly otherwise', () => {

@@ -2,6 +2,16 @@
 
 import { createServer } from 'node:http';
 
+/** The last requests a server got, as lines to read: `4. GET /parts?cursor=p/A10 → 429`. */
+export function describeRequests(log, last = 6) {
+  const lines = log.map(({ method, path, query, body, status }, i) => {
+    const asked = Object.entries(query).map(([k, v]) => `${k}=${v}`).join('&');
+    const sent = body === undefined ? '' : ` ${JSON.stringify(body)}`;
+    return `${i + 1}. ${method} ${path}${asked && `?${asked}`}${sent.length > 80 ? `${sent.slice(0, 80)}…` : sent} → ${status}`;
+  });
+  return lines.slice(-last);
+}
+
 /**
  * Start a server on a free port. `handle({ method, path, query, headers, body, log })`
  * returns { status, body, headers }. Every request is kept in `log`.
@@ -20,6 +30,7 @@ export async function mockServer(handle) {
         request.badJson = true;
       }
       const reply = request.badJson ? { status: 400, body: { error: 'the body is not JSON' } } : await handle(request);
+      request.status = reply === 'hang up' ? 'no answer' : (reply.status ?? 200);
       log.push(request);
       if (reply === 'hang up') return void req.socket.destroy();
       res.writeHead(reply.status ?? 200, { 'Content-Type': 'application/json', ...reply.headers });

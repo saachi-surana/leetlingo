@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 
 import { formatCall, sameValue } from './cases.mjs';
+import { describeRequests } from './mock-server.mjs';
 import { LANGUAGES } from './languages.mjs';
 
 /** A single call may take this long before it counts as stuck. */
@@ -104,7 +105,7 @@ function problem(reply, call, expected) {
 
 /**
  * Run groups of cases (one group per level or task). Returns
- * { compileError } or { groups: [{ passed, total, failures: [{ name, message, trace }] }], warnings }.
+ * { compileError } or { groups: [{ passed, total, failures: [{ name, message, trace, requests }] }], warnings }.
  * A group may name its own class. `server`, when given, is started for each
  * case and its address replaces $BASE.
  */
@@ -128,8 +129,9 @@ export async function runGroups(lang, dir, groups, { server, timeoutMs = CALL_TI
         try {
           const message = await runCase(session, lang, group.className, c, mock?.base);
           const extra = message === null ? await mock?.check?.() : null;
-          if (message !== null) failures.push({ name: c.name, ...message });
-          else if (extra) failures.push({ name: c.name, message: extra, trace: [] });
+          const requests = mock ? describeRequests(mock.log) : [];
+          if (message !== null) failures.push({ name: c.name, ...message, requests });
+          else if (extra) failures.push({ name: c.name, message: extra, trace: [], requests });
         } finally {
           await mock?.close();
         }

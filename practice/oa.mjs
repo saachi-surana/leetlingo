@@ -133,6 +133,7 @@ const commands = {
         say(`    ${f.name}`);
         for (const line of f.trace.slice(-4)) say(`      ${line}`);
         say(`      → ${f.message}`);
+        if (f.requests?.length) say(['The last requests to the server:', ...f.requests.map((r) => `  ${r}`)].map((l) => `        ${l}`).join('\n'));
       }
       if (g.failures.length > 3) say(`    and ${g.failures.length - 3} more`);
     });

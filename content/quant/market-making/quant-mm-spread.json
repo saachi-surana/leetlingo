@@ -32,7 +32,7 @@
     {
       "id": "quant-mm-spread-q3",
       "kind": "numeric",
-      "prompt": "In that market, someone buys. Informed visitors always buy when the value is 100, and random ones buy half the time. What is now the probability that the value is 100?",
+      "prompt": "The value is 0 or 100, with equal chance. 20% of visitors are informed and always buy when the value is 100. The others buy half the time. Someone buys. What is now the probability that the value is 100?",
       "answer": 0.6,
       "tolerance": 0.0006,
       "explanation": "P(buy given 100) = 0.2 + 0.4 = 0.6, and P(buy given 0) = 0.4. So 0.6/(0.6 + 0.4) = 0.6.",

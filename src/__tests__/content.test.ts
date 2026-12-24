@@ -36,6 +36,7 @@ it.each([
   ['an all-correct multi-select', [lesson('a', { exercises: [ex('q', { kind: 'multi-select', answers: [0, 1] })] })], /every option is correct/],
   ['an unknown kind', [lesson('a', { exercises: [ex('q', { kind: 'essay' })] })], /unknown kind/],
   ['a repeated question', [lesson('a', { exercises: [ex('q1', { prompt: 'Same?' }), ex('q2', { prompt: 'same? ' })] })], /same prompt/],
+  ['a question that needs the one before it', [lesson('a', { exercises: [ex('q', { prompt: 'In the last question, what changes?' })] })], /does not show/],
   ['a give-away length', [lesson('a', { exercises: [ex('q', { options: ['x'.repeat(80), 'short'] })] })], /stands out by length/],
 ])('rejects %s', (_name, lessons, message) => {
   expect(errors(...(lessons as ReturnType<typeof lesson>[]))).toMatch(message as RegExp);

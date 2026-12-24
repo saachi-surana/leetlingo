@@ -13,7 +13,7 @@
     {
       "id": "pat-answer-search-q1",
       "kind": "multiple-choice",
-      "prompt": "In the worked example, why `hi = mid` and not `hi = mid - 1`?",
+      "prompt": "You search for the smallest capacity that works, with `while (lo < hi)`. When `mid` works, why set `hi = mid` and not `hi = mid - 1`?",
       "options": [
         "`mid - 1` could be below the heaviest parcel",
         "`mid` works, so it may be the answer",

@@ -15,7 +15,7 @@
     {
       "id": "quant-rv-joint-q1",
       "kind": "numeric",
-      "prompt": "Using the table in the lesson, what is P(X = 1 given Y = 0)?",
+      "prompt": "P(X=0, Y=0) = 0.3, P(X=0, Y=1) = 0.2, P(X=1, Y=0) = 0.1 and P(X=1, Y=1) = 0.4. What is P(X = 1 given Y = 0)?",
       "answer": 0.25,
       "tolerance": 0.0006,
       "explanation": "0.1 / 0.4 = 1/4.",
@@ -24,7 +24,7 @@
     {
       "id": "quant-rv-joint-q2",
       "kind": "numeric",
-      "prompt": "Using the same table, what is P(X = Y)?",
+      "prompt": "P(X=0, Y=0) = 0.3, P(X=0, Y=1) = 0.2, P(X=1, Y=0) = 0.1 and P(X=1, Y=1) = 0.4. What is P(X = Y)?",
       "answer": 0.7,
       "tolerance": 0.0006,
       "explanation": "0.3 + 0.4 = 0.7.",

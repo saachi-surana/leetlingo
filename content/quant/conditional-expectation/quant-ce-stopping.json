@@ -15,7 +15,7 @@
     {
       "id": "quant-ce-stopping-q1",
       "kind": "numeric",
-      "prompt": "The same game with 1 red and 1 black card. What is it worth?",
+      "prompt": "A deck holds 1 red and 1 black card. You turn cards over one at a time and may stop whenever you like. Red pays +1 and black −1. What is the game worth?",
       "answer": 0.5,
       "tolerance": 0.0006,
       "explanation": "If red comes first, stop with +1. If black comes first, go on and end at 0.",
@@ -24,7 +24,7 @@
     {
       "id": "quant-ce-stopping-q2",
       "kind": "numeric",
-      "prompt": "The same game with 3 red and 3 black cards. What is it worth?",
+      "prompt": "A deck holds 3 red and 3 black cards. You turn cards over one at a time and may stop whenever you like. Red pays +1 and black −1. What is the game worth?",
       "answer": 0.85,
       "tolerance": 0.0006,
       "explanation": "Working backwards: V(3,2) = 3/2... leads to 0.85. With more cards of each color, the value keeps rising.",

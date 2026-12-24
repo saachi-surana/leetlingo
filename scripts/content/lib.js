@@ -54,8 +54,15 @@ const isText = (v) => typeof v === 'string' && v.trim().length > 0;
 const norm = (s) => String(s).trim().toLowerCase().replace(/\s+/g, ' ');
 const inRange = (i, list) => Number.isInteger(i) && i >= 0 && i < list.length;
 
+/** Reviews and mock rounds show a question by itself, so it may not lean on
+ *  the lesson text or on the question before it. */
+const NEEDS_CONTEXT =
+  /\b(last|previous|earlier|preceding) question\b|\bworked example\b|\bin the (lesson|example)\b|\bsame (game|setting|setup|market|deck|bet|table|chain)\b|\b(in|after) that (game|market|algorithm|lesson|staircase|design)\b|\bfor the same\b|^now suppose\b|\bthis design\b/i;
+
 function exerciseErrors(ex) {
   const errors = [];
+  const context = isText(ex.prompt) && ex.prompt.match(NEEDS_CONTEXT);
+  if (context) errors.push(`"${context[0]}" needs text that a review does not show`);
   if (!isText(ex.prompt)) errors.push('missing prompt');
   if (!isText(ex.explanation)) errors.push('missing explanation');
   if (JSON.stringify(ex).includes('\\\\`')) errors.push('a stray backslash before a backtick');

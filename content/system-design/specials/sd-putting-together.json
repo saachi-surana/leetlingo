@@ -23,7 +23,7 @@
     {
       "id": "sd-putting-together-q2",
       "kind": "multiple-choice",
-      "prompt": "Why does this design not shard its database?",
+      "prompt": "A paste service gets 10 small new rows a second in its database, and keeps the text itself in object storage. Why does the design not shard the database?",
       "options": [
         "Object storage cannot be sharded at all",
         "10 small writes a second fit one machine",
@@ -36,7 +36,7 @@
     {
       "id": "sd-putting-together-q3",
       "kind": "multiple-choice",
-      "prompt": "Two servers pick the same random code at once. What protects the first paste?",
+      "prompt": "A paste service gives each paste a random code, which is the primary key. Two servers pick the same code at once. What protects the first paste?",
       "options": [
         "The CDN notices the repeated address",
         "The primary key rejects the second insert",

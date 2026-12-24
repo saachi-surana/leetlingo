@@ -13,7 +13,7 @@
     {
       "id": "pat-monotonic-q1",
       "kind": "multiple-choice",
-      "prompt": "In the worked example, what is always true of the temperatures on the stack, from bottom to top?",
+      "prompt": "To find how long each day waits for a warmer one, you scan from the left and pop every cooler day before pushing the new one. What is always true of the temperatures on the stack, from bottom to top?",
       "options": [
         "They never decrease",
         "They never increase",
@@ -34,7 +34,7 @@
     {
       "id": "pat-monotonic-q3",
       "kind": "numeric",
-      "prompt": "For the same temperatures, how many indices are popped while processing the last day (22°)?",
+      "prompt": "Temperatures `21, 19, 20, 18, 22`. You scan from the left, pop every cooler day, then push the new one. How many days are popped while processing the last one (22°)?",
       "answer": 3,
       "tolerance": 0,
       "explanation": "Before it, the stack holds the days with 21, 20 and 18. 19 was popped by 20. All three are cooler than 22."

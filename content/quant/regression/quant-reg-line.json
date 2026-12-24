@@ -25,10 +25,10 @@
     {
       "id": "quant-reg-line-q2",
       "kind": "numeric",
-      "prompt": "For the same points, what is the intercept?",
+      "prompt": "Points: (0, 1), (2, 3), (4, 8). What is the intercept of the least-squares line?",
       "answer": 0.5,
       "tolerance": 0.0006,
-      "explanation": "The means are 2 and 4: 4 − 1.75 × 2 = 0.5.",
+      "explanation": "The slope is 1.75, and the means are 2 and 4: 4 − 1.75 × 2 = 0.5.",
       "answerText": "0.5"
     },
     {

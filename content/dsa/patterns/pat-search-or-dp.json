@@ -60,7 +60,7 @@
     {
       "id": "pat-search-or-dp-q5",
       "kind": "numeric",
-      "prompt": "In that staircase, how many ways are there to climb 4 stairs?",
+      "prompt": "You climb stairs by 1 or 2 steps, but never two 2-steps in a row. How many ways are there to climb 4 stairs?",
       "answer": 4,
       "tolerance": 0,
       "explanation": "1111, 211, 121, 112. The way 22 is not allowed."

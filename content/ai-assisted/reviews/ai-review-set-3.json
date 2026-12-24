@@ -36,7 +36,8 @@
         "source": "class Report:\n    \"\"\"Calculates the summary line of a report.\"\"\"\n\n    def summary(self, amounts):\n        # A generator avoids building a second list in memory.\n        numbers = (int(a) for a in amounts)\n        total = sum(numbers)\n        largest = max(numbers, default=0)\n        return [total, largest]"
       },
       "bugLines": [
-        6
+        6,
+        8
       ],
       "explanation": "A generator can be read once. `sum` uses it up, and `max` then finds nothing. Worse, `default=0` hides the failure: without it, Python would have raised an error. Use a list when you need the values twice.",
       "difficulty": 2,
@@ -78,7 +79,8 @@
         "source": "class Invoice:\n    \"\"\"Checks payments against invoices.\"\"\"\n\n    def is_paid_exactly(self, prices, payment):\n        total = sum(float(p) for p in prices)\n        return total == float(payment)"
       },
       "bugLines": [
-        5
+        5,
+        6
       ],
       "explanation": "0.1 and 0.2 cannot be stored exactly as binary fractions, and their sum is 0.30000000000000004. Money needs `Decimal`, or whole cents. Rounding before comparing would work here, but leaves the same trap for the next calculation.",
       "difficulty": 2,

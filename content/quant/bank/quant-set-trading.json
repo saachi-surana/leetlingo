@@ -127,7 +127,7 @@
     {
       "id": "quant-set-trading-q10",
       "kind": "numeric",
-      "prompt": "Now suppose instead that someone looks at all three dice, and truthfully says \"at least one is a 6\". What is the expected sum? Give 2 decimals or a fraction.",
+      "prompt": "Three dice are rolled in secret. Someone looks at all three and truthfully says \"at least one is a 6\". What is the expected sum? Give 2 decimals or a fraction.",
       "answer": 12.56043956043956,
       "tolerance": 0.0006,
       "explanation": "The sums of all 216 outcomes total 216 × 10.5 = 2,268. The 125 outcomes without a 6 average 9, for 1,125. The other 91 share 1,143: about 12.56.",

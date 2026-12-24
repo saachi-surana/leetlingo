@@ -65,7 +65,7 @@
     {
       "id": "pat-graph-choice-q5",
       "kind": "multiple-choice",
-      "prompt": "After that algorithm, the order has fewer nodes than the graph. What does it mean?",
+      "prompt": "You sort a graph topologically by removing nodes that have no prerequisites left. The order ends up with fewer nodes than the graph. What does it mean?",
       "options": [
         "The graph has several separate parts",
         "The graph contains a cycle",

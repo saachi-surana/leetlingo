@@ -43,7 +43,7 @@
     {
       "id": "quant-cond-trees-q4",
       "kind": "multiple-choice",
-      "prompt": "In the last question, the first flip is heads. Is the second flip now more likely than before to be heads?",
+      "prompt": "One coin is fair, and one has two heads. You pick one at random and flip it: heads. Is a second flip of that coin now more likely to be heads than the first one was?",
       "options": [
         "No, separate flips are always independent",
         "Yes, the double-headed coin is more likely",

@@ -24,7 +24,7 @@
     {
       "id": "quant-mc-ruin-q2",
       "kind": "numeric",
-      "prompt": "In the same game, what is the expected number of bets?",
+      "prompt": "Fair $1 bets. You start with $4 and stop at $0 or $16. What is the expected number of bets?",
       "answer": 48,
       "tolerance": 0,
       "explanation": "4 × 12 = 48."

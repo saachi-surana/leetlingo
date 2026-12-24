@@ -60,7 +60,7 @@
     {
       "id": "pat-prefix-q5",
       "kind": "multiple-choice",
-      "prompt": "In the same setting, single elements now change between questions. Why are plain prefix sums a bad fit?",
+      "prompt": "You answer many range-sum questions about one array, and single elements change in between. Why are plain prefix sums a bad fit?",
       "options": [
         "Subtraction no longer gives the range sum",
         "One change alters every later prefix",

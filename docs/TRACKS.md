@@ -39,3 +39,7 @@ No app code changes. Metro also rebuilds the index when it starts. The index hol
 - A missed exercise joins `ReviewItem` and comes back after 3, 7, 14, then 30 days. Two correct answers in a row, each on or after its due date, clear it. LeetCode problems keep their own queue, `ResurfaceQueue`, with the same ladder.
 - In the `dsa` track, `skill` is a LeetCode tag, so answers also nudge the weakness score behind daily picks, at half the weight of a real attempt.
 - Finishing a lesson, drill set, OA level or design session writes `DailyActivity`, which keeps the streak. Single answers do not.
+
+**Every question must stand alone.** Reviews and mock rounds show it without the
+lesson and without the question before it. The content check rejects phrases such
+as "in the last question".

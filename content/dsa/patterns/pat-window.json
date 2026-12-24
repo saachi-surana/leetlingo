@@ -13,7 +13,7 @@
     {
       "id": "pat-window-q1",
       "kind": "multiple-choice",
-      "prompt": "Why is the worked example O(n), with a `while` inside a `for`?",
+      "prompt": "A sliding window moves `right` in a `for` loop and `left` in a `while` loop inside it. Why is it still O(n)?",
       "options": [
         "The inner loop runs at most once for each `right`",
         "`left` moves forward at most n times in total",

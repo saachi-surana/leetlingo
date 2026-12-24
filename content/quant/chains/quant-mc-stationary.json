@@ -24,10 +24,10 @@
     {
       "id": "quant-mc-stationary-q2",
       "kind": "numeric",
-      "prompt": "A chain stays in state A 25% of the time in the long run. After leaving a visit to A, what is the average number of steps until the next visit?",
+      "prompt": "A chain spends 25% of its time in state A in the long run. It is in A now. What is the average number of steps until it is next in A? (Staying in A for one step counts as 1.)",
       "answer": 4,
       "tolerance": 0,
-      "explanation": "1/π = 1/0.25 = 4."
+      "explanation": "The average return time is 1/π = 1/0.25 = 4. In a long run, one step in four is in A, so visits are 4 steps apart on average."
     },
     {
       "id": "quant-mc-stationary-q3",

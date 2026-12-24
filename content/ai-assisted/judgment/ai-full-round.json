@@ -28,12 +28,12 @@
     {
       "id": "ai-full-round-q2",
       "kind": "multiple-choice",
-      "prompt": "In the example, what did attacking the solution reveal?",
+      "prompt": "A generated rate limiter remembers the recent requests of every API key it has seen. You ask: \"What if somebody sends random keys?\" What does this reveal?",
       "options": [
-        "The limit was set much too low",
-        "Memory grows with random keys",
-        "The response had the wrong status",
-        "The tests were running slowly"
+        "Each random key lowers the limit",
+        "Old keys pile up in memory",
+        "Blocked callers see a wrong status",
+        "Random keys slow down the tests"
       ],
       "answer": 1,
       "explanation": "Nothing removed old keys. Asking \"what would a hostile user do?\" finds what ordinary tests do not."

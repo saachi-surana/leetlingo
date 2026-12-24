@@ -1,0 +1,68 @@
+{
+  "id": "beh-what-if",
+  "track": "behavioral",
+  "unit": "questions",
+  "title": "What would you do if…?",
+  "minutes": 5,
+  "order": 5,
+  "version": 1,
+  "prerequisites": [
+    "beh-conflict"
+  ],
+  "skill": "Hard questions",
+  "body": "\"What would you do if you found a serious bug an hour before the launch?\" There is no story to tell here. They want to see how you decide.\n\nDo not jump to an answer. Four steps:\n\n1. **Ask** for the one or two facts that change your answer.\n2. **Say what matters most** here: people, money, trust, or time.\n3. **Decide,** and give the reason.\n4. **Say who you would tell,** and when.\n\nIf something close has really happened to you, add it at the end: \"Something like this did happen, and…\"\n\n## Worked example\n\nA serious bug, an hour before the launch:\n\n- **Ask:** \"Can it lose or show people's data, or is it only ugly? Can we switch that part off?\"\n- **What matters:** lost data may be gone for good, and leaked data cannot be taken back. A short delay can usually be made up.\n- **Decide:** \"If it can lose data, I would launch without that part, or not launch.\"\n- **Tell:** \"I would tell the person who decides about the launch now, not after I have tried to fix it for 50 minutes.\"\n\n**When it is about right and wrong,** such as a request to hide a problem from a customer, do not bend. Say calmly that you would not do it, whom you would ask, and what you could offer in place of it.\n\n> Telling someone early is part of almost every good answer. A problem often grows in the hour in which nobody knew.",
+  "exercises": [
+    {
+      "id": "beh-what-if-q1",
+      "kind": "multiple-choice",
+      "prompt": "\"You find a serious bug an hour before the launch. What do you do?\" What is the best first move?",
+      "options": [
+        "Say that you would fix it at once",
+        "Say that you would cancel the launch",
+        "Say that bugs are normal at a launch",
+        "Ask what the bug can damage"
+      ],
+      "answer": 3,
+      "explanation": "A bug that loses data and a wrong color need different answers. One question shows that you know this."
+    },
+    {
+      "id": "beh-what-if-q2",
+      "kind": "multiple-choice",
+      "prompt": "You are late with a task that others wait for. When do you tell them?",
+      "options": [
+        "As soon as you think you may be late",
+        "On the day of the deadline, once it is certain",
+        "When you have a full explanation for it",
+        "When one of them asks how it is going"
+      ],
+      "answer": 0,
+      "explanation": "Early on, they can still change their plans, help, or drop a part. After the deadline, they can only be annoyed."
+    },
+    {
+      "id": "beh-what-if-q3",
+      "kind": "multiple-choice",
+      "prompt": "\"Your manager asks you to leave a known data leak out of the report to a customer.\" Which answer is strongest?",
+      "options": [
+        "\"I would do it, since the manager is the one who is responsible for it.\"",
+        "\"I would refuse, and leave the company on the same day.\"",
+        "\"I would say that I cannot do that, and ask the legal team.\"",
+        "\"I would add it in secret, so that the customer knows.\""
+      ],
+      "answer": 2,
+      "explanation": "It is clear about the line, and it uses the people whose job this is. It is neither obedient nor dramatic."
+    },
+    {
+      "id": "beh-what-if-q4",
+      "kind": "multiple-choice",
+      "prompt": "Two people ask you for urgent work, and only one task fits in today. What is best?",
+      "options": [
+        "Do the one that was asked first, since that is the fair order",
+        "Ask what happens if each one waits, then tell both your order",
+        "Do half of each, so that neither of them is disappointed",
+        "Do the one that comes from the more senior of the two people"
+      ],
+      "answer": 1,
+      "explanation": "The cost of waiting decides, and you cannot see it from the outside. If they still disagree, they or your manager can settle it together."
+    }
+  ]
+}

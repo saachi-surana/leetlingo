@@ -63,7 +63,7 @@
     {
       "id": "int-reconcile-q5",
       "kind": "multi-select",
-      "prompt": "A reconciliation job may run twice for one day. Which choices keep the second run from doing harm?",
+      "prompt": "A reconciliation job may run twice for one day, on exactly the same input data. Which choices keep the second run from doing harm?",
       "options": [
         "Replace all results of the day in one transaction",
         "Add each result as a new row with a random id",

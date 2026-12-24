@@ -1,0 +1,85 @@
+{
+  "id": "design-order-book",
+  "title": "Textbook exchange",
+  "summary": "Buyers, sellers, and a strict rule about who is first",
+  "difficulty": 3,
+  "prompt": "Students buy and sell used textbooks on an exchange. A seller names the lowest price they accept, a buyer the highest price they pay. Orders are matched by best price, then by earliest time. Design it so that the matching is fair, and no copy is sold twice.",
+  "steps": {
+    "requirements": {
+      "hints": [
+        "Two used copies of one title are not equal. What exactly is being traded?",
+        "What would make a student say \"that was unfair\"?"
+      ],
+      "model": "**Does:** place a limit order for one copy, cancel it, match orders, and show current prices. Each title, condition grade and campus has its own **order book**, so all copies in one book are interchangeable.\n\n**Leaves out:** handing over the book, and disputes about its condition.\n\n**Qualities, in order:** a copy is sold once; price and time order is strict; an accepted order is never lost; orders answer within half a second. Shown prices may be a second old."
+    },
+    "estimates": {
+      "hints": [
+        "When in the year does everybody trade?",
+        "What is the busiest that a single title can get?"
+      ],
+      "model": "1 million students with 4 orders a term: 4 million orders. If half come in the first week, that is 2 million in 7 days, or 3.3 a second. Even 100 times that is **330 a second**.\n\nOne title: a reading list appears, and 600 students order within 10 seconds, so 60 a second.\n\nAll 4 million orders at 200 bytes are 800 MB, which fits in memory. **So speed is not the problem. Agreeing on one order of events is.**"
+    },
+    "api": {
+      "hints": [
+        "The phone does not hear back after placing an order. How does it avoid placing two?",
+        "What can a cancel truthfully answer?"
+      ],
+      "model": "- `POST /books/{id}/orders` with `{ \"side\": \"buy\", \"cents\": 2900, \"clientId\": \"...\" }` returns 201 with a sequence number, once the order is safely stored.\n- `DELETE /orders/{id}` returns `cancelled`, or 409 `already matched`.\n- `GET /books/{id}` returns price levels and a sequence number. A WebSocket sends the changes.\n\nA repeated `clientId` returns the first order. A buyer's money is reserved before the order enters the book, so a match cannot fail for lack of money. Changing a price means cancel and place again, at the end of the line."
+    },
+    "data": {
+      "hints": [
+        "Which operations must be fast: best price, next in line, cancel by id?",
+        "If the memory is lost, what is the smallest thing you need to rebuild it?"
+      ],
+      "model": "**In memory, per book:** two sorted maps, buys and sells, from price to a first-in, first-out queue. A hash map leads from order id to its place in the queue, so a cancel needs no search.\n\n**On disk:** an append-only log, the source of truth.\n\n`log(book_id, seq, type, order_id, side, cents)`, unique on `(book_id, seq)`\n\n| Sell orders | Price |\n|---|---|\n| seq 11 | 28.00 |\n| seq 14 | 28.00 |\n| seq 12 | 30.00 |\n\nA buyer offers 29.00. They get order 11, the earliest at the best price, and pay 28.00: the price of the order that was waiting."
+    },
+    "architecture": {
+      "hints": [
+        "How many machines may decide the order of events in one book?",
+        "Should 5,000 people watching prices slow down the matching?"
+      ],
+      "model": "```diagram\nPhones {client}\nOrder API | Price servers\nMatcher per book | Trade stream {queue}\nOrder log {store} | Standby\n---\nPhones -> Order API: orders\nPrice servers -> Phones: prices\nOrder API -> Matcher per book: by book\nMatcher per book -> Order log: append\nMatcher per book -> Trade stream\nTrade stream -> Price servers\nOrder log -> Standby: follow\n```\n\nEach book has exactly one matcher, its **sequencer**. It gives each request the next number, appends it to the replicated log, and only then matches it and answers. One machine runs thousands of books. Payment and pickup also read the trade stream."
+    },
+    "deep-dive": {
+      "hints": [
+        "A seller cancels in the same instant as a buyer matches. Who decides, and when?",
+        "Two phones claim they pressed first. Whose clock do you believe?",
+        "What must be true of the matching code, so that a replay gives the same trades?"
+      ],
+      "model": "**What \"first\" means.** The sequence number, not a clock. Phone clocks are wrong and can be changed. A faster network still helps a little, which I accept.\n\n**Cancel races.** A cancel goes through the same log. If it has number 41 and the buy 42, the copy is withdrawn. The other way round, the seller hears \"already matched\".\n\n**Rebuilding.** Load a snapshot, for example at number 9,000, and replay what follows. This only works if matching is **deterministic**: no clock, no random numbers, no outside calls. Expiry is therefore a log entry too.\n\nA replay repeats old trades. Each trade id is made from the sequence numbers of its two orders, and payment ignores ids it has seen.\n\n**The cost:** every order waits for the log to reach a majority of replicas, a few milliseconds."
+    },
+    "bottlenecks": {
+      "hints": [
+        "The matcher is only slow, not dead, and a standby takes over. What can the old one still do?",
+        "5,000 people watch a title that changes 60 times a second. How many messages is that?"
+      ],
+      "model": "- **Failover:** the standby takes a higher **term number**, and the log refuses appends with an older one. The standby reads to the end of the log before it opens. The book pauses for some seconds; I prefer that to two matchers.\n- **Price fan-out:** 5,000 watchers × 60 changes is 300,000 messages a second. Send at most one combined update a second: 5,000.\n- **A hot book:** it cannot be split without losing strict order. Move the quiet books off its machine instead.\n- **Log unavailable:** accept no orders. Prices stay visible, marked as paused."
+    }
+  },
+  "rubric": {
+    "scope": "Defines what is interchangeable in one book, and puts fairness and a single sale ahead of speed.",
+    "numbers": "Shows that the load is small, even for one hot title, and that all open orders fit in memory.",
+    "interfaces": "Safe retries for placing, and a cancel that can answer \"already matched\"; price levels with a queue each.",
+    "architecture": "One sequencer per book, a log that is written before answering, and prices sent on a separate path.",
+    "depth": "Settles cancel races by log order, and explains why replay needs deterministic matching.",
+    "tradeoffs": "Stops an old matcher with a term number, chooses a pause over two matchers, and combines price updates."
+  },
+  "followUps": [
+    {
+      "question": "Why not let a relational database do the matching?",
+      "answer": "At this load it can: lock one row per book, match, and commit. I would accept it for a first version, because it is simpler to run. The log gives exact replay and quicker matching, but we must build failover with care."
+    },
+    {
+      "question": "On the first day of term, being a second faster decides everything. Can it be fairer?",
+      "answer": "Collect orders for 10 minutes, then match all of them at one price, with random order among equals. Speed inside those 10 minutes no longer matters. The cost is that nobody gets an answer at once."
+    },
+    {
+      "question": "How would you test the matcher?",
+      "answer": "Send random orders and cancels to it and to a very simple, slow version, and compare the trades. After every step, check that the best buy is below the best sell and that no order is matched twice. Then stop it at random points, replay the log, and expect the same state."
+    },
+    {
+      "question": "A seller never hands over the book. What happens to the trade?",
+      "answer": "The log is history, so the trade is not erased. Pickup has its own states: matched, handed over, or failed. On failure, the buyer's reserved money is released and the seller gets a warning."
+    }
+  ]
+}

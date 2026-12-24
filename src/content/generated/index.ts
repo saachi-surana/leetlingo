@@ -2508,7 +2508,7 @@ export const TRACKS: Track[] = [
    {
     "id": "stories",
     "title": "Your stories",
-    "blurb": "Pick them, shape them, and cut them down.",
+    "blurb": "Pick them, shape them, and survive the follow-up.",
     "lessons": [
      {
       "id": "beh-what",
@@ -2540,13 +2540,24 @@ export const TRACKS: Track[] = [
       ],
       "skill": "Storytelling",
       "exerciseCount": 4
+     },
+     {
+      "id": "beh-follow",
+      "title": "Three questions deeper",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "beh-bank"
+      ],
+      "skill": "Storytelling",
+      "exerciseCount": 4
      }
     ]
    },
    {
     "id": "questions",
     "title": "The hard questions",
-    "blurb": "Conflict, failure, and why you.",
+    "blurb": "Conflict, failure, your best project, and why you.",
     "lessons": [
      {
       "id": "beh-conflict",
@@ -2580,6 +2591,39 @@ export const TRACKS: Track[] = [
       ],
       "skill": "Hard questions",
       "exerciseCount": 4
+     },
+     {
+      "id": "beh-project",
+      "title": "Walk me through a project",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "beh-follow"
+      ],
+      "skill": "Hard questions",
+      "exerciseCount": 5
+     },
+     {
+      "id": "beh-what-if",
+      "title": "What would you do if…?",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "beh-conflict"
+      ],
+      "skill": "Hard questions",
+      "exerciseCount": 4
+     },
+     {
+      "id": "beh-trading",
+      "title": "Why trading?",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "beh-why"
+      ],
+      "skill": "Hard questions",
+      "exerciseCount": 5
      }
     ]
    }
@@ -2792,8 +2836,12 @@ export const LESSON_LOADERS: Record<string, () => Lesson> = {
   'beh-bank': () => require('../../../content/behavioral/stories/beh-bank.json'),
   'beh-conflict': () => require('../../../content/behavioral/questions/beh-conflict.json'),
   'beh-failure': () => require('../../../content/behavioral/questions/beh-failure.json'),
+  'beh-follow': () => require('../../../content/behavioral/stories/beh-follow.json'),
+  'beh-project': () => require('../../../content/behavioral/questions/beh-project.json'),
   'beh-shape': () => require('../../../content/behavioral/stories/beh-shape.json'),
+  'beh-trading': () => require('../../../content/behavioral/questions/beh-trading.json'),
   'beh-what': () => require('../../../content/behavioral/stories/beh-what.json'),
+  'beh-what-if': () => require('../../../content/behavioral/questions/beh-what-if.json'),
   'beh-why': () => require('../../../content/behavioral/questions/beh-why.json'),
   'con-cache': () => require('../../../content/dsa/concurrency/con-cache.json'),
   'con-debug': () => require('../../../content/dsa/concurrency/con-debug.json'),
@@ -3019,10 +3067,22 @@ export const SCENARIOS: ScenarioMeta[] = [
   "difficulty": 2
  },
  {
+  "id": "design-job-scheduler",
+  "title": "Scheduled jobs",
+  "summary": "Run it later, run it every day, and never forget",
+  "difficulty": 2
+ },
+ {
   "id": "design-group-chat",
   "title": "Study group chat",
   "summary": "Messages that arrive once, in order, on every device",
   "difficulty": 2
+ },
+ {
+  "id": "design-wallet",
+  "title": "Campus wallet",
+  "summary": "Money in, money out, and every cent explained",
+  "difficulty": 3
  },
  {
   "id": "design-courier-map",
@@ -3047,6 +3107,12 @@ export const SCENARIOS: ScenarioMeta[] = [
   "title": "Metrics pipeline",
   "summary": "Millions of measurements a second, and alerts you can trust",
   "difficulty": 3
+ },
+ {
+  "id": "design-order-book",
+  "title": "Textbook exchange",
+  "summary": "Buyers, sellers, and a strict rule about who is first",
+  "difficulty": 3
  }
 ];
 
@@ -3058,9 +3124,12 @@ export const SCENARIO_LOADERS: Record<string, () => Scenario> = {
   'design-notifications': () => require('../../../content/system-design/scenarios/design-notifications.json'),
   'design-photo-feed': () => require('../../../content/system-design/scenarios/design-photo-feed.json'),
   'design-price-watch': () => require('../../../content/system-design/scenarios/design-price-watch.json'),
+  'design-job-scheduler': () => require('../../../content/system-design/scenarios/design-job-scheduler.json'),
   'design-group-chat': () => require('../../../content/system-design/scenarios/design-group-chat.json'),
+  'design-wallet': () => require('../../../content/system-design/scenarios/design-wallet.json'),
   'design-courier-map': () => require('../../../content/system-design/scenarios/design-courier-map.json'),
   'design-seat-sales': () => require('../../../content/system-design/scenarios/design-seat-sales.json'),
   'design-file-sync': () => require('../../../content/system-design/scenarios/design-file-sync.json'),
   'design-metrics': () => require('../../../content/system-design/scenarios/design-metrics.json'),
+  'design-order-book': () => require('../../../content/system-design/scenarios/design-order-book.json'),
 };

@@ -76,7 +76,7 @@
       "id": "int-retry-q6",
       "kind": "short-answer",
       "prompt": "Your code sends a payment with an idempotency key. All three attempts time out. What do you store, what do you show the customer, and what happens next?",
-      "modelAnswer": "I store the payment as pending, together with its key and amount. The card may have been charged, so I do not call it failed.\n\nThe customer sees that the payment is being checked, and cannot start a second one for this order.\n\nA background job later repeats the request with the same key, or looks the payment up, until it gets a clear answer. If that takes too long, it alerts a person.",
+      "modelAnswer": "I store the payment as pending, together with its key and amount. The card may have been charged, so I do not call it failed.\n\nThe customer sees that the payment is being checked, and cannot start a second one for this order.\n\nA background job later repeats the request with the same key, while the service still remembers that key, or looks the payment up, until it gets a clear answer. If that takes too long, it alerts a person.",
       "checklist": [
         "Treats the result as unknown, not as failed",
         "Keeps the key and uses it again",

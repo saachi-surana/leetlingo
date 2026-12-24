@@ -1,0 +1,85 @@
+{
+  "id": "design-wallet",
+  "title": "Campus wallet",
+  "summary": "Money in, money out, and every cent explained",
+  "difficulty": 3,
+  "prompt": "Students load money from a card, pay at campus cafes, and send money to each other. Design the wallet so that no payment happens twice, no student balance goes below zero, and every cent can be explained later.",
+  "steps": {
+    "requirements": {
+      "hints": [
+        "A cafe is waiting for an answer while a student taps \"pay\" twice. What must be true afterwards?",
+        "Who will ask questions about a payment six months later?"
+      ],
+      "model": "**Does:** load money by card, pay a cafe, pay another student, refund a payment, and show balance and history.\n\n**Leaves out:** loans, several currencies, and paying cafes out to their banks. Holding money is regulated, so ask early which licensed partner keeps it.\n\n**Qualities, in order:** money is never created, lost or spent twice; everything can be audited; a payment answers within a second."
+    },
+    "estimates": {
+      "hints": [
+        "When during the day do students pay?",
+        "How many rows does one payment write?"
+      ],
+      "model": "Say 50 universities with 30,000 students each, so 1.5 million students, making 2 payments a day: 3 million a day, or about 35 a second.\n\nIf 30% fall in one lunch hour, that is 900,000 in 3,600 seconds: **250 a second**.\n\nOne payment writes a transfer and two entries. At 200 bytes a row, that is 600 bytes, so 1.8 GB a day and about 660 GB a year. **One relational database can carry this.** The hard part is being right, not being big."
+    },
+    "api": {
+      "hints": [
+        "The phone loses its connection after sending a payment. What should it do next?",
+        "When does a card payment really count as money received?"
+      ],
+      "model": "- `POST /payments` with `{ \"to\": \"cafe-12\", \"cents\": 450 }` and an `Idempotency-Key` header. Returns 201, or 409 if the balance is too low.\n- `POST /top-ups` returns 202 and `pending`. The money appears when the card processor confirms.\n- `POST /payments/{id}/refunds` with a key. Cafe only.\n- `GET /me/entries?before=...` returns the history.\n\nThe phone makes the key once per tap and repeats it on every retry. The same key with a different amount is an error. Amounts are whole cents, never floating point."
+    },
+    "data": {
+      "hints": [
+        "If you only store a balance, how do you explain it?",
+        "Where does the money come from when a student loads 20 dollars?"
+      ],
+      "model": "A **double-entry ledger**. Every transfer has entries that add up to zero.\n\n- `accounts(id, kind, owner_id, balance)`\n- `transfers(id, payer_id, idem_key, kind, reverses_id, created_at)`, unique on `(payer_id, idem_key)`\n- `entries(transfer_id, account_id, cents)`\n\n| Event | Entries |\n|---|---|\n| Ana loads 20.00 | Card clearing -2000, Ana +2000 |\n| Ana pays 4.50 | Ana -450, Cafe +450 |\n\nEntries are only ever added. A mistake is corrected by a new transfer that points to the old one. The stored balance is a copy for speed, changed in the same transaction. A `CHECK` keeps student balances at zero or more."
+    },
+    "architecture": {
+      "hints": [
+        "Which steps must succeed or fail together?",
+        "Which part waits for another company, and what may it hold up?"
+      ],
+      "model": "```diagram\nPhones {client} | Cafe tills {client}\nWallet API\nLedger {store} | Top-up service\nReconciler | Card processor {external}\n---\nPhones -> Wallet API: pay\nCafe tills -> Wallet API: refund\nWallet API -> Ledger\nWallet API -> Top-up service: load\nTop-up service -> Ledger\nTop-up service -> Card processor\nLedger -> Reconciler: entries\nCard processor -> Reconciler\n```\n\n**Pay:** one database transaction, with no outside call inside it. **Load:** save a pending top-up, call the processor, and add the money only on its signed confirmation. So a slow processor delays top-ups, not lunch."
+    },
+    "deep-dive": {
+      "hints": [
+        "Ana has 5.00 and pays 4.50 from two phones at the same moment. Follow both.",
+        "Ana pays Bo while Bo pays Ana. What could go wrong with the locks?",
+        "The processor confirms the same top-up twice, or never. What then?"
+      ],
+      "model": "**One payment, one transaction:**\n\n1. Insert the transfer. If the key exists, stop and return the first result.\n2. Lock both accounts, **in order of id**, with `SELECT ... FOR UPDATE`.\n3. Check the payer's balance. Too low: roll back.\n4. Add two entries, update two balances, commit.\n\nThe second phone waits at step 2, then sees 0.50 and is refused. Two copies of one request meet at the unique key instead. The fixed lock order prevents a deadlock when Ana pays Bo while Bo pays Ana. The cost: payments on one account run one at a time, which is fine for a cafe.\n\n**Top-ups.** The processor's payment id is the key of the credit, so a repeated confirmation adds nothing. If none comes, we ask for the status. A timeout means \"unknown\", not \"failed\"."
+    },
+    "bottlenecks": {
+      "hints": [
+        "The processor says it collected 10,000. You recorded 9,980. How do you find out, and when?",
+        "Which account is part of every single top-up?"
+      ],
+      "model": "- **Reconciling:** each night, match the processor's report to our top-ups by payment id. Theirs only: we missed a confirmation, so add it. Ours only: it may be in tomorrow's report; after two days a person looks.\n- **Auditing:** each night, check that every transfer adds up to zero and every balance equals its entries. The application's database user cannot update or delete entries.\n- **Hot account:** every top-up touches \"card clearing\". Store no balance for it, and add up its entries when needed.\n- **Database fails:** a synchronous replica takes over, so no confirmed payment is lost. Commits get slightly slower."
+    }
+  },
+  "rubric": {
+    "scope": "Names loading, paying and refunding; ranks correct money above availability; mentions that holding money is regulated.",
+    "numbers": "Finds the lunch peak of a few hundred payments a second, and concludes that one relational database is enough.",
+    "interfaces": "Every call that moves money takes an idempotency key, and a top-up is pending until confirmed.",
+    "architecture": "Keeps the payment in one local transaction, and the card processor outside it.",
+    "depth": "Works through two payments at once, a repeated request, lock order, and a confirmation that comes twice or never.",
+    "tradeoffs": "Reconciles with the processor, checks the ledger against itself, and says what locking and synchronous replication cost."
+  },
+  "followUps": [
+    {
+      "question": "A student loads 50, spends it, and then disputes the card payment. What happens?",
+      "answer": "The processor takes the money back from us. The balance cannot go below zero, so record the 50 in a separate \"owed by student\" account, block spending, and collect it from the next top-up. The ledger still adds up to zero."
+    },
+    {
+      "question": "A cafe loses its internet connection. Can it still take payments?",
+      "answer": "Only by accepting risk, since nobody can check the balance. One choice is small offline payments up to a limit, signed by the phone and sent later. Some will fail, and we must decide who pays for those."
+    },
+    {
+      "question": "The ledger outgrows one database. How would you split it?",
+      "answer": "By university, because most payments stay on one campus and remain a single transaction. A payment between two campuses becomes two transfers through an \"in transit\" account: take the money first, then deliver it with retries and a key."
+    },
+    {
+      "question": "Why not check the balance first and then update it, without a lock?",
+      "answer": "Two payments can both read 5.00 and both decide that 4.50 is fine. The check and the change must be one step: a lock, or an update with the condition inside it."
+    }
+  ]
+}

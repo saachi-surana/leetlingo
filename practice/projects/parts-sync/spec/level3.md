@@ -1,6 +1,6 @@
 The shop now writes its own notes on parts. The supplier knows nothing about them.
 
-- `note` sets the note of a part, and replaces an earlier one. It returns false if the part is not in the local copy.
+- `note` sets the note of a part, and replaces an earlier one. The text is never empty. It returns false if the part is not in the local copy.
 - `notes` returns all notes as `"sku:text"`, ordered by sku.
 - A new version of a part keeps its note. When a part leaves the local copy, its note is deleted. If the part comes back in a later change, it has no note.
 

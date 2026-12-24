@@ -1,7 +1,7 @@
 Now requests can fail.
 
 - On **429**, the `Retry-After` header says how many whole **seconds** to wait. Wait at least that long, and send the same request again. Send each request at most **3** times. If the third answer is a 429 too, the request has failed.
-- Any other status that is not 200 is a failure at once, without a second try. The only exception is the 410 of `/changes`, which still means what it did in level 3.
+- Any other status that is not 200 is a failure at once, without a second try. The only exception is the 410 of `/changes`, which still means what it did in level 3. The server always answers, so a lost connection does not need handling.
 
 If a request fails, the method stops and returns null:
 

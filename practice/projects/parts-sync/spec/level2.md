@@ -16,7 +16,7 @@ The full import is slow, so the supplier also has a list of changes. `GET /chang
 - The `token` of this answer marks the position after its changes. If `more` is true, ask again with that token. If it is false, keep the token for the next `sync`.
 - A token can contain any character too.
 
-The first token comes from the import. Each page of `/parts` shows the catalogue at the moment of its request, and its `token` marks that moment. The supplier can change a part while you read. If its page was already read, you have the old version. So go on from the token of the **first** page: then `/changes` delivers everything that happened since the import began. Some of it may already be in your copy, and that does no harm.
+The first token comes from the import. Each page of `/parts` shows the catalogue at the moment of its request, and its `token` marks that moment. The supplier can change a part while you read. If its page was already read, you have the old version. After the next `sync`, the copy must be right all the same, so choose the token to go on from in such a way that no change can be missed. A change that is already in your copy does no harm, and it still counts in the result of `sync`.
 
 `sync` reads all new changes and applies them in their order. It returns how many changes it has read, including those that made no difference. If there was no import yet, `sync` does what `importAll` does, returns the same number, and does not ask for changes.
 

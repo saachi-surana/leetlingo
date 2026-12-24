@@ -32,6 +32,7 @@
     "react-native-worklets": "0.10.1"
   },
   "devDependencies": {
+    "@testing-library/react-native": "^14.1.1",
     "@types/jest": "29.5.14",
     "@types/node": "^26.6.12",
     "@types/react": "~19.2.2",
@@ -49,7 +50,8 @@
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "content": "node scripts/content/build.js"
   },
   "private": true
 }

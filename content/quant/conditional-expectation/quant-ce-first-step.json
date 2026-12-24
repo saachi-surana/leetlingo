@@ -23,7 +23,7 @@
     {
       "id": "quant-ce-first-step-q2",
       "kind": "numeric",
-      "prompt": "What is the expected number of flips until you have seen heads and then, at some later point, a tail?",
+      "prompt": "What is the expected number of flips of a fair coin until you have seen heads and then, at some later point, a tail?",
       "answer": 4,
       "tolerance": 0,
       "explanation": "2 flips for the first head, then 2 for the next tail. This is the same as waiting for HT."
@@ -31,7 +31,7 @@
     {
       "id": "quant-ce-first-step-q3",
       "kind": "numeric",
-      "prompt": "What is the expected number of flips until three heads in a row?",
+      "prompt": "What is the expected number of flips of a fair coin until you get three heads in a row?",
       "answer": 14,
       "tolerance": 0,
       "explanation": "With 0, 1 and 2 heads so far: the general answer is 2^(k+1) − 2, so 14."

@@ -41,7 +41,7 @@
     {
       "id": "quant-mc-stationary-q4",
       "kind": "numeric",
-      "prompt": "An empty 8 by 8 board: from how many squares on average can a knight move, counted as moves per square?",
+      "prompt": "A knight stands on an empty 8 by 8 chessboard. Averaged over all 64 squares, how many moves does it have?",
       "answer": 5.25,
       "tolerance": 0.01,
       "explanation": "336 moves over 64 squares: 5.25."

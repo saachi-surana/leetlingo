@@ -23,7 +23,7 @@
     {
       "id": "quant-opt-payoffs-q2",
       "kind": "numeric",
-      "prompt": "Interest is zero. The stock is at 40, and the strike is 45. A put costs 7. What must the call cost?",
+      "prompt": "Interest is zero, and the stock pays no dividends. It is at 40. A put with strike 45 costs 7. What must a call with the same strike and date cost?",
       "answer": 2,
       "tolerance": 0,
       "explanation": "C = P + S − K = 7 + 40 − 45 = 2."

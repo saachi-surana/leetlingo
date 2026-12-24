@@ -43,7 +43,7 @@
     {
       "id": "quant-bet-odds-q4",
       "kind": "numeric",
-      "prompt": "One shop offers 2.10 on side A, and another 2.10 on side B, and one of them must win. You bet $100 on each. What is your certain profit in dollars?",
+      "prompt": "One shop offers decimal odds of 2.10 on side A, and another offers 2.10 on side B. Exactly one side must win. You bet $100 on each. What is your certain profit in dollars?",
       "answer": 10,
       "tolerance": 0,
       "explanation": "You stake 200, and get 210 back whatever happens. A sure profit from two prices is called arbitrage.",

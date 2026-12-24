@@ -42,15 +42,15 @@
     {
       "id": "quant-bet-kelly-q4",
       "kind": "multiple-choice",
-      "prompt": "You are unsure about your win probability. How should your stake compare with Kelly?",
+      "prompt": "Your estimate of your win probability may well be too high. How should your stake compare with the Kelly stake for that estimate?",
       "options": [
         "Larger, to make up for the doubt",
-        "Smaller, since overbetting costs more",
+        "Smaller, since overbetting can turn growth negative",
         "Exactly equal, since it is optimal",
         "It should not depend on the doubt"
       ],
       "answer": 1,
-      "explanation": "Growth falls off faster above Kelly than below it. An error on the high side can turn growth into decline."
+      "explanation": "Staking too little only slows your growth. Staking far above Kelly can turn growth into decline: at about twice Kelly it is already close to zero, with wild swings."
     }
   ]
 }

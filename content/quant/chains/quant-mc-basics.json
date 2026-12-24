@@ -15,7 +15,7 @@
     {
       "id": "quant-mc-basics-q1",
       "kind": "numeric",
-      "prompt": "With the weather table, today is rainy. What is the probability that it is sunny in two days?",
+      "prompt": "After a sunny day, the next day is sunny with probability 0.8. After a rainy day, it is sunny with probability 0.4. Today is rainy. What is the probability that it is sunny in two days?",
       "answer": 0.56,
       "tolerance": 0.0006,
       "explanation": "0.4 × 0.8 + 0.6 × 0.4 = 0.32 + 0.24 = 0.56.",
@@ -24,7 +24,7 @@
     {
       "id": "quant-mc-basics-q2",
       "kind": "numeric",
-      "prompt": "Today is sunny. What is the expected number of days until the first rainy day?",
+      "prompt": "After a sunny day, the next day is rainy with probability 0.2. Today is sunny. What is the expected number of days until the first rainy day, counting tomorrow as day 1?",
       "answer": 5,
       "tolerance": 0,
       "explanation": "Each day turns to rain with chance 0.2: 1/0.2 = 5."
@@ -32,7 +32,7 @@
     {
       "id": "quant-mc-basics-q3",
       "kind": "numeric",
-      "prompt": "You wait for the pattern HTH with fair flips. How many states do you need, counting \"finished\"?",
+      "prompt": "You flip a fair coin until the pattern HTH appears, and model your progress as a Markov chain. What is the smallest number of states you need, counting \"finished\"?",
       "answer": 4,
       "tolerance": 0,
       "explanation": "Nothing useful yet, H, HT, and finished."
@@ -40,7 +40,7 @@
     {
       "id": "quant-mc-basics-q4",
       "kind": "numeric",
-      "prompt": "What is the expected number of flips until HTH appears?",
+      "prompt": "What is the expected number of flips of a fair coin until the pattern HTH appears?",
       "answer": 10,
       "tolerance": 0,
       "explanation": "States: nothing, H, HT. E₀ = 1 + ½E₀ + ½E₁, E₁ = 1 + ½E₁ + ½E₂, E₂ = 1 + ½E₀. So E₀ = 10."

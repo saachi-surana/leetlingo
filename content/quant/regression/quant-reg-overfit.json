@@ -23,7 +23,7 @@
     {
       "id": "quant-reg-overfit-q2",
       "kind": "numeric",
-      "prompt": "Without any skill, the measured yearly Sharpe ratio over T years has a standard error of about 1/√T. What is it for 4 years?",
+      "prompt": "For a strategy with no skill, the yearly Sharpe ratio measured over T years has a standard error of about 1/√T. What is that standard error for 4 years?",
       "answer": 0.5,
       "tolerance": 0.005,
       "explanation": "1/√4 = 0.5. So a measured 0.5 over four years is entirely ordinary luck."

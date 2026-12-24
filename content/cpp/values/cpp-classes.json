@@ -53,7 +53,7 @@
         "It works, and `id_` can be set once in the body",
         "It compiles, and `id_` stays 0 for every order",
         "It compiles, and throws when an order is made",
-        "It does not compile until `id_` is in the initializer list"
+        "It does not compile, because `id_` is const"
       ],
       "answer": 3,
       "explanation": "The body runs after the fields are built, so `id_ = id` would change a const field. Java allows this for a `final` field. In C++, write `explicit Order(int id) : id_(id) {}`."

@@ -33,7 +33,7 @@
     {
       "id": "quant-prob-spaces-q3",
       "kind": "numeric",
-      "prompt": "Two dice are rolled. What is the probability that the higher number is exactly 4?",
+      "prompt": "Two dice are rolled. What is the probability that the highest number showing is exactly 4? (Two 4s count.)",
       "answer": 0.19444444444444445,
       "tolerance": 0.0006,
       "explanation": "Both at most 4: 16 pairs. Both at most 3: 9 pairs. The difference is 7.",

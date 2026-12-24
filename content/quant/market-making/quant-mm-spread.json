@@ -16,7 +16,7 @@
     {
       "id": "quant-mm-spread-q1",
       "kind": "numeric",
-      "prompt": "You quote 98 at 102 for something worth 100 on average, and all visitors trade at random. What is your expected profit per trade?",
+      "prompt": "You offer to buy at 98 and to sell at 102. The item is worth 100 on average, and all visitors trade at random. What is your expected profit per trade?",
       "answer": 2,
       "tolerance": 0,
       "explanation": "Half the spread."
@@ -24,7 +24,7 @@
     {
       "id": "quant-mm-spread-q2",
       "kind": "numeric",
-      "prompt": "The value is 0 or 100, with equal chance. 20% of visitors are informed, and the others trade at random. What half-spread around 50 breaks even?",
+      "prompt": "You quote prices on an item worth 0 or 100, with equal chance. 20% of visitors know the value and trade only when it helps them. The others buy or sell at random. You quote 50 − h at 50 + h. What h breaks even?",
       "answer": 10,
       "tolerance": 0,
       "explanation": "0.8h = 0.2(50 − h), so h = 0.2 × 50 = 10."
@@ -32,7 +32,7 @@
     {
       "id": "quant-mm-spread-q3",
       "kind": "numeric",
-      "prompt": "The value is 0 or 100, with equal chance. 20% of visitors are informed and always buy when the value is 100. The others buy half the time. Someone buys. What is now the probability that the value is 100?",
+      "prompt": "The value is 0 or 100, with equal chance. 20% of visitors know it: they buy if it is 100, and sell if it is 0. The others buy half the time. Someone buys. What is now the probability that the value is 100?",
       "answer": 0.6,
       "tolerance": 0.0006,
       "explanation": "P(buy given 100) = 0.2 + 0.4 = 0.6, and P(buy given 0) = 0.4. So 0.6/(0.6 + 0.4) = 0.6.",

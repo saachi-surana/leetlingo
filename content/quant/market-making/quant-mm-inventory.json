@@ -45,7 +45,7 @@
       "id": "quant-mm-inventory-q4",
       "kind": "short-answer",
       "prompt": "An interviewer says: \"Make me a market on the number of coffee shops in Manhattan.\" Give your estimate, your quote, and what you do if they sell to you.",
-      "modelAnswer": "About 1.6 million people live there, and perhaps 2 million come in to work, so say 3.5 million coffee drinkers on a workday. If a third buy one coffee, that is about 1.2 million. A shop sells maybe 500 a day, which gives about 2,400 shops.\n\nI would be surprised below 1,500 or above 3,500, so I quote **2,000 at 2,800**.\n\nIf they sell to me at 2,000, they think it is lower than that. I am now long, and both reasons point down: **1,600 at 2,300**.",
+      "modelAnswer": "About 1.6 million people live there, and perhaps 2 million come in to work, so say 3.5 million people on a workday. If a third buy one coffee, that is about 1.2 million. A shop sells maybe 500 a day, which gives about 2,400 shops.\n\nI would be surprised below 1,500 or above 3,500, so I quote **2,000 at 2,800**.\n\nIf they sell to me at 2,000, they think it is lower than that. I am now long, and both reasons point down: **1,600 at 2,300**.",
       "checklist": [
         "An estimate built from parts",
         "A quote whose width matches the doubt",

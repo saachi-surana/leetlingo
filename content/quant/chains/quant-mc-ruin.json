@@ -41,7 +41,7 @@
     {
       "id": "quant-mc-ruin-q4",
       "kind": "numeric",
-      "prompt": "A fair walk starts at 0. What is the probability of being back at 0 after exactly 6 steps?",
+      "prompt": "A walk starts at 0. Each step is +1 or −1, with equal chance. What is the probability of being at 0 after exactly 6 steps?",
       "answer": 0.3125,
       "tolerance": 0.0006,
       "explanation": "Three up and three down: 20/64.",

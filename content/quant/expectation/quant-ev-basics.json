@@ -25,7 +25,7 @@
     {
       "id": "quant-ev-basics-q2",
       "kind": "numeric",
-      "prompt": "You flip 2 coins, and win $1 for one head, or $5 for two. What is the expected payout in dollars?",
+      "prompt": "You flip 2 fair coins. You win $1 for exactly one head, $5 for two heads, and nothing for none. What is the expected payout in dollars?",
       "answer": 1.75,
       "tolerance": 0.0006,
       "explanation": "1/2 × 1 + 1/4 × 5 = $1.75.",

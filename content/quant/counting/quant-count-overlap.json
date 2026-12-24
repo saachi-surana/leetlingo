@@ -31,7 +31,7 @@
     {
       "id": "quant-count-overlap-q3",
       "kind": "numeric",
-      "prompt": "The same 6 sweets and 4 children, but each child gets at least one. How many ways?",
+      "prompt": "In how many ways can 6 identical sweets be shared among 4 children, if each child gets at least one?",
       "answer": 10,
       "tolerance": 0,
       "explanation": "Give each child one. The other 2 are shared freely: C(2 + 3, 3) = 10."

@@ -57,7 +57,7 @@ const inRange = (i, list) => Number.isInteger(i) && i >= 0 && i < list.length;
 /** Reviews and mock rounds show a question by itself, so it may not lean on
  *  the lesson text or on the question before it. */
 const NEEDS_CONTEXT =
-  /\b(last|previous|earlier|preceding) question\b|\bworked example\b|\bin the (lesson|example)\b|\bsame (game|setting|setup|market|deck|bet|table|chain)\b|\b(in|after) that (game|market|algorithm|lesson|staircase|design)\b|\bfor the same\b|^now suppose\b|\bthis design\b/i;
+  /\b(last|previous|earlier|preceding) question\b|\bworked example\b|\bin the (lesson|example)\b|\bsame (game|setting|setup|market|deck|bet|table|chain)\b|\b(in|after) that (game|market|algorithm|lesson|staircase|design)\b|\bfor the same\b|^now suppose\b|\bthis design\b|\bthat same \w+|\bwith the \w+ table\b|\bin the \w+-roll game\b/i;
 
 /** Options are shuffled on screen, so an explanation has to name them. */
 const BY_POSITION = /\b(the|both of the) (first|last) (two|three|four|give|is|option)\b|\bfirst and last are\b/i;

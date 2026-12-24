@@ -10,7 +10,7 @@
     "quant-opt-payoffs"
   ],
   "skill": "Options",
-  "body": "An option's value depends less on where you think the stock is going than on **how much it might move**.\n\n## Worked example: one step\n\nThe stock is at 100. Tomorrow it is 120 or 90. What is a call with strike 100 worth, with interest of zero?\n\nThe call pays 20 or 0. Build the same payout yourself: hold Δ shares, and borrow the rest.\n\n- **Δ = (20 − 0)/(120 − 90) = 2/3** of a share, costing 66.67.\n- If the stock falls, the shares are worth 60. So borrow 60.\n- Cost today: 66.67 − 60 = **6.67**.\n\nSame payout, so the same price. We never used the real chance of going up! It is as if that chance were q with 120q + 90(1 − q) = 100, so q = 1/3, and 1/3 × 20 = 6.67. This q is the **risk-neutral** probability.\n\n## What moves the price\n\n- **Volatility up:** calls and puts both rise. Losses are capped, and gains are not.\n- **More time:** usually worth more.\n- **Delta:** how much the option moves per $1 in the stock. It also says how many shares to sell to be protected against small moves.\n\n> For a strike at today's price, a useful estimate is 0.4 × S × σ × √T.",
+  "body": "An option's value depends less on where you think the stock is going than on **how much it might move**.\n\n## Worked example: one step\n\nThe stock is at 100. Tomorrow it is 120 or 90. What is a call with strike 100 worth, with interest of zero?\n\nThe call pays 20 or 0. Build the same payout yourself: hold Δ shares, and borrow the rest.\n\n- **Δ = (20 − 0)/(120 − 90) = 2/3** of a share, costing 66.67.\n- If the stock falls, the shares are worth 60. So borrow 60.\n- Cost today: 66.67 − 60 = **6.67**.\n\nSame payout, so the same price. We never used the real chance of going up! It is as if that chance were q with 120q + 90(1 − q) = 100, so q = 1/3, and 1/3 × 20 = 6.67. This q is the **risk-neutral** probability.\n\n## What moves the price\n\n- **Volatility up:** calls and puts both rise. The most you can lose is the premium, so big moves help you more than they hurt.\n- **More time:** usually worth more.\n- **Delta:** how much the option moves per $1 in the stock. For a call you own, it also says how many shares to sell to be protected against small moves.\n\n> For a strike at today's price, a useful estimate is 0.4 × S × σ × √T.",
   "exercises": [
     {
       "id": "quant-opt-pricing-q1",
@@ -24,7 +24,7 @@
     {
       "id": "quant-opt-pricing-q2",
       "kind": "numeric",
-      "prompt": "For that same stock, what is Δ, the number of shares that copies the call?",
+      "prompt": "A stock at 50 will be 60 or 45. Interest is zero. For a call with strike 50, what is Δ, the number of shares you hold to copy it?",
       "answer": 0.6666666666666666,
       "tolerance": 0.0006,
       "explanation": "(10 − 0)/(60 − 45) = 2/3.",
@@ -33,7 +33,7 @@
     {
       "id": "quant-opt-pricing-q3",
       "kind": "numeric",
-      "prompt": "For that same stock, what is a put with strike 50 worth?",
+      "prompt": "A stock at 50 will be 60 or 45. Interest is zero. What is a put with strike 50 worth?",
       "answer": 3.3333333333333335,
       "tolerance": 0.0006,
       "explanation": "It pays 5 with q = 2/3: 10/3. By parity C − P = 50 − 50 = 0, the same.",
@@ -42,7 +42,7 @@
     {
       "id": "quant-opt-pricing-q4",
       "kind": "numeric",
-      "prompt": "Estimate with 0.4 × S × σ × √T: S = 100, yearly volatility 20%, three months (T = 0.25). What is the option worth?",
+      "prompt": "A call has its strike at today's stock price. Estimate its value with 0.4 × S × σ × √T: S = 100, yearly volatility σ = 20%, and three months left (T = 0.25).",
       "answer": 4,
       "tolerance": 0.05,
       "explanation": "0.4 × 100 × 0.2 × 0.5 = 4. The full formula gives 3.99."

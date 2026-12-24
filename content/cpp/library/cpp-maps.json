@@ -16,7 +16,7 @@
     {
       "id": "cpp-maps-q1",
       "kind": "numeric",
-      "prompt": "What does this print?",
+      "prompt": "What does this print to `std::cout`?",
       "code": {
         "lang": "cpp",
         "source": "std::map<std::string, int> stock = {{\"pen\", 2}};\nif (stock[\"ink\"] == 0) std::cerr << \"no ink\\n\";\nif (stock.count(\"cup\") == 0) std::cerr << \"no cup\\n\";\nstd::cout << stock.size();"

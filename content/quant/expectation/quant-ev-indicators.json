@@ -32,7 +32,7 @@
     {
       "id": "quant-ev-indicators-q3",
       "kind": "numeric",
-      "prompt": "A random ordering of 1 to 5 is written down. What is the expected number of places where a number is followed by a larger one?",
+      "prompt": "The numbers 1 to 5 are written in a random order. What is the expected number of places where a number is directly followed by a larger one?",
       "answer": 2,
       "tolerance": 0,
       "explanation": "4 neighboring pairs, each rising with chance 1/2."

@@ -92,3 +92,4 @@ One or two lines each: the decision, then the reason. Newest at the bottom.
 - **A plan counts its weeks from the day it was made**, so practice that is due every other week gets its turn, and undone practice stays visible until Sunday.
 - **Restoring a backup keeps newer synced solves.** The Worker deletes a solve once the phone has it, so replacing them would lose them for good.
 - **The Worker has two schedules:** LeetCode every 3 hours, and the reminder every 15 minutes. With only the old one, late reminders never went out.
+- **Going back asks first only when something would be lost:** an unsaved story, or a round that has started.

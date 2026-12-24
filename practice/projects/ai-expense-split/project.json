@@ -1,0 +1,19 @@
+{
+  "id": "ai-expense-split",
+  "number": 301,
+  "kind": "ai-review",
+  "title": "Expense splitter",
+  "summary": "Repair a draft that loses cents and people",
+  "minutes": 60,
+  "className": "Expenses",
+  "levels": [
+    {
+      "title": "Repair the draft",
+      "points": 150
+    },
+    {
+      "title": "Settle up",
+      "points": 200
+    }
+  ]
+}

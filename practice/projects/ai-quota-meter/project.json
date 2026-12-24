@@ -1,0 +1,19 @@
+{
+  "id": "ai-quota-meter",
+  "number": 303,
+  "kind": "ai-review",
+  "title": "Usage meter",
+  "summary": "Repair billing that is wrong at every boundary",
+  "minutes": 60,
+  "className": "UsageMeter",
+  "levels": [
+    {
+      "title": "Repair the draft",
+      "points": 150
+    },
+    {
+      "title": "Budgets",
+      "points": 200
+    }
+  ]
+}

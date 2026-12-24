@@ -1,0 +1,19 @@
+{
+  "id": "ai-form-rules",
+  "number": 304,
+  "kind": "ai-review",
+  "title": "Form rules",
+  "summary": "Repair a validator that accepts and rejects the wrong things",
+  "minutes": 60,
+  "className": "FormRules",
+  "levels": [
+    {
+      "title": "Repair the draft",
+      "points": 150
+    },
+    {
+      "title": "Choices and conditions",
+      "points": 200
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+# a run is measured
+start 0 ana m1 -> true
+start 5 ana m1 -> false
+stop 30 ana m1 -> 30
+stop 31 ana m1 -> null
+minutes 40 ana -> 30
+# running machines count
+start 100 ana m1 -> true
+start 110 ana m2 -> true
+minutes 120 ana -> 30
+stop 130 ana m1 -> 30
+minutes 130 ana -> 50
+# the edges of the price steps
+start 0 ana m1 -> true
+bill 600 ana -> 0
+bill 601 ana -> 2
+bill 6600 ana -> 12000
+bill 6601 ana -> 12001
+# free minutes are per customer, not per machine
+start 0 ana m1 -> true
+start 0 ana m2 -> true
+bill 400 ana -> 400
+# customers do not share machines
+start 0 ana m1 -> true
+start 10 bo m1 -> true
+stop 20 bo m1 -> 10
+minutes 20 ana -> 20
+minutes 20 zed -> 0
+bill 20 zed -> 0
+# a machine can run again
+start 0 ana m1 -> true
+stop 10 ana m1 -> 10
+start 20 ana m1 -> true
+stop 25 ana m1 -> 5
+minutes 25 ana -> 15

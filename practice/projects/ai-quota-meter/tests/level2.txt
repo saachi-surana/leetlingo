@@ -1,0 +1,43 @@
+# machines stop when the budget is used up
+start 0 ana m1 -> true
+setBudget 0 ana 100
+runsOutAt 0 ana -> 650
+bill 650 ana -> 100
+bill 700 ana -> 100
+minutes 900 ana -> 650
+stop 900 ana m1 -> null
+start 900 ana m2 -> false
+runsOutAt 900 ana -> 650
+# two machines use it twice as fast
+start 0 ana m1 -> true
+start 0 ana m2 -> true
+setBudget 0 ana 3
+runsOutAt 0 ana -> 300
+minutes 1000 ana -> 600
+# a higher budget allows new runs
+start 0 ana m1 -> true
+setBudget 0 ana 0
+minutes 700 ana -> 600
+start 700 ana m1 -> false
+setBudget 710 ana 10
+start 710 ana m1 -> true
+minutes 712 ana -> 602
+runsOutAt 712 ana -> 715
+# a budget that is already exceeded
+start 0 ana m1 -> true
+setBudget 700 ana 50
+minutes 800 ana -> 700
+runsOutAt 800 ana -> 700
+# no budget, or nothing running
+start 0 ana m1 -> true
+runsOutAt 5 ana -> null
+setBudget 5 bo 10
+runsOutAt 6 bo -> null
+# the busiest machines
+start 0 ana b -> true
+start 0 ana a -> true
+start 5 ana c -> true
+stop 9 ana c -> 4
+topMachines 10 ana 5 -> ["a:10","b:10","c:4"]
+topMachines 10 ana 1 -> ["a:10"]
+topMachines 10 zed 2 -> []

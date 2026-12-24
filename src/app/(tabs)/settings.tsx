@@ -8,10 +8,12 @@ import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
 import { getTracks } from '@/content';
 import { MinTouch, Spacing } from '@/constants/theme';
+import { localDateString } from '@/db/attempts';
 import { getConfig, setConfig, type ConfigUpdate, type SkillLevel } from '@/db/config';
 import { ensureProblemsSynced } from '@/db/problems';
 import { useTheme } from '@/hooks/use-theme';
-import { backupNow, restoreFromBackup } from '@/lib/backup';
+import { applySnapshot, backupNow, buildSnapshot, countRows, parseBackupFile, restoreFromBackup, type BackupSnapshot } from '@/lib/backup';
+import { pickTextFile, shareTextFile } from '@/lib/backupFile';
 import { syncFromWorker } from '@/lib/sync';
 import { getWorkerToken, isSafeAddress, MIN_TOKEN_LENGTH, setWorkerToken } from '@/lib/workerClient';
 import { registerWithWorker } from '@/lib/streakReport';
@@ -21,7 +23,7 @@ import { parseHHMM, scheduleDailyReminder } from '@/notifications/schedule';
 const SKILL_LEVELS: SkillLevel[] = ['Beginner', 'Intermediate', 'Advanced'];
 const PER_DAY = [1, 2, 3, 5];
 type Form = Pick<ConfigUpdate, 'active_tracks' | 'daily_goal_minutes' | 'streak_leetcode_only' | 'skill_level' | 'problems_per_day' | 'ai_enabled'>;
-type Job = 'save' | 'sync' | 'backup' | 'restore';
+type Job = 'save' | 'sync' | 'backup' | 'restore' | 'export' | 'import';
 
 export default function SettingsScreen() {
   const theme = useTheme();
@@ -33,7 +35,7 @@ export default function SettingsScreen() {
   const [username, setUsername] = useState('');
   const [reminder, setReminder] = useState('');
   const [job, setJob] = useState<Job | null>(null);
-  const [status, setStatus] = useState<{ text: string; bad?: boolean } | null>(null);
+  const [status, setStatus] = useState<Status | null>(null);
 
   const load = useCallback(() => {
     getConfig()
@@ -76,12 +78,13 @@ export default function SettingsScreen() {
 
   /** Run one slow action at a time and report how it went. */
   const run = async (name: Job, work: () => Promise<string>) => {
+    const file = name === 'export' || name === 'import';
     setJob(name);
     setStatus(null);
     try {
-      setStatus({ text: await work() });
+      setStatus({ text: await work(), file });
     } catch (e) {
-      setStatus({ text: e instanceof Error ? e.message : String(e), bad: true });
+      setStatus({ text: e instanceof Error ? e.message : String(e), bad: true, file });
     } finally {
       setJob(null);
     }
@@ -147,6 +150,35 @@ export default function SettingsScreen() {
           }),
       },
     ]);
+
+  const onExport = () =>
+    run('export', async () => {
+      const snapshot = await buildSnapshot();
+      if (countRows(snapshot) === 0) throw new Error('There is nothing to save yet.');
+      await shareTextFile(`leetlingo-${localDateString()}.json`, JSON.stringify(snapshot));
+      return 'File created.';
+    });
+
+  const replaceWith = (snapshot: BackupSnapshot) =>
+    Alert.alert('Replace everything on this phone?', `The file${snapshot.created_at ? ` is from ${snapshot.created_at.slice(0, 10)} and` : ''} holds ${countRows(snapshot)} record${countRows(snapshot) === 1 ? '' : 's'}. All practice data here is replaced. This cannot be undone.`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Replace',
+        style: 'destructive',
+        onPress: () =>
+          run('import', async () => {
+            await applySnapshot(snapshot);
+            return 'Restored from the file.';
+          }),
+      },
+    ]);
+  const onImport = () =>
+    run('import', async () => {
+      const text = await pickTextFile();
+      if (text === null) return '';
+      replaceWith(parseBackupFile(text));
+      return '';
+    });
 
   const busy = job !== null;
   return (
@@ -228,21 +260,36 @@ export default function SettingsScreen() {
           trackColor={{ true: theme.accent, false: theme.backgroundSelected }}
         />
       </View>
-      {status ? (
-        <ThemedText type="smallBold" themeColor={status.bad ? 'danger' : 'success'} accessibilityLiveRegion="polite">
-          {status.text}
-        </ThemedText>
-      ) : null}
+      {status?.file ? null : <StatusLine status={status} />}
       <Button label="Save" busy={job === 'save'} disabled={busy} onPress={onSave} />
       <Button label="Sync now" variant="secondary" busy={job === 'sync'} disabled={busy || !workerUrl.trim()} onPress={onSync} />
       <View style={styles.pair}>
         <Button label="Back up" variant="secondary" style={styles.flex} busy={job === 'backup'} disabled={busy || !workerUrl.trim()} onPress={onBackup} />
         <Button label="Restore" variant="danger" style={styles.flex} busy={job === 'restore'} disabled={busy || !workerUrl.trim()} onPress={onRestore} />
       </View>
+
+      <Section title="Backup file" />
+      <ThemedText type="small" themeColor="textSecondary">
+        Works without a Worker. The file holds everything you have practiced, including your stories, so keep it somewhere private.
+      </ThemedText>
+      <View style={styles.pair}>
+        <Button label="Save to a file" variant="secondary" style={styles.flex} busy={job === 'export'} disabled={busy} onPress={onExport} />
+        <Button label="Open a file" variant="danger" style={styles.flex} busy={job === 'import'} disabled={busy} onPress={onImport} />
+      </View>
+      {status?.file ? <StatusLine status={status} /> : null}
       <Button label="Run setup again" variant="plain" onPress={() => router.push('/onboarding')} />
     </Screen>
   );
 }
+
+type Status = { text: string; bad?: boolean; /** Belongs beside the file buttons. */ file?: boolean };
+
+const StatusLine = ({ status }: { status: Status | null }) =>
+  status?.text ? (
+    <ThemedText type="smallBold" themeColor={status.bad ? 'danger' : 'success'} accessibilityLiveRegion="polite">
+      {status.text}
+    </ThemedText>
+  ) : null;
 
 const Section = ({ title }: { title: string }) => (
   <ThemedText type="heading" accessibilityRole="header" style={styles.section}>

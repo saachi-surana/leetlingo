@@ -6,6 +6,7 @@ import type { SQLiteBindValue } from 'expo-sqlite';
 
 import { getConfig } from '@/db/config';
 import { getDb, inTransaction } from '@/db/schema';
+import { getDeviceState, setDeviceState } from '@/db/sessions';
 import { callWorker, workerBase } from '@/lib/workerClient';
 
 /**
@@ -47,6 +48,8 @@ export function upgradeSnapshot(raw: unknown): BackupSnapshot | null {
   const version = typeof s.version === 'number' ? s.version : 1;
   const created_at = typeof s.created_at === 'string' ? s.created_at : '';
   if (version === 1) {
+    // Any other JSON has no version either. Restoring it would wipe everything.
+    if (!Array.isArray(s.attempts)) return null;
     return {
       version: BACKUP_VERSION,
       created_at,
@@ -68,6 +71,7 @@ export function upgradeSnapshot(raw: unknown): BackupSnapshot | null {
     };
   }
   if (typeof s.tables !== 'object' || s.tables === null) return null;
+  if (version <= BACKUP_VERSION && !BACKUP_TABLES.some((t) => Array.isArray((s.tables as Record<string, unknown>)[t]))) return null;
   return { version, created_at, tables: s.tables as BackupSnapshot['tables'] };
 }
 
@@ -101,11 +105,37 @@ export async function applySnapshot(snapshot: BackupSnapshot): Promise<Record<Ba
   return counts;
 }
 
+export const countRows = (s: BackupSnapshot): number => BACKUP_TABLES.reduce((n, t) => n + asRows(s.tables[t]).length, 0);
+
+/** Set once this installation has saved or restored a cloud backup, or found
+ *  that there was none. Until then it may not overwrite one by itself. */
+const MAY_OVERWRITE = 'cloud-backup-linked';
+
 /** The backup route, or null when no Worker is set. */
 async function backupPath(): Promise<string | null> {
   if (!(await workerBase())) return null;
   const account = (await getConfig())?.leetcode_username?.trim();
   return `/backup${account ? `?account=${encodeURIComponent(account)}` : ''}`;
+}
+
+/** A snapshot this version can restore, or an error that says why not. */
+export function checkSnapshot(raw: unknown): BackupSnapshot {
+  const snapshot = upgradeSnapshot(raw);
+  if (!snapshot) throw new Error('the backup is damaged');
+  if (snapshot.version > BACKUP_VERSION) throw new Error(`backup is from a newer app version (v${snapshot.version})`);
+  return snapshot;
+}
+
+/** Read a backup file. Nothing is changed yet, so the user can still say no. */
+export function parseBackupFile(text: string): BackupSnapshot {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    throw new Error('That is not a LeetLingo backup file.');
+  }
+  if (!upgradeSnapshot(raw)) throw new Error('That is not a LeetLingo backup file.');
+  return checkSnapshot(raw);
 }
 
 export type BackupResult = {
@@ -120,7 +150,10 @@ export async function backupNow(): Promise<BackupResult> {
   try {
     const path = await backupPath();
     if (!path) return { ok: false, skipped: true };
-    const body = await callWorker<{ saved_at?: string }>(path, { body: await buildSnapshot(), timeoutMs: 60_000 });
+    const snapshot = await buildSnapshot();
+    if (countRows(snapshot) === 0) return { ok: false, skipped: false, error: 'there is nothing on this phone to back up yet' };
+    const body = await callWorker<{ saved_at?: string }>(path, { body: snapshot, timeoutMs: 60_000 });
+    await setDeviceState(MAY_OVERWRITE, true);
     return { ok: true, skipped: false, saved_at: body.saved_at };
   } catch (err) {
     return { ok: false, skipped: false, error: err instanceof Error ? err.message : String(err) };
@@ -131,11 +164,25 @@ export async function backupNow(): Promise<BackupResult> {
 const AUTO_BACKUP_INTERVAL_MS = 6 * 60 * 60 * 1000;
 let lastAutoBackupAt = 0;
 
-/** Back up in the background if it has been a while. Failures are ignored. */
+/**
+ * Back up in the background if it has been a while. Failures are ignored. A new
+ * phone never replaces an existing backup this way: the user might be about to
+ * restore it.
+ */
 export async function maybeAutoBackup(): Promise<void> {
   if (Date.now() - lastAutoBackupAt < AUTO_BACKUP_INTERVAL_MS) return;
   lastAutoBackupAt = Date.now(); // set first so a slow run is not repeated
-  await backupNow();
+  try {
+    if (!(await getDeviceState<boolean>(MAY_OVERWRITE))) {
+      const path = await backupPath();
+      if (!path) return;
+      const existing = await callWorker<{ exists?: boolean }>(path, { timeoutMs: 60_000 });
+      if (existing.exists !== false) return;
+    }
+    await backupNow();
+  } catch {
+    // Offline or refused. The next sync tries again.
+  }
 }
 
 export type RestoreResult = {
@@ -163,13 +210,10 @@ export async function restoreFromBackup(): Promise<RestoreResult> {
   }
   if (!raw) return { ok: false, skipped: false, found: false };
 
-  const snapshot = upgradeSnapshot(raw);
-  if (!snapshot) return { ok: false, skipped: false, found: true, error: 'the backup is damaged' };
-  if (snapshot.version > BACKUP_VERSION) {
-    return { ok: false, skipped: false, found: true, error: `backup is from a newer app version (v${snapshot.version})` };
-  }
   try {
-    return { ok: true, skipped: false, found: true, counts: await applySnapshot(snapshot) };
+    const counts = await applySnapshot(checkSnapshot(raw));
+    await setDeviceState(MAY_OVERWRITE, true);
+    return { ok: true, skipped: false, found: true, counts };
   } catch (err) {
     return { ok: false, skipped: false, found: true, error: err instanceof Error ? err.message : String(err) };
   }

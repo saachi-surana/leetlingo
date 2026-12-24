@@ -7,7 +7,7 @@
 | The LeetCode session cookie expires | Company lists and "optimal" stop | The Worker sends one "reconnect" message |
 | Someone gets the Worker URL | Nothing without the token | Constant-time check; 503 when no token is set. Rotate it if a phone is lost |
 | Someone gets the token | They can read your backup and spend your Claude budget | Daily cap, request size limit, spending limit in the Claude Console |
-| The phone is lost | Data since the last cloud backup is gone | Backups run after each sync, only if you set up a Worker |
+| The phone is lost | Data since the last cloud backup is gone | With a Worker, backups run after each sync. Without one, use Settings > Save to a file |
 | Claude is wrong | Bad hint or grade | It never sets your grade; you do |
 | Self-scoring is generous | Weak areas look strong | Checklists and model answers. Only you can fix this one |
 | Result codes can be faked | You would only fool yourself | A checksum catches typing mistakes, nothing more |

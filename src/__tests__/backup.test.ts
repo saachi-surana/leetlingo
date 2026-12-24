@@ -2,7 +2,7 @@ import { getAllAttempts } from '@/db/attempts';
 import { setConfig } from '@/db/config';
 import { getSkillStats } from '@/db/lessons';
 import { getDb, resetDbForTests } from '@/db/schema';
-import { applySnapshot, BACKUP_TABLES, backupNow, buildSnapshot, restoreFromBackup, upgradeSnapshot } from '@/lib/backup';
+import { applySnapshot, BACKUP_TABLES, backupNow, buildSnapshot, maybeAutoBackup, parseBackupFile, restoreFromBackup, upgradeSnapshot } from '@/lib/backup';
 
 beforeEach(() => resetDbForTests());
 
@@ -61,6 +61,9 @@ it('leaves local data alone when a restore fails half way', async () => {
 it('rejects junk', () => {
   expect(upgradeSnapshot(null)).toBeNull();
   expect(upgradeSnapshot({ version: 2 })).toBeNull();
+  // Files that are not ours must not be able to wipe the phone.
+  for (const text of ['', 'hello', '[]', '{}', '{"name":"other"}', '{"version":2,"tables":{"Other":[]}}']) expect(() => parseBackupFile(text)).toThrow(/not a LeetLingo backup/);
+  expect(() => parseBackupFile('{"version":99,"tables":{}}')).toThrow(/newer/);
 });
 
 describe('over the network', () => {
@@ -74,6 +77,37 @@ describe('over the network', () => {
   it('does nothing without a Worker URL', async () => {
     expect(await backupNow()).toEqual({ ok: false, skipped: true });
     expect(await restoreFromBackup()).toMatchObject({ skipped: true });
+  });
+  it('a new phone never overwrites an existing backup by itself, but may start one', async () => {
+    await setConfig({ worker_url: 'https://w/' });
+    const posts = () => (global.fetch as jest.Mock).mock.calls.filter(([, init]) => init.method === 'POST').length;
+    const later = jest.spyOn(Date, 'now');
+    let now = 2_000_000_000_000;
+    const autoBackup = async () => {
+      later.mockReturnValue((now += 7 * 3600_000));
+      await maybeAutoBackup();
+    };
+    respond({ exists: true });
+    await autoBackup();
+    expect(posts()).toBe(0);
+    expect(await backupNow()).toMatchObject({ ok: false, error: expect.stringMatching(/nothing on this phone/) });
+    await fill();
+    await autoBackup();
+    expect(posts()).toBe(0); // practiced a little, but has not restored yet
+    respond({ exists: true, snapshot: { snapshot: v1 } });
+    expect(await restoreFromBackup()).toMatchObject({ ok: true });
+    await autoBackup();
+    expect(posts()).toBe(1); // now it is the same data
+    later.mockRestore();
+  });
+  it('a first backup starts by itself', async () => {
+    await setConfig({ worker_url: 'https://w/' });
+    await fill();
+    respond({ exists: false });
+    jest.spyOn(Date, 'now').mockReturnValue(3_000_000_000_000);
+    await maybeAutoBackup();
+    expect((global.fetch as jest.Mock).mock.calls.map(([, i]) => i.method)).toEqual(['GET', 'POST']);
+    jest.restoreAllMocks();
   });
   it('restores what the Worker returns, and refuses a newer version', async () => {
     await setConfig({ worker_url: 'https://w/' });

@@ -61,3 +61,11 @@ One or two lines each: the decision, then the reason. Newest at the bottom.
 - **Search shows titles at once and searches question text afterwards**, in slices, so typing stays smooth. It shows prompts only, never answers.
 - **Milestones need results under real conditions** (time limits, no hints). Nothing rewards opening the app.
 - **Removed five unused packages** (`expo-device`, `expo-image`, `expo-glass-effect`, `expo-symbols`, `@expo/ui`). Expo Router brings the ones it needs.
+
+## Phase 9
+
+- **A new phone may not overwrite a cloud backup by itself.** Automatic uploads start only after you have restored, backed up by hand, or the server says it has none. Before, the first sync on a new phone replaced the good backup with nearly nothing.
+- **The bundled LeetCode list holds names and topics only**, written by hand. It is replaced as soon as a Worker answers.
+- **SQL and Behavioral are tracks of their own**, so the plan's five became seven. They still sit under the same five tabs.
+- **The app offers no example stories for behavioral answers**, only structure. Borrowed stories fall apart in follow-up questions.
+- **Every question must stand alone**, because reviews and mocks show it without its lesson. The content check enforces it.

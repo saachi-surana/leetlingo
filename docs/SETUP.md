@@ -54,6 +54,12 @@ npx wrangler deploy
 Then turn on **Settings > Claude features**. Set a spending limit in the Claude
 Console. Without a key, use the "Copy prompt" buttons with any chat app.
 
+## 5. Backups without a server
+
+**Settings > Save to a file** creates one JSON file with everything you have
+practiced. Keep it in Files or iCloud Drive. **Open a file** puts it back, for
+example on a new phone.
+
 ## If something is wrong
 
 | You see | Do this |

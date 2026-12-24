@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -68,6 +69,7 @@ async function loadInsights() {
 
 export default function InsightsScreen() {
   const { data, failed, reload } = useLive(loadInsights);
+  const router = useRouter();
   const [allProblems, setAllProblems] = useState(false);
   if (!data) {
     return <Screen tab>{failed ? <Message title="Could not load insights" action="Try again" onAction={reload} /> : <Loading />}</Screen>;
@@ -85,6 +87,8 @@ export default function InsightsScreen() {
         <Stat value={String(data.daysActive)} label="days active" />
         <Stat value={formatMinutes(data.minutes)} label="practiced" />
       </View>
+
+      <Row title="This week" subtitle="Compared with last week, and what to work on" onPress={() => router.push('/week')} />
 
       <Section title={`Last ${WEEKS} weeks`} />
       <Calendar weeks={data.weeks} today={data.today} />

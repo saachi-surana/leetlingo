@@ -117,6 +117,12 @@ export async function addExerciseAttempt(a: NewExerciseAttempt): Promise<void> {
   );
 }
 
+/** Every answer, oldest first. */
+export async function getExerciseAttempts(): Promise<ExerciseAttempt[]> {
+  const db = await getDb();
+  return db.getAllAsync<ExerciseAttempt>('SELECT * FROM ExerciseAttempt ORDER BY date, rowid');
+}
+
 export type SkillStats = { track: string; skill: string | null; answered: number; correct: number; seconds: number };
 
 /** Answers grouped by track and skill. */

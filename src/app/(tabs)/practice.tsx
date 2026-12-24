@@ -31,6 +31,10 @@ export default function PracticeScreen() {
       </ThemedText>
       <Row title="Design interviews" subtitle="Guided sessions with hints, a model answer and a rubric" onPress={() => router.push('/design')} />
       <ThemedText type="heading" accessibilityRole="header">
+        Quant
+      </ThemedText>
+      <Row title="Quant practice" subtitle="Mental math, market making, betting and mock rounds" onPress={() => router.push('/quant')} />
+      <ThemedText type="heading" accessibilityRole="header">
         LeetCode
       </ThemedText>
       <Row title="Interview timer" subtitle="Solve one problem against the clock" onPress={() => router.push('/interview')} />

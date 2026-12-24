@@ -322,13 +322,14 @@ function Panel({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
-export function Feedback({ exercise, result }: { exercise: Exercise; result: ExerciseResult }) {
+/** `silent` skips the screen reader announcement, for lists of many results. */
+export function Feedback({ exercise, result, silent }: { exercise: Exercise; result: ExerciseResult; silent?: boolean }) {
   const theme = useTheme();
   const self = result.response.kind === 'self';
   const title = self ? (result.correct ? 'Nice' : 'This will come back for review') : result.correct ? 'Correct' : 'Not quite';
   useEffect(() => {
-    AccessibilityInfo.announceForAccessibility(title);
-  }, [title]);
+    if (!silent) AccessibilityInfo.announceForAccessibility(title);
+  }, [title, silent]);
   return (
     <View style={[styles.panel, { backgroundColor: result.correct ? theme.successSurface : theme.dangerSurface }]}>
       <ThemedText type="smallBold" themeColor={result.correct ? 'success' : 'danger'}>

@@ -33,3 +33,9 @@ One or two lines each: the decision, then the reason. Newest at the bottom.
 - **Diagrams are written as rows of boxes in plain text** and drawn with ordinary views, so no drawing library is needed. Arrows may only join neighbouring boxes, which keeps them from crossing anything on a phone. A test lays out every diagram at 272 points wide.
 - **Design interviews use seven steps of 45 minutes in total** and six rubric areas shared by all scenarios, so weak areas can be compared across sessions. Scores of Missed or Partly come back for review.
 - **The timer in a design session counts up** against a suggested time. Running over is information, not a reason to cut someone off.
+- **Every numeric quant answer has its own check** in `scripts/quant/checks.mjs`, by enumeration or exact fractions where possible, otherwise a seeded simulation that must agree within four standard errors. A numeric question without a check fails `npm run check`. This caught four wrong answers while writing.
+- **The 120 problems are 12 lessons of 10**, so hints, review and progress work the same as everywhere else.
+- **One extra quant lesson** ("Thinking aloud") supplies the open questions for the trader interview, making 46 lessons rather than 45.
+- **The market-making game uses the sum of six dice.** The fair value is always known exactly, so the review can say which quotes were mistakes.
+- **Mental math has one skill level per question type**, kept in the last result, so a backup restores it.
+- **Mock rounds hold feedback back until the end** and record each answer as it is given, so closing the app loses only the summary.

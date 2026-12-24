@@ -1,0 +1,154 @@
+{
+  "id": "quant-set-hard-4",
+  "track": "quant",
+  "unit": "bank",
+  "title": "Hard set 4: Order, lengths and areas",
+  "minutes": 30,
+  "order": 10,
+  "version": 1,
+  "prerequisites": [
+    "quant-rv-continuous"
+  ],
+  "skill": "Random variables",
+  "body": "Ten problems with continuous numbers. A sketch of the region often gives the answer faster than an integral.\n\nWork on paper first. Decimals, fractions and percentages are all accepted.",
+  "exercises": [
+    {
+      "id": "quant-set-hard-4-q1",
+      "kind": "numeric",
+      "prompt": "Five numbers are chosen independently and uniformly between 0 and 100. What is the expected value of the second largest?",
+      "answer": 66.66666666666667,
+      "tolerance": 0.04,
+      "explanation": "Five random points make 6 gaps, and by symmetry each has the same average, 100/6. The second largest number has 4 gaps below it, so its average is 4 × 100/6 = 66.67.",
+      "answerText": "200/3",
+      "difficulty": 2,
+      "hints": [
+        "Five points cut the line from 0 to 100 into six gaps. What is the average size of each?"
+      ]
+    },
+    {
+      "id": "quant-set-hard-4-q2",
+      "kind": "numeric",
+      "prompt": "Three numbers are chosen independently and uniformly between 0 and 1. What is the probability that the largest is greater than the sum of the other two?",
+      "answer": 0.5,
+      "tolerance": 0.0006,
+      "explanation": "In the unit cube, z > x + y is a pyramid with a triangular base of area 1/2 and height 1, so its volume is 1/6. Each of the three numbers can be the large one, and these cases cannot overlap. So 3 × 1/6 = 1/2.",
+      "answerText": "1/2",
+      "difficulty": 3,
+      "hints": [
+        "Think of a point in a cube. Which part has z > x + y?",
+        "The part is a pyramid. Then use symmetry."
+      ]
+    },
+    {
+      "id": "quant-set-hard-4-q3",
+      "kind": "numeric",
+      "prompt": "Two numbers are chosen independently and uniformly between 0 and 1. What is the probability that their product is less than 1/4? Give 3 decimals.",
+      "answer": 0.5965735902799727,
+      "tolerance": 0.001,
+      "explanation": "If x is below 1/4, any y works, which gives 1/4. Otherwise y must be below 1/(4x). The integral of 1/(4x) from 1/4 to 1 is ln(4)/4 = 0.3466. In total, 0.597.",
+      "answerText": "about 0.5966",
+      "difficulty": 2,
+      "hints": [
+        "Fix the first number x. When is every value of the second one small enough?"
+      ]
+    },
+    {
+      "id": "quant-set-hard-4-q4",
+      "kind": "numeric",
+      "prompt": "Four satellites are at independent, uniformly random points on a circle. What is the probability that some arc of one third of the circle contains all four?",
+      "answer": 0.14814814814814814,
+      "tolerance": 0.0006,
+      "explanation": "If all four fit in one third, exactly one satellite comes first when you go clockwise. For a given satellite, the other three lie in the third after it with probability (1/3)³. The four cases cannot overlap, so 4 × 1/27 = 4/27.",
+      "answerText": "4/27",
+      "difficulty": 3,
+      "hints": [
+        "If such an arc exists, start it at one of the satellites and go clockwise.",
+        "For a given satellite, how likely are the other three to lie in the third just after it?"
+      ]
+    },
+    {
+      "id": "quant-set-hard-4-q5",
+      "kind": "numeric",
+      "prompt": "A service runs on 3 machines and works as long as at least one is up. Each machine fails after an exponential time with a mean of 6 hours, independently, and is not repaired. What is the expected time in hours until the service stops?",
+      "answer": 11,
+      "tolerance": 0.0006,
+      "explanation": "With 3 machines up, the first failure takes 6/3 = 2 hours on average. An exponential time has no memory, so the next one takes 6/2 = 3 hours, and the last 6. In total 2 + 3 + 6 = 11.",
+      "difficulty": 2,
+      "hints": [
+        "With three machines running, how long until the first failure on average?",
+        "After a failure, the others are as good as new."
+      ],
+      "unit": "hours"
+    },
+    {
+      "id": "quant-set-hard-4-q6",
+      "kind": "numeric",
+      "prompt": "A point is chosen uniformly at random in a square room with sides of 12 meters. What is its expected distance in meters to the nearest wall?",
+      "answer": 2,
+      "tolerance": 0.0006,
+      "explanation": "The distance is more than t when the point is in the inner square with side 12 − 2t, so with probability (1 − t/6)². The expected value is the integral of this from t = 0 to 6, which is 6/3 = 2.",
+      "difficulty": 3,
+      "hints": [
+        "How likely is the distance to be more than t?",
+        "The points farther than t from every wall form a smaller square."
+      ],
+      "unit": "meters"
+    },
+    {
+      "id": "quant-set-hard-4-q7",
+      "kind": "numeric",
+      "prompt": "A floor has square tiles with sides of 5 cm, separated by lines of no width. A coin with a diameter of 2 cm lands flat at a uniformly random position. You are told that it touches at least one line. What is the probability that it covers a point where four tiles meet? Give 3 decimals.",
+      "answer": 0.19634954084936207,
+      "tolerance": 0.001,
+      "explanation": "Look at the center within one tile of area 25. The coin touches no line if the center is in the inner 3 by 3 square, so it touches one on an area of 25 − 9 = 16. It covers a corner if the center is within 1 cm of it: four quarter circles, with total area π. So π/16 = 0.196.",
+      "answerText": "about 0.1963",
+      "difficulty": 3,
+      "hints": [
+        "Follow the center of the coin inside one tile.",
+        "Where can the center be if the coin touches no line? And if it covers a corner?"
+      ]
+    },
+    {
+      "id": "quant-set-hard-4-q8",
+      "kind": "numeric",
+      "prompt": "Three jobs start at independent times, uniform over the same 10 hours. What is the probability that every two start times are at least 2 hours apart?",
+      "answer": 0.216,
+      "tolerance": 0.0006,
+      "explanation": "Sort the times, and cut out 2 hours after the first and 2 hours after the second. What remains is any three points in 10 − 4 = 6 hours. So the probability is (6/10)³ = 0.216.",
+      "answerText": "27/125",
+      "difficulty": 3,
+      "hints": [
+        "Sort the times. Then remove 2 hours after the first and 2 hours after the second.",
+        "What free length remains for the three points?"
+      ]
+    },
+    {
+      "id": "quant-set-hard-4-q9",
+      "kind": "numeric",
+      "prompt": "A task is split between two people at a uniformly random point: one gets a share U and the other 1 − U, with U uniform between 0 and 1. What is the expected value of the smaller share divided by the larger one? Give 3 decimals.",
+      "answer": 0.3862943611198906,
+      "tolerance": 0.001,
+      "explanation": "The smaller share s is uniform between 0 and 1/2, with density 2. The average of s/(1 − s) is 2 × the integral of (1/(1 − s) − 1) from 0 to 1/2, which is 2 × (ln 2 − 1/2) = 2 ln 2 − 1 = 0.386.",
+      "answerText": "about 0.3863",
+      "difficulty": 3,
+      "hints": [
+        "The smaller share is uniform between 0 and 1/2.",
+        "Average s/(1 − s). It is not the ratio of the averages, 1/3."
+      ]
+    },
+    {
+      "id": "quant-set-hard-4-q10",
+      "kind": "numeric",
+      "prompt": "Two numbers are chosen independently and uniformly between 0 and 1. You are told that their sum is less than 1. What is the expected value of the smaller one?",
+      "answer": 0.16666666666666666,
+      "tolerance": 0.0006,
+      "explanation": "The pair (larger, smaller) is uniform on the triangle with corners (0, 0), (1, 0) and (1/2, 1/2). The average height of a triangle is the average height of its corners: (0 + 0 + 1/2)/3 = 1/6.",
+      "answerText": "1/6",
+      "difficulty": 3,
+      "hints": [
+        "Draw the pairs (larger, smaller). Which region is left?",
+        "The average point of a triangle is the average of its three corners."
+      ]
+    }
+  ]
+}

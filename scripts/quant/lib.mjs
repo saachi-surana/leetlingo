@@ -116,3 +116,29 @@ export function maximize(f, from, to, steps = 100_000) {
   }
   return best;
 }
+/** Integral of f from a to b by Simpson's rule. Split the range where f has a corner. */
+export function integrate(f, a, b, n = 1000) {
+  const h = (b - a) / n;
+  let s = f(a) + f(b);
+  for (let i = 1; i < n; i++) s += f(a + i * h) * (i % 2 ? 4 : 2);
+  return (s * h) / 3;
+}
+/** Where f crosses zero between a and b. */
+export function root(f, a, b) {
+  const low = f(a) < 0;
+  for (let i = 0; i < 60; i++) {
+    const m = (a + b) / 2;
+    if (f(m) < 0 === low) a = m;
+    else b = m;
+  }
+  return (a + b) / 2;
+}
+/** Expected steps to leave the states: `next(state)` lists [probability, state], and unknown states are the end. */
+export function steps(states, next, start) {
+  const at = new Map(states.map((s, i) => [String(s), i]));
+  const A = states.map((_, i) => states.map((__, j) => F(i === j ? 1 : 0)));
+  states.forEach((s, i) => {
+    for (const [p, t] of next(s)) if (at.has(String(t))) A[i][at.get(String(t))] = A[i][at.get(String(t))].minus(p);
+  });
+  return solve(A, states.map(() => 1))[at.get(String(start))];
+}

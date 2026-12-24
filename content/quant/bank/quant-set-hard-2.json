@@ -1,0 +1,157 @@
+{
+  "id": "quant-set-hard-2",
+  "track": "quant",
+  "unit": "bank",
+  "title": "Hard set 2: Stopping and best play",
+  "minutes": 30,
+  "order": 8,
+  "version": 1,
+  "prerequisites": [
+    "quant-ce-stopping"
+  ],
+  "skill": "Optimal stopping",
+  "body": "Ten games with decisions. Start at the end and work back, or look for a quantity that no strategy can change.\n\nWork on paper first. Decimals, fractions and percentages are all accepted.",
+  "exercises": [
+    {
+      "id": "quant-set-hard-2-q1",
+      "kind": "numeric",
+      "prompt": "You sell a used laptop. Three buyers come one after the other, and each offers an independent price, uniform between $0 and $100. You must accept or refuse an offer before you see the next one, and a refused buyer does not come back. With best play, what is your expected price in dollars? Give 2 decimals.",
+      "answer": 69.53125,
+      "tolerance": 0.01,
+      "explanation": "If refusing is worth v, an offer is worth E[max(X, v)] = 50 + v²/200. One buyer left: 50. Two left: 50 + 50²/200 = 62.5. Three: 50 + 62.5²/200 = 69.53.",
+      "answerText": "69.53",
+      "difficulty": 2,
+      "hints": [
+        "With one buyer left, the value is 50.",
+        "With value v for refusing, you accept offers above v."
+      ],
+      "unit": "dollars"
+    },
+    {
+      "id": "quant-set-hard-2-q2",
+      "kind": "numeric",
+      "prompt": "Each time you ask for an offer, you pay $2 and get an independent price, uniform between $0 and $100. You may ask as often as you like, but you can only accept the latest offer. You want the highest average price minus fees. What is the lowest price in dollars that you should accept?",
+      "answer": 80,
+      "tolerance": 0.01,
+      "explanation": "Compare holding r with one more try. The average gain above r is (100 − r)/100 × (100 − r)/2 = (100 − r)²/200. Set it equal to the fee of 2: (100 − r)² = 400, so r = 80.",
+      "difficulty": 3,
+      "hints": [
+        "At the lowest price you accept, one more try must be worth exactly its fee.",
+        "How much does one more offer gain on average, compared with holding r?"
+      ],
+      "unit": "dollars"
+    },
+    {
+      "id": "quant-set-hard-2-q3",
+      "kind": "numeric",
+      "prompt": "Four candidates have different skill levels and are interviewed in random order. After each interview you know only how the candidates seen so far rank against each other. You must hire or reject on the spot, and a rejected candidate is gone. You succeed if you hire the best or the second best of the four. With best play, what is the probability of success?",
+      "answer": 0.75,
+      "tolerance": 0.0006,
+      "explanation": "Waiting for the last candidate succeeds with probability 1/2. At the third, the best so far is surely in the top two, and the second best so far with probability 1/2, so arriving there is worth (1 + 1/2 + 1/2)/3 = 2/3. At the second, hire if better than the first, which succeeds with 1 − 1/6 = 5/6, and otherwise go on for 2/3. That gives (5/6 + 2/3)/2 = 3/4, better than hiring the first (1/2).",
+      "answerText": "3/4",
+      "difficulty": 3,
+      "hints": [
+        "Work back from the last candidate: a random one is in the top two with probability 1/2.",
+        "With three seen, how likely is the best so far to be in the top two overall? And the second best so far?"
+      ]
+    },
+    {
+      "id": "quant-set-hard-2-q4",
+      "kind": "numeric",
+      "prompt": "You roll a fair die again and again. While all your rolls so far are different, you may stop after any roll and take k² dollars, where k is the number of rolls made. If a roll repeats a number you already rolled, the game ends and you get nothing. What is the game worth with best play, in dollars?",
+      "answer": 5,
+      "tolerance": 0.0006,
+      "explanation": "At k = 3, one more roll is worth 3/6 × 16 = 8, less than 9, and later rolls are even worse. At k = 2, it is worth 4/6 × 9 = 6, more than 4. So go to three rolls and stop: 5/6 × 4/6 × 9 = 5.",
+      "difficulty": 2,
+      "hints": [
+        "With k different numbers seen, the next roll is new with probability (6 − k)/6.",
+        "Compare k² with (6 − k)/6 × (k + 1)²."
+      ],
+      "unit": "dollars"
+    },
+    {
+      "id": "quant-set-hard-2-q5",
+      "kind": "numeric",
+      "prompt": "Two players each get a private number, uniform between 0 and 1. Each may once swap it for a new independent uniform number, without knowing what the other does or has. The higher final number wins. In equilibrium, both keep a number above the same cutoff c and swap below it. What is c? Give 3 decimals.",
+      "answer": 0.6180339887498949,
+      "tolerance": 0.001,
+      "explanation": "With exactly c, you win if the opponent swaps and lands below c: probability c². A swap gives you a uniform number, which beats the opponent with probability 1 minus their average, and their average is (1 + c − c²)/2. So c² = (1 − c + c²)/2, or c² + c = 1. The solution is (√5 − 1)/2 = 0.618.",
+      "answerText": "about 0.618",
+      "difficulty": 3,
+      "hints": [
+        "At the cutoff, keeping and swapping win equally often.",
+        "An opponent ends below c only by swapping and then drawing below c."
+      ]
+    },
+    {
+      "id": "quant-set-hard-2-q6",
+      "kind": "numeric",
+      "prompt": "Ana draws a number, uniform between 0 and 1. She may stop, or draw a second one and add it. If her total is above 1, she loses at once. Then Bo sees her total and plays by the same rules. Bo wins if his total is higher than hers and not above 1; otherwise Ana wins. All draws are independent and both play to win. Below which first number should Ana draw again? Give 3 decimals.",
+      "answer": 0.5320888862,
+      "tolerance": 0.001,
+      "explanation": "Bo needs a total between s and 1. His first number is below s with probability s, and then his second one misses with probability s too, so Ana wins with probability s². If she draws again from x, she wins with probability ∫ s² ds from x to 1 = (1 − x³)/3. Setting x² = (1 − x³)/3 gives x³ + 3x² = 1, so x = 0.532.",
+      "answerText": "about 0.532",
+      "difficulty": 3,
+      "hints": [
+        "If Ana ends with s, how likely is Bo to fail?",
+        "Bo fails only if his first number is below s and his second also misses."
+      ]
+    },
+    {
+      "id": "quant-set-hard-2-q7",
+      "kind": "numeric",
+      "prompt": "You drive toward a shop and pass 5 parking spaces, which are 5, 4, 3, 2 and 1 minutes of walking from the shop, in that order. Each is free with probability 1/2, independently, and you see whether it is free only when you reach it. You cannot turn back. After the last space there is only a garage, which costs you the same as 10 minutes of walking. With best play, what is your expected cost in minutes?",
+      "answer": 3.375,
+      "tolerance": 0.0006,
+      "explanation": "Work back from the garage at 10. Before the 1-minute space: (1 + 10)/2 = 5.5. Before the 2-minute one: (2 + 5.5)/2 = 3.75. Before the 3-minute one: (3 + 3.75)/2 = 3.375. Spaces at 4 and 5 minutes cost more than that, so pass them, and the answer is 3.375.",
+      "answerText": "27/8",
+      "difficulty": 2,
+      "hints": [
+        "Start at the space nearest the shop. What does it cost to pass it?",
+        "Take a free space only if it costs less than going on."
+      ],
+      "unit": "minutes"
+    },
+    {
+      "id": "quant-set-hard-2-q8",
+      "kind": "numeric",
+      "prompt": "A shuffled deck has 3 red and 3 black cards, turned over one by one. Before each card you may bet any part of your money, even fractions of a cent, on its color at even odds: you win or lose your stake. You start with $100. What is the largest final amount in dollars that you can guarantee, whatever the order of the cards?",
+      "answer": 320,
+      "tolerance": 0.01,
+      "explanation": "There are C(6, 3) = 20 orders of the colors. Give each order $5, and let each part bet everything on its own order every time. Exactly one part survives, and it doubles 6 times: 5 × 64 = $320. No strategy guarantees more: with six fair coin flips instead of cards you would have $100 on average, so the results over all 64 color sequences add up to $6,400, and the 20 real orders cannot all get more than 6,400/20 = $320.",
+      "difficulty": 3,
+      "hints": [
+        "When only one color is left, you can bet everything safely.",
+        "Split your money over all possible orders of the colors, and let each part always bet everything on its own order."
+      ],
+      "unit": "dollars"
+    },
+    {
+      "id": "quant-set-hard-2-q9",
+      "kind": "numeric",
+      "prompt": "A shuffled deck has 10 red and 6 black cards, turned over one by one. Exactly once, before some card, you must say \"next\". You win if the card turned over right after that is red. If you have not spoken before the last card, it counts as your card. You see every card as it is turned. With best play, what is the probability of winning?",
+      "answer": 0.625,
+      "tolerance": 0.0006,
+      "explanation": "At any moment, the next card and the bottom card are equally likely to be red, given what you have seen. So you may as well win or lose on the bottom card, whatever your strategy. It is red with probability 10/16 = 5/8, so no strategy is better than another.",
+      "answerText": "5/8",
+      "difficulty": 3,
+      "hints": [
+        "When you speak, compare the next card with the last card of the deck."
+      ]
+    },
+    {
+      "id": "quant-set-hard-2-q10",
+      "kind": "numeric",
+      "prompt": "You have $3 and need $8. You may bet any whole number of dollars up to what you have. Each bet wins the stake with probability 0.4 and loses it otherwise, independently. You stop at $0 or at $8. With best play, what is the probability of reaching $8?",
+      "answer": 0.256,
+      "tolerance": 0.0006,
+      "explanation": "In an unfair game, few large bets are best. Bet 3: with 0.4 you have 6. From 6, bet 2: reach 8 with 0.4, or fall to 4 and bet it all for 0.4. So from 6 the chance is 0.4 + 0.6 × 0.4 = 0.64, and from 3 it is 0.4 × 0.64 = 0.256.",
+      "answerText": "0.256",
+      "difficulty": 3,
+      "hints": [
+        "The odds are against you. Is it better to make many small bets or a few large ones?",
+        "Bet all you have, or just enough to reach $8."
+      ]
+    }
+  ]
+}

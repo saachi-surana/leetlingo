@@ -5,7 +5,7 @@
   "title": "How good is the fit?",
   "minutes": 6,
   "order": 2,
-  "version": 1,
+  "version": 2,
   "prerequisites": [
     "quant-reg-line"
   ],

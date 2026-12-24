@@ -1,0 +1,152 @@
+{
+  "id": "quant-set-hard-5",
+  "track": "quant",
+  "unit": "bank",
+  "title": "Hard set 5: Expectation and variance tricks",
+  "minutes": 30,
+  "order": 11,
+  "version": 1,
+  "prerequisites": [
+    "quant-ev-indicators",
+    "quant-var-covariance"
+  ],
+  "skill": "Expected value",
+  "body": "Ten problems where a direct count is long. Add up small pieces, use symmetry, or write an equation for the answer.\n\nWork on paper first. Decimals, fractions and percentages are all accepted.",
+  "exercises": [
+    {
+      "id": "quant-set-hard-5-q1",
+      "kind": "numeric",
+      "prompt": "You draw independent numbers, uniform between 0 and 1, one after another. You stop as soon as a number is smaller than the one just before it. What is the expected number of draws, counting the last one? Give 3 decimals.",
+      "answer": 2.718281828459045,
+      "tolerance": 0.001,
+      "explanation": "You need more than n draws exactly when the first n numbers are in increasing order, which has probability 1/n!. The expected number is the sum of these over n ≥ 0: 1 + 1 + 1/2 + 1/6 + ... = e = 2.718.",
+      "answerText": "about 2.718",
+      "difficulty": 3,
+      "hints": [
+        "The expected count is the sum over n ≥ 0 of the probability that you need more than n draws.",
+        "When are you still drawing after n numbers?"
+      ]
+    },
+    {
+      "id": "quant-set-hard-5-q2",
+      "kind": "numeric",
+      "prompt": "Each pack of cereal holds one of 6 toys, all equally likely and independent. You buy 10 packs. What is the expected number of different toys you get? Give 3 decimals.",
+      "answer": 5.030966502660926,
+      "tolerance": 0.0011,
+      "explanation": "One given toy is missing from all 10 packs with probability (5/6)¹⁰ = 0.1615. So it appears with probability 0.8385, and the sum over 6 toys is 5.031.",
+      "answerText": "about 5.031",
+      "difficulty": 2,
+      "hints": [
+        "How likely is it that one given toy never appears?"
+      ]
+    },
+    {
+      "id": "quant-set-hard-5-q3",
+      "kind": "numeric",
+      "prompt": "Each box holds one toy: a car with probability 1/2, a doll with probability 1/3 or a kite with probability 1/6, independently. What is the expected number of boxes until you have all three kinds?",
+      "answer": 7.3,
+      "tolerance": 0.0006,
+      "explanation": "You need the largest of three waiting times, which you can write with smallest ones. Single waits: 2 + 3 + 6 = 11. Waits for either of two kinds: 1/(5/6) + 1/(2/3) + 1/(1/2) = 1.2 + 1.5 + 2 = 4.7. The wait for any kind is 1. So 11 − 4.7 + 1 = 7.3.",
+      "answerText": "73/10",
+      "difficulty": 3,
+      "hints": [
+        "The time you need is the largest of three waiting times.",
+        "max(a, b, c) = a + b + c − min(a, b) − min(a, c) − min(b, c) + min(a, b, c)."
+      ]
+    },
+    {
+      "id": "quant-set-hard-5-q4",
+      "kind": "numeric",
+      "prompt": "Seven letters are put at random into 7 addressed envelopes, one in each, with all orders equally likely. X is the number of letters in the right envelope. What is the expected value of X²?",
+      "answer": 2,
+      "tolerance": 0.0006,
+      "explanation": "X² is the sum over all pairs of letters, including each letter with itself. The 7 single terms give 7 × 1/7 = 1. The 7 × 6 ordered pairs of different letters are both right with probability 1/(7 × 6), which gives 1 more. So E[X²] = 2.",
+      "difficulty": 3,
+      "hints": [
+        "Write X as a sum of seven 0 or 1 variables and multiply out the square.",
+        "How likely are two given letters both to be right?"
+      ]
+    },
+    {
+      "id": "quant-set-hard-5-q5",
+      "kind": "numeric",
+      "prompt": "A fair die is rolled 18 times. X is the number of ones and Y the number of sixes. What is the covariance of X and Y?",
+      "answer": -0.5,
+      "tolerance": 0.0006,
+      "explanation": "Write X and Y as sums over the rolls. Different rolls are independent and add nothing. In one roll, a one and a six cannot both happen, so the covariance is 0 − 1/6 × 1/6 = −1/36. Over 18 rolls: −18/36 = −1/2.",
+      "answerText": "-1/2",
+      "difficulty": 2,
+      "hints": [
+        "Different rolls are independent, so only terms from the same roll matter."
+      ]
+    },
+    {
+      "id": "quant-set-hard-5-q6",
+      "kind": "numeric",
+      "prompt": "Five cables lie on the floor, so there are 10 loose ends. The ends are joined in pairs completely at random, until none is loose. What is the expected number of closed loops? A cable joined to itself counts as a loop. Give a fraction or 3 decimals.",
+      "answer": 1.7873015873015874,
+      "tolerance": 0.0006,
+      "explanation": "With n pieces, take any loose end: it is joined to one of 2n − 1 others, and exactly one of them, its own other end, closes a loop. Either way n − 1 open pieces remain. So the expected number is 1/9 + 1/7 + 1/5 + 1/3 + 1 = 563/315 = 1.787.",
+      "answerText": "563/315",
+      "difficulty": 3,
+      "hints": [
+        "Take one loose end. How many ends could it be joined to, and how many of them close a loop?",
+        "After each join there is one piece fewer."
+      ]
+    },
+    {
+      "id": "quant-set-hard-5-q7",
+      "kind": "numeric",
+      "prompt": "The number of customers in a day is 0, 1, 2, 3 or 4, all equally likely. Each customer spends $10 or $30 with equal chance, independently of the others and of the number of customers. What is the variance of the total spent in a day (in dollars squared)?",
+      "answer": 1000,
+      "tolerance": 0.5,
+      "explanation": "One customer spends 20 on average with variance 100. The number N has mean 2 and variance 2. Within a fixed N the variance is 100 N, on average 200. The mean, 20 N, has variance 400 × 2 = 800. The total is 1,000.",
+      "difficulty": 3,
+      "hints": [
+        "Split the variance: the spread within a fixed number of customers, and the spread from that number itself.",
+        "Var(total) = E[N] × Var(one) + Var(N) × (mean of one)²."
+      ]
+    },
+    {
+      "id": "quant-set-hard-5-q8",
+      "kind": "numeric",
+      "prompt": "A bag has 3 red and 7 blue balls. You draw them one by one at random, without putting any back, and stop when you draw the last red one. What is the expected number of blue balls still in the bag?",
+      "answer": 1.75,
+      "tolerance": 0.0006,
+      "explanation": "One given blue ball is left if it comes after all 3 red ones. Among these 4 balls, each is equally likely to be last, so the probability is 1/4. With 7 blue balls: 7/4.",
+      "answerText": "7/4",
+      "difficulty": 2,
+      "hints": [
+        "Look at one blue ball. When does it come after all three red ones?"
+      ]
+    },
+    {
+      "id": "quant-set-hard-5-q9",
+      "kind": "numeric",
+      "prompt": "Five desks stand in a row. People arrive one at a time. Each picks at random, with equal chance, among the empty desks that have no occupied desk right next to them. When there is no such desk, nobody else sits down. What is the expected number of occupied desks? Give a fraction or 3 decimals.",
+      "answer": 2.466666666666667,
+      "tolerance": 0.0006,
+      "explanation": "The first person blocks both neighbors and leaves two separate rows. f(0) = 0 and f(1) = f(2) = 1. For 3 desks: 1 + (1 + 0 + 1)/3 = 5/3. For 5 desks, the first choice leaves rows of (3), (2), (1 and 1), (2) or (3): 1 + (5/3 + 1 + 2 + 1 + 5/3)/5 = 37/15 = 2.467.",
+      "answerText": "37/15",
+      "difficulty": 3,
+      "hints": [
+        "Let f(n) be the answer for n desks in a row. The first person splits the row into two smaller rows.",
+        "f(1) = f(2) = 1. Then find f(3)."
+      ]
+    },
+    {
+      "id": "quant-set-hard-5-q10",
+      "kind": "numeric",
+      "prompt": "X and Y are independent and uniform between 0 and 1. What is the correlation between the larger and the smaller of the two?",
+      "answer": 0.5,
+      "tolerance": 0.0006,
+      "explanation": "The product of the larger and the smaller is just XY, with mean 1/4. The averages are 2/3 and 1/3, so the covariance is 1/4 − 2/9 = 1/36. Both have variance 1/18, so the correlation is (1/36)/(1/18) = 1/2.",
+      "answerText": "1/2",
+      "difficulty": 3,
+      "hints": [
+        "The larger times the smaller is always X times Y.",
+        "The averages are 2/3 and 1/3, and both have variance 1/18."
+      ]
+    }
+  ]
+}

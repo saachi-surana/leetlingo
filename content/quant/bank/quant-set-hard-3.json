@@ -1,0 +1,152 @@
+{
+  "id": "quant-set-hard-3",
+  "track": "quant",
+  "unit": "bank",
+  "title": "Hard set 3: Walks, chains and martingales",
+  "minutes": 30,
+  "order": 9,
+  "version": 1,
+  "prerequisites": [
+    "quant-mc-stationary"
+  ],
+  "skill": "Markov chains",
+  "body": "Ten problems on processes that move step by step. Often one quantity that stays the same on average replaces a page of equations.\n\nWork on paper first. Decimals, fractions and percentages are all accepted.",
+  "exercises": [
+    {
+      "id": "quant-set-hard-3-q1",
+      "kind": "numeric",
+      "prompt": "A robot moves along cells 0, 1, 2 and so on. From cell 0 it always moves to cell 1. From any other cell it moves one cell left or right, with equal chance. It starts in cell 2. What is the expected number of moves until it first reaches cell 6?",
+      "answer": 32,
+      "tolerance": 0.0006,
+      "explanation": "Let x be the cell. From x > 0, the average of x² after a move is x² + 1, and from 0 it goes from 0 to 1, so x² minus the number of moves stays constant on average. It starts at 4 and ends at 36, so the expected number of moves is 36 − 4 = 32.",
+      "difficulty": 2,
+      "hints": [
+        "How long does it take on average from cell 0 to cell 6? And from 0 to 2?",
+        "The square of the position grows by 1 per move on average."
+      ]
+    },
+    {
+      "id": "quant-set-hard-3-q2",
+      "kind": "numeric",
+      "prompt": "A coin lands heads with probability 1/3. What is the expected number of flips until heads, tails, heads appear in a row?",
+      "answer": 16.5,
+      "tolerance": 0.0006,
+      "explanation": "Before each flip a new gambler bets $1 at fair odds on H, then T, then H. When HTH appears, the one who saw all of it holds 3 × 3/2 × 3 = 13.5. The one who arrived for the last H holds 3. The game is fair, so the expected number of dollars paid in, one per flip, is 13.5 + 3 = 16.5.",
+      "answerText": "33/2",
+      "difficulty": 3,
+      "hints": [
+        "Imagine a new gambler who arrives before every flip and bets $1 at fair odds on heads, then all of it on tails, then on heads.",
+        "When the pattern appears, which gamblers still have money?"
+      ]
+    },
+    {
+      "id": "quant-set-hard-3-q3",
+      "kind": "numeric",
+      "prompt": "A guard walks around a ring of 7 rooms. At each step they move to one of the two neighboring rooms, with equal chance. The room where they start counts as visited. What is the expected number of steps until all 7 rooms have been visited?",
+      "answer": 21,
+      "tolerance": 0.0006,
+      "explanation": "Right after a new room is reached, the k visited rooms form a block and the guard is at one end. Leaving the block is a fair walk that is 1 step from one exit and k steps from the other, which takes 1 × k steps on average. The sum over k = 1 to 6 is 21.",
+      "difficulty": 3,
+      "hints": [
+        "The visited rooms always form one block, and a new room is reached at one of its ends.",
+        "When k rooms are visited, the guard stands at an end of the block. How long until they leave it?"
+      ]
+    },
+    {
+      "id": "quant-set-hard-3-q4",
+      "kind": "numeric",
+      "prompt": "Three players have 2, 3 and 4 coins. In each round everyone puts one coin in the middle, and one of the three, chosen with equal chance, takes all three coins. The game stops as soon as any player has no coins. What is the expected number of rounds? Give a fraction or 2 decimals.",
+      "answer": 3.4285714285714284,
+      "tolerance": 0.005,
+      "explanation": "Let the amounts be a, b and c with total 9. If the first player wins, the product becomes (a + 2)(b − 1)(c − 1). Averaged over the three winners, the product changes by −(9 − 2) = −7 per round, whatever the amounts are. It starts at 24 and is 0 at the end, so there are 24/7 = 3.43 rounds.",
+      "answerText": "24/7",
+      "difficulty": 3,
+      "hints": [
+        "The total stays at 9. Look at the product of the three amounts.",
+        "How much does the product change in one round on average?"
+      ]
+    },
+    {
+      "id": "quant-set-hard-3-q5",
+      "kind": "numeric",
+      "prompt": "A game has 4 levels. You pass each level with probability 2/3, independently. If you fail, you go back to level 1. Each try at a level takes one minute. What is the expected number of minutes until you pass level 4?",
+      "answer": 12.1875,
+      "tolerance": 0.005,
+      "explanation": "To pass n levels, first pass n − 1, then try level n, and with probability 1/3 start again: T(n) = T(n − 1) + 1 + T(n)/3, so T(n) = 1.5 × (T(n − 1) + 1). From T(0) = 0: 1.5, 3.75, 7.125 and 12.1875.",
+      "answerText": "195/16",
+      "difficulty": 2,
+      "hints": [
+        "Let T(n) be the expected time to pass n levels. Relate T(n) to T(n − 1)."
+      ],
+      "unit": "minutes"
+    },
+    {
+      "id": "quant-set-hard-3-q6",
+      "kind": "numeric",
+      "prompt": "A score starts at 0. At each step it goes up by 1 with probability 0.4 and down by 1 with probability 0.6, independently, forever. What is the probability that it ever reaches +3?",
+      "answer": 0.2962962962962963,
+      "tolerance": 0.0006,
+      "explanation": "Let r be the probability of ever being one higher. Then r = 0.4 + 0.6 r², because after a step down you must climb twice. The solutions are 1 and 2/3, and with a downward drift it is 2/3. Three climbs in a row give (2/3)³ = 8/27.",
+      "answerText": "8/27",
+      "difficulty": 2,
+      "hints": [
+        "Let r be the probability of ever getting one step higher. To reach +3 you need this three times.",
+        "Condition on the first step to find r."
+      ]
+    },
+    {
+      "id": "quant-set-hard-3-q7",
+      "kind": "numeric",
+      "prompt": "A score starts at 0. At each step it goes up by 1 with probability 0.3 and down by 1 with probability 0.7, independently, forever. How many times is the score exactly 0 on average, counting the start?",
+      "answer": 2.5,
+      "tolerance": 0.0006,
+      "explanation": "The score drifts down, so from +1 it surely returns to 0. From −1 it returns with probability 0.3/0.7 = 3/7. So it comes back with probability 0.3 × 1 + 0.7 × 3/7 = 0.6. After each return the same holds again, so the expected number of visits is 1/(1 − 0.6) = 2.5.",
+      "answerText": "5/2",
+      "difficulty": 3,
+      "hints": [
+        "Find the probability that it ever comes back to 0.",
+        "From +1 the score surely comes back. From −1 it may never do so."
+      ]
+    },
+    {
+      "id": "quant-set-hard-3-q8",
+      "kind": "numeric",
+      "prompt": "A bag has 2 red and 3 blue balls. In each round you draw one ball at random, and put it back with one more ball of the same color. What is the probability that the ball drawn in round 20 is red?",
+      "answer": 0.4,
+      "tolerance": 0.0006,
+      "explanation": "With r red balls out of n, the expected share after one round is (r/n × (r + 1) + (1 − r/n) × r)/(n + 1) = r/n. So the expected share of red never changes, and the chance of red in any round is 2/5.",
+      "answerText": "2/5",
+      "difficulty": 2,
+      "hints": [
+        "What happens to the expected share of red balls in one round?"
+      ]
+    },
+    {
+      "id": "quant-set-hard-3-q9",
+      "kind": "numeric",
+      "prompt": "You start with $2 and make fair $1 bets, stopping at $0 or $5. You reached $5. Given this, what was the expected number of bets?",
+      "answer": 7,
+      "tolerance": 0.0006,
+      "explanation": "The chance to reach 5 from x is x/5, so given success, a step up from x has probability (x + 1)/(2x). Then the average of x² after one bet is ((x + 1)³ + (x − 1)³)/(2x) = x² + 3. It goes from 4 to 25 in total, so (25 − 4)/3 = 7 bets.",
+      "difficulty": 3,
+      "hints": [
+        "Knowing that you reached $5 makes steps up more likely.",
+        "Given the good ending, a step up from x has probability (x + 1)/(2x)."
+      ]
+    },
+    {
+      "id": "quant-set-hard-3-q10",
+      "kind": "numeric",
+      "prompt": "A price starts at 100 and moves up or down by 1 at each of 10 steps, with equal chance and independently. What is the probability that it is never below 100 during these 10 steps?",
+      "answer": 0.24609375,
+      "tolerance": 0.0006,
+      "explanation": "Every path that ends below 100 touches 99. Every path that touches 99 and ends above 98 can be reflected at 99, and it then ends at 98 or below. So P(touches 99) = 2 × P(ends below 100), which by symmetry is P(does not end at 100). What is left is P(ends at 100) = C(10, 5)/2¹⁰ = 252/1024 = 63/256.",
+      "answerText": "63/256",
+      "difficulty": 3,
+      "hints": [
+        "Use the reflection principle: count the paths that touch 99.",
+        "The answer equals the probability of being at exactly 100 after 10 steps."
+      ]
+    }
+  ]
+}

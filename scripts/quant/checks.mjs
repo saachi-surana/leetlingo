@@ -1,7 +1,7 @@
 // One independent computation per numeric question in the quant track, by id.
 // Exact where possible; { value, error } means a seeded simulation.
 
-import { F, sum, range, choose, product, dice, coins, permutations, subsets, deck, prob, mean, variance, covariance, solve, simulate, normalCdf, maximize } from './lib.mjs';
+import { F, sum, range, choose, product, dice, coins, permutations, subsets, deck, prob, mean, variance, covariance, solve, simulate, normalCdf, maximize, integrate, root, steps } from './lib.mjs';
 
 export default {
   // quant-bet-odds
@@ -393,4 +393,96 @@ export default {
   'quant-set-trading-q8': ()=>-10*95+4*101+6*98,
   'quant-set-trading-q9': ()=>mean(dice(3).filter(d=>d[0]===6),d=>d.reduce((a,b)=>a+b)),
   'quant-set-trading-q10': ()=>mean(dice(3).filter(d=>d.includes(6)),d=>d.reduce((a,b)=>a+b)),
+
+  // quant-set-hard-1
+  'quant-set-hard-1-q1': ()=>{const w=product(...Array(4).fill([1,0,0])).flatMap(b=>range(0,3).map(i=>({b,i})));return prob(w,({b})=>b.reduce((x,y)=>x+y)===2,({b,i})=>b[i]===1)},
+  // One million parts, counted: 50,000 cracked, 950,000 not.
+  'quant-set-hard-1-q2': ()=>{const cracked=50000,scratched=950000*8/100,clean=950000-scratched;const twice=[cracked*81/100,scratched,clean/100];return twice[0]/twice.reduce((a,b)=>a+b)},
+  'quant-set-hard-1-q3': ()=>prob([1,1,1,2,2,3].flatMap((n,h)=>range(1,n).map(()=>({n,h}))),c=>c.n===3),
+  'quant-set-hard-1-q4': ()=>{const w=p=>sum(product([1,0],[1,0],[1,0]).filter(t=>t.includes(1)),t=>t.reduce((a,x)=>a.times(x?p:F(1).minus(p)),F(1)));const [g,b]=[w(F(7,10)),w(F(4,10))];return g.over(g.plus(b))},
+  // Update after each search in turn.
+  'quant-set-hard-1-q5': ()=>{let p=[F(5,10),F(3,10),F(2,10)];for(const [room,miss] of [[0,F(2,10)],[1,F(4,10)],[0,F(2,10)]]){const v=p.map((x,i)=>i===room?x.times(miss):x);const all=sum(v);p=v.map(x=>x.over(all))}return p[2]},
+  'quant-set-hard-1-q6': ()=>{const left=deck().filter(c=>!(c.suit===0&&(c.rank===1||c.rank===13)));const pair=r=>([a,b])=>a.rank===r&&b.rank===r;return prob(subsets(left,2),h=>pair(1)(h)||pair(13)(h),h=>pair(1)(h)||pair(13)(h)||pair(12)(h)||(h.some(c=>c.rank===1)&&h.some(c=>c.rank===13)))},
+  'quant-set-hard-1-q7': ()=>integrate(p=>p**6*(1-p),0,1)/integrate(p=>p**4*(1-p),0,1),
+  'quant-set-hard-1-q8': ()=>{const tail=m=>integrate(t=>Math.exp(-t/m)/m,2,2+40*m,4000);return tail(4)/(tail(4)+tail(1))},
+  // Draw a number, then each witness has 20 equal cases: 16 right, 1 for each wrong number.
+  'quant-set-hard-1-q9': ()=>{const says=n=>range(1,5).flatMap(k=>Array(k===n?16:1).fill(k));return prob(range(1,5).flatMap(n=>product([n],says(n),says(n))),([n])=>n===3,([,a,b])=>a===3&&b===3)},
+  'quant-set-hard-1-q10': ()=>prob(product(range(0,9),range(0,9),range(0,9)),s=>s.every(x=>x<5),s=>s.includes(4)),
+
+  // quant-set-hard-2
+  'quant-set-hard-2-q1': ()=>{let v=0;for(let i=0;i<3;i++){const w=v;v=integrate(()=>w,0,w,2)/100+integrate(x=>x,w,100,2)/100}return v},
+  'quant-set-hard-2-q2': ()=>maximize(t=>(100+t)/2-2/(1-t/100),0,99,99000).x,
+  // Every rule of the form "hire the i-th if its rank so far is in the set", on every order.
+  'quant-set-hard-2-q3': ()=>{const orders=permutations(range(1,4)).map(o=>({o,seen:o.map((x,i)=>o.slice(0,i+1).filter(y=>y<=x).length)}));const slots=[[0,1],[1,1],[1,2],[2,1],[2,2],[2,3]];const wins=range(0,63).map(m=>orders.filter(({o,seen})=>{let i=0;while(i<3&&!slots.some(([a,b],k)=>a===i&&b===seen[i]&&m>>k&1))i++;return o[i]<=2}).length);return F(Math.max(...wins),24)},
+  'quant-set-hard-2-q4': ()=>{const value=seen=>{const go=mean(range(1,6),x=>seen.includes(x)?0:value([...seen,x]));return seen.length**2>=Number(go)?F(seen.length**2):go};return value([])},
+  // The best cutoff against an opponent with cutoff c, in small steps of the value; c must answer itself.
+  'quant-set-hard-2-q5': ()=>root(c=>{const below=x=>c*x+Math.max(0,x-c);return below(c)-integrate(below,0,c,100)-integrate(below,c,1,100)},0.1,0.99),
+  'quant-set-hard-2-q6': ()=>{const ana=s=>s-integrate(u=>Math.min(1,1-u)-(s-u),0,s,20);return root(x=>ana(x)-integrate(ana,x,1,100),0.1,0.9)},
+  // All 32 sets of spaces worth taking.
+  'quant-set-hard-2-q7': ()=>Math.min(...range(0,31).map(m=>{let reach=1,cost=0;for(const d of [5,4,3,2,1])if(m>>(d-1)&1){cost+=reach/2*d;reach/=2}return cost+reach*10})),
+  // Bet so that both colors leave the same guaranteed amount.
+  'quant-set-hard-2-q8': ()=>{const v=(r,b)=>{if(!r||!b)return F(2).pow(r+b);const [x,y]=[v(r-1,b),v(r,b-1)];return x.times(y).times(2).over(x.plus(y))};return v(3,3).times(100)},
+  'quant-set-hard-2-q9': ()=>{const memo={};const v=(r,b)=>memo[[r,b]]??=(()=>{const now=F(r,r+b);if(r+b===1)return now;const go=(r?now.times(v(r-1,b)):F(0)).plus(b?F(b,r+b).times(v(r,b-1)):0);return Number(go)>Number(now)?go:now})();return v(10,6)},
+  // Repeated improvement over every allowed bet.
+  'quant-set-hard-2-q10': ()=>{let v=range(0,20).map(x=>x>=8?1:0);for(let k=0;k<300;k++)v=v.map((old,x)=>x===0||x>=8?old:Math.max(...range(1,x).map(b=>0.4*v[Math.min(8,x+b)]+0.6*v[x-b])));return v[3]},
+
+  // quant-set-hard-3
+  'quant-set-hard-3-q1': ()=>steps(range(0,5),x=>x===0?[[1,1]]:[[F(1,2),x-1],[F(1,2),x+1]],2),
+  'quant-set-hard-3-q2': ()=>steps(['-','H','HT'],s=>s==='-'?[[F(1,3),'H'],[F(2,3),'-']]:s==='H'?[[F(1,3),'H'],[F(2,3),'HT']]:[[F(1,3),'end'],[F(2,3),'-']],'-'),
+  'quant-set-hard-3-q3': ()=>steps(range(1,6).flatMap(k=>range(1,k).map(i=>[k,i])),([k,i])=>[[F(1,2),i===1?[k+1,1]:[k,i-1]],[F(1,2),i===k?[k+1,k+1]:[k,i+1]]],[1,1]),
+  'quant-set-hard-3-q4': ()=>steps(product(range(1,7),range(1,7),range(1,7)).filter(([a,b,c])=>a+b+c===9),s=>range(0,2).map(w=>[F(1,3),s.map((x,i)=>i===w?x+2:x-1)]),[2,3,4]),
+  'quant-set-hard-3-q5': ()=>steps(range(0,3),l=>[[F(2,3),l+1],[F(1,3),0]],0),
+  // First arrival at +3 on step n has probability 3/n times that of being there.
+  'quant-set-hard-3-q6': ()=>{let term=0.4**3,total=0;for(let d=0;d<3000;d++){const n=3+2*d;total+=3/n*term;term*=(n+1)*(n+2)/((d+1)*(d+4))*0.24}return total},
+  'quant-set-hard-3-q7': ()=>{let term=1,total=0;for(let k=1;k<3000;k++){total+=term;term*=(2*k-1)*2*k/(k*k)*0.21}return total},
+  'quant-set-hard-3-q8': ()=>{let d=[[2,F(1)]];for(let n=5;n<24;n++){const next={};for(const [r,p] of d)for(const [s,q] of [[r+1,F(r,n)],[r,F(n-r,n)]])next[s]=(next[s]??F(0)).plus(p.times(q));d=Object.entries(next).map(([r,p])=>[Number(r),p])}return sum(d,([r,p])=>p.times(F(r,24)))},
+  // Follow the walk step by step, and keep only the runs that end at 5.
+  'quant-set-hard-3-q9': ()=>{let v=[0,0,1,0,0,0],won=0,time=0;for(let t=1;t<2000;t++){const n=v.map((_,x)=>(x>1?v[x-1]/2:0)+(x<4?v[x+1]/2:0));won+=n[5];time+=t*n[5];n[0]=n[5]=0;v=n}return time/won},
+  'quant-set-hard-3-q10': ()=>prob(coins(10),c=>{let x=0;return c.every(f=>(x+=f==='H'?1:-1)>=0)}),
+
+  // quant-set-hard-4
+  'quant-set-hard-4-q1': ()=>100*integrate(t=>1-t**5-5*t**4*(1-t),0,1),
+  'quant-set-hard-4-q2': ()=>{const n=400;let s=0;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=(i+0.5)/n,y=(j+0.5)/n;s+=Math.max(0,1-x-y)+Math.abs(x-y)}return s/n/n},
+  // −ln of a uniform is exponential, so −ln of the product has density t·e^(−t).
+  'quant-set-hard-4-q3': ()=>integrate(t=>t*Math.exp(-t),Math.log(4),60,6000),
+  // The largest of the four gaps must be at least 2/3; each gap has density 3(1 − x)².
+  'quant-set-hard-4-q4': ()=>4*integrate(x=>3*(1-x)**2,2/3,1),
+  'quant-set-hard-4-q5': ()=>integrate(t=>1-(1-Math.exp(-t/6))**3,0,300,6000),
+  'quant-set-hard-4-q6': ()=>{const n=600;let s=0;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=12*(i+0.5)/n,y=12*(j+0.5)/n;s+=Math.min(x,y,12-x,12-y)}return s/n/n},
+  'quant-set-hard-4-q7': ()=>{const n=2000;let line=0,corner=0;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=2.5*(i+0.5)/n,y=2.5*(j+0.5)/n;if(x<1||y<1)line++;if(x*x+y*y<1)corner++}return corner/line},
+  // By the middle time m: one job at least 2 before it, one at least 2 after.
+  'quant-set-hard-4-q8': ()=>6*integrate(m=>(m-2)/10*(8-m)/10/10,2,8),
+  // The ratio r has density 2/(1 + r)².
+  'quant-set-hard-4-q9': ()=>integrate(r=>2*r/(1+r)**2,0,1),
+  'quant-set-hard-4-q10': ()=>integrate(m=>m*2*(1-2*m),0,0.5)/integrate(m=>2*(1-2*m),0,0.5),
+
+  // quant-set-hard-5
+  // Draws still to come after a last number x: g(x) = 1 + ∫ g from x to 1, solved from x = 1 down.
+  'quant-set-hard-5-q1': ()=>{const n=20000;let g=1,area=0;for(let i=0;i<n;i++){const next=g*(1+0.5/n)/(1-0.5/n);area+=(g+next)/2/n;g=next}return 1+area},
+  'quant-set-hard-5-q2': ()=>{let d=[F(1),...Array(6).fill(F(0))];for(let i=0;i<10;i++)d=d.map((p,k)=>p.times(F(k,6)).plus(k?d[k-1].times(F(7-k,6)):0));return sum(d,(p,k)=>p.times(k))},
+  'quant-set-hard-5-q3': ()=>steps(range(0,6),m=>[[F(1,2),m|1],[F(1,3),m|2],[F(1,6),m|4]].map(([p,t])=>[p,t===7?'end':t]),0),
+  'quant-set-hard-5-q4': ()=>mean(permutations(range(1,7)),a=>a.filter((v,i)=>v===i+1).length**2),
+  'quant-set-hard-5-q5': ()=>{const cases=range(0,18).flatMap(x=>range(0,18-x).map(y=>({x,y,w:F(choose(18,x)*choose(18-x,y)*4n**BigInt(18-x-y),6n**18n)})));const e=f=>sum(cases,c=>c.w.times(f(c)));return e(c=>c.x*c.y).minus(e(c=>c.x).times(e(c=>c.y)))},
+  // All 945 ways to pair ten ends; ends 2i and 2i + 1 belong to one cable.
+  'quant-set-hard-5-q6': ()=>{const pairings=e=>e.length?e.slice(1).flatMap(x=>pairings(e.slice(1).filter(y=>y!==x)).map(p=>[[e[0],x],...p])):[[]];return mean(pairings(range(0,9)),p=>{const to={};for(const [a,b] of p){to[a]=b;to[b]=a}const seen=new Set();let loops=0;for(let c=0;c<5;c++){if(seen.has(c))continue;loops++;let end=2*c;do{seen.add(end>>1);end=to[end^1]}while(!seen.has(end>>1))}return loops})},
+  'quant-set-hard-5-q7': ()=>{const days=range(0,4).flatMap(n=>product(...Array(n).fill([10,30])).flatMap(s=>Array(2**(4-n)).fill(s.reduce((a,b)=>a+b,0))));return variance(days,x=>x)},
+  'quant-set-hard-5-q8': ()=>mean(subsets(range(1,10),3),red=>10-red[2]),
+  // A random order of all desks, where blocked desks are skipped, gives the same choices.
+  'quant-set-hard-5-q9': ()=>mean(permutations(range(0,4)),o=>o.reduce((taken,d)=>taken.some(t=>Math.abs(t-d)===1)?taken:[...taken,d],[]).length),
+  'quant-set-hard-5-q10': ()=>{const n=500;let a=0,b=0,ab=0,aa=0,bb=0;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=(Math.max(i,j)+0.5)/n,y=(Math.min(i,j)+0.5)/n;a+=x;b+=y;ab+=x*y;aa+=x*x;bb+=y*y}const m=n*n;return (ab/m-a*b/m/m)/Math.sqrt((aa/m-(a/m)**2)*(bb/m-(b/m)**2))},
+
+  // quant-set-hard-6
+  'quant-set-hard-6-q1': ()=>100*maximize(f=>0.2*Math.log(1+3*f)+0.3*Math.log(1+f)+0.5*Math.log(1-f),0,0.99,99000).x,
+  'quant-set-hard-6-q2': ()=>{let best={y:-Infinity};for(let a=1;a<199;a++)for(let b=1;a+b<200;b++){const c=200-a-b;const y=0.5*Math.log(4*a/200)+0.3*Math.log(4*b/200)+0.2*Math.log(2*c/200);if(y>best.y)best={y,c}}return best.c/2},
+  // The cheapest mix of the two calls that covers the third at every final price.
+  'quant-set-hard-6-q3': ()=>{const pay=(s,k)=>Math.max(s-k,0);let best=Infinity;for(let a=0;a<=60;a++)for(let b=-60;b<=60;b++)if(range(0,400).every(s=>a*pay(s,90)+b*pay(s,120)>=30*pay(s,100)))best=Math.min(best,(15*a+3*b)/30);return best},
+  // Buy the call, sell the put, sell the stock short and lend: nothing is left at expiry, so nothing may be earned now.
+  'quant-set-hard-6-q4': ()=>{const left=range(0,150).map(s=>Math.max(s-52,0)-Math.max(52-s,0)-s+52);if(left.some(x=>x!==0))throw new Error('not a hedge');return root(c=>-c+4+50-1.5-52*0.96,-50,50)},
+  'quant-set-hard-6-q5': ()=>root(ask=>[90,100,110].reduce((t,v)=>t+(0.7/2+(v>ask?0.3:0))*(ask-v)/3,0),100.001,109.999),
+  'quant-set-hard-6-q6': ()=>mean(product([40,60],range(0,5),range(0,5)).filter(([v,...who])=>who.every(w=>w<2?v===60:w%2===0)),([v])=>v),
+  'quant-set-hard-6-q7': ()=>Math.sqrt(-maximize(n=>-((100*2)**2+(3*n)**2-2*n*0.8*200*3),0,100).y),
+  // Add up the covariance table for two sizes, then remove the part that shrinks like 1/n.
+  'quant-set-hard-6-q8': ()=>{const inv=n=>{let v=0;for(let i=0;i<n;i++)for(let j=0;j<n;j++)v+=i===j?100:10;return v/n/n};return 1/Math.sqrt(2*inv(1000)-inv(500))},
+  'quant-set-hard-6-q9': ()=>maximize(b=>(90-b)*(range(1,4000).filter(i=>(i-0.5)/40*2/3<b).length/4000)**2,40,80,80).x,
+  'quant-set-hard-6-q10': ()=>maximize(b=>range(0,1999).reduce((t,i)=>{const v=(i+0.5)/20;return v<=b?t+(v+20-b)/2000:t},0),0,100,400).x,
 };

@@ -65,7 +65,7 @@ export default function SearchScreen() {
       />
       {!found ? (
         <ThemedText type="small" themeColor="textSecondary">
-          Searches lessons, design scenarios, laptop projects and every question. LeetCode problems appear once a list is loaded.
+          Searches lessons, design scenarios, laptop projects, every question and LeetCode problems by name or number.
         </ThemedText>
       ) : null}
       {found?.titles.map(row)}

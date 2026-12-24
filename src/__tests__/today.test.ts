@@ -73,8 +73,10 @@ describe('daily picks', () => {
     await setConfig({ problems_per_day: 5 });
     expect(await getDailyPicks('2026-01-01')).toHaveLength(5);
   });
-  it('are empty without a catalog', async () => {
-    expect(await getDailyPicks('2026-01-01')).toEqual([]);
+  it('come from the bundled list without a catalog', async () => {
+    const picks = await getDailyPicks('2026-01-01');
+    expect(picks).toHaveLength(3);
+    expect(picks.every((p) => p.tags.length > 0)).toBe(true);
   });
 });
 

@@ -3,6 +3,7 @@
 | Risk | Effect | What limits it |
 | --- | --- | --- |
 | LeetCode's endpoints are undocumented | Sync, runtime percentile or company lists stop | All calls are in `worker/src/leetcode.ts`. Manual logging always works |
+| The bundled LeetCode list was written by hand | A link or difficulty can be wrong | It holds about 150 well-known problems. The Worker's full list replaces it |
 | The LeetCode session cookie expires | Company lists and "optimal" stop | The Worker sends one "reconnect" message |
 | Someone gets the Worker URL | Nothing without the token | Constant-time check; 503 when no token is set. Rotate it if a phone is lost |
 | Someone gets the token | They can read your backup and spend your Claude budget | Daily cap, request size limit, spending limit in the Claude Console |

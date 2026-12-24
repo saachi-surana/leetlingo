@@ -59,7 +59,7 @@ Console. Without a key, use the "Copy prompt" buttons with any chat app.
 | You see | Do this |
 | --- | --- |
 | "The access token does not match" | Enter the token again in Settings, or set a new `APP_TOKEN` |
-| No LeetCode picks | They need the problem list from the Worker. Settings > Sync now |
+| Only well-known LeetCode problems appear | The full list comes from the Worker. Settings > Sync now |
 | No reminders from the server | Expo Go cannot receive remote push. The phone's own daily reminder still works |
 | `npm run oa` cannot find Java | macOS ships a stub. Install a real JDK, then check `java -version` |
 | Changes to a lesson do not show | Run `npm run content`, or restart Expo |

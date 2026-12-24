@@ -62,7 +62,6 @@ async function loadHome() {
     lessons: built
       ? planLessons(built, progress, goal / 2).map(({ track, lesson }) => ({ track: getTrack(track)!, lesson, resuming: lessonState(lesson, progress) === 'in-progress' }))
       : suggestLessons(activeTracks(getTracks(), config?.active_tracks ?? null), progress, goal, today),
-    hasWorker: Boolean(config?.worker_url),
   };
 }
 
@@ -155,8 +154,8 @@ export default function HomeScreen() {
           onPress={() => WebBrowser.openBrowserAsync(leetcodeUrl(p.problem_slug)).catch(() => {})}
         />
       ))}
-      {data.hasWorker && !picks.data && !picks.failed ? <Loading label="Choosing LeetCode problems" /> : null}
-      {data.hasWorker && picks.failed ? (
+      {!picks.data && !picks.failed ? <Loading label="Choosing LeetCode problems" /> : null}
+      {picks.failed ? (
         <ThemedText type="small" themeColor="textSecondary">
           LeetCode picks could not be loaded. They will be tried again next time.
         </ThemedText>

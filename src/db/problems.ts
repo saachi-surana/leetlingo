@@ -4,6 +4,7 @@
 // can be dropped and re-fetched at any time.
 
 import type { Difficulty } from '@/db/attempts';
+import { starterProblems } from '@/content/starterProblems';
 import { getDb, inTransaction } from '@/db/schema';
 import { callWorker, workerBase } from '@/lib/workerClient';
 
@@ -77,8 +78,8 @@ export async function getProblemCount(): Promise<number> {
 
 /**
  * Ensure the local catalog is populated. Fetches from the Worker when the table
- * is empty or the refresh interval has elapsed. No-op (and non-fatal) when the
- * Worker URL is unset or unreachable — search just returns whatever is cached.
+ * is empty or the refresh interval has elapsed. Without a reachable Worker, what
+ * is cached stays, and an empty table gets the bundled starter list.
  * Concurrent calls share one in-flight fetch. Returns the number of rows stored.
  */
 export async function ensureProblemsSynced(force = false): Promise<number> {
@@ -88,9 +89,10 @@ export async function ensureProblemsSynced(force = false): Promise<number> {
 
   if (inFlight) return inFlight;
   inFlight = fetchAndStore()
-    .catch((err) => {
+    .catch(async (err) => {
+      const kept = await storeStarterList();
       if (force) throw err; // the user asked, so say what is wrong
-      return count; // keep whatever we already have
+      return kept;
     })
     .finally(() => {
       inFlight = null;
@@ -98,15 +100,24 @@ export async function ensureProblemsSynced(force = false): Promise<number> {
   return inFlight;
 }
 
+/** Fill an empty table with the bundled list. The full one replaces it later. */
+async function storeStarterList(): Promise<number> {
+  const count = await getProblemCount();
+  if (count > 0) return count;
+  const list = starterProblems();
+  await replaceAll(list);
+  return list.length;
+}
+
 async function fetchAndStore(): Promise<number> {
-  if (!(await workerBase())) return getProblemCount(); // nothing to fetch from
+  if (!(await workerBase())) return storeStarterList(); // nothing to fetch from
 
   // Mark up front so a slow/failing Worker still throttles retries.
   lastFetchAt = Date.now();
 
   const payload = await callWorker<ProblemsResponse>('/problems', { timeoutMs: 60_000 });
   const problems = Array.isArray(payload.problems) ? payload.problems : [];
-  if (problems.length === 0) return getProblemCount(); // don't wipe on empty
+  if (problems.length === 0) return storeStarterList(); // don't wipe on empty
 
   await replaceAll(problems);
   return problems.length;

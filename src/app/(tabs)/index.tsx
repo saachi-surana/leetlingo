@@ -41,6 +41,7 @@ async function loadHome() {
     goal,
     minutes: Math.round(totals?.minutes ?? 0),
     reviews: reviews.filter((r) => r.kind === 'exercise').length,
+    designAreas: reviews.filter((r) => r.kind === 'rubric').length,
     lessons: suggestLessons(activeTracks(getTracks(), config?.active_tracks ?? null), progress, goal, today),
     hasWorker: Boolean(config?.worker_url),
   };
@@ -64,7 +65,7 @@ export default function HomeScreen() {
     );
   }
 
-  const nothingLeft = data.lessons.length === 0 && data.reviews === 0 && (picks.data ?? []).every((p) => p.done);
+  const nothingLeft = data.lessons.length === 0 && data.reviews === 0 && data.designAreas === 0 && (picks.data ?? []).every((p) => p.done);
   return (
     <Screen tab>
       <View style={styles.hero}>
@@ -96,6 +97,14 @@ export default function HomeScreen() {
           subtitle={`About ${Math.max(1, Math.round(Math.min(data.reviews, 20) * 0.75))} min`}
           trailing="Start"
           onPress={() => router.push('/review')}
+        />
+      ) : null}
+      {data.designAreas > 0 ? (
+        <Row
+          title={`Revisit ${data.designAreas} weak design area${data.designAreas === 1 ? '' : 's'}`}
+          subtitle="System design"
+          trailing="Open"
+          onPress={() => router.push('/design')}
         />
       ) : null}
       {data.lessons.map(({ track, lesson, resuming }) => (

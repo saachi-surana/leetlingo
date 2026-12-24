@@ -27,6 +27,10 @@ export default function PracticeScreen() {
       <Row title="OA practice" subtitle="Projects and timed sets you code on your laptop" onPress={() => router.push('/oa')} />
       <Row title="Enter a result code" subtitle="Record a session from your laptop" onPress={() => router.push('/oa/code')} />
       <ThemedText type="heading" accessibilityRole="header">
+        System design
+      </ThemedText>
+      <Row title="Design interviews" subtitle="Guided sessions with hints, a model answer and a rubric" onPress={() => router.push('/design')} />
+      <ThemedText type="heading" accessibilityRole="header">
         LeetCode
       </ThemedText>
       <Row title="Interview timer" subtitle="Solve one problem against the clock" onPress={() => router.push('/interview')} />

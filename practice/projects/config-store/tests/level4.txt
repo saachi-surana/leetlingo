@@ -64,3 +64,13 @@ putFor 0 k "1" 10 -> null
 begin -> 1
 getAt 10 k -> null
 changed -> ["k"]
+# a key that expired before the transaction has not changed
+putFor 0 k "1" 10 -> null
+put a "1" -> null
+getAt 10 a -> "1"
+begin -> 1
+changed -> []
+put k "2" -> null
+changed -> ["k"]
+rollback -> true
+get k -> null

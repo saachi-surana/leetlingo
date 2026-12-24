@@ -1,5 +1,4 @@
 import { useRouter } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
 import { StyleSheet, TextInput } from 'react-native';
 
@@ -11,7 +10,7 @@ import { Loading, Message } from '@/components/ui/state';
 import { MinTouch, Radius, Spacing } from '@/constants/theme';
 import { ensureProblemsSynced, searchProblems, type Problem } from '@/db/problems';
 import { useTheme } from '@/hooks/use-theme';
-import { leetcodeUrl } from '@/lib/leetcode';
+import { openProblem } from '@/lib/openProblem';
 import { searchText, searchTitles, type SearchHit } from '@/lib/search';
 
 const DEBOUNCE_MS = 200;
@@ -79,7 +78,7 @@ export default function SearchScreen() {
               title={`${p.frontend_id ? `${p.frontend_id}. ` : ''}${p.title}`}
               subtitle={`${p.difficulty}${p.paid_only ? ' · premium' : ''}`}
               trailing="Solve"
-              onPress={() => WebBrowser.openBrowserAsync(leetcodeUrl(p.slug)).catch(() => {})}
+              onPress={() => openProblem(p.slug)}
             />
           ))}
         </>

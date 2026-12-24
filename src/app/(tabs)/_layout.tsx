@@ -6,6 +6,7 @@ import AppTabs from '@/components/app-tabs';
 import { isOnboardingComplete } from '@/db/config';
 import { syncFromWorker } from '@/lib/sync';
 import { watchStreak } from '@/lib/streakReport';
+import { scheduleDailyReminder } from '@/notifications/schedule';
 
 export default function TabsLayout() {
   // undefined = still checking; false = needs onboarding; true = show tabs.
@@ -35,9 +36,12 @@ export default function TabsLayout() {
     syncFromWorker().catch(() => {});
     // Keeps both reminders quiet once today is counted.
     const stop = watchStreak();
-    // Coming back from solving a problem in the browser.
+    // Back from another app, perhaps from solving a problem. The reminders are
+    // set a week ahead, so they also have to move along when nothing was done.
     const app = AppState.addEventListener('change', (state) => {
-      if (state === 'active') syncFromWorker().catch(() => {});
+      if (state !== 'active') return;
+      syncFromWorker().catch(() => {});
+      scheduleDailyReminder().catch(() => {});
     });
     return () => {
       stop();

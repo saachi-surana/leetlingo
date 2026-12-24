@@ -1,5 +1,4 @@
 import { useRouter } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -23,7 +22,8 @@ import { getPlan } from '@/db/plan';
 import { getDueReviews } from '@/db/review';
 import { useLive } from '@/hooks/use-live';
 import { dailyTotals } from '@/lib/insights';
-import { leetcodeUrl, titleFromSlug } from '@/lib/leetcode';
+import { titleFromSlug } from '@/lib/leetcode';
+import { openProblem } from '@/lib/openProblem';
 import { lessonState } from '@/lib/lessonProgress';
 import { getDailyPicks } from '@/lib/picker';
 import { buildPlan, getPreset, planLessons } from '@/lib/plan';
@@ -173,7 +173,7 @@ export default function HomeScreen() {
           leading={<TrackMark id="leetcode" />}
           trailing={p.done ? 'Done ✓' : '›'}
           dimmed={p.done}
-          onPress={() => WebBrowser.openBrowserAsync(leetcodeUrl(p.problem_slug)).catch(() => {})}
+          onPress={() => openProblem(p.problem_slug)}
         />
       ))}
       {!picks.data && !picks.failed ? <Loading label="Choosing LeetCode problems" /> : null}

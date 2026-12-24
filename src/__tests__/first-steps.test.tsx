@@ -5,10 +5,13 @@ import { getLesson, getTrack, getTracks } from '@/content';
 import { getConfig, setConfig } from '@/db/config';
 import { getProgressMap, type LessonProgress } from '@/db/lessons';
 import { resetDbForTests } from '@/db/schema';
+import { openProblem } from '@/lib/openProblem';
 import { firstLesson, STARTS } from '@/lib/firstSteps';
 import { finishAndCompare } from '@/lib/lessonOutcome';
 import { whyLesson, whyPick } from '@/lib/why';
 
+jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(async () => ({ type: 'cancel' })) }));
+jest.mock('@/lib/sync', () => ({ syncFromWorker: jest.fn(async () => ({})) }));
 const { router } = jest.requireMock('expo-router');
 beforeEach(() => {
   resetDbForTests();
@@ -31,6 +34,15 @@ it('running setup again changes the tracks and does not open a lesson', async ()
   await waitFor(() => expect(router.dismissTo).toHaveBeenCalled());
   expect(router.push).not.toHaveBeenCalled();
   expect((await getConfig())?.active_tracks).toEqual(['quant', 'dsa', 'cpp']);
+});
+
+it('running setup again keeps the choices that were not touched', async () => {
+  await setConfig({ onboarding_complete: true, active_tracks: ['quant'], daily_goal_minutes: 30 });
+  await render(<StartStep />);
+  await screen.findByText(/You chose your own tracks/);
+  await fireEvent.press(screen.getByLabelText('More choices'));
+  await waitFor(() => expect(router.push).toHaveBeenCalledWith('/onboarding/company'));
+  expect(await getConfig()).toMatchObject({ active_tracks: ['quant'], daily_goal_minutes: 30 });
 });
 
 it('every start names real tracks and a lesson that is open from the beginning', () => {
@@ -69,4 +81,19 @@ it('gives a reason for everything in Today', async () => {
   expect(whyPick({ ...pick, reason: 'resurface' }, {}, () => null)).toMatch(/needed help/);
   expect(whyPick({ ...pick, reason: 'weakness' }, { 'Dynamic Programming': 0.7 }, () => 'DP')).toBe('DP is one of your weak topics.');
   expect(whyPick({ ...pick, reason: 'weakness' }, { Array: 0.5 }, () => null)).toBe('A new Medium problem at your level.');
+});
+
+it('looks for a new solve when the problem page is closed', async () => {
+  const { openBrowserAsync } = jest.requireMock('expo-web-browser');
+  const { syncFromWorker } = jest.requireMock('@/lib/sync');
+  let close = () => {};
+  openBrowserAsync.mockReturnValueOnce(new Promise<void>((r) => (close = r)));
+  const opened = openProblem('two-sum');
+  expect(openBrowserAsync).toHaveBeenCalledWith('https://leetcode.com/problems/two-sum/');
+  expect(syncFromWorker).not.toHaveBeenCalled();
+  close();
+  await opened;
+  expect(syncFromWorker).toHaveBeenCalledTimes(1);
+  openBrowserAsync.mockRejectedValueOnce(new Error('no browser'));
+  await openProblem('two-sum');
 });

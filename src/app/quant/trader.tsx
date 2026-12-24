@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, TextInput, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Appear } from '@/components/ui/appear';
@@ -57,7 +57,9 @@ function Play({ mock }: { mock: TraderMock }) {
   const answer = (value: number) => {
     if (!step || at.current.answered !== index) return;
     at.current.answered = index + 1;
-    feel(isRight(step, value) ? 'right' : 'wrong');
+    const correct = isRight(step, value);
+    feel(correct ? 'right' : 'wrong');
+    AccessibilityInfo.announceForAccessibility(correct ? 'Correct' : `Not quite. ${shown(step)}`);
     setAnswers([...answers, value]);
   };
   const next = () => {
@@ -148,7 +150,7 @@ function Play({ mock }: { mock: TraderMock }) {
       ) : (
         <>
           <Appear style={[styles.panel, { backgroundColor: ok ? theme.successSurface : theme.dangerSurface }]}>
-            <ThemedText type="smallBold" themeColor={ok ? 'success' : 'danger'} accessibilityLiveRegion="polite">
+            <ThemedText type="smallBold" themeColor={ok ? 'success' : 'danger'}>
               {ok ? 'Correct' : 'Not quite'}
             </ThemedText>
             {!ok ? <ThemedText type="smallBold">{shown(step)}</ThemedText> : null}

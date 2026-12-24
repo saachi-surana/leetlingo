@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Appear } from '@/components/ui/appear';
@@ -18,6 +18,8 @@ const dollars = (n: number) => `${n < 0 ? '−' : ''}$${Math.abs(n).toFixed(2).r
 const percent = (n: number) => `${Math.round(n * 100)}%`;
 const secondsSince = (start: number) => Math.min(1800, (Date.now() - start) / 1000);
 const newSeed = () => Math.floor(Math.random() * 2 ** 31);
+
+const verdict = (p: Played) => (cost(p.hand, p.move) > 1e-9 ? `${LABEL[bestMove(p.hand)]} was better` : 'Right decision');
 
 const habit = (h: Hand) =>
   h.kind === 'facing'
@@ -86,7 +88,9 @@ export default function PokerScreen() {
     const next = playHand(game, move);
     if (next === game) return;
     setGame(next);
-    setShown(next.played.at(-1)!);
+    const played = next.played.at(-1)!;
+    setShown(played);
+    AccessibilityInfo.announceForAccessibility(verdict(played));
     if (!nextHand(next)) {
       const r = reviewPoker(next);
       saveDrill({ kind: 'poker', mode: 'pot-odds', correct: r.right, total: HANDS, score: r.right, duration_sec: secondsSince(startedAt.current), detail: { seed: next.seed, moves: next.played.map((p) => p.move) } }).catch(() => setFailed(true));
@@ -122,8 +126,8 @@ export default function PokerScreen() {
       ) : (
         <>
           <Appear style={[styles.panel, { backgroundColor: cost(h, shown.move) > 1e-9 ? theme.dangerSurface : theme.successSurface }]}>
-            <ThemedText type="smallBold" themeColor={cost(h, shown.move) > 1e-9 ? 'danger' : 'success'} accessibilityLiveRegion="polite">
-              {cost(h, shown.move) > 1e-9 ? `${LABEL[bestMove(h)]} was better` : 'Right decision'}
+            <ThemedText type="smallBold" themeColor={cost(h, shown.move) > 1e-9 ? 'danger' : 'success'}>
+              {verdict(shown)}
             </ThemedText>
             <Explain hand={h} />
           </Appear>

@@ -1,5 +1,4 @@
 import { useRouter } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 
@@ -14,7 +13,7 @@ import { localDateString, type AttemptResult } from '@/db/attempts';
 import { getDeviceState, setDeviceState } from '@/db/sessions';
 import { formatClock, useCountdown } from '@/hooks/use-countdown';
 import { useLive } from '@/hooks/use-live';
-import { leetcodeUrl } from '@/lib/leetcode';
+import { openProblem } from '@/lib/openProblem';
 import { getDailyPicks } from '@/lib/picker';
 import { recordAttempt } from '@/lib/recordAttempt';
 
@@ -144,7 +143,7 @@ function Solve({ session, left, onEnd, onClear }: { session: Session; left: numb
             ? 'Stuck? A hint is fair now. Record it as “Needed hints”.'
             : `Say your plan aloud before you code. Try without hints for the first ${Math.round(minutes / 2)} minutes.`}
       </ThemedText>
-      <Button label="Open on LeetCode" onPress={() => void WebBrowser.openBrowserAsync(leetcodeUrl(problem.slug)).catch(() => {})} />
+      <Button label="Open on LeetCode" onPress={() => openProblem(problem.slug)} />
       <ThemedText type="small" themeColor="textSecondary">
         The clock keeps running while you solve, and after you close the app.
       </ThemedText>

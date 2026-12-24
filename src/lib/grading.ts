@@ -84,8 +84,11 @@ export function displayOrder(exercise: Exercise, seed: number): number[] {
   return order;
 }
 
-/** Whether a right answer rounded to 2 decimals would be marked wrong. The
- *  learner has to be told, or loses a point for rounding. */
-export function needsPrecision(e: Extract<Exercise, { kind: 'numeric' }>): boolean {
-  return Math.abs(Math.round(e.answer * 100) / 100 - e.answer) > e.tolerance;
+/** How many decimals an answer needs, or null when 2 are enough. The learner
+ *  has to be told, or loses a point for rounding. */
+export function decimalsNeeded(e: Extract<Exercise, { kind: 'numeric' }>): number | null {
+  const accepted = (d: number) => Math.abs(Math.round(e.answer * 10 ** d) / 10 ** d - e.answer) <= e.tolerance;
+  if (accepted(2)) return null;
+  for (let d = 3; d < 8; d++) if (accepted(d)) return d;
+  return 8;
 }

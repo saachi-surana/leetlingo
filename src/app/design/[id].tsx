@@ -59,7 +59,8 @@ function Player({ scenario }: { scenario: Scenario }) {
 
   /** Change the session on screen and save it. */
   const update: Update = (change) => {
-    if (!latest.current) return;
+    // A tap after "Save session" must not reopen the finished session.
+    if (!latest.current || finishing.current) return;
     // From the latest state, so that two quick taps both count.
     const next = { ...latest.current, ...change(latest.current) };
     latest.current = next;

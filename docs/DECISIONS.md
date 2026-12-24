@@ -17,3 +17,9 @@ One or two lines each: the decision, then the reason. Newest at the bottom.
 - **Code lines in find-the-bug are 32pt tall, not 44pt.** At 44pt a 25-line snippet no longer fits on two screens. Marked lines are repeated in text below, and tapping again undoes a mistake.
 - **The accent color is no longer used for text on light backgrounds**; it failed contrast. A test checks every text and surface pair at 4.5:1.
 - **Expo SQLite is enabled on web** (Metro wasm support and headers). There is no Xcode on this Mac, so the browser is how screens were checked.
+- **Web builds as a single page, not static HTML.** Static rendering runs screens without a database. `npm run web:export` then `npm run web:serve` shows the app in a browser.
+- **LeetCode picks are stored for the day.** They used to be redrawn on every visit to Home. Changing a setting behind them redraws them.
+- **Locked lessons can still be started** after one extra tap that names what comes first.
+- **Home fills the daily goal by taking turns between active tracks**, starting from a different one each day, so no track is starved.
+- **Turning on reminders sets a 19:00 time.** Previously onboarding asked for permission but no time was ever set, so no reminder was scheduled.
+- **Removed the animated launch screen**; it showed Expo's logo and ignored reduced motion. The app has no other custom animation.

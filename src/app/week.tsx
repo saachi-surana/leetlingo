@@ -33,6 +33,8 @@ async function loadWeek() {
 
 const percent = (v: number | null) => (v === null ? '–' : `${Math.round(v * 100)}%`);
 
+const rightOf = (t: { accuracy: number | null; answered: number }) => (t.accuracy === null ? '–' : `${percent(t.accuracy)} of ${t.answered}`);
+
 export default function WeekScreen() {
   const router = useRouter();
   const { data, failed, reload } = useLive(loadWeek);
@@ -52,7 +54,7 @@ export default function WeekScreen() {
       <Compare label="Time" now={formatMinutes(r.current.minutes)} before={formatMinutes(r.previous.minutes)} />
       <Compare label="Things finished" now={String(r.current.finished)} before={String(r.previous.finished)} />
       <Compare label="Days practiced" now={String(r.current.daysActive)} before={String(r.previous.daysActive)} />
-      <Compare label="Questions right" now={percent(r.current.accuracy)} before={percent(r.previous.accuracy)} />
+      <Compare label="Questions right" now={rightOf(r.current)} before={rightOf(r.previous)} />
       <ThemedText type="small" themeColor="textSecondary">
         Compared with the same days of last week.
       </ThemedText>

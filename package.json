@@ -53,7 +53,9 @@
     "check": "node scripts/check.mjs",
     "content": "node scripts/content/build.js",
     "web:export": "expo export --platform web --output-dir dist",
-    "web:serve": "node scripts/serve-web.mjs"
+    "web:serve": "node scripts/serve-web.mjs",
+    "oa": "node --no-warnings practice/oa.mjs",
+    "practice:validate": "node practice/validate.mjs"
   },
   "private": true
 }

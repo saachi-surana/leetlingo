@@ -43,3 +43,6 @@ example
 # generated native folders
 /ios
 /android
+
+# laptop practice sessions
+/practice/workspace/

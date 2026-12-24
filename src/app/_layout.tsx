@@ -30,6 +30,10 @@ export default function RootLayout() {
         <Stack.Screen name="oa/index" options={{ ...pushed, title: 'OA practice' }} />
         <Stack.Screen name="oa/[id]" options={{ ...pushed, title: 'Project' }} />
         <Stack.Screen name="oa/code" options={{ ...pushed, title: 'Enter a result code' }} />
+        <Stack.Screen name="design/index" options={{ ...pushed, title: 'Design interviews' }} />
+        <Stack.Screen name="design/[id]" options={{ ...pushed, title: 'Design interview' }} />
+        <Stack.Screen name="design/session/[id]" options={{ ...pushed, title: 'Finished session' }} />
+        <Stack.Screen name="design/area/[item]" options={{ ...pushed, title: 'Weak area' }} />
         <Stack.Screen name="track/[id]" options={{ ...pushed, title: 'Track' }} />
         <Stack.Screen name="lesson/[id]" options={{ ...pushed, title: 'Lesson' }} />
       </Stack>

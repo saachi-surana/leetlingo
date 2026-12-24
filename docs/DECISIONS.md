@@ -30,3 +30,6 @@ One or two lines each: the decision, then the reason. Newest at the bottom.
 - **OA levels are hidden in the app until asked for**, because seeing level 4 early spoils the exercise.
 - **The mock servers judge behavior too**: retry timing, repeated charges, requests per item. Java's HTTP client may silently repeat a GET on a broken connection, so that is allowed.
 - **Result codes hold 12 characters** with a 12-bit checksum. Any single wrong character is caught.
+- **Diagrams are written as rows of boxes in plain text** and drawn with ordinary views, so no drawing library is needed. Arrows may only join neighbouring boxes, which keeps them from crossing anything on a phone. A test lays out every diagram at 272 points wide.
+- **Design interviews use seven steps of 45 minutes in total** and six rubric areas shared by all scenarios, so weak areas can be compared across sessions. Scores of Missed or Partly come back for review.
+- **The timer in a design session counts up** against a suggested time. Running over is information, not a reason to cut someone off.

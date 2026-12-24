@@ -7,7 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
 import { getTracks } from '@/content';
-import { MinTouch, Spacing } from '@/constants/theme';
+import { MinTouch, Radius, Spacing } from '@/constants/theme';
 import { localDateString } from '@/db/attempts';
 import { getConfig, setConfig, type ConfigUpdate, type SkillLevel } from '@/db/config';
 import { ensureProblemsSynced } from '@/db/problems';
@@ -217,7 +217,7 @@ export default function SettingsScreen() {
           value={form.streak_leetcode_only ?? false}
           onValueChange={(v) => change({ streak_leetcode_only: v })}
           accessibilityLabel="Count only LeetCode solves toward the streak"
-          trackColor={{ true: theme.accent, false: theme.backgroundSelected }}
+          trackColor={{ true: theme.pen, false: theme.backgroundSelected }}
         />
       </View>
 
@@ -261,7 +261,7 @@ export default function SettingsScreen() {
           value={form.ai_enabled ?? false}
           onValueChange={(v) => change({ ai_enabled: v })}
           accessibilityLabel="Turn on Claude features"
-          trackColor={{ true: theme.accent, false: theme.backgroundSelected }}
+          trackColor={{ true: theme.pen, false: theme.backgroundSelected }}
         />
       </View>
       {status?.file ? null : <StatusLine status={status} />}
@@ -335,5 +335,5 @@ const styles = StyleSheet.create({
   field: { gap: Spacing.two },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   pair: { flexDirection: 'row', gap: Spacing.two },
-  input: { minHeight: MinTouch, borderWidth: 1, borderRadius: 12, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two, fontSize: 16 },
+  input: { minHeight: MinTouch, borderWidth: 1, borderRadius: Radius, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two, fontSize: 16 },
 });

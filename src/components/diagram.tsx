@@ -41,7 +41,7 @@ export function DiagramView({ source }: { source: string }) {
           key={b.name}
           style={[
             styles.box,
-            { left: b.x, top: b.y, width: b.width, height: b.height, backgroundColor: theme.backgroundElement, borderColor: b.kind === 'service' ? theme.accent : theme.textSecondary },
+            { left: b.x, top: b.y, width: b.width, height: b.height, backgroundColor: theme.backgroundElement, borderColor: b.kind === 'service' ? theme.pen : theme.textSecondary },
             SHAPE[b.kind],
           ]}>
           <ThemedText type="smallBold" numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6} style={styles.name}>

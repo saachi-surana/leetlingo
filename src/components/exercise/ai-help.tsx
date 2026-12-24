@@ -10,7 +10,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { CopyButton } from '@/components/ui/copy-button';
 import type { Exercise, ShortAnswer } from '@/content/types';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { useAiEnabled } from '@/hooks/use-ai-enabled';
 import { useTheme } from '@/hooks/use-theme';
 import { askGrade, askHint, explainAiError, gradePrompt, hintPrompt, questionText, type AiGrade } from '@/lib/ai';
@@ -100,5 +100,5 @@ export function InterviewLink({ id }: { id: string }) {
 
 const styles = StyleSheet.create({
   stack: { gap: Spacing.two },
-  panel: { gap: Spacing.two, padding: Spacing.three, borderRadius: 12 },
+  panel: { gap: Spacing.two, padding: Spacing.three, borderRadius: Radius },
 });

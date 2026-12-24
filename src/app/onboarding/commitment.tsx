@@ -39,7 +39,7 @@ export default function CommitmentStep() {
 
   return (
     <OnboardingScreen
-      step={5}
+      step={4}
       title="LeetCode picks"
       subtitle="How many problems a day, on top of lessons?"
       primaryLabel="Continue"
@@ -48,7 +48,7 @@ export default function CommitmentStep() {
       primaryDisabled={!skill}>
       <ThemedView type="backgroundElement" style={styles.card}>
         <View style={styles.count}>
-          <ThemedText type="title" themeColor="accentText">
+          <ThemedText type="title" themeColor="pen">
             {perDay}
           </ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
@@ -62,9 +62,9 @@ export default function CommitmentStep() {
           minimumValue={1}
           maximumValue={10}
           step={1}
-          minimumTrackTintColor={theme.accent}
+          minimumTrackTintColor={theme.pen}
           maximumTrackTintColor={theme.backgroundSelected}
-          thumbTintColor={theme.accent}
+          thumbTintColor={theme.pen}
           onValueChange={(v) => setPerDay(Math.round(v))}
         />
         <View style={styles.scaleRow}>

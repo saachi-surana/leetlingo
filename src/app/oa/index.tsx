@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { InlineText } from '@/components/rich-text';
 import { ThemedText } from '@/components/themed-text';
+import { SectionTitle } from '@/components/ui/section-title';
 import { Button } from '@/components/ui/button';
 import { Row } from '@/components/ui/row';
 import { Screen } from '@/components/ui/screen';
@@ -31,9 +32,7 @@ export default function OaScreen() {
         if (projects.length === 0) return null;
         return (
           <View key={kind} style={styles.group}>
-            <ThemedText type="heading" accessibilityRole="header">
-              {title}
-            </ThemedText>
+            <SectionTitle>{title}</SectionTitle>
             <ThemedText type="small" themeColor="textSecondary">
               {blurb}
             </ThemedText>
@@ -60,9 +59,7 @@ function History({ sessions }: { sessions: OaSession[] }) {
   const average = Math.round(recent.reduce((n, s) => n + (s.score ?? 0), 0) / recent.length);
   return (
     <View style={styles.group}>
-      <ThemedText type="heading" accessibilityRole="header">
-        Your sessions
-      </ThemedText>
+      <SectionTitle>Your sessions</SectionTitle>
       <ThemedText type="small" themeColor="textSecondary">
         Average {average} over the last {recent.length}. Scores out of 1000 are our estimate, not an official score.
       </ThemedText>
@@ -76,7 +73,7 @@ function History({ sessions }: { sessions: OaSession[] }) {
             <ThemedText type="small" themeColor="textSecondary" maxFontSizeMultiplier={1.2} style={styles.barLabel}>
               {s.score ?? 0}
             </ThemedText>
-            <View style={[styles.bar, { backgroundColor: theme.accent, height: Math.max(3, (80 * (s.score ?? 0)) / 1000) }]} />
+            <View style={[styles.bar, { backgroundColor: theme.pen, height: Math.max(3, (80 * (s.score ?? 0)) / 1000) }]} />
           </View>
         ))}
       </View>

@@ -9,7 +9,7 @@ export function Loading({ label = 'Loading' }: { label?: string }) {
   const theme = useTheme();
   return (
     <View style={styles.box} accessible accessibilityRole="progressbar" accessibilityLabel={label}>
-      <ActivityIndicator color={theme.accent} />
+      <ActivityIndicator color={theme.pen} />
       <ThemedText type="small" themeColor="textSecondary">
         {label}
       </ThemedText>

@@ -6,6 +6,11 @@
   "title": "Shared ledger",
   "summary": "Accounts, holds and reversals for a payments team",
   "minutes": 90,
+  "languages": [
+   "java",
+   "python",
+   "cpp"
+  ],
   "levels": [
    {
     "title": "Accounts and movements",
@@ -36,6 +41,11 @@
   "title": "File store",
   "summary": "Paths, folder reports, a trash can and snapshots",
   "minutes": 90,
+  "languages": [
+   "java",
+   "python",
+   "cpp"
+  ],
   "levels": [
    {
     "title": "Files",
@@ -66,6 +76,11 @@
   "title": "Config store",
   "summary": "Keys with counters, expiry and nested transactions",
   "minutes": 90,
+  "languages": [
+   "java",
+   "python",
+   "cpp"
+  ],
   "levels": [
    {
     "title": "Keys and values",
@@ -96,6 +111,11 @@
   "title": "Stockroom",
   "summary": "Stock counts, reservations and warehouse merges",
   "minutes": 90,
+  "languages": [
+   "java",
+   "python",
+   "cpp"
+  ],
   "levels": [
    {
     "title": "Counting stock",
@@ -126,6 +146,11 @@
   "title": "Rate limiter",
   "summary": "Windows, costs, shared budgets and undo",
   "minutes": 90,
+  "languages": [
+   "java",
+   "python",
+   "cpp"
+  ],
   "levels": [
    {
     "title": "Fixed windows",
@@ -156,6 +181,11 @@
   "title": "Job runner",
   "summary": "Priorities, dependencies, schedules and retries",
   "minutes": 90,
+  "languages": [
+   "java",
+   "python",
+   "cpp"
+  ],
   "levels": [
    {
     "title": "Priorities",
@@ -186,6 +216,11 @@
   "title": "Car park",
   "summary": "Spaces, fees, bookings and a waiting list",
   "minutes": 90,
+  "languages": [
+   "java",
+   "python",
+   "cpp"
+  ],
   "levels": [
    {
     "title": "Parking",
@@ -216,6 +251,11 @@
   "title": "Message queue",
   "summary": "Topics, lag, redelivery and replay",
   "minutes": 90,
+  "languages": [
+   "java",
+   "python",
+   "cpp"
+  ],
   "levels": [
    {
     "title": "Publish and read",
@@ -246,6 +286,11 @@
   "title": "Timed set 1",
   "summary": "Warm-up: runs, strings, painting and pairs",
   "minutes": 70,
+  "languages": [
+   "java",
+   "python",
+   "cpp"
+  ],
   "levels": [
    {
     "title": "Longest goal streak",
@@ -276,6 +321,11 @@
   "title": "Timed set 2",
   "summary": "Coins, logs, rings and balance",
   "minutes": 70,
+  "languages": [
+   "java",
+   "python",
+   "cpp"
+  ],
   "levels": [
    {
     "title": "Till change",
@@ -306,6 +356,10 @@
   "title": "Timed set 3",
   "summary": "Digits, calendars, falling blocks and parity",
   "minutes": 70,
+  "languages": [
+   "java",
+   "python"
+  ],
   "levels": [
    {
     "title": "Rising codes",
@@ -336,6 +390,10 @@
   "title": "Timed set 4",
   "summary": "Laps, ciphers, robots and playlists",
   "minutes": 70,
+  "languages": [
+   "java",
+   "python"
+  ],
   "levels": [
    {
     "title": "Fastest lap",
@@ -366,6 +424,10 @@
   "title": "Timed set 5",
   "summary": "Valleys, templates, floods and shifts",
   "minutes": 70,
+  "languages": [
+   "java",
+   "python"
+  ],
   "levels": [
    {
     "title": "Valleys",
@@ -396,6 +458,10 @@
   "title": "Timed set 6",
   "summary": "Tickets, stack machines, mirrors and teams",
   "minutes": 70,
+  "languages": [
+   "java",
+   "python"
+  ],
   "levels": [
    {
     "title": "Lucky tickets",
@@ -426,6 +492,10 @@
   "title": "Orders API",
   "summary": "Parse nested JSON and follow every page",
   "minutes": 60,
+  "languages": [
+   "java",
+   "python"
+  ],
   "levels": [
    {
     "title": "One order",
@@ -446,6 +516,10 @@
   "title": "Flaky service",
   "summary": "Retry the right errors, wait, and give up politely",
   "minutes": 60,
+  "languages": [
+   "java",
+   "python"
+  ],
   "levels": [
    {
     "title": "Tell errors apart",
@@ -471,6 +545,10 @@
   "title": "Safe payments",
   "summary": "Idempotency keys: never charge a card twice",
   "minutes": 60,
+  "languages": [
+   "java",
+   "python"
+  ],
   "levels": [
    {
     "title": "Make a payment",
@@ -496,6 +574,10 @@
   "title": "Catalog cache",
   "summary": "Extend code you did not write, and cache with ETags",
   "minutes": 60,
+  "languages": [
+   "java",
+   "python"
+  ],
   "levels": [
    {
     "title": "Prices",
@@ -521,6 +603,10 @@
   "title": "Bulk import",
   "summary": "Tokens that expire, batches and partial failures",
   "minutes": 60,
+  "languages": [
+   "java",
+   "python"
+  ],
   "levels": [
    {
     "title": "Log in and send",
@@ -540,12 +626,161 @@
   ]
  },
  {
+  "id": "webhook-inbox",
+  "number": 206,
+  "kind": "integration",
+  "title": "Webhook inbox",
+  "summary": "Signatures, replays and events in the wrong order",
+  "minutes": 60,
+  "languages": [
+   "java",
+   "python"
+  ],
+  "levels": [
+   {
+    "title": "Is it really them?",
+    "points": 200,
+    "spec": "Parcelo, a delivery company, calls your endpoint whenever something happens to a parcel. Anyone can call a public address, so every delivery is signed. You write the class behind the endpoint. Its constructor gets the base address of Parcelo's API, which you need in level 3, and the secret you share with Parcelo.\n\n`receive` gets the signature header, the raw body and the current time in seconds. It returns the HTTP status to answer with.\n\n```\nt=1760000000,v1=5f8a...\n{\"id\":\"e1\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":1,\"status\":\"picked_up\"}\n```\n\n- `t` is the time of signing in seconds. `v1` is the HMAC-SHA256, in lower-case hex, of the text `t`, a dot, and the body, with the secret as key. Both the secret and the text are UTF-8.\n- Compute it over the body exactly as you received it. Parsing the JSON and writing it again changes the bytes.\n- While Parcelo changes its secret, the header has several `v1` fields. One correct one is enough. The fields can come in any order, and you ignore fields with other names.\n- Answer **401** if there is no correct signature. This includes a header that is null, has no `t` or no `v1`, or makes no sense.\n- Compare signatures in constant time, with a library function. The tests cannot measure this, but an interviewer will look for it.\n- Answer **400** if the signature is correct but the body is not JSON.\n- Otherwise answer **200**. An event of type `status` sets the status of its parcel. Ignore other types, but still answer 200. Ignore `id` and `seq` for now.\n- `status` returns the current status of a parcel, or null if you have none.\n\nIn Java, use `javax.crypto.Mac` and `Json.java`. In Python, use `hmac` and `json`.\n\n```java\nint receive(String signature, String body, long now)\nString status(String parcel)\n```\n\n```python\ndef receive(self, signature: str | None, body: str, now: int) -> int\ndef status(self, parcel: str) -> str | None\n```"
+   },
+   {
+    "title": "Old and repeated deliveries",
+    "points": 200,
+    "spec": "Somebody who records a delivery can send it again later, with its correct signature. Parcelo itself also delivers an event again when it did not see your answer. The second delivery has the same event `id`, but a new time and signature.\n\n- Answer 401 if `t` is more than **300** seconds before or after `now`. Exactly 300 is fine.\n- An event whose `id` you have already accepted gets the answer 200, and changes nothing.\n- A delivery that you answered with 401 or 400 was not accepted, so it does not use up the id.\n- There is a second type of event: `{\"id\":\"e2\",\"type\":\"fee\",\"parcel\":\"P1\",\"cents\":250}`. `owed` returns the sum of the fees of a parcel in cents, or 0 if there are none.\n\n```java\nint owed(String parcel)\n```\n\n```python\ndef owed(self, parcel: str) -> int\n```"
+   },
+   {
+    "title": "Out of order",
+    "points": 300,
+    "spec": "Deliveries can overtake each other. The `status` events of a parcel are numbered with `seq`: 1, 2, 3 and so on. Fees have no number. They count whenever they arrive.\n\n- If the `seq` is not higher than the one you know for this parcel, the event is late. Answer 200 and leave the status alone.\n- If it is exactly the next number, apply it. The first number of a parcel is 1.\n- If it is higher than that, you missed something. Ask `GET /parcels/{id}`, which returns `{ \"id\": \"P1\", \"seq\": 5, \"status\": \"delivered\" }`. Remember this `seq` and `status` instead of those in the event. They are never older than the event.\n- If that request does not answer 200, return **503** and change nothing. Parcelo will deliver the same event again later, and then it must count.\n- Do not call the API when nothing is missing."
+   }
+  ]
+ },
+ {
+  "id": "ticket-export",
+  "number": 207,
+  "kind": "integration",
+  "title": "Ticket export",
+  "summary": "Pages that change while you read, rate limits, checkpoints",
+  "minutes": 60,
+  "languages": [
+   "java",
+   "python"
+  ],
+  "levels": [
+   {
+    "title": "Read a moving list",
+    "points": 150,
+    "spec": "A support desk has an export API for its tickets. Agents keep working while you read, so the list changes under you. The constructor gets the base address.\n\n`GET /tickets` returns the first page, and `GET /tickets?cursor=...` the page after that cursor:\n\n```json\n{ \"tickets\": [{ \"id\": 7, \"status\": \"open\", \"version\": 3 }], \"cursor\": \"s/3+=\", \"more\": true }\n```\n\nTickets are listed in the order of their last change, oldest change first. Each change gives the ticket a new, higher `version` and moves it to the end of the list. So you never miss a ticket, but one that changes while you read can appear a second time on a later page.\n\n- `tickets` reads all pages, from the first one until `more` is false. It returns every ticket once, in its newest version, as `\"id:status\"`, ordered by id. Ids are numbers.\n- A page can be empty and still have `more` set to true.\n- A cursor can contain any character, so encode it in the address.\n- Every request succeeds for now.\n\n```java\nList<String> tickets()\n```\n\n```python\ndef tickets(self) -> list[str]\n```"
+   },
+   {
+    "title": "Slow down when asked",
+    "points": 200,
+    "spec": "The API allows only a few requests at a time, and it has bad moments.\n\n- On **429**, the `Retry-After` header says how many whole **seconds** to wait. Wait at least that long, and ask for the same page again.\n- On a 5xx answer, wait at least 50 milliseconds, and ask for the same page again.\n- Send at most **4** requests for one page, whatever the reasons for repeating were. If the fourth fails too, `tickets` returns null.\n- On any other status that is not 200, return null at once.\n- Never start again from the first page.\n\nThe waits in the tests are at most one second each."
+   },
+   {
+    "title": "Copy to the archive",
+    "points": 300,
+    "spec": "Now copy the tickets to an archive on the same address. The copy can stop at any moment, and another process will continue it. So the archive stores your position together with the data.\n\n- `GET /archive/checkpoint` returns `{ \"cursor\": \"s/3+=\" }`, the position of the last saved batch. It is null when the archive is empty.\n- `POST /archive/batches` saves some tickets and the new position in one step, or nothing at all. It answers 201:\n\n```json\n{ \"after\": null, \"cursor\": \"s/3+=\", \"tickets\": [{ \"id\": 7, \"status\": \"open\", \"version\": 3 }] }\n```\n\n`after` must be the position that the archive has now. If it is not, the archive answers **409** and saves nothing.\n\n`sync` reads the checkpoint, and then the pages after that cursor until `more` is false. It saves each page as one batch, with the tickets as they came and the cursor of that page, before it reads the next one. It returns how many tickets it saved.\n\n- The archive keeps every version, so save a ticket again if it appears again. The test server fails you if a version is saved twice or left out.\n- Do not send a batch for an empty page. The position of the archive then stays as it is.\n- All requests follow the rules of level 2 for waiting and repeating. If one fails for good, stop there and return what was saved so far.\n- After a 5xx answer to a batch, you cannot know if it was saved. If you repeat it and get a 409, read the checkpoint. If it is the cursor of your batch, the batch was saved: count it and go on. If not, another process is at work: stop, and return what you saved.\n\n```java\nint sync()\n```\n\n```python\ndef sync(self) -> int\n```"
+   }
+  ]
+ },
+ {
+  "id": "ledger-match",
+  "number": 208,
+  "kind": "integration",
+  "title": "Ledger match",
+  "summary": "Compare our payments with the provider's report",
+  "minutes": 60,
+  "languages": [
+   "java",
+   "python"
+  ],
+  "levels": [
+   {
+    "title": "Compare one day",
+    "points": 200,
+    "spec": "Every morning, finance compares the payments in your own ledger with the report of the payment provider. You write the class that finds the differences. Its constructor gets the base address, which serves both. All times are in UTC.\n\n`GET /ledger?day=2026-03-05` returns your payments of that day. Amounts are in the smallest unit of the currency:\n\n```json\n{ \"entries\": [{ \"order\": \"A-1\", \"cents\": 1999, \"currency\": \"EUR\", \"at\": \"2026-03-05T10:00:00Z\" }] }\n```\n\n`GET /report?day=2026-03-05` returns what the provider settled on that day, as CSV. The first line has the names of the columns, always in this order. No field contains a comma or a quote:\n\n```\npayment,order,amount,currency,settled\npay_1,A-1,19.99,EUR,2026-03-05T10:20:00Z\n```\n\n- Report amounts are in the main unit of the currency. EUR and USD have 2 decimals, JPY has none, and KWD has 3. Zeros at the end may be left out: `10.5` EUR is 1050. Convert exactly. Amounts such as 19.99 are not exact as floating-point numbers.\n- For now, an order appears at most once in each source.\n- `differences` compares both sources for one day. It returns one line for each order that does not match, and sorts the lines as plain text:\n  - `\"missing A-1\"`: in the ledger, but not in the report.\n  - `\"extra A-1\"`: in the report, but not in the ledger.\n  - `\"currency A-1 EUR USD\"`: the currencies differ, ours first. Do not compare the amounts then.\n  - `\"amount A-1 1999 1899\"`: the amounts differ, ours first, both in the smallest unit.\n\n```java\nList<String> differences(String day)\n```\n\n```python\ndef differences(self, day: str) -> list[str]\n```"
+   },
+   {
+    "title": "Around midnight",
+    "points": 200,
+    "spec": "The provider settles a payment some time after you took it. A payment from 23:30 can be in the report of the next day. Finance gets two false alarms for it: one missing, one extra.\n\nA row of the report **belongs to** a ledger entry if it has the same order and was settled from 0 up to and including **2 hours** after the time of the entry. `differences(day)` now works like this:\n\n- Look for the row of each ledger entry of the day in the reports of that day **and the next day**.\n- A row in the report of the day is extra if it belongs to no ledger entry of that day **or the day before**.\n- Say nothing else about the neighbouring days. Their own runs report on them.\n- A row with the right order but the wrong time does not belong to the entry. The entry can then be missing and the row extra, and you return both lines.\n- Ask for each day of each source at most once per call."
+   },
+   {
+    "title": "Paid in parts",
+    "points": 300,
+    "spec": "Some orders are settled in several parts, so one ledger entry can have several rows, on both days.\n\n- Compare the ledger amount with the **sum** of all rows that belong to the entry.\n- An amount in the report can be negative, such as `-0.50`, when the provider took a part back. It counts in the sum.\n- The provider sometimes lists the same payment twice, in one report or in two. Rows with the same `payment` are the same money, so count them once.\n- If any row that belongs to the entry has another currency, return the currency line instead of comparing the amounts. In the tests, at most one other currency appears for an order.\n- However many rows of an order are extra, return one `extra` line for it."
+   }
+  ]
+ },
+ {
+  "id": "partial-refunds",
+  "number": 209,
+  "kind": "integration",
+  "title": "Partial refunds",
+  "summary": "Two services, lost answers and cents that must add up",
+  "minutes": 70,
+  "languages": [
+   "java",
+   "python"
+  ],
+  "levels": [
+   {
+    "title": "Refund a part",
+    "points": 150,
+    "spec": "Customers of a shop send back some of what they bought, and get that part of their money back. You write the class behind the refund button. Its constructor gets the base address of the payment service.\n\n`GET /payments/{id}` returns a payment with the refunds made so far, or 404:\n\n```json\n{ \"id\": \"p1\", \"cents\": 5000, \"refunds\": [{ \"reference\": \"r1\", \"cents\": 1200 }] }\n```\n\n`POST /payments/{id}/refunds` with `{ \"reference\": \"r2\", \"cents\": 800 }` pays money back and answers 201. The reference is your own name for this refund.\n\n`refund` gets that reference, the payment and the amount. It returns:\n\n- `\"invalid\"` if the amount is not positive. Send no request at all then.\n- `\"unknown\"` if there is no such payment.\n- `\"too much\"` if the amount is more than what is left of the payment after its earlier refunds. Find this out before you send the refund: the service charges a fee for each refund it has to refuse, and the test server fails you for it.\n- `\"refunded\"` if the money went back.\n\n```java\nString refund(String reference, String paymentId, int cents)\n```\n\n```python\ndef refund(self, reference: str, payment_id: str, cents: int) -> str\n```"
+   },
+   {
+    "title": "Refund once",
+    "points": 200,
+    "spec": "Requests fail, and people press the button twice. A refund must still happen only once.\n\n- After a 5xx answer, wait at least 20 milliseconds and send the same request again, up to **3** requests in total. The refund may have been made although you got an error.\n- The payment service helps you. If it already has a refund with this reference, for the same payment and amount, it answers 201 again and pays nothing.\n- If all 3 requests fail, return `\"pending\"`. Nobody knows yet whether the money moved, so it must be safe to call `refund` again with the same values.\n- Calling `refund` again after it succeeded returns `\"refunded\"`, and sends no second refund. This must also work when nothing is left of the payment, and from a new object: your process may have started again.\n- If the reference was already used with another amount or for another payment, return `\"mismatch\"`. The payment's list of refunds shows you the first case. In the second case the service answers the POST with 409."
+   },
+   {
+    "title": "Two services, one refund",
+    "points": 300,
+    "spec": "Each refund also needs a credit note in the accounting service, which has the same base address:\n\n- `POST /notes` with `{ \"reference\": \"r2\", \"payment\": \"p1\", \"cents\": 800 }` answers 201.\n- `GET /notes?payment=p1` returns `{ \"notes\": [{ \"reference\": \"r2\", \"payment\": \"p1\", \"cents\": 800 }] }`, with all notes of the payment.\n\nThis service does **not** recognize a repeated reference: if you post a note twice, there are two notes. The test server fails you for that.\n\n- `refund` first makes the refund, and then the note. It returns `\"refunded\"` only when both exist.\n- After a 5xx answer to `POST /notes`, the note may have been saved or not. Wait at least 20 milliseconds, and look before you post again. Post at most 3 times per call, and then return `\"pending\"`.\n- The GET requests follow the rules of level 2.\n- The process may stop between the two steps. Calling `refund` again with the same values must then finish the missing step only."
+   },
+   {
+    "title": "Split it over the lines",
+    "points": 250,
+    "spec": "Accounting wants to know which lines of the sale a refund belongs to. `GET /payments/{id}` also returns the lines. Their amounts add up to the amount of the payment:\n\n```json\n{ \"id\": \"p2\", \"cents\": 3000, \"refunds\": [], \"lines\": [{ \"name\": \"mug\", \"cents\": 1000 }, { \"name\": \"tea\", \"cents\": 2000 }] }\n```\n\nSend `lines` with each note, in the same form and order, with one entry for every line of the payment, even if its part is 0. `GET /notes` returns them too, and from now on every note has them.\n\nSplit the amount in proportion to what is **left** on each line: its amount, minus its parts in the earlier notes of this payment.\n\n- Round each part down to whole cents.\n- Hand out the cents that remain one by one, to the lines with the largest cut-off fractions. If fractions are equal, the earlier line comes first.\n- The parts then add up to the refund exactly, and no line ever gets back more than it cost.\n- Compare the fractions exactly, without floating point. Payments go up to 200,000,000 cents.\n\nFor example, 100 split over three lines with 1000 left on each gives 34, 33 and 33.\n\n`noteLines` returns the parts in the note with this reference, or null if there is no such note.\n\n```java\nList<Integer> noteLines(String paymentId, String reference)\n```\n\n```python\ndef note_lines(self, payment_id: str, reference: str) -> list[int] | None\n```"
+   }
+  ]
+ },
+ {
+  "id": "tool-library",
+  "number": 210,
+  "kind": "integration",
+  "title": "Tool library",
+  "summary": "Two new features in a codebase you have never seen",
+  "minutes": 60,
+  "languages": [
+   "java",
+   "python"
+  ],
+  "levels": [
+   {
+    "title": "Renew a loan",
+    "points": 400,
+    "spec": "You join the team behind a library that lends out tools. The code works and is in use, but nobody has written down how it works. Read all of it first: about ten minutes is normal. Start with `ToolLibrary`, and follow one `borrow` and one `giveBack` through the other classes.\n\nDays are whole numbers. The member service is a separate system on the base address from the constructor, and the test server watches how you use it.\n\nAdd **renewals**. A member who has a tool can keep it for longer:\n\n- The new due day is the old due day plus the number of days this member gets for a new loan. It does not depend on the day of renewing.\n- A loan can be renewed twice.\n- `renew` returns the same kind of codes as the other methods. When several reasons apply, the first in this list wins:\n  1. `\"error:no_tool\"`: the library has no such tool.\n  2. The member may not borrow. The rules and codes are those of `borrow`.\n  3. `\"error:not_out\"`: this member does not have the tool now.\n  4. `\"error:overdue\"`: the due day is over. On the due day itself, renewing is still possible.\n  5. `\"error:limit\"`: the loan was already renewed twice.\n- A renewal appears in the history of the tool as `renew`, in the same form as the other lines. Like everywhere, the history shows only what succeeded.\n- Do as the existing code does: the member service is slow, and there is an agreement about how often to call it.\n\nAll existing methods must work as before. The tests check that too.\n\n```java\nString renew(String member, String tool, int day)\n```\n\n```python\ndef renew(self, member: str, tool: str, day: int) -> str\n```"
+   },
+   {
+    "title": "More than one copy",
+    "points": 600,
+    "spec": "The library bought two more drills. The code never expected that. Find every place that assumes something about it, before you change the first one.\n\n- `addCopies` adds more copies of a tool that the library already has. It returns `\"ok\"`, `\"error:no_tool\"`, or `\"error:count\"` if the count is less than 1 (after checking the tool).\n- A tool can be out as many times as there are copies. `borrow` returns `\"error:taken\"` only when all of them are out.\n- A member can have only one copy of the same tool at a time. Otherwise `borrow` returns `\"error:has_it\"`. Check this after `\"error:taken\"` and before `\"error:limit\"`.\n- `available` lists a tool once if at least one copy is there.\n- `giveBackFrom` gives back the copy that this member has, with the same rules and codes as `giveBack`. If this member does not have the tool, it returns `\"error:not_out\"`.\n- `giveBack` does not say who brings the tool. It works as before while only one copy is out. If several are out, it returns `\"error:which\"` and changes nothing.\n- `overdue` has one line for each loan. Loans that are equally late are ordered by tool, and then by member.\n- Due days, renewals, late fees and the limit on loans apply to each loan separately. The history of a tool covers all its copies. `addCopies` does not appear in it.\n- For a tool with one copy, every method gives the same answers as before.\n\n```java\nString addCopies(String tool, int count)\nString giveBackFrom(String member, String tool, int day)\n```\n\n```python\ndef add_copies(self, tool: str, count: int) -> str\ndef give_back_from(self, member: str, tool: str, day: int) -> str\n```"
+   }
+  ]
+ },
+ {
   "id": "ai-expense-split",
   "number": 301,
   "kind": "ai-review",
   "title": "Expense splitter",
   "summary": "Repair a draft that loses cents and people",
   "minutes": 60,
+  "languages": [
+   "java",
+   "python"
+  ],
   "levels": [
    {
     "title": "Repair the draft",
@@ -566,6 +801,10 @@
   "title": "Note search",
   "summary": "Repair a search that misses and misorders notes",
   "minutes": 60,
+  "languages": [
+   "java",
+   "python"
+  ],
   "levels": [
    {
     "title": "Repair the draft",
@@ -586,6 +825,10 @@
   "title": "Usage meter",
   "summary": "Repair billing that is wrong at every boundary",
   "minutes": 60,
+  "languages": [
+   "java",
+   "python"
+  ],
   "levels": [
    {
     "title": "Repair the draft",
@@ -606,6 +849,10 @@
   "title": "Form rules",
   "summary": "Repair a validator that accepts and rejects the wrong things",
   "minutes": 60,
+  "languages": [
+   "java",
+   "python"
+  ],
   "levels": [
    {
     "title": "Repair the draft",
@@ -626,6 +873,10 @@
   "title": "Room bookings",
   "summary": "Three bug reports about a meeting room calendar",
   "minutes": 45,
+  "languages": [
+   "java",
+   "python"
+  ],
   "levels": [
    {
     "title": "\"The room is free, but it says no\"",
@@ -651,6 +902,10 @@
   "title": "Scoreboard",
   "summary": "Three bug reports about ranks, ties and undo",
   "minutes": 45,
+  "languages": [
+   "java",
+   "python"
+  ],
   "levels": [
    {
     "title": "\"We tied, but I am ranked lower\"",
@@ -666,6 +921,122 @@
     "title": "\"Who is this with 0 points?\"",
     "points": 350,
     "spec": "> I typed a name wrong, and used undo at once. The wrong name is still on the board, with 0 points, and it even has a rank. But careful: Dee really does have 0 points, since she got her only question wrong. She must stay.\n\n**What should happen:** `undo` takes back the latest `addScore` and returns true, or false if there is nothing left. A player whose scores have all been taken back leaves the board. If they score again, they join as new."
+   }
+  ]
+ },
+ {
+  "id": "debug-catering",
+  "number": 403,
+  "kind": "debug",
+  "title": "Office lunches",
+  "summary": "Three bug reports about orders, invoices and a kitchen",
+  "minutes": 45,
+  "languages": [
+   "java",
+   "python"
+  ],
+  "levels": [
+   {
+    "title": "\"Monday's invoice changed by itself\"",
+    "points": 300,
+    "spec": "A caterer delivers lunch to offices. An order has lines, such as 4 curries with the wishes \"mild\" and \"no nuts\" for 12.50 each. Methods that change something return false if there is no such order.\n\nYou take over working code with bugs in it. Each level is a report from a user. Reproduce it first, find the cause, and then make the smallest change that repairs it. Do not rewrite the class: in a real team, others depend on it.\n\n> I repeated Monday's order for Tuesday, because they always eat the same. Then I raised the curries on Tuesday from 4 to 10. Now Monday's invoice is higher too, and Monday was already paid! It cannot be the repeating, though. I also took the soup off Tuesday's order, and Monday still has its soup.\n\n**What should happen:** `repeat` makes a new order with the same company, lines and discount as an old one. It returns false if the old order does not exist, or the new id is taken. After that, the two orders have nothing to do with each other.\n\nThe other methods:\n\n- `add` adds to a line with the same dish, wishes and price if there is one. Otherwise it starts a new line. The quantity must be at least 1.\n- `changeQuantity` sets the quantity of every line with this dish. 0 removes them. It returns false if the order has no such dish.\n- `total` is in cents. `invoice` has the lines in the order in which they were added.\n- `kitchenList` adds up all orders.\n\n```java\nboolean open(String id, String company)\nboolean add(String id, int quantity, String dish, List<String> wishes, String price)\nboolean changeQuantity(String id, String dish, int quantity)\nboolean repeat(String oldId, String newId)\nboolean discount(String id, int percent)\nInteger total(String id)\nList<String> invoice(String id)\nList<String> kitchenList()\n```\n\n```python\ndef open(self, id: str, company: str) -> bool\ndef add(self, id: str, quantity: int, dish: str, wishes: list[str], price: str) -> bool\ndef change_quantity(self, id: str, dish: str, quantity: int) -> bool\ndef repeat(self, old_id: str, new_id: str) -> bool\ndef discount(self, id: str, percent: int) -> bool\ndef total(self, id: str) -> int | None\ndef invoice(self, id: str) -> list[str]\ndef kitchen_list(self) -> list[str]\n```"
+   },
+   {
+    "title": "\"One cent is missing\"",
+    "points": 350,
+    "spec": "> Our customer Nordlicht has found a mistake of one cent. They had one lasagne for 19.99, with 10 percent off. That is 17.991, so 17.99, but we charged 17.98. The discount must be rounding down. We never had a complaint from customers without a discount.\n\n**What should happen:** prices are text with up to two decimals, such as `\"19.99\"`, `\"4.5\"` or `\"12\"`. `total` is the sum of quantity times price over all lines. The discount is taken off this sum, and the result is rounded to the nearest cent, once. Half a cent is rounded up."
+   },
+   {
+    "title": "\"The cook made too few\"",
+    "points": 350,
+    "spec": "> The kitchen list had two lines for the curry. One said 3 and one said 2, and otherwise they looked exactly the same: `curry (mild, no nuts)`. The cook made 3 and went on to the next dish. It started when Jo began to help me with typing in the orders, but we both spell everything correctly. I checked.\n\n**What should happen:** `kitchenList` has one line for each different combination of dish and wishes, as `\"5 curry (mild, no nuts)\"`, with the wishes in alphabetical order. The lines are ordered by what follows the number. The order in which somebody types the wishes makes no difference, here or in `add`."
+   }
+  ]
+ },
+ {
+  "id": "debug-charging",
+  "number": 404,
+  "kind": "debug",
+  "title": "Charging station",
+  "summary": "Three bug reports about night prices, fees and days",
+  "minutes": 45,
+  "languages": [
+   "java",
+   "python"
+  ],
+  "levels": [
+   {
+    "title": "\"My neighbour pays half\"",
+    "points": 300,
+    "spec": "A company runs charging stations for electric cars. Every time is a number of minutes since Monday 0:00 **UTC**. The constructor gets how many minutes the local time of the station is ahead of UTC. A negative number means behind. Prices follow the local time.\n\nYou take over working code with bugs in it. Each level is a report from a user. Reproduce it first, find the cause, and then make the smallest change that repairs it. Do not rewrite the class: in a real team, others depend on it.\n\n> I come home from the late shift, plug in at 1:00 at night and leave at 5:00. That should be the night price, 4.80, but I pay 9.60 every time. My neighbour has the same car. She plugs in at 23:00, leaves at 5:00 as well, and gets the night price for all of it. Support has sent me a new card, but that did not help.\n\n**What should happen:** charging costs 4 cents a minute by day, and 2 cents a minute at night, from 22:00 up to 6:00. A car can charge for more than one night. `unplug` ends the visit and returns its price in cents, or null if the car is not plugged in. `owes` returns the sum of all visits of a car.\n\n`plugIn` returns false if the car is already plugged in. `full` tells the station that the battery is full. It returns false if the car is not plugged in. From that minute on, the car pays nothing for charging.\n\n```java\nboolean plugIn(String car, int minute)\nboolean full(String car, int minute)\nInteger unplug(String car, int minute)\nint owes(String car)\nint minutesOn(int day)\n```\n\n```python\ndef plug_in(self, car: str, minute: int) -> bool\ndef full(self, car: str, minute: int) -> bool\ndef unplug(self, car: str, minute: int) -> int | None\ndef owes(self, car: str) -> int\ndef minutes_on(self, day: int) -> int\n```"
+   },
+   {
+    "title": "\"15 minutes should be free\"",
+    "points": 350,
+    "spec": "> The sign says: 15 minutes free after your battery is full. I was back after exactly 15 minutes, and still paid 10 cents extra. The woman next to me stayed for three hours, and she thinks that her bill was right. So it must be something with short visits.\n>\n> And on the next day it got crazy. I plugged in from 9:00 to 10:00, the battery was not even full, and you want 87.40 from me!\n\n**What should happen:** a car that stays after its battery is full blocks the place. The first 15 minutes are free, and each further minute costs 10 cents. Without a call of `full` during this visit, there is no such fee."
+   },
+   {
+    "title": "\"The night of Saturday is empty\"",
+    "points": 350,
+    "spec": "> The overview shows 0 minutes for Saturday, but I saw a car here in the night to Saturday, from 0:10 to 0:50. I found the 40 minutes on Friday. It is not my browser, since my colleague in Lisbon uses the same page, and hers is always right. By the way, the bill of that car was correct.\n\n**What should happen:** `minutesOn` returns how many minutes cars were plugged in on a day, by the local time of the station. Day 0 is Monday, and day 5 is Saturday. It counts finished visits, including the time after the battery was full. If a visit goes past midnight, each day gets its own part."
+   }
+  ]
+ },
+ {
+  "id": "debug-directory",
+  "number": 405,
+  "kind": "debug",
+  "title": "Club directory",
+  "summary": "Three bug reports about members who are lost or mixed up",
+  "minutes": 45,
+  "languages": [
+   "java",
+   "python"
+  ],
+  "levels": [
+   {
+    "title": "\"Search finds the wrong person\"",
+    "points": 300,
+    "spec": "A sports club keeps a directory of its members. Each member has a different email address, a name, and the year of the last visit.\n\nYou take over working code with bugs in it. Each level is a report from a user. Reproduce it first, find the cause, and then make the smallest change that repairs it. Do not rewrite the class: in a real team, others depend on it.\n\n> When I search for Cy's email, I get Dee! For Dee's email, the page crashes. Ana is still right. Yesterday we corrected the spelling of Cy's name, so I think that this broke something. Apart from that, nothing happened, only Bo has left the club.\n\n**What should happen:** `find` returns the name of the member with this email, or null if there is none. All other methods must also reach the right member.\n\n- `join` returns false if the email is already in use.\n- `rename`, `visit`, `changeEmail` and `leave` return false if there is no member with this email. `changeEmail` also returns false if the new email is in use.\n- `visit` records a visit in that year. An earlier year than the known one changes nothing.\n\n```java\nboolean join(String email, String name, int year)\nString find(String email)\nboolean rename(String email, String name)\nboolean changeEmail(String email, String newEmail)\nboolean visit(String email, int year)\nInteger lastVisit(String email)\nboolean leave(String email)\nint removeInactive(int year)\nint pages(int size)\nList<String> page(int number, int size)\n```\n\n```python\ndef join(self, email: str, name: str, year: int) -> bool\ndef find(self, email: str) -> str | None\ndef rename(self, email: str, name: str) -> bool\ndef change_email(self, email: str, new_email: str) -> bool\ndef visit(self, email: str, year: int) -> bool\ndef last_visit(self, email: str) -> int | None\ndef leave(self, email: str) -> bool\ndef remove_inactive(self, year: int) -> int\ndef pages(self, size: int) -> int\ndef page(self, number: int, size: int) -> list[str]\n```"
+   },
+   {
+    "title": "\"The cleanup leaves some behind\"",
+    "points": 350,
+    "spec": "> I ran the yearly cleanup for everybody who has not been here since 2021. Fay and Gus were both last here in 2020. Fay is gone, and Gus is still a member! Does it compare the years wrongly? I tried it again with the same year, and then it did remove Gus. In spring it worked at once, but then it was only one person.\n\n**What should happen:** `removeInactive` removes every member whose last visit was **before** the given year, and returns how many it removed."
+   },
+   {
+    "title": "\"I am on no page\"",
+    "points": 350,
+    "spec": "> My name is Zoe, and I am on no page of the directory. It ends with Tom on page 2. But the search finds me by my email. Our trainer says that new members may take a day to appear. I have been a member since 2019, though, and Ben joined this morning and is on page 1. I did change my email last month. Is that the reason?\n\n**What should happen:** the directory lists all names in alphabetical order, with `size` names on each page. Only the last page can have fewer. `pages` returns the number of pages, which is 0 for a club without members. `page` returns the names on one page. The first page is number 1. A page that does not exist is an empty list."
+   }
+  ]
+ },
+ {
+  "id": "debug-quotes",
+  "number": 406,
+  "kind": "debug",
+  "title": "Rental quotes",
+  "summary": "Three bug reports about prices that are old or just wrong",
+  "minutes": 45,
+  "languages": [
+   "java",
+   "python"
+  ],
+  "levels": [
+   {
+    "title": "\"My browser shows the old price\"",
+    "points": 300,
+    "spec": "A shop at a lake rents out kayaks and other things by the day. Days are numbered from the start of the year. A price is valid from its first day until a later price begins. Large groups get a discount.\n\nYou take over working code with bugs in it. Each level is a report from a user. Reproduce it first, find the cause, and then make the smallest change that repairs it. Do not rewrite the class: in a real team, others depend on it.\n\n> I raised the price of the kayak from day 10 on. The quote for day 10 is right, but for day 12 I still get the old price. My colleague next to me asked for day 13 and got the new one, so it is probably my browser. I have cleared its memory twice, and it did not help. The new discount for groups does not arrive in my browser either.\n\n**What should happen:** `quote` always follows the prices and discounts as they are now. It returns the price in cents for all people together on one day, or null if the product has no price yet on that day.\n\n- `setPrice` sets the price for one person from this day on. If the product already has a price from exactly this day, the new one replaces it.\n- `groupDiscount` gives a percentage off to groups of at least this many people. If several fit, the group gets the highest percentage. It is taken off the total, and the result is rounded to the nearest cent, half a cent up.\n- `cheapestDay` returns the first day with the lowest quote, looking from the first to the last day given, both included. It is null if there is no price on any of them.\n- `prices` lists the prices of a product by day.\n- Working out a quote is slow in the real system, so quotes are remembered. That must stay. `workedOut` returns how many quotes were really worked out. It does not go up if somebody asks for the same quote again, and no price or discount was set in between.\n\n```java\nvoid setPrice(String product, int fromDay, int cents)\nvoid groupDiscount(int minPeople, int percent)\nInteger quote(String product, int day, int people)\nInteger cheapestDay(String product, int firstDay, int lastDay, int people)\nList<String> prices(String product)\nint workedOut()\n```\n\n```python\ndef set_price(self, product: str, from_day: int, cents: int) -> None\ndef group_discount(self, min_people: int, percent: int) -> None\ndef quote(self, product: str, day: int, people: int) -> int | None\ndef cheapest_day(self, product: str, first_day: int, last_day: int, people: int) -> int | None\ndef prices(self, product: str) -> list[str]\ndef worked_out(self) -> int\n```"
+   },
+   {
+    "title": "\"Summer costs as much as spring\"",
+    "points": 350,
+    "spec": "> This year I typed in the summer price of the tents first, from day 150. After that I noticed that I had forgotten the spring price from day 60, and added it. Now the shop asks for the spring price in the middle of July! A quote for day 100 is right, and the list of prices is also right: spring from 60, summer from 150. I deleted nothing.\n\n**What should happen:** the price for a day is the one with the latest first day that is not after it. It makes no difference in which order the prices were typed in."
+   },
+   {
+    "title": "\"96 euros for two people\"",
+    "points": 350,
+    "spec": "> A couple wanted two kayaks for day 11. The shop said 96.00, but it should be 16.00! I restarted the system and asked again, and it said 16.00. So I told them that we had a problem with the power. In the afternoon another customer got a wrong price, again for a kayak. It never happens in the morning, when the first customer asks. We have never had it with the group discount, so that part must be fine.\n\n**What should happen:** every quote is right, whatever was asked before. Quotes are still remembered."
    }
   ]
  }

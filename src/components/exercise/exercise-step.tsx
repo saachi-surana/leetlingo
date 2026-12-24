@@ -8,11 +8,13 @@ import { CodeBlock } from '@/components/code-block';
 import { InlineText, RichText } from '@/components/rich-text';
 import { GradeHelp, HintHelp } from '@/components/exercise/ai-help';
 import { ThemedText } from '@/components/themed-text';
+import { Appear } from '@/components/ui/appear';
 import { Button } from '@/components/ui/button';
 import type { Exercise } from '@/content/types';
-import { MinTouch, Spacing } from '@/constants/theme';
+import { MinTouch, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { displayOrder, parseNumber, type Response, type SelfGrade } from '@/lib/grading';
+import { feel } from '@/lib/haptics';
 import type { ExerciseResult } from '@/lib/lessonSession';
 
 type StepProps = {
@@ -129,15 +131,18 @@ function Option({ text, role, chosen, correct, onPress }: { text: string; role: 
         styles.option,
         {
           backgroundColor: right ? theme.successSurface : wrong ? theme.dangerSurface : theme.backgroundElement,
-          borderColor: right ? theme.success : wrong ? theme.danger : chosen ? theme.accent : 'transparent',
+          borderColor: right ? theme.success : wrong ? theme.danger : chosen ? theme.pen : theme.border,
           opacity: pressed ? 0.7 : 1,
         },
       ]}>
       <InlineText text={text} style={styles.optionText} />
       {mark ? (
-        <ThemedText type="smallBold" themeColor={right ? 'success' : wrong ? 'danger' : 'textSecondary'}>
-          {mark}
-        </ThemedText>
+        // A new key, so that the mark pops when the answer is shown.
+        <Appear key={mark} how="pop">
+          <ThemedText type="smallBold" themeColor={right ? 'success' : wrong ? 'danger' : 'textSecondary'}>
+            {mark}
+          </ThemedText>
+        </Appear>
       ) : null}
     </Pressable>
   );
@@ -233,10 +238,10 @@ function OrderSteps({ exercise, seed, result, onAnswer }: PartProps<'order-steps
             accessibilityLabel={`${exercise.steps[i]}, ${at < 0 ? 'not placed' : `position ${at + 1}`}`}
             style={({ pressed }) => [
               styles.option,
-              { backgroundColor: theme.backgroundElement, borderColor: at >= 0 ? theme.accent : 'transparent', opacity: pressed ? 0.7 : 1 },
+              { backgroundColor: theme.backgroundElement, borderColor: at >= 0 ? theme.pen : theme.border, opacity: pressed ? 0.7 : 1 },
             ]}>
-            <View style={[styles.badge, { backgroundColor: at >= 0 ? theme.accent : theme.backgroundSelected }]}>
-              <ThemedText type="smallBold" style={{ color: at >= 0 ? theme.onAccent : theme.textSecondary }}>
+            <View style={[styles.badge, { backgroundColor: at >= 0 ? theme.pen : theme.backgroundSelected }]}>
+              <ThemedText type="smallBold" style={{ color: at >= 0 ? theme.onPen : theme.textSecondary }}>
                 {at >= 0 ? at + 1 : ' '}
               </ThemedText>
             </View>
@@ -334,7 +339,7 @@ function SelfGraded({ result, onAnswer, write, revealLabel, help, children }: Se
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   const theme = useTheme();
   return (
-    <View style={[styles.panel, { backgroundColor: theme.backgroundElement }]}>
+    <View style={[styles.panel, { backgroundColor: theme.backgroundSelected }]}>
       <ThemedText type="smallBold">{title}</ThemedText>
       {children}
     </View>
@@ -347,10 +352,12 @@ export function Feedback({ exercise, result, silent }: { exercise: Exercise; res
   const self = result.response.kind === 'self';
   const title = self ? (result.correct ? 'Nice' : 'This will come back for review') : result.correct ? 'Correct' : 'Not quite';
   useEffect(() => {
-    if (!silent) AccessibilityInfo.announceForAccessibility(title);
-  }, [title, silent]);
+    if (silent) return;
+    AccessibilityInfo.announceForAccessibility(title);
+    feel(result.correct ? 'right' : 'wrong');
+  }, [title, silent, result.correct]);
   return (
-    <View style={[styles.panel, { backgroundColor: result.correct ? theme.successSurface : theme.dangerSurface }]}>
+    <Appear style={[styles.panel, { backgroundColor: result.correct ? theme.successSurface : theme.dangerSurface }]}>
       <ThemedText type="smallBold" themeColor={result.correct ? 'success' : 'danger'}>
         {title}
       </ThemedText>
@@ -375,20 +382,20 @@ export function Feedback({ exercise, result, silent }: { exercise: Exercise; res
           <CodeBlock source={exercise.fix} />
         </>
       ) : null}
-    </View>
+    </Appear>
   );
 }
 
 const styles = StyleSheet.create({
   stack: { gap: Spacing.three },
   options: { gap: Spacing.two },
-  option: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: MinTouch + 8, padding: Spacing.three, borderRadius: 12, borderWidth: 2 },
+  option: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: MinTouch + 8, padding: Spacing.three, borderRadius: Radius, borderWidth: 1.5 },
   optionText: { flex: 1 },
   badge: { minWidth: 28, minHeight: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   inputRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  input: { minHeight: MinTouch + 4, borderWidth: 1, borderRadius: 12, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two, fontSize: 17 },
+  input: { minHeight: MinTouch + 4, borderWidth: 1, borderRadius: Radius, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two, fontSize: 17 },
   multiline: { minHeight: 120, textAlignVertical: 'top' },
   flex: { flex: 1 },
   grades: { flexDirection: 'row', gap: Spacing.two },
-  panel: { gap: Spacing.two, padding: Spacing.three, borderRadius: 12 },
+  panel: { gap: Spacing.two, padding: Spacing.three, borderRadius: Radius },
 });

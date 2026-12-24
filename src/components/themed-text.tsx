@@ -34,12 +34,12 @@ const styles = StyleSheet.create({
   small: {
     fontSize: 14,
     lineHeight: 20,
-    fontWeight: 500,
+    fontWeight: 400,
   },
   smallBold: {
     fontSize: 14,
     lineHeight: 20,
-    fontWeight: 700,
+    fontWeight: 600,
   },
   default: {
     fontSize: 16,
@@ -51,20 +51,24 @@ const styles = StyleSheet.create({
     lineHeight: 25,
     fontWeight: 400,
   },
+  // Headings and numbers are rounded, everything you read is not.
   heading: {
+    fontFamily: Fonts.rounded,
     fontSize: 20,
-    lineHeight: 27,
+    lineHeight: 26,
     fontWeight: 700,
   },
   title: {
+    fontFamily: Fonts.rounded,
     fontSize: 48,
-    fontWeight: 600,
-    lineHeight: 52,
+    fontWeight: 800,
+    lineHeight: 54,
   },
   subtitle: {
-    fontSize: 28,
-    lineHeight: 36,
-    fontWeight: 600,
+    fontFamily: Fonts.rounded,
+    fontSize: 30,
+    lineHeight: 37,
+    fontWeight: 800,
   },
   code: {
     fontFamily: Fonts.mono,

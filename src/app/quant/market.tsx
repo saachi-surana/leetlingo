@@ -3,9 +3,10 @@ import { useRef, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
+import { SectionTitle } from '@/components/ui/section-title';
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
-import { MinTouch, Spacing } from '@/constants/theme';
+import { MinTouch, Radius, Spacing } from '@/constants/theme';
 import { saveDrill } from '@/db/drills';
 import { useTheme } from '@/hooks/use-theme';
 import { parseNumber } from '@/lib/grading';
@@ -122,9 +123,7 @@ function Review({ game, error, onAgain, onDone }: { game: MarketGame; error: str
         <Fact label="From those who knew" value={String(round2(r.toInformed))} />
         <Fact label="Largest position" value={String(r.maxPosition)} />
       </View>
-      <ThemedText type="heading" accessibilityRole="header">
-        Round by round
-      </ThemedText>
+      <SectionTitle>Round by round</SectionTitle>
       {game.log.map((l, i) => (
         <View key={i} style={[styles.logRow, { backgroundColor: theme.backgroundElement }]}>
           <ThemedText type="smallBold">
@@ -136,9 +135,7 @@ function Review({ game, error, onAgain, onDone }: { game: MarketGame; error: str
           </ThemedText>
         </View>
       ))}
-      <ThemedText type="heading" accessibilityRole="header">
-        What to notice
-      </ThemedText>
+      <SectionTitle>What to notice</SectionTitle>
       {r.notes.map((n) => (
         <ThemedText key={n} type="body">
           • {n}
@@ -153,7 +150,7 @@ function Review({ game, error, onAgain, onDone }: { game: MarketGame; error: str
 function Die({ value }: { value: number | null }) {
   const theme = useTheme();
   return (
-    <View style={[styles.die, { borderColor: value ? theme.accent : theme.border, backgroundColor: theme.backgroundElement }]}>
+    <View style={[styles.die, { borderColor: value ? theme.pen : theme.border, backgroundColor: theme.backgroundElement }]}>
       <ThemedText type="heading" maxFontSizeMultiplier={1.3} themeColor={value ? 'text' : 'textSecondary'}>
         {value ?? '?'}
       </ThemedText>
@@ -193,6 +190,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: Spacing.three },
   dice: { flexDirection: 'row', gap: Spacing.two },
   die: { flex: 1, maxWidth: 56, aspectRatio: 1, borderWidth: 2, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  input: { minHeight: MinTouch + 4, borderWidth: 1, borderRadius: 12, paddingHorizontal: Spacing.three, fontSize: 20 },
-  logRow: { padding: Spacing.three, borderRadius: 12 },
+  input: { minHeight: MinTouch + 4, borderWidth: 1, borderRadius: Radius, paddingHorizontal: Spacing.three, fontSize: 20 },
+  logRow: { padding: Spacing.three, borderRadius: Radius },
 });

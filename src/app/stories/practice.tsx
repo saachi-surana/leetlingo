@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
+import { SectionTitle } from '@/components/ui/section-title';
 import { Button } from '@/components/ui/button';
 import { Row } from '@/components/ui/row';
 import { Screen } from '@/components/ui/screen';
@@ -62,9 +63,7 @@ function Practice({ stories }: { stories: readonly Story[] }) {
   const left = startedAt ? ANSWER_MINUTES * 60 - Math.round((now - startedAt) / 1000) : ANSWER_MINUTES * 60;
   return (
     <Screen>
-      <ThemedText type="heading" accessibilityRole="header">
-        {question.text}
-      </ThemedText>
+      <SectionTitle>{question.text}</SectionTitle>
       {used === null ? (
         <>
           <ThemedText type="title" accessibilityRole="timer" accessibilityLabel={left >= 0 ? `${formatClock(left)} left` : `${formatClock(-left)} over`} themeColor={left < 0 ? 'danger' : 'text'} style={styles.clock}>

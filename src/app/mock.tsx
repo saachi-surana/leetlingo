@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 
 import { ThemedText } from '@/components/themed-text';
+import { SectionTitle } from '@/components/ui/section-title';
 import { Row } from '@/components/ui/row';
 import { Screen } from '@/components/ui/screen';
 import { getDrills } from '@/db/drills';
@@ -23,9 +24,7 @@ export default function MockScreen() {
       ))}
       {past && past.length > 0 ? (
         <>
-          <ThemedText type="heading" accessibilityRole="header">
-            Past interviews
-          </ThemedText>
+          <SectionTitle>Past interviews</SectionTitle>
           {past.map((d) => (
             <Row key={d.id} title={`${getRound(d.mode)?.title}, ${d.date}`} subtitle={d.detail.map((p) => `${p.title} ${p.correct}/${p.total}`).join(' · ')} trailing={`${Math.round(d.score)}%`} />
           ))}

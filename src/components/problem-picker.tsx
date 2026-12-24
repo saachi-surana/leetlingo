@@ -5,7 +5,7 @@ import { ChipGroup, SelectChip } from '@/components/onboarding-ui';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Row } from '@/components/ui/row';
-import { MinTouch, Spacing } from '@/constants/theme';
+import { MinTouch, Radius, Spacing } from '@/constants/theme';
 import { TOPICS, topicForTag } from '@/constants/topics';
 import { type AttemptResult, type Difficulty } from '@/db/attempts';
 import { ensureProblemsSynced, searchProblems, type Problem } from '@/db/problems';
@@ -141,5 +141,5 @@ export function ResultPicker({ value, onChange, disabled }: { value: AttemptResu
 
 const styles = StyleSheet.create({
   stack: { gap: Spacing.two },
-  input: { minHeight: MinTouch, borderWidth: 1, borderRadius: 12, paddingHorizontal: Spacing.three, fontSize: 16 },
+  input: { minHeight: MinTouch, borderWidth: 1, borderRadius: Radius, paddingHorizontal: Spacing.three, fontSize: 16 },
 });

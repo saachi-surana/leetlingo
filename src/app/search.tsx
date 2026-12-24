@@ -4,10 +4,11 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, TextInput } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
+import { SectionTitle } from '@/components/ui/section-title';
 import { Row } from '@/components/ui/row';
 import { Screen } from '@/components/ui/screen';
 import { Loading, Message } from '@/components/ui/state';
-import { MinTouch, Spacing } from '@/constants/theme';
+import { MinTouch, Radius, Spacing } from '@/constants/theme';
 import { ensureProblemsSynced, searchProblems, type Problem } from '@/db/problems';
 import { useTheme } from '@/hooks/use-theme';
 import { leetcodeUrl } from '@/lib/leetcode';
@@ -71,9 +72,7 @@ export default function SearchScreen() {
       {found?.titles.map(row)}
       {found && found.problems.length > 0 ? (
         <>
-          <ThemedText type="heading" accessibilityRole="header">
-            LeetCode
-          </ThemedText>
+          <SectionTitle>LeetCode</SectionTitle>
           {found.problems.map((p) => (
             <Row
               key={p.slug}
@@ -87,9 +86,7 @@ export default function SearchScreen() {
       ) : null}
       {found?.text && found.text.length > 0 ? (
         <>
-          <ThemedText type="heading" accessibilityRole="header">
-            In questions and lessons
-          </ThemedText>
+          <SectionTitle>In questions and lessons</SectionTitle>
           {found.text.map(row)}
         </>
       ) : null}
@@ -100,5 +97,5 @@ export default function SearchScreen() {
 }
 
 const styles = StyleSheet.create({
-  input: { minHeight: MinTouch, borderWidth: 1, borderRadius: 12, paddingHorizontal: Spacing.three, fontSize: 16 },
+  input: { minHeight: MinTouch, borderWidth: 1, borderRadius: Radius, paddingHorizontal: Spacing.three, fontSize: 16 },
 });

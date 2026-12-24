@@ -5,7 +5,7 @@ import { InlineText, RichText } from '@/components/rich-text';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { DESIGN_STEPS, type Scenario } from '@/content/design';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import type { DesignSession } from '@/db/design';
 import { formatClock } from '@/hooks/use-countdown';
 import { useTheme } from '@/hooks/use-theme';
@@ -51,6 +51,6 @@ export function DesignComparison({ scenario, session }: { scenario: Scenario; se
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   head: { flexDirection: 'row', alignItems: 'baseline', gap: Spacing.two },
-  panel: { gap: Spacing.two, padding: Spacing.three, borderRadius: 12 },
+  panel: { gap: Spacing.two, padding: Spacing.three, borderRadius: Radius },
   area: { gap: Spacing.two, marginTop: Spacing.two },
 });

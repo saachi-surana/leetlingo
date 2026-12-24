@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
-const STEPS = 6;
+const STEPS = 5;
 
 /**
  * Shared frame for every onboarding step: scrollable titled body plus a
@@ -31,7 +31,8 @@ export function OnboardingScreen({
   primaryLabel: string;
   onPrimary: () => void;
   primaryDisabled?: boolean;
-  step: number;
+  /** Left out on the first screen, which is enough by itself. */
+  step?: number;
   onSkip: () => void;
   skipLabel?: string;
 }) {
@@ -42,9 +43,11 @@ export function OnboardingScreen({
           style={styles.scroll}
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled">
-          <ThemedText type="smallBold" themeColor="accentText">
-            Step {step} of {STEPS}
-          </ThemedText>
+          {step ? (
+            <ThemedText type="smallBold" themeColor="pen">
+              Step {step} of {STEPS}
+            </ThemedText>
+          ) : null}
           <ThemedText type="subtitle">{title}</ThemedText>
           {subtitle ? (
             <ThemedText type="small" themeColor="textSecondary">
@@ -84,14 +87,14 @@ export function SelectChip({
       style={({ pressed }) => [
         styles.chip,
         {
-          backgroundColor: selected ? theme.accent : theme.backgroundElement,
-          borderColor: selected ? theme.accent : 'transparent',
+          backgroundColor: selected ? theme.penSurface : theme.backgroundElement,
+          borderColor: selected ? theme.pen : theme.border,
           opacity: pressed ? 0.75 : 1,
         },
       ]}>
       <ThemedText
         type={selected ? 'smallBold' : 'small'}
-        style={{ color: selected ? theme.onAccent : theme.text }}>
+        style={{ color: selected ? theme.pen : theme.text }}>
         {label}
       </ThemedText>
     </Pressable>
@@ -142,9 +145,9 @@ const styles = StyleSheet.create({
   chip: {
     minHeight: 44,
     justifyContent: 'center',
-    paddingHorizontal: Spacing.four,
+    paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
-    borderRadius: Spacing.four,
-    borderWidth: 2,
+    borderRadius: 22,
+    borderWidth: 1.5,
   },
 });

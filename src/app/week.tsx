@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { InlineText } from '@/components/rich-text';
 import { ThemedText } from '@/components/themed-text';
+import { SectionTitle } from '@/components/ui/section-title';
 import { Button } from '@/components/ui/button';
 import { Row } from '@/components/ui/row';
 import { Screen } from '@/components/ui/screen';
@@ -48,9 +49,7 @@ export default function WeekScreen() {
         </ThemedText>
       ))}
 
-      <ThemedText type="heading" accessibilityRole="header">
-        Since Monday
-      </ThemedText>
+      <SectionTitle>Since Monday</SectionTitle>
       <Compare label="Time" now={formatMinutes(r.current.minutes)} before={formatMinutes(r.previous.minutes)} />
       <Compare label="Things finished" now={String(r.current.finished)} before={String(r.previous.finished)} />
       <Compare label="Days practiced" now={String(r.current.daysActive)} before={String(r.previous.daysActive)} />
@@ -61,9 +60,7 @@ export default function WeekScreen() {
 
       {r.skills.length > 0 ? (
         <>
-          <ThemedText type="heading" accessibilityRole="header">
-            Skills this week
-          </ThemedText>
+          <SectionTitle>Skills this week</SectionTitle>
           {r.skills.slice(0, SHOWN).map((s) => (
             <Compare key={`${s.track}-${s.skill}`} label={s.skill} now={percent(s.accuracy)} before={s.before === null ? 'new' : percent(s.before)} />
           ))}
@@ -72,9 +69,7 @@ export default function WeekScreen() {
 
       {missed.length > 0 ? (
         <>
-          <ThemedText type="heading" accessibilityRole="header">
-            Still open
-          </ThemedText>
+          <SectionTitle>Still open</SectionTitle>
           <ThemedText type="small" themeColor="textSecondary">
             Missed this week, and not answered correctly since.
           </ThemedText>

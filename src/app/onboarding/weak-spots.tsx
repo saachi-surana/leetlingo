@@ -33,7 +33,7 @@ export default function WeakSpotsStep() {
 
   return (
     <OnboardingScreen
-      step={3}
+      step={2}
       title="Weak spots"
       subtitle="Your LeetCode picks lean toward these until you have some history."
       primaryLabel={selected.size > 0 ? `Continue (${selected.size})` : 'Continue'}

@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '−', '0', '.', '/', '⌫', 'Enter'] as const;
@@ -36,5 +36,5 @@ export function Keypad({ value, onChange, onEnter }: { value: string; onChange: 
 
 const styles = StyleSheet.create({
   pad: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  key: { flexBasis: '30%', flexGrow: 1, minHeight: 52, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  key: { flexBasis: '30%', flexGrow: 1, minHeight: 52, borderRadius: Radius, alignItems: 'center', justifyContent: 'center' },
 });

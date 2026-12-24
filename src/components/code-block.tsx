@@ -1,7 +1,7 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type Props = {
@@ -44,7 +44,7 @@ export function CodeBlock({ source, selected, onToggleLine, faulty }: Props) {
               accessibilityLabel={`Line ${line}: ${text.trim() || 'blank'}${status ? `, ${status}` : ''}`}
               style={[
                 styles.line,
-                { borderLeftColor: isFaulty ? theme.danger : isSelected ? theme.accent : 'transparent' },
+                { borderLeftColor: isFaulty ? theme.danger : isSelected ? theme.pen : 'transparent' },
                 isFaulty ? { backgroundColor: theme.dangerSurface } : isSelected ? { backgroundColor: theme.backgroundSelected } : null,
               ]}>
               <ThemedText type="code" themeColor="textSecondary" style={styles.number}>
@@ -60,7 +60,7 @@ export function CodeBlock({ source, selected, onToggleLine, faulty }: Props) {
 }
 
 const styles = StyleSheet.create({
-  box: { borderRadius: 12, flexGrow: 0 },
+  box: { borderRadius: Radius, flexGrow: 0 },
   pad: { padding: Spacing.three },
   lines: { minWidth: '100%', paddingVertical: Spacing.two },
   column: { flexGrow: 1 },

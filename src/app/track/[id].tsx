@@ -7,11 +7,11 @@ import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
 import { Loading, Message } from '@/components/ui/state';
 import { getTrack, locateLesson, type LessonMeta } from '@/content';
-import { MinTouch, Spacing } from '@/constants/theme';
+import { MinTouch, Radius, Spacing } from '@/constants/theme';
 import { getProgressMap, type LessonProgress } from '@/db/lessons';
 import { useLive } from '@/hooks/use-live';
 import { useTheme } from '@/hooks/use-theme';
-import { lessonState, type LessonState } from '@/lib/lessonProgress';
+import { lessonState, nextLesson, type LessonState } from '@/lib/lessonProgress';
 
 const SPOKEN: Record<LessonState, string> = {
   completed: 'completed',
@@ -26,6 +26,7 @@ export default function TrackScreen() {
   const { data, failed, reload } = useLive(getProgressMap);
   const [openLocked, setOpenLocked] = useState<string | null>(null);
   const track = getTrack(id);
+  const next = track && data ? nextLesson(track, data) : null;
   const start = (lessonId: string) => router.push({ pathname: '/lesson/[id]', params: { id: lessonId } });
 
   return (
@@ -63,6 +64,7 @@ export default function TrackScreen() {
                       key={lesson.id}
                       lesson={lesson}
                       progress={data}
+                      isNext={next?.id === lesson.id}
                       last={i === unit.lessons.length - 1}
                       open={openLocked === lesson.id}
                       onPress={(state) => (state === 'locked' ? setOpenLocked((o) => (o === lesson.id ? null : lesson.id)) : start(lesson.id))}
@@ -79,21 +81,20 @@ export default function TrackScreen() {
   );
 }
 
-function PathStep({ lesson, progress, last, open, onPress, onStartAnyway }: { lesson: LessonMeta; progress: ReadonlyMap<string, LessonProgress>; last: boolean; open: boolean; onPress: (s: LessonState) => void; onStartAnyway: () => void }) {
+function PathStep({ lesson, progress, isNext, last, open, onPress, onStartAnyway }: { lesson: LessonMeta; progress: ReadonlyMap<string, LessonProgress>; isNext: boolean; last: boolean; open: boolean; onPress: (s: LessonState) => void; onStartAnyway: () => void }) {
   const theme = useTheme();
   const state = lessonState(lesson, progress);
   const best = progress.get(lesson.id)?.best_score;
   const missing = lesson.prerequisites.filter((p) => progress.get(p)?.status !== 'completed').map((p) => locateLesson(p)?.meta.title ?? p);
-  const filled = state === 'completed' || state === 'available' || state === 'in-progress';
   return (
     <View style={styles.step}>
       <View style={styles.rail}>
-        <View style={[styles.node, { backgroundColor: state === 'completed' ? theme.accent : theme.background, borderColor: filled ? theme.accent : theme.border }]}>
-          <ThemedText type="smallBold" style={{ color: state === 'completed' ? theme.onAccent : theme.textSecondary }}>
+        <View style={[styles.node, { backgroundColor: state === 'completed' ? theme.pen : isNext ? theme.accent : theme.background, borderColor: state === 'completed' || state === 'in-progress' ? theme.pen : isNext ? theme.accent : theme.border }]}>
+          <ThemedText type="smallBold" style={{ color: state === 'completed' ? theme.onPen : isNext ? theme.onAccent : theme.textSecondary }}>
             {state === 'completed' ? '✓' : state === 'in-progress' ? '…' : state === 'locked' ? '–' : ''}
           </ThemedText>
         </View>
-        {!last ? <View style={[styles.line, { backgroundColor: state === 'completed' ? theme.accent : theme.border }]} /> : null}
+        {!last ? <View style={[styles.line, { backgroundColor: state === 'completed' ? theme.pen : theme.border }]} /> : null}
       </View>
       <View style={styles.stepBody}>
         <Pressable
@@ -133,5 +134,5 @@ const styles = StyleSheet.create({
   line: { width: 2, flex: 1, marginTop: Spacing.one, marginBottom: -Spacing.one },
   stepBody: { flex: 1, paddingBottom: Spacing.two, gap: Spacing.two },
   stepButton: { minHeight: MinTouch + 8, justifyContent: 'center' },
-  lockedPanel: { padding: Spacing.three, borderRadius: 12, gap: Spacing.two },
+  lockedPanel: { padding: Spacing.three, borderRadius: Radius, gap: Spacing.two },
 });

@@ -6,6 +6,7 @@ import { Alert } from 'react-native';
 import { ChipGroup, SelectChip } from '@/components/onboarding-ui';
 import { ProblemPicker, ResultPicker, type ChosenProblem } from '@/components/problem-picker';
 import { ThemedText } from '@/components/themed-text';
+import { SectionTitle } from '@/components/ui/section-title';
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
 import { Loading } from '@/components/ui/state';
@@ -75,13 +76,9 @@ function Setup({ onStart }: { onStart: (p: ChosenProblem, minutes: number) => vo
   const [minutes, setMinutes] = useState(30);
   return (
     <Screen footer={<Button label="Start the clock" disabled={!problem} onPress={() => problem && onStart(problem, minutes)} />}>
-      <ThemedText type="heading" accessibilityRole="header">
-        Which problem?
-      </ThemedText>
+      <SectionTitle>Which problem?</SectionTitle>
       <ProblemPicker value={problem} onChange={setProblem} suggestions={(picks ?? []).filter((p) => !p.done)} />
-      <ThemedText type="heading" accessibilityRole="header">
-        How long?
-      </ThemedText>
+      <SectionTitle>How long?</SectionTitle>
       <ChipGroup>
         {DURATIONS.map((m) => (
           <SelectChip key={m} label={`${m} min`} selected={minutes === m} onPress={() => setMinutes(m)} />
@@ -125,9 +122,7 @@ function Solve({ session, left, onEnd, onClear }: { session: Session; left: numb
   if (used !== null) {
     return (
       <Screen>
-        <ThemedText type="heading" accessibilityRole="header">
-          {problem.title}
-        </ThemedText>
+        <SectionTitle>{problem.title}</SectionTitle>
         <ThemedText type="body" themeColor="textSecondary">
           {formatClock(used)} of {minutes} minutes used. How did it go?
         </ThemedText>
@@ -138,9 +133,7 @@ function Solve({ session, left, onEnd, onClear }: { session: Session; left: numb
   }
   return (
     <Screen>
-      <ThemedText type="heading" accessibilityRole="header">
-        {problem.title}
-      </ThemedText>
+      <SectionTitle>{problem.title}</SectionTitle>
       <ThemedText type="title" themeColor={left <= 0 ? 'danger' : 'text'} accessibilityRole="timer" accessibilityLabel={left > 0 ? `${formatClock(left)} left` : `${formatClock(-left)} over time`} style={{ fontVariant: ['tabular-nums'] }}>
         {formatClock(left)}
       </ThemedText>

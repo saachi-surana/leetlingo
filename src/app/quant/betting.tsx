@@ -4,10 +4,11 @@ import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
+import { SectionTitle } from '@/components/ui/section-title';
 import { Button } from '@/components/ui/button';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { Screen } from '@/components/ui/screen';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { saveDrill } from '@/db/drills';
 import { useTheme } from '@/hooks/use-theme';
 import { BETS, edge, kelly, money, newBettingGame, nextBet, placeBet, reviewBetting, START_MONEY, type BettingGame } from '@/lib/bettingGame';
@@ -63,17 +64,13 @@ export default function BettingScreen() {
           {r.goodDecisions} of {BETS} decisions were sound.
         </ThemedText>
         {failed ? <ThemedText type="small" themeColor="danger">This result could not be saved.</ThemedText> : null}
-        <ThemedText type="heading" accessibilityRole="header">
-          What to notice
-        </ThemedText>
+        <SectionTitle>What to notice</SectionTitle>
         {r.notes.map((n) => (
           <ThemedText key={n} type="body">
             • {n}
           </ThemedText>
         ))}
-        <ThemedText type="heading" accessibilityRole="header">
-          Every bet
-        </ThemedText>
+        <SectionTitle>Every bet</SectionTitle>
         {game.placed.map((b, i) => (
           <View key={i} style={[styles.logRow, { backgroundColor: theme.backgroundElement }]}>
             <ThemedText type="smallBold">
@@ -130,9 +127,9 @@ export default function BettingScreen() {
         step={0.01}
         onValueChange={(v) => setStake(Math.round(v * 100) / 100)}
         accessibilityLabel="Share of your money to stake"
-        minimumTrackTintColor={theme.accent}
+        minimumTrackTintColor={theme.pen}
         maximumTrackTintColor={theme.border}
-        thumbTintColor={theme.accent}
+        thumbTintColor={theme.pen}
       />
       <View style={styles.row}>
         <Button label="−1%" variant="secondary" repeat style={styles.flex} onPress={() => setStake((s) => Math.max(0, Math.round(s * 100 - 1) / 100))} />
@@ -146,7 +143,7 @@ export default function BettingScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   row: { flexDirection: 'row', gap: Spacing.two },
-  card: { padding: Spacing.three, borderRadius: 12, gap: Spacing.two },
+  card: { padding: Spacing.three, borderRadius: Radius, gap: Spacing.two },
   slider: { width: '100%', height: 44 },
-  logRow: { padding: Spacing.three, borderRadius: 12 },
+  logRow: { padding: Spacing.three, borderRadius: Radius },
 });

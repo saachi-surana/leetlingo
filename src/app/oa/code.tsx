@@ -7,7 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
 import { getOaProjectByNumber, partName } from '@/content/oa';
-import { MinTouch, Spacing } from '@/constants/theme';
+import { MinTouch, Radius, Spacing } from '@/constants/theme';
 import { recordResultCode, type RecordResult } from '@/db/sessions';
 import { useTheme } from '@/hooks/use-theme';
 import { decodeResult, normalizeCode } from '@/lib/resultCode';
@@ -95,5 +95,5 @@ export default function CodeScreen() {
 }
 
 const styles = StyleSheet.create({
-  input: { minHeight: MinTouch + 8, borderWidth: 1, borderRadius: 12, paddingHorizontal: Spacing.three, fontSize: 22, letterSpacing: 2 },
+  input: { minHeight: MinTouch + 8, borderWidth: 1, borderRadius: Radius, paddingHorizontal: Spacing.three, fontSize: 22, letterSpacing: 2 },
 });

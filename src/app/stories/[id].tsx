@@ -7,7 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
 import { Loading, Message } from '@/components/ui/state';
-import { MinTouch, Spacing } from '@/constants/theme';
+import { MinTouch, Radius, Spacing } from '@/constants/theme';
 import { deleteStory, EMPTY_STORY, getStories, saveStory, type StoryDraft } from '@/db/stories';
 import { useLive } from '@/hooks/use-live';
 import { useTheme } from '@/hooks/use-theme';
@@ -86,5 +86,5 @@ function Editor({ initial }: { initial: StoryDraft }) {
 
 const styles = StyleSheet.create({
   field: { gap: Spacing.one },
-  input: { borderWidth: 1, borderRadius: 12, padding: Spacing.three, fontSize: 16, textAlignVertical: 'top' },
+  input: { borderWidth: 1, borderRadius: Radius, padding: Spacing.three, fontSize: 16, textAlignVertical: 'top' },
 });

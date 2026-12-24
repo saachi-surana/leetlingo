@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { ExerciseStep, Feedback } from '@/components/exercise/exercise-step';
 import { InlineText } from '@/components/rich-text';
 import { ThemedText } from '@/components/themed-text';
+import { SectionTitle } from '@/components/ui/section-title';
 import { Button } from '@/components/ui/button';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { Screen } from '@/components/ui/screen';
@@ -232,9 +233,7 @@ function Report({ spec, run, results, failed }: { spec: RoundSpec; run: Run; res
       {run.items.map((items, s) => (
         <View key={s} style={styles.part}>
           {parts.length > 1 ? (
-            <ThemedText type="heading" accessibilityRole="header">
-              {spec.sections[s].title}
-            </ThemedText>
+            <SectionTitle>{spec.sections[s].title}</SectionTitle>
           ) : null}
           {items.map(({ exercise }, i) => (
             <View key={exercise.id} style={styles.review}>

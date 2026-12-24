@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CodeBlock } from '@/components/code-block';
 import { DiagramView } from '@/components/diagram';
 import { ThemedText, type ThemedTextProps } from '@/components/themed-text';
-import { Fonts, Spacing } from '@/constants/theme';
+import { Fonts, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { parseBlocks, parseInline, plainText, type Block } from '@/lib/markdown';
 
@@ -56,7 +56,7 @@ function BlockView({ block }: { block: Block }) {
       return <InlineText text={block.text} />;
     case 'note':
       return (
-        <View style={[styles.note, { backgroundColor: theme.backgroundElement, borderLeftColor: theme.accent }]}>
+        <View style={[styles.note, { backgroundColor: theme.accentSurface }]}>
           <InlineText text={block.text} />
         </View>
       );
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   bold: { fontWeight: 700 },
   italic: { fontStyle: 'italic' },
   code: { fontFamily: Fonts.mono, fontSize: 14, fontWeight: 400 },
-  note: { borderLeftWidth: 4, borderRadius: 8, padding: Spacing.three },
+  note: { borderRadius: Radius, padding: Spacing.three },
   list: { gap: Spacing.two },
   item: { flexDirection: 'row' },
   bullet: { width: 20 },

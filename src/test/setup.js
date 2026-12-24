@@ -4,7 +4,7 @@ jest.mock('react-native-safe-area-context', () => require('react-native-safe-are
 // Screens get a router they can call and params a test can set.
 jest.mock('expo-router', () => {
   const React = require('react');
-  const router = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), navigate: jest.fn(), setParams: jest.fn() };
+  const router = { push: jest.fn(), replace: jest.fn(), dismissTo: jest.fn(), back: jest.fn(), navigate: jest.fn(), setParams: jest.fn() };
   const params = {};
   const Stack = Object.assign(({ children }) => children ?? null, { Screen: () => null });
   return {

@@ -190,7 +190,7 @@ function Bar({ label, detail, value, fraction }: { label: string; detail?: strin
         </ThemedText>
       ) : null}
       <View style={[styles.track, { backgroundColor: theme.backgroundElement }]}>
-        {fraction > 0 ? <View style={[styles.fill, { backgroundColor: theme.accent, width: `${Math.max(2, fraction * 100)}%` }]} /> : null}
+        {fraction > 0 ? <View style={[styles.fill, { backgroundColor: theme.pen, width: `${Math.max(2, fraction * 100)}%` }]} /> : null}
       </View>
     </View>
   );
@@ -221,7 +221,7 @@ function Calendar({ weeks, today }: { weeks: (DaySummary | null)[][]; today: str
                   accessibilityLabel={dayLabel(d)}
                   accessibilityState={{ selected: d.date === selected }}
                   style={[styles.day, { backgroundColor: theme.backgroundElement, borderColor: d.date === selected ? theme.text : 'transparent' }]}>
-                  <View style={[styles.shade, { backgroundColor: theme.accent, opacity: opacity[shade(d.count)] }]} />
+                  <View style={[styles.shade, { backgroundColor: theme.pen, opacity: opacity[shade(d.count)] }]} />
                 </Pressable>
               ) : (
                 <View key={i} style={[styles.day, { borderColor: 'transparent' }]} />

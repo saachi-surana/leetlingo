@@ -3,12 +3,21 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 
+import { Colors } from '@/constants/theme';
 import { showAlertsInForeground } from '@/notifications/schedule';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 showAlertsInForeground();
 
-const pushed = { headerShown: true, headerBackButtonDisplayMode: 'minimal' } as const;
+/** Headers and the space behind pages use the same paper as the pages. */
+const navigationTheme = (scheme: 'light' | 'dark') => {
+  const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+  const c = Colors[scheme];
+  return { ...base, colors: { ...base.colors, primary: c.pen, background: c.background, card: c.background, text: c.text, border: c.border } };
+};
+const THEMES = { light: navigationTheme('light'), dark: navigationTheme('dark') };
+
+const pushed = { headerShown: true, headerBackButtonDisplayMode: 'minimal', headerShadowVisible: false } as const;
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
@@ -16,7 +25,7 @@ export default function RootLayout() {
     SplashScreen.hideAsync().catch(() => {});
   }, []);
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={colorScheme === 'dark' ? THEMES.dark : THEMES.light}>
       {/* Stack root so the onboarding flow can render full-screen, outside
           the native tab bar (native tabs cannot host a non-tab route). */}
       <Stack screenOptions={{ headerShown: false }}>
@@ -44,6 +53,8 @@ export default function RootLayout() {
         <Stack.Screen name="quant/math" options={{ ...pushed, title: 'Mental math' }} />
         <Stack.Screen name="quant/market" options={{ ...pushed, title: 'Make a market' }} />
         <Stack.Screen name="quant/betting" options={{ ...pushed, title: 'Size your bets' }} />
+        <Stack.Screen name="quant/poker" options={{ ...pushed, title: 'Pot odds' }} />
+        <Stack.Screen name="quant/trader" options={{ ...pushed, title: 'Trader mock' }} />
         <Stack.Screen name="round" options={{ ...pushed, title: 'Mock round' }} />
         <Stack.Screen name="design/chat" options={{ ...pushed, title: 'Interview with Claude' }} />
         <Stack.Screen name="track/[id]" options={{ ...pushed, title: 'Track' }} />

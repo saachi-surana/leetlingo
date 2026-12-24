@@ -1,7 +1,7 @@
 import { ActivityIndicator, Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { MinTouch, Spacing } from '@/constants/theme';
+import { MinTouch, Radius, Spacing } from '@/constants/theme';
 import { useSinglePress } from '@/hooks/use-single-press';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -29,7 +29,7 @@ export function Button({ label, onPress, variant = 'primary', disabled, busy, re
   }[variant];
   const color = disabled
     ? theme.textSecondary
-    : { primary: theme.onAccent, secondary: theme.text, plain: theme.accentText, danger: theme.danger }[variant];
+    : { primary: theme.onAccent, secondary: theme.text, plain: theme.pen, danger: theme.danger }[variant];
   return (
     <Pressable
       onPress={press}
@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
-    borderRadius: 12,
+    borderRadius: Radius,
     borderWidth: 1,
   },
   label: { textAlign: 'center', flexShrink: 1 },

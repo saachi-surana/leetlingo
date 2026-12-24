@@ -27,7 +27,7 @@ export function draw(lessons: readonly Lesson[], count: number, rng: () => numbe
 
 const bank = () => lessonsOf('quant', (id) => id.startsWith('quant-set-'));
 const level = (d: number) => (e: Exercise) => e.difficulty === d;
-const isTrading = (l: Lesson) => l.id === 'quant-set-trading';
+const isTrading = (l: Lesson) => l.id === 'quant-set-trading' || l.id === 'quant-set-hard-6';
 const written = (e: Exercise) => e.kind === 'short-answer';
 const quick = (e: Exercise) => e.kind !== 'short-answer' && e.kind !== 'flashcard';
 

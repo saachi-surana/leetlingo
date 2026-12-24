@@ -7,6 +7,8 @@ export type OaProject = {
   title: string;
   summary: string;
   minutes: number;
+  /** Languages with a starter and verified solutions. */
+  languages: ('java' | 'python' | 'cpp')[];
   levels: { title: string; points: number; spec: string }[];
 };
 

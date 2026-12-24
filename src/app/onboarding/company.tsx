@@ -49,7 +49,7 @@ export default function DreamCompanyStep() {
 
   return (
     <OnboardingScreen
-      step={2}
+      step={1}
       title="Dream company"
       subtitle="LeetCode problems tagged with it come first when your Worker has Premium company lists."
       primaryLabel="Continue"

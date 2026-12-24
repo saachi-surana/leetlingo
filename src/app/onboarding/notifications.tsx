@@ -101,7 +101,7 @@ export default function NotificationsStep() {
 
   return (
     <OnboardingScreen
-      step={6}
+      step={5}
       title="Stay on streak"
       subtitle="One reminder a day, only when you have not finished anything yet."
       primaryLabel={busy ? 'Setting up…' : 'Enable reminders'}

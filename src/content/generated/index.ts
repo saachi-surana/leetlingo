@@ -135,7 +135,7 @@ export const TRACKS: Track[] = [
       "minutes": 4,
       "version": 1,
       "prerequisites": [],
-      "skill": "Heap",
+      "skill": "Heap (Priority Queue)",
       "exerciseCount": 5
      },
      {
@@ -154,6 +154,185 @@ export const TRACKS: Track[] = [
       "version": 1,
       "prerequisites": [],
       "skill": "Dynamic Programming",
+      "exerciseCount": 6
+     }
+    ]
+   },
+   {
+    "id": "advanced",
+    "title": "Advanced patterns",
+    "blurb": "Harder graphs, DP and data structures, and the ways they go wrong.",
+    "lessons": [
+     {
+      "id": "adv-dijkstra",
+      "title": "Dijkstra, and when it breaks",
+      "minutes": 8,
+      "version": 1,
+      "prerequisites": [
+       "pat-graph-choice",
+       "pat-heap"
+      ],
+      "skill": "Graph",
+      "exerciseCount": 5
+     },
+     {
+      "id": "adv-bfs-variants",
+      "title": "BFS with many sources or free moves",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "pat-graph-choice",
+       "adv-dijkstra"
+      ],
+      "skill": "Graph",
+      "exerciseCount": 6
+     },
+     {
+      "id": "adv-dag-longest",
+      "title": "Longest paths in a DAG",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "pat-graph-choice",
+       "pat-search-or-dp"
+      ],
+      "skill": "Graph",
+      "exerciseCount": 5
+     },
+     {
+      "id": "adv-union-find",
+      "title": "Union-find done right",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "pat-graph-choice"
+      ],
+      "skill": "Graph",
+      "exerciseCount": 6
+     },
+     {
+      "id": "adv-mst",
+      "title": "Minimum spanning trees",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "adv-union-find",
+       "adv-dijkstra"
+      ],
+      "skill": "Graph",
+      "exerciseCount": 5
+     },
+     {
+      "id": "adv-dp-states",
+      "title": "State machine DP",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "pat-search-or-dp"
+      ],
+      "skill": "Dynamic Programming",
+      "exerciseCount": 5
+     },
+     {
+      "id": "adv-dp-interval",
+      "title": "Interval DP",
+      "minutes": 8,
+      "version": 1,
+      "prerequisites": [
+       "pat-search-or-dp",
+       "pat-prefix"
+      ],
+      "skill": "Dynamic Programming",
+      "exerciseCount": 5
+     },
+     {
+      "id": "adv-dp-sequences",
+      "title": "DP on two sequences",
+      "minutes": 8,
+      "version": 1,
+      "prerequisites": [
+       "pat-search-or-dp"
+      ],
+      "skill": "Dynamic Programming",
+      "exerciseCount": 5
+     },
+     {
+      "id": "adv-knapsack",
+      "title": "The knapsack family",
+      "minutes": 8,
+      "version": 1,
+      "prerequisites": [
+       "pat-search-or-dp"
+      ],
+      "skill": "Dynamic Programming",
+      "exerciseCount": 7
+     },
+     {
+      "id": "adv-stack-areas",
+      "title": "Monotonic stack: areas and contributions",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "pat-monotonic"
+      ],
+      "skill": "Stack",
+      "exerciseCount": 5
+     },
+     {
+      "id": "adv-deque",
+      "title": "Monotonic deque",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "pat-monotonic",
+       "pat-window"
+      ],
+      "skill": "Sliding Window",
+      "exerciseCount": 5
+     },
+     {
+      "id": "adv-trie",
+      "title": "Tries, and when a set is enough",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "dsa-hash-table"
+      ],
+      "skill": "Trie",
+      "exerciseCount": 5
+     },
+     {
+      "id": "adv-two-heaps",
+      "title": "Two heaps and lazy deletion",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "pat-heap"
+      ],
+      "skill": "Heap (Priority Queue)",
+      "exerciseCount": 5
+     },
+     {
+      "id": "adv-feasibility",
+      "title": "Binary search on the answer: prove it",
+      "minutes": 8,
+      "version": 1,
+      "prerequisites": [
+       "pat-answer-search"
+      ],
+      "skill": "Binary Search",
+      "exerciseCount": 6
+     },
+     {
+      "id": "adv-bits",
+      "title": "Bit tricks and Java surprises",
+      "minutes": 8,
+      "version": 1,
+      "prerequisites": [
+       "pat-read-constraints",
+       "pat-search-or-dp"
+      ],
+      "skill": "Bit Manipulation",
       "exerciseCount": 6
      }
     ]
@@ -195,6 +374,90 @@ export const TRACKS: Track[] = [
       ],
       "skill": "Choosing an approach",
       "exerciseCount": 8
+     },
+     {
+      "id": "pat-drill-4",
+      "title": "Name the pattern 4",
+      "minutes": 8,
+      "version": 1,
+      "prerequisites": [
+       "pat-read-constraints",
+       "adv-mst",
+       "adv-dp-interval",
+       "adv-deque"
+      ],
+      "skill": "Choosing an approach",
+      "exerciseCount": 10
+     },
+     {
+      "id": "pat-drill-5",
+      "title": "Name the pattern 5",
+      "minutes": 8,
+      "version": 1,
+      "prerequisites": [
+       "pat-read-constraints",
+       "adv-mst",
+       "adv-dp-interval",
+       "adv-deque"
+      ],
+      "skill": "Choosing an approach",
+      "exerciseCount": 10
+     },
+     {
+      "id": "pat-drill-6",
+      "title": "Name the pattern 6",
+      "minutes": 8,
+      "version": 1,
+      "prerequisites": [
+       "pat-read-constraints",
+       "adv-mst",
+       "adv-dp-interval",
+       "adv-deque"
+      ],
+      "skill": "Choosing an approach",
+      "exerciseCount": 10
+     },
+     {
+      "id": "pat-drill-7",
+      "title": "Name the pattern 7",
+      "minutes": 8,
+      "version": 1,
+      "prerequisites": [
+       "pat-read-constraints",
+       "adv-mst",
+       "adv-dp-interval",
+       "adv-deque"
+      ],
+      "skill": "Choosing an approach",
+      "exerciseCount": 10
+     },
+     {
+      "id": "pat-drill-8",
+      "title": "Name the pattern 8",
+      "minutes": 8,
+      "version": 1,
+      "prerequisites": [
+       "pat-read-constraints",
+       "adv-mst",
+       "adv-dp-interval",
+       "adv-deque"
+      ],
+      "skill": "Choosing an approach",
+      "exerciseCount": 10
+     },
+     {
+      "id": "pat-drill-9",
+      "title": "Name the pattern 9",
+      "minutes": 8,
+      "version": 1,
+      "prerequisites": [
+       "pat-read-constraints",
+       "adv-mst",
+       "adv-dp-interval",
+       "adv-deque"
+      ],
+      "skill": "Choosing an approach",
+      "exerciseCount": 10
      }
     ]
    },
@@ -2008,6 +2271,21 @@ export const TRACKS: Track[] = [
 
 /** Each lesson is parsed only when its loader is called. */
 export const LESSON_LOADERS: Record<string, () => Lesson> = {
+  'adv-bfs-variants': () => require('../../../content/dsa/advanced/adv-bfs-variants.json'),
+  'adv-bits': () => require('../../../content/dsa/advanced/adv-bits.json'),
+  'adv-dag-longest': () => require('../../../content/dsa/advanced/adv-dag-longest.json'),
+  'adv-deque': () => require('../../../content/dsa/advanced/adv-deque.json'),
+  'adv-dijkstra': () => require('../../../content/dsa/advanced/adv-dijkstra.json'),
+  'adv-dp-interval': () => require('../../../content/dsa/advanced/adv-dp-interval.json'),
+  'adv-dp-sequences': () => require('../../../content/dsa/advanced/adv-dp-sequences.json'),
+  'adv-dp-states': () => require('../../../content/dsa/advanced/adv-dp-states.json'),
+  'adv-feasibility': () => require('../../../content/dsa/advanced/adv-feasibility.json'),
+  'adv-knapsack': () => require('../../../content/dsa/advanced/adv-knapsack.json'),
+  'adv-mst': () => require('../../../content/dsa/advanced/adv-mst.json'),
+  'adv-stack-areas': () => require('../../../content/dsa/advanced/adv-stack-areas.json'),
+  'adv-trie': () => require('../../../content/dsa/advanced/adv-trie.json'),
+  'adv-two-heaps': () => require('../../../content/dsa/advanced/adv-two-heaps.json'),
+  'adv-union-find': () => require('../../../content/dsa/advanced/adv-union-find.json'),
   'ai-ask-tests': () => require('../../../content/ai-assisted/directing/ai-ask-tests.json'),
   'ai-context': () => require('../../../content/ai-assisted/directing/ai-context.json'),
   'ai-decompose': () => require('../../../content/ai-assisted/directing/ai-decompose.json'),
@@ -2065,6 +2343,12 @@ export const LESSON_LOADERS: Record<string, () => Lesson> = {
   'pat-drill-1': () => require('../../../content/dsa/name-the-pattern/pat-drill-1.json'),
   'pat-drill-2': () => require('../../../content/dsa/name-the-pattern/pat-drill-2.json'),
   'pat-drill-3': () => require('../../../content/dsa/name-the-pattern/pat-drill-3.json'),
+  'pat-drill-4': () => require('../../../content/dsa/name-the-pattern/pat-drill-4.json'),
+  'pat-drill-5': () => require('../../../content/dsa/name-the-pattern/pat-drill-5.json'),
+  'pat-drill-6': () => require('../../../content/dsa/name-the-pattern/pat-drill-6.json'),
+  'pat-drill-7': () => require('../../../content/dsa/name-the-pattern/pat-drill-7.json'),
+  'pat-drill-8': () => require('../../../content/dsa/name-the-pattern/pat-drill-8.json'),
+  'pat-drill-9': () => require('../../../content/dsa/name-the-pattern/pat-drill-9.json'),
   'pat-graph-choice': () => require('../../../content/dsa/patterns/pat-graph-choice.json'),
   'pat-heap': () => require('../../../content/dsa/patterns/pat-heap.json'),
   'pat-monotonic': () => require('../../../content/dsa/patterns/pat-monotonic.json'),

@@ -9,7 +9,7 @@ const contrast = (a: string, b: string) => {
   return (x + 0.05) / (y + 0.05);
 };
 const pairs: [ThemeColor, ThemeColor][] = [
-  ...(['text', 'textSecondary', 'accentText'] as const).flatMap((t) => (['background', 'backgroundElement'] as const).map((b): [ThemeColor, ThemeColor] => [t, b])),
+  ...(['text', 'textSecondary', 'pen'] as const).flatMap((t) => (['background', 'backgroundElement'] as const).map((b): [ThemeColor, ThemeColor] => [t, b])),
   ['text', 'backgroundSelected'],
   ['onAccent', 'accent'],
   ['success', 'successSurface'],

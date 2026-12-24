@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
+import { SectionTitle } from '@/components/ui/section-title';
 import { Row } from '@/components/ui/row';
 import { Screen } from '@/components/ui/screen';
 import { Loading, Message } from '@/components/ui/state';
@@ -27,9 +28,7 @@ export default function DesignScreen() {
       </ThemedText>
       {data.due.length > 0 ? (
         <View style={styles.group}>
-          <ThemedText type="heading" accessibilityRole="header">
-            Weak areas to revisit
-          </ThemedText>
+          <SectionTitle>Weak areas to revisit</SectionTitle>
           {data.due.map((d) => (
             <Row
               key={d.item_id}
@@ -42,9 +41,7 @@ export default function DesignScreen() {
         </View>
       ) : null}
       <View style={styles.group}>
-        <ThemedText type="heading" accessibilityRole="header">
-          Scenarios
-        </ThemedText>
+        <SectionTitle>Scenarios</SectionTitle>
         {getScenarios().map((s) => {
           const times = finished.filter((x) => x.scenario_id === s.id).length;
           return (
@@ -60,9 +57,7 @@ export default function DesignScreen() {
       </View>
       {finished.length > 0 ? (
         <View style={styles.group}>
-          <ThemedText type="heading" accessibilityRole="header">
-            Finished sessions
-          </ThemedText>
+          <SectionTitle>Finished sessions</SectionTitle>
           {finished.map((s) => (
             <Row
               key={s.id}

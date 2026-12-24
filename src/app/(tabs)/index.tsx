@@ -4,13 +4,17 @@ import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
+import { SectionTitle } from '@/components/ui/section-title';
 import { Button } from '@/components/ui/button';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { Row } from '@/components/ui/row';
 import { Screen } from '@/components/ui/screen';
 import { Loading, Message } from '@/components/ui/state';
+import { TrackMark } from '@/components/ui/track-mark';
+import { WeekStrip } from '@/components/week-strip';
 import { getTrack, getTracks } from '@/content';
 import { Spacing } from '@/constants/theme';
+import { topicForTag } from '@/constants/topics';
 import { getActivity, getStreakDates } from '@/db/activity';
 import { getAllAttempts, localDateString } from '@/db/attempts';
 import { getConfig } from '@/db/config';
@@ -26,6 +30,8 @@ import { buildPlan, getPreset, planLessons } from '@/lib/plan';
 import { computeStreak } from '@/lib/streak';
 import { addDays } from '@/lib/spacedRepetition';
 import { syncFromWorker } from '@/lib/sync';
+import { getWeaknessMap } from '@/lib/weakness';
+import { WHY_DESIGN, WHY_REVIEW, whyLesson, whyPick } from '@/lib/why';
 import { activeTracks, DEFAULT_GOAL_MINUTES, suggestLessons } from '@/lib/today';
 
 const pickStreak = (s: ReturnType<typeof computeStreak>, today: string) => ({
@@ -33,11 +39,12 @@ const pickStreak = (s: ReturnType<typeof computeStreak>, today: string) => ({
   freezesLeft: s.freezesLeft,
   /** A freeze covered the day before today. */
   savedYesterday: s.frozen.includes(addDays(today, -1)),
+  frozen: new Set(s.frozen),
 });
 
 async function loadHome() {
   const today = localDateString();
-  const [config, streakDates, progress, reviews, activity, attempts, plan] = await Promise.all([
+  const [config, streakDates, progress, reviews, activity, attempts, plan, weakness] = await Promise.all([
     getConfig(),
     getStreakDates(),
     getProgressMap(),
@@ -45,13 +52,20 @@ async function loadHome() {
     getActivity(today),
     getAllAttempts(),
     getPlan(),
+    getWeaknessMap(),
   ]);
   // While an interview is ahead, its plan sets the goal and the lessons.
   const ahead = plan && plan.date > today ? plan : null;
   const goal = ahead?.minutes_per_day ?? config?.daily_goal_minutes ?? DEFAULT_GOAL_MINUTES;
   const built = ahead ? buildPlan({ preset: ahead.preset, date: ahead.date, minutesPerDay: goal }, getTracks(), progress, today) : null;
   const totals = dailyTotals(activity, attempts.filter((a) => a.date === today)).get(today);
+  const lessons = built
+    ? planLessons(built, progress, goal / 2).map(({ track, lesson }) => ({ track: getTrack(track)!, lesson, resuming: lessonState(lesson, progress) === 'in-progress', planned: true }))
+    : suggestLessons(activeTracks(getTracks(), config?.active_tracks ?? null), progress, goal, today).map((l) => ({ ...l, planned: false }));
   return {
+    today,
+    weakness,
+    counted: new Set(streakDates),
     ...pickStreak(computeStreak(streakDates, today), today),
     plan: ahead && built ? { title: ahead.company ?? getPreset(ahead.preset).title, daysLeft: built.daysLeft } : null,
     safeToday: streakDates.includes(today),
@@ -59,9 +73,7 @@ async function loadHome() {
     minutes: Math.round(totals?.minutes ?? 0),
     reviews: reviews.filter((r) => r.kind === 'exercise').length,
     designAreas: reviews.filter((r) => r.kind === 'rubric').length,
-    lessons: built
-      ? planLessons(built, progress, goal / 2).map(({ track, lesson }) => ({ track: getTrack(track)!, lesson, resuming: lessonState(lesson, progress) === 'in-progress' }))
-      : suggestLessons(activeTracks(getTracks(), config?.active_tracks ?? null), progress, goal, today),
+    lessons: lessons.map((l) => ({ ...l, why: whyLesson(l, progress) })),
   };
 }
 
@@ -84,22 +96,23 @@ export default function HomeScreen() {
   }
 
   const nothingLeft = data.lessons.length === 0 && data.reviews === 0 && data.designAreas === 0 && (picks.data ?? []).every((p) => p.done);
+  // The highlighter marks one thing only: what to do next.
+  const first = data.reviews > 0 ? 'review' : data.designAreas > 0 ? 'design' : data.lessons[0]?.lesson.id;
   return (
     <Screen tab>
       <View style={styles.hero}>
-        <ThemedText type="title" accessibilityLabel={`${data.streak} day streak`}>
-          🔥 {data.streak}
-        </ThemedText>
-        <ThemedText type="heading">{data.streak === 0 ? 'Start a streak today' : `day${data.streak === 1 ? '' : 's'} in a row`}</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
-          {data.safeToday ? 'Today is counted.' : 'Finish one lesson, drill or problem to count today.'}
-        </ThemedText>
-        {data.streak > 0 ? (
-          <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
-            {data.savedYesterday ? 'A freeze covered yesterday. ' : ''}
-            {data.freezesLeft === 0 ? 'No freezes left this month.' : `${data.freezesLeft} freeze${data.freezesLeft === 1 ? '' : 's'} left this month.`}
+        <View style={styles.streak} accessible accessibilityLabel={`${data.streak} day streak`}>
+          <ThemedText type="title">{data.streak}</ThemedText>
+          <ThemedText type="heading" style={styles.flex}>
+            {data.streak === 0 ? 'Start a streak today' : `day${data.streak === 1 ? '' : 's'} in a row`}
           </ThemedText>
-        ) : null}
+        </View>
+        <WeekStrip today={data.today} counted={data.counted} frozen={data.frozen} />
+        <ThemedText type="small" themeColor="textSecondary">
+          {data.safeToday ? 'Today is counted.' : 'Finish one lesson, drill or problem to count today.'}
+          {data.savedYesterday ? ' A freeze covered yesterday.' : ''}
+          {data.streak > 0 ? (data.freezesLeft === 0 ? ' No freezes left this month.' : ` ${data.freezesLeft} freeze${data.freezesLeft === 1 ? '' : 's'} left this month.`) : ''}
+        </ThemedText>
       </View>
 
       <View style={styles.goal}>
@@ -116,13 +129,14 @@ export default function HomeScreen() {
         <Row title={data.plan.title} subtitle={`Interview in ${data.plan.daysLeft} day${data.plan.daysLeft === 1 ? '' : 's'}`} trailing="Plan" onPress={() => router.push('/plan')} />
       ) : null}
 
-      <ThemedText type="heading" accessibilityRole="header">
-        Today
-      </ThemedText>
+      <SectionTitle>Today</SectionTitle>
       {data.reviews > 0 ? (
         <Row
           title={`Review ${data.reviews} missed question${data.reviews === 1 ? '' : 's'}`}
           subtitle={`About ${Math.max(1, Math.round(Math.min(data.reviews, 20) * 0.75))} min`}
+          why={WHY_REVIEW}
+          highlight={first === 'review'}
+          leading={<TrackMark id="review" />}
           trailing="Start"
           onPress={() => router.push('/review')}
         />
@@ -131,16 +145,22 @@ export default function HomeScreen() {
         <Row
           title={`Revisit ${data.designAreas} weak design area${data.designAreas === 1 ? '' : 's'}`}
           subtitle="System design"
+          why={WHY_DESIGN}
+          highlight={first === 'design'}
+          leading={<TrackMark id="system-design" />}
           trailing="Open"
           onPress={() => router.push('/design')}
         />
       ) : null}
-      {data.lessons.map(({ track, lesson, resuming }) => (
+      {data.lessons.map(({ track, lesson, resuming, why }) => (
         <Row
           key={lesson.id}
           title={lesson.title}
           subtitle={`${track.title} · ${lesson.minutes} min`}
-          trailing={resuming ? 'Resume' : 'Start'}
+          why={why}
+          highlight={first === lesson.id}
+          leading={<TrackMark id={track.id} />}
+          trailing={resuming ? 'Resume' : first === lesson.id ? 'Start' : '›'}
           onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: lesson.id } })}
         />
       ))}
@@ -148,8 +168,10 @@ export default function HomeScreen() {
         <Row
           key={p.problem_slug}
           title={titleFromSlug(p.problem_slug)}
-          subtitle={`LeetCode · ${p.difficulty}${p.reason === 'resurface' ? ' · review' : ''}`}
-          trailing={p.done ? 'Done ✓' : 'Solve'}
+          subtitle={`LeetCode · ${p.difficulty}`}
+          why={p.done ? undefined : whyPick(p, data.weakness, topicForTag)}
+          leading={<TrackMark id="leetcode" />}
+          trailing={p.done ? 'Done ✓' : '›'}
           dimmed={p.done}
           onPress={() => WebBrowser.openBrowserAsync(leetcodeUrl(p.problem_slug)).catch(() => {})}
         />
@@ -167,8 +189,9 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  hero: { alignItems: 'center', gap: Spacing.one, paddingVertical: Spacing.three },
-  center: { textAlign: 'center' },
-  goal: { gap: Spacing.two },
+  flex: { flex: 1 },
+  hero: { gap: Spacing.gap },
+  streak: { flexDirection: 'row', alignItems: 'center', gap: Spacing.gap },
+  goal: { gap: Spacing.two, marginTop: Spacing.one },
   goalText: { flexDirection: 'row', justifyContent: 'space-between' },
 });

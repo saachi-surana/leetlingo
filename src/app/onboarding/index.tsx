@@ -4,48 +4,76 @@ import { Alert, View } from 'react-native';
 
 import { ChipGroup, OnboardingScreen, SelectChip } from '@/components/onboarding-ui';
 import { ThemedText } from '@/components/themed-text';
-import { getTracks } from '@/content';
+import { getTrack, getTracks } from '@/content';
 import { Spacing } from '@/constants/theme';
-import { setConfig } from '@/db/config';
+import { getConfig, setConfig } from '@/db/config';
+import { getProgressMap } from '@/db/lessons';
+import { firstLesson, STARTS } from '@/lib/firstSteps';
 import { DEFAULT_GOAL_MINUTES, GOAL_OPTIONS } from '@/lib/today';
 
-export default function TracksStep() {
+/** The whole setup in one screen: what for, how long, go. The rest has defaults
+ *  that work, and lives behind "More choices" and in Settings. */
+export default function StartStep() {
   const router = useRouter();
-  const tracks = getTracks();
-  const [chosen, setChosen] = useState<string[]>(tracks.map((t) => t.id));
+  const [start, setStart] = useState(STARTS[0]);
   const [goal, setGoal] = useState<number>(DEFAULT_GOAL_MINUTES);
+  const [busy, setBusy] = useState(false);
 
-  const toggle = (id: string) => setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
-  const go = () => router.push('/onboarding/company');
-
-  async function next() {
+  const save = async (complete: boolean) => {
+    const tracks = start.tracks ?? getTracks().map((t) => t.id);
+    await setConfig({
+      active_tracks: tracks,
+      daily_goal_minutes: goal,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      ...(complete ? { onboarding_complete: true } : {}),
+    });
+  };
+  const run = async (work: () => Promise<void>) => {
+    if (busy) return;
+    setBusy(true);
     try {
-      await setConfig({ active_tracks: tracks.map((t) => t.id).filter((id) => chosen.includes(id)), daily_goal_minutes: goal });
-      go();
+      await work();
     } catch (e) {
       Alert.alert('Could not save', String(e));
     }
-  }
+    setBusy(false);
+  };
+  const begin = () =>
+    run(async () => {
+      const returning = (await getConfig())?.onboarding_complete ?? false;
+      await save(true);
+      router.dismissTo('/');
+      const lesson = returning ? null : firstLesson(start, await getProgressMap(), getTrack);
+      if (lesson) router.push({ pathname: '/lesson/[id]', params: { id: lesson } });
+    });
+  const more = () =>
+    run(async () => {
+      await save(false);
+      router.push('/onboarding/company');
+    });
 
   return (
     <OnboardingScreen
-      step={1}
-      title="What are you practicing for?"
-      subtitle="Home suggests lessons from the tracks you pick. You can change this in Settings."
-      primaryLabel="Continue"
-      onPrimary={next}
-      onSkip={go}
-      primaryDisabled={chosen.length === 0}>
+      title="What are you preparing for?"
+      subtitle="One lesson a day is enough to start. You can change everything later."
+      primaryLabel="Start"
+      onPrimary={begin}
+      primaryDisabled={busy}
+      onSkip={more}
+      skipLabel="More choices">
       <ChipGroup>
-        {tracks.map((t) => (
-          <SelectChip key={t.id} label={t.title} selected={chosen.includes(t.id)} onPress={() => toggle(t.id)} />
+        {STARTS.map((s) => (
+          <SelectChip key={s.id} label={s.title} selected={start.id === s.id} onPress={() => setStart(s)} />
         ))}
       </ChipGroup>
+      <ThemedText type="small" themeColor="textSecondary" accessibilityLiveRegion="polite">
+        {start.blurb}
+      </ThemedText>
       <View style={{ gap: Spacing.two }}>
-        <ThemedText type="smallBold">Daily goal</ThemedText>
+        <ThemedText type="smallBold">Minutes a day</ThemedText>
         <ChipGroup>
           {GOAL_OPTIONS.map((m) => (
-            <SelectChip key={m} label={`${m} min`} selected={goal === m} onPress={() => setGoal(m)} />
+            <SelectChip key={m} label={String(m)} selected={goal === m} onPress={() => setGoal(m)} />
           ))}
         </ChipGroup>
       </View>

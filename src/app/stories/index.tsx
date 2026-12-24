@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 
 import { ThemedText } from '@/components/themed-text';
+import { SectionTitle } from '@/components/ui/section-title';
 import { Button } from '@/components/ui/button';
 import { Row } from '@/components/ui/row';
 import { Screen } from '@/components/ui/screen';
@@ -18,9 +19,7 @@ export default function StoriesScreen() {
   return (
     <Screen>
       <Button label="Practice answering aloud" onPress={() => router.push('/stories/practice')} />
-      <ThemedText type="heading" accessibilityRole="header">
-        Your stories
-      </ThemedText>
+      <SectionTitle>Your stories</SectionTitle>
       {stories.length === 0 ? (
         <Message title="No stories yet" body="Five to seven true stories can answer almost any behavioral question. Start with one. Everything you write stays yours." action="Add a story" onAction={add} />
       ) : (

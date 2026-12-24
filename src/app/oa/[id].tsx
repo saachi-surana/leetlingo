@@ -6,6 +6,7 @@ import { CodeBlock } from '@/components/code-block';
 import { ChipGroup, SelectChip } from '@/components/onboarding-ui';
 import { RichText } from '@/components/rich-text';
 import { ThemedText } from '@/components/themed-text';
+import { SectionTitle } from '@/components/ui/section-title';
 import { Button } from '@/components/ui/button';
 import { CopyButton } from '@/components/ui/copy-button';
 import { Screen } from '@/components/ui/screen';
@@ -19,6 +20,7 @@ import { useLive } from '@/hooks/use-live';
 const LANGS = [
   { id: 'java', label: 'Java' },
   { id: 'python', label: 'Python' },
+  { id: 'cpp', label: 'C++' },
 ] as const;
 
 export default function OaProjectScreen() {
@@ -48,11 +50,9 @@ function Project({ project }: { project: OaProject }) {
         {project.summary}. {project.levels.length} {part.toLowerCase()}s, {project.minutes} minutes.
       </ThemedText>
       <TimerCard id={`oa-${project.id}`} title={`${project.title}: ${project.minutes} minutes have passed.`} minutes={project.minutes} />
-      <ThemedText type="heading" accessibilityRole="header">
-        On your laptop
-      </ThemedText>
+      <SectionTitle>On your laptop</SectionTitle>
       <ChipGroup>
-        {LANGS.map((l) => (
+        {LANGS.filter((l) => project.languages.includes(l.id)).map((l) => (
           <SelectChip key={l.id} label={l.label} selected={lang === l.id} onPress={() => setLang(l.id)} />
         ))}
       </ChipGroup>
@@ -60,9 +60,7 @@ function Project({ project }: { project: OaProject }) {
       <CopyButton text={command} label="Copy the start command" />
       {project.levels.slice(0, shown).map((l, i) => (
         <View key={i} style={styles.level}>
-          <ThemedText type="heading" accessibilityRole="header">
-            {part} {i + 1}: {l.title}
-          </ThemedText>
+          <SectionTitle>{part} {i + 1}: {l.title}</SectionTitle>
           <RichText source={l.spec} />
         </View>
       ))}
@@ -77,9 +75,7 @@ function Project({ project }: { project: OaProject }) {
       <Button label="Enter a result code" onPress={() => router.push('/oa/code')} />
       {own.length > 0 ? (
         <View style={styles.level}>
-          <ThemedText type="heading" accessibilityRole="header">
-            Your attempts
-          </ThemedText>
+          <SectionTitle>Your attempts</SectionTitle>
           {own.map((s) => (
             <ThemedText key={s.id} type="small">
               {s.date} · {s.levels_passed}/{s.levels_total} {part.toLowerCase()}s · {s.score} · {Math.round(s.duration_sec / 60)} min · {s.lang}

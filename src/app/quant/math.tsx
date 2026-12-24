@@ -8,7 +8,7 @@ import { Keypad } from '@/components/ui/keypad';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { Screen } from '@/components/ui/screen';
 import { Loading } from '@/components/ui/state';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { bestScores, getDrills, saveDrill } from '@/db/drills';
 import { formatClock } from '@/hooks/use-countdown';
 import { useTheme } from '@/hooks/use-theme';
@@ -186,5 +186,5 @@ const styles = StyleSheet.create({
   clock: { fontVariant: ['tabular-nums'] },
   question: { textAlign: 'center', marginTop: Spacing.four },
   centered: { textAlign: 'center' },
-  answer: { borderWidth: 1, borderRadius: 12, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+  answer: { borderWidth: 1, borderRadius: Radius, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
 });

@@ -5,6 +5,7 @@ import { ProgressBar } from '@/components/ui/progress-bar';
 import { Row } from '@/components/ui/row';
 import { Screen } from '@/components/ui/screen';
 import { Message } from '@/components/ui/state';
+import { TrackMark } from '@/components/ui/track-mark';
 import { getTracks } from '@/content';
 import { getProgressMap, type LessonProgress } from '@/db/lessons';
 import { useLive } from '@/hooks/use-live';
@@ -29,6 +30,7 @@ export default function LearnScreen() {
           <Row
             key={track.id}
             title={track.title}
+            leading={<TrackMark id={track.id} />}
             subtitle={track.blurb}
             trailing={done === total ? 'Done ✓' : `${done}/${total}`}
             accessibilityLabel={`${track.title}. ${track.blurb} ${done} of ${total} lessons done.`}

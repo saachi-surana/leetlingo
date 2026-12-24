@@ -9,7 +9,7 @@ import { CopyButton } from '@/components/ui/copy-button';
 import { Screen } from '@/components/ui/screen';
 import { Loading, Message } from '@/components/ui/state';
 import { getScenario, interviewerPrompt, type Scenario } from '@/content/design';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { getDeviceState, setDeviceState } from '@/db/sessions';
 import { useTheme } from '@/hooks/use-theme';
 import { askInterviewer, explainAiError, type Turn } from '@/lib/ai';
@@ -134,7 +134,7 @@ function Chat({ scenario }: { scenario: Scenario }) {
 }
 
 const styles = StyleSheet.create({
-  bubble: { gap: Spacing.one, padding: Spacing.three, borderRadius: 12, marginRight: Spacing.four },
+  bubble: { gap: Spacing.one, padding: Spacing.three, borderRadius: Radius, marginRight: Spacing.four },
   mine: { marginRight: 0, marginLeft: Spacing.four },
-  input: { minHeight: 72, maxHeight: 180, borderWidth: 1, borderRadius: 12, padding: Spacing.three, fontSize: 16, textAlignVertical: 'top' },
+  input: { minHeight: 72, maxHeight: 180, borderWidth: 1, borderRadius: Radius, padding: Spacing.three, fontSize: 16, textAlignVertical: 'top' },
 });

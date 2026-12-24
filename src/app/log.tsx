@@ -3,10 +3,10 @@ import { useState } from 'react';
 import { Alert, StyleSheet, TextInput } from 'react-native';
 
 import { ProblemPicker, ResultPicker, type ChosenProblem } from '@/components/problem-picker';
-import { ThemedText } from '@/components/themed-text';
+import { SectionTitle } from '@/components/ui/section-title';
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
-import { MinTouch, Spacing } from '@/constants/theme';
+import { MinTouch, Radius, Spacing } from '@/constants/theme';
 import { localDateString, type AttemptResult } from '@/db/attempts';
 import { useTheme } from '@/hooks/use-theme';
 import { getDailyPicks } from '@/lib/picker';
@@ -45,15 +45,11 @@ export default function LogScreen() {
 
   return (
     <Screen footer={<Button label="Save attempt" busy={saving} disabled={!problem || !result} onPress={save} />}>
-      <ThemedText type="heading" accessibilityRole="header">
-        Which problem?
-      </ThemedText>
+      <SectionTitle>Which problem?</SectionTitle>
       <ProblemPicker value={problem} onChange={setProblem} suggestions={picks ?? []} />
       {problem ? (
         <>
-          <ThemedText type="heading" accessibilityRole="header">
-            How did it go?
-          </ThemedText>
+          <SectionTitle>How did it go?</SectionTitle>
           <ResultPicker value={result} onChange={setResult} />
           <TextInput
             value={minutes}
@@ -71,5 +67,5 @@ export default function LogScreen() {
 }
 
 const styles = StyleSheet.create({
-  input: { minHeight: MinTouch, borderWidth: 1, borderRadius: 12, paddingHorizontal: Spacing.three, fontSize: 16 },
+  input: { minHeight: MinTouch, borderWidth: 1, borderRadius: Radius, paddingHorizontal: Spacing.three, fontSize: 16 },
 });

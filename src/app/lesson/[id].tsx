@@ -5,15 +5,19 @@ import { StyleSheet, View } from 'react-native';
 import { ExerciseStep } from '@/components/exercise/exercise-step';
 import { RichText } from '@/components/rich-text';
 import { ThemedText } from '@/components/themed-text';
+import { Appear } from '@/components/ui/appear';
 import { Button } from '@/components/ui/button';
 import { ProgressBar } from '@/components/ui/progress-bar';
+import { Row } from '@/components/ui/row';
 import { Screen } from '@/components/ui/screen';
 import { Loading, Message } from '@/components/ui/state';
 import { getLesson, type Lesson } from '@/content';
 import { Spacing } from '@/constants/theme';
 import { loadSession, saveSession } from '@/db/lessons';
 import type { Response } from '@/lib/grading';
-import { finishLesson, recordExerciseAnswer } from '@/lib/lessonProgress';
+import { feel } from '@/lib/haptics';
+import { finishAndCompare, type Outcome } from '@/lib/lessonOutcome';
+import { recordExerciseAnswer } from '@/lib/lessonProgress';
 import { advance, answer, currentExercise, newSession, progress, resumeSession, score, type LessonSession } from '@/lib/lessonSession';
 
 /** Time on one step beyond this is treated as the phone lying on the desk. */
@@ -46,6 +50,7 @@ function Player({ lesson }: { lesson: Lesson }) {
   };
   const [finished, setFinished] = useState<LessonSession | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
+  const [outcome, setOutcome] = useState<Outcome | null>(null);
   const stepStarted = useRef(0);
 
   useEffect(() => {
@@ -108,11 +113,13 @@ function Player({ lesson }: { lesson: Lesson }) {
     }
     latest.current = null;
     setFinished(session);
-    save(finishLesson(lesson, score(lesson, session).ratio, session.seconds));
+    feel('done');
+    save(finishAndCompare(lesson, score(lesson, session).ratio, session.seconds).then(setOutcome));
   };
 
   const restart = () => {
     setFinished(null);
+    setOutcome(null);
     stepStarted.current = Date.now();
     setSession(newSession(lesson, newSeed()));
   };
@@ -129,7 +136,15 @@ function Player({ lesson }: { lesson: Lesson }) {
       {!session ? (
         <Loading label="Opening lesson" />
       ) : finished ? (
-        <Summary lesson={lesson} session={finished} onRestart={restart} onDone={() => router.back()} />
+        <Summary
+          lesson={lesson}
+          session={finished}
+          outcome={outcome}
+          onRestart={restart}
+          onDone={() => router.back()}
+          onNext={(id) => router.replace({ pathname: '/lesson/[id]', params: { id } })}
+          onRemind={() => router.push('/onboarding/notifications')}
+        />
       ) : (
         <>
           <ProgressBar value={progress(lesson, session)} label="Lesson progress" />
@@ -159,24 +174,40 @@ function Player({ lesson }: { lesson: Lesson }) {
   );
 }
 
-function Summary({ lesson, session, onRestart, onDone }: { lesson: Lesson; session: LessonSession; onRestart: () => void; onDone: () => void }) {
+type SummaryProps = { lesson: Lesson; session: LessonSession; outcome: Outcome | null; onRestart: () => void; onDone: () => void; onNext: (id: string) => void; onRemind: () => void };
+function Summary({ lesson, session, outcome, onRestart, onDone, onNext, onRemind }: SummaryProps) {
   const { correct, total } = score(lesson, session);
-  const missed = lesson.exercises.filter((e) => !session.results[e.id]?.correct);
+  const missed = total - correct;
   const minutes = Math.max(1, Math.round(session.seconds / 60));
   return (
     <View style={styles.summary}>
-      <ThemedText type="title" accessibilityLabel={`${correct} of ${total} correct`}>
-        {correct}/{total}
-      </ThemedText>
+      <Appear how="pop" style={styles.score}>
+        <ThemedText type="title" accessibilityLabel={`${correct} of ${total} correct`}>
+          {correct}/{total}
+        </ThemedText>
+      </Appear>
       <ThemedText type="heading">Lesson complete</ThemedText>
       <ThemedText type="body" themeColor="textSecondary">
-        {minutes} min. Today counts toward your streak.
-        {missed.length > 0 ? ` The ${missed.length} you missed will come back in 3 days.` : ''}
+        {minutes} min.
+        {missed > 0 ? ` ${missed === 1 ? 'The one you missed comes' : `The ${missed} you missed come`} back in 3 days.` : ' Nothing to review.'}
       </ThemedText>
-      <Button label="Done" onPress={onDone} />
-      <Button label="Do it again" variant="secondary" onPress={onRestart} />
+      {outcome ? (
+        <Appear style={styles.changes}>
+          {outcome.countedToday ? <Row title={`${outcome.streak} day${outcome.streak === 1 ? '' : 's'} in a row`} subtitle="Today is counted." /> : null}
+          {outcome.unitDone ? <Row title={`Unit finished: ${outcome.unitDone}`} /> : null}
+          {outcome.opened.length > 0 ? <Row title="Now open" subtitle={outcome.opened.join(' · ')} /> : null}
+          {outcome.next ? <Button label={`Next: ${outcome.next.title}`} onPress={() => onNext(outcome.next!.id)} /> : null}
+          {outcome.offerReminder ? <Button label="Remind me once a day" variant="secondary" onPress={onRemind} /> : null}
+        </Appear>
+      ) : null}
+      <Button label="Done" variant={outcome?.next ? 'secondary' : 'primary'} onPress={onDone} />
+      <Button label="Do it again" variant="plain" onPress={onRestart} />
     </View>
   );
 }
 
-const styles = StyleSheet.create({ summary: { gap: Spacing.three, paddingTop: Spacing.four } });
+const styles = StyleSheet.create({
+  summary: { gap: Spacing.gap, paddingTop: Spacing.four },
+  score: { alignSelf: 'flex-start' },
+  changes: { gap: Spacing.gap },
+});

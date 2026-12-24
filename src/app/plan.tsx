@@ -4,13 +4,14 @@ import { Alert, StyleSheet, TextInput, View } from 'react-native';
 
 import { ChipGroup, SelectChip } from '@/components/onboarding-ui';
 import { ThemedText } from '@/components/themed-text';
+import { SectionTitle } from '@/components/ui/section-title';
 import { Button } from '@/components/ui/button';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { Row } from '@/components/ui/row';
 import { Screen } from '@/components/ui/screen';
 import { Loading, Message } from '@/components/ui/state';
 import { getTracks } from '@/content';
-import { MinTouch, Spacing } from '@/constants/theme';
+import { MinTouch, Radius, Spacing } from '@/constants/theme';
 import { localDateString } from '@/db/attempts';
 import { getConfig } from '@/db/config';
 import { getProgressMap } from '@/db/lessons';
@@ -61,9 +62,7 @@ function Editor({ today, plan, date: initial, company: initialCompany, onDone }:
   };
   return (
     <Screen>
-      <ThemedText type="heading" accessibilityRole="header">
-        What kind of interview?
-      </ThemedText>
+      <SectionTitle>What kind of interview?</SectionTitle>
       <ChipGroup>
         {PRESETS.map((p) => (
           <SelectChip key={p.id} label={p.title} selected={preset === p.id} onPress={() => setPreset(p.id)} />
@@ -81,9 +80,7 @@ function Editor({ today, plan, date: initial, company: initialCompany, onDone }:
         maxLength={60}
         style={[styles.input, { color: theme.text, borderColor: theme.border }]}
       />
-      <ThemedText type="heading" accessibilityRole="header">
-        When?
-      </ThemedText>
+      <SectionTitle>When?</SectionTitle>
       <ThemedText type="body" accessibilityLiveRegion="polite">
         {showDate(date)}, in {days} day{days === 1 ? '' : 's'}
       </ThemedText>
@@ -98,9 +95,7 @@ function Editor({ today, plan, date: initial, company: initialCompany, onDone }:
         <Button label="+ day" variant="secondary" repeat onPress={() => shift(1)} style={styles.flex} />
         <Button label="+ week" variant="secondary" repeat onPress={() => shift(7)} style={styles.flex} />
       </View>
-      <ThemedText type="heading" accessibilityRole="header">
-        Minutes a day
-      </ThemedText>
+      <SectionTitle>Minutes a day</SectionTitle>
       <ChipGroup>
         {MINUTES.map((m) => (
           <SelectChip key={m} label={String(m)} selected={minutes === m} onPress={() => setMinutes(m)} />
@@ -139,9 +134,7 @@ function PlanView({ today, plan, built, done, enough, onEdit }: ViewProps) {
       ) : null}
       {week ? (
         <>
-          <ThemedText type="heading" accessibilityRole="header">
-            {week.taper ? 'Final days' : 'This week'}
-          </ThemedText>
+          <SectionTitle>{week.taper ? 'Final days' : 'This week'}</SectionTitle>
           {week.taper ? <ThemedText type="small">Nothing new now. Review, practice lightly and sleep well.</ThemedText> : null}
           {week.practice.map(({ kind, count }) => (
             <Row key={kind} title={PRACTICE[kind].title} subtitle={`${done.practice[kind]} done since Monday, ${count} to go`} trailing="Open" onPress={() => (kind === 'leetcode' ? router.navigate('/') : router.push(ROUTE[kind]))}>
@@ -155,9 +148,7 @@ function PlanView({ today, plan, built, done, enough, onEdit }: ViewProps) {
       ) : null}
       {later.length > 0 ? (
         <>
-          <ThemedText type="heading" accessibilityRole="header">
-            Coming up
-          </ThemedText>
+          <SectionTitle>Coming up</SectionTitle>
           {(open ? later : later.slice(0, 3)).map((w) => (
             <WeekCard key={w.start} week={w} />
           ))}
@@ -182,7 +173,7 @@ function WeekCard({ week }: { week: PlanWeek }) {
 }
 
 const styles = StyleSheet.create({
-  input: { minHeight: MinTouch, borderWidth: 1, borderRadius: 12, paddingHorizontal: Spacing.three, fontSize: 16 },
+  input: { minHeight: MinTouch, borderWidth: 1, borderRadius: Radius, paddingHorizontal: Spacing.three, fontSize: 16 },
   steppers: { flexDirection: 'row', gap: Spacing.two },
   flex: { flex: 1, paddingHorizontal: Spacing.one },
 });

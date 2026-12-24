@@ -7,16 +7,19 @@ import { DesignComparison } from '@/components/design-comparison';
 import { ChipGroup, SelectChip } from '@/components/onboarding-ui';
 import { InlineText } from '@/components/rich-text';
 import { ThemedText } from '@/components/themed-text';
+import { SectionTitle } from '@/components/ui/section-title';
 import { Button } from '@/components/ui/button';
 import { CopyButton } from '@/components/ui/copy-button';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { Screen } from '@/components/ui/screen';
 import { Loading, Message } from '@/components/ui/state';
 import { DESIGN_STEPS, getScenario, interviewerPrompt, RUBRIC_AREAS, RUBRIC_SCALE, type Scenario } from '@/content/design';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { completeDesignSession, openDesignSession, saveDesignSession, type DesignSession } from '@/db/design';
 import { formatClock } from '@/hooks/use-countdown';
 import { useTheme } from '@/hooks/use-theme';
+
+type Update = (change: (s: DesignSession) => Partial<DesignSession>) => void;
 
 export default function DesignScenarioScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -37,6 +40,7 @@ function Player({ scenario }: { scenario: Scenario }) {
   const [session, setSession] = useState<DesignSession | null>(null);
   const [failed, setFailed] = useState(false);
   const latest = useRef<DesignSession | null>(null);
+  const finishing = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -54,9 +58,10 @@ function Player({ scenario }: { scenario: Scenario }) {
   }, [scenario.id]);
 
   /** Change the session on screen and save it. */
-  const update = (change: Partial<DesignSession>) => {
+  const update: Update = (change) => {
     if (!latest.current) return;
-    const next = { ...latest.current, ...change };
+    // From the latest state, so that two quick taps both count.
+    const next = { ...latest.current, ...change(latest.current) };
     latest.current = next;
     setSession(next);
     saveDesignSession(next).then(
@@ -89,9 +94,14 @@ function Player({ scenario }: { scenario: Scenario }) {
   if (!session) return <Screen>{failed ? <Message title="Could not open this session" action="Go back" onAction={() => router.back()} /> : <Loading />}</Screen>;
 
   const finish = () => {
-    completeDesignSession(session).then(
+    if (finishing.current || !latest.current) return;
+    finishing.current = true;
+    completeDesignSession(latest.current).then(
       (done) => router.replace({ pathname: '/design/session/[id]', params: { id: done.id } }),
-      () => setFailed(true),
+      () => {
+        finishing.current = false;
+        setFailed(true);
+      },
     );
   };
 
@@ -118,7 +128,7 @@ type StepProps = {
   session: DesignSession;
   step: (typeof DESIGN_STEPS)[number];
   last: boolean;
-  update: (c: Partial<DesignSession>) => void;
+  update: Update;
 };
 
 function Step({ scenario, session, step, last, update }: StepProps) {
@@ -153,7 +163,7 @@ function Step({ scenario, session, step, last, update }: StepProps) {
       <InlineText text={step.ask} />
       <TextInput
         value={session.notes[step.id] ?? ''}
-        onChangeText={(t) => update({ notes: { ...session.notes, [step.id]: t } })}
+        onChangeText={(t) => update((s) => ({ notes: { ...s.notes, [step.id]: t } }))}
         multiline
         placeholder="Your notes. Short is fine; say the full version aloud."
         placeholderTextColor={theme.textSecondary}
@@ -167,15 +177,15 @@ function Step({ scenario, session, step, last, update }: StepProps) {
         </View>
       ))}
       {shown < hints.length ? (
-        <Button label={shown === 0 ? 'Show a hint' : 'Show another hint'} variant="plain" onPress={() => update({ hints: { ...session.hints, [step.id]: shown + 1 } })} />
+        <Button label={shown === 0 ? 'Show a hint' : 'Show another hint'} variant="plain" onPress={() => update((s) => ({ hints: { ...s.hints, [step.id]: shown + 1 } }))} />
       ) : null}
-      <Button label={last ? 'Compare with the model answer' : `Next: ${DESIGN_STEPS[index + 1].title}`} onPress={() => update({ step: index + 1 })} />
-      {index > 0 ? <Button label="Back a step" variant="plain" onPress={() => update({ step: index - 1 })} /> : null}
+      <Button label={last ? 'Compare with the model answer' : `Next: ${DESIGN_STEPS[index + 1].title}`} onPress={() => update(() => ({ step: index + 1 }))} />
+      {index > 0 ? <Button label="Back a step" variant="plain" onPress={() => update(() => ({ step: index - 1 }))} /> : null}
     </>
   );
 }
 
-function Review({ scenario, session, update, onFinish }: { scenario: Scenario; session: DesignSession; update: (c: Partial<DesignSession>) => void; onFinish: () => void }) {
+function Review({ scenario, session, update, onFinish }: { scenario: Scenario; session: DesignSession; update: Update; onFinish: () => void }) {
   const scored = RUBRIC_AREAS.filter((a) => session.scores[a.id] !== undefined).length;
   return (
     <>
@@ -183,9 +193,7 @@ function Review({ scenario, session, update, onFinish }: { scenario: Scenario; s
         One good answer, not the only one. Look for what you left out.
       </ThemedText>
       <DesignComparison scenario={scenario} session={session} />
-      <ThemedText type="heading" accessibilityRole="header">
-        Score yourself
-      </ThemedText>
+      <SectionTitle>Score yourself</SectionTitle>
       <ThemedText type="small" themeColor="textSecondary">
         Areas you mark Missed or Partly come back in 3 days.
       </ThemedText>
@@ -195,13 +203,13 @@ function Review({ scenario, session, update, onFinish }: { scenario: Scenario; s
           <InlineText type="small" text={scenario.rubric[a.id]} />
           <ChipGroup>
             {RUBRIC_SCALE.map((r) => (
-              <SelectChip key={r.score} label={r.label} selected={session.scores[a.id] === r.score} onPress={() => update({ scores: { ...session.scores, [a.id]: r.score } })} />
+              <SelectChip key={r.score} label={r.label} selected={session.scores[a.id] === r.score} onPress={() => update((s) => ({ scores: { ...s.scores, [a.id]: r.score } }))} />
             ))}
           </ChipGroup>
         </View>
       ))}
       <Button label={scored < RUBRIC_AREAS.length ? `Score ${RUBRIC_AREAS.length - scored} more` : 'Save session'} disabled={scored < RUBRIC_AREAS.length} onPress={onFinish} />
-      <Button label="Back to my notes" variant="plain" onPress={() => update({ step: DESIGN_STEPS.length - 1 })} />
+      <Button label="Back to my notes" variant="plain" onPress={() => update(() => ({ step: DESIGN_STEPS.length - 1 }))} />
     </>
   );
 }
@@ -210,7 +218,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   head: { flexDirection: 'row', alignItems: 'baseline', gap: Spacing.two },
   clock: { fontVariant: ['tabular-nums'] },
-  panel: { gap: Spacing.two, padding: Spacing.three, borderRadius: 12 },
+  panel: { gap: Spacing.two, padding: Spacing.three, borderRadius: Radius },
   area: { gap: Spacing.two, marginTop: Spacing.two },
-  notes: { minHeight: 160, borderWidth: 1, borderRadius: 12, padding: Spacing.three, fontSize: 16, lineHeight: 23, textAlignVertical: 'top' },
+  notes: { minHeight: 160, borderWidth: 1, borderRadius: Radius, padding: Spacing.three, fontSize: 16, lineHeight: 23, textAlignVertical: 'top' },
 });

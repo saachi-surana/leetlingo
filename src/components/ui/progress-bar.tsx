@@ -12,7 +12,7 @@ export function ProgressBar({ value, label }: { value: number; label: string }) 
       accessibilityLabel={label}
       accessibilityValue={{ min: 0, max: 100, now: percent }}
       style={[styles.track, { backgroundColor: theme.backgroundSelected }]}>
-      <View style={[styles.fill, { backgroundColor: theme.accent, width: `${percent}%` }]} />
+      <View style={[styles.fill, { backgroundColor: theme.pen, width: `${percent}%` }]} />
     </View>
   );
 }

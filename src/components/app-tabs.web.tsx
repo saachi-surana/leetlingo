@@ -33,7 +33,7 @@ export default function AppTabs() {
 function TabButton({ children, isFocused, ...props }: TabTriggerSlotProps) {
   return (
     <Pressable {...props} accessibilityRole="tab" accessibilityState={{ selected: isFocused }} style={styles.tab}>
-      <ThemedText type={isFocused ? 'smallBold' : 'small'} themeColor={isFocused ? 'accentText' : 'textSecondary'}>
+      <ThemedText type={isFocused ? 'smallBold' : 'small'} themeColor={isFocused ? 'pen' : 'textSecondary'}>
         {children}
       </ThemedText>
     </Pressable>

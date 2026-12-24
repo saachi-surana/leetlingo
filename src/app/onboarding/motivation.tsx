@@ -71,7 +71,7 @@ export default function MotivationStep() {
 
   return (
     <OnboardingScreen
-      step={4}
+      step={3}
       title="What's driving you?"
       subtitle="And is there a date to work toward?"
       primaryLabel="Continue"
@@ -101,7 +101,7 @@ export default function MotivationStep() {
             value={hasInterview}
             onValueChange={setHasInterview}
             accessibilityLabel="I have an upcoming interview"
-            trackColor={{ true: theme.accent, false: theme.backgroundSelected }}
+            trackColor={{ true: theme.pen, false: theme.backgroundSelected }}
             thumbColor={Platform.OS === 'android' ? theme.onAccent : undefined}
           />
         </View>
@@ -116,7 +116,7 @@ export default function MotivationStep() {
                 onPress={() => setShowPicker(true)}
                 accessibilityRole="button"
                 style={styles.dateButton}>
-                <ThemedText type="smallBold" themeColor="accentText">
+                <ThemedText type="smallBold" themeColor="pen">
                   {formatDate(date)}
                 </ThemedText>
               </Pressable>
@@ -126,7 +126,7 @@ export default function MotivationStep() {
                 value={date}
                 mode="date"
                 minimumDate={new Date()}
-                accentColor={theme.accent}
+                accentColor={theme.pen}
                 themeVariant={scheme === 'dark' ? 'dark' : 'light'}
                 display={Platform.OS === 'ios' ? 'inline' : 'default'}
                 onChange={onDateChange}

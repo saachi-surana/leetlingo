@@ -85,3 +85,5 @@ One or two lines each: the decision, then the reason. Newest at the bottom.
 - **C++ is compiled as C++20 with address and undefined behavior checks.** C++20 lets the runner say "add this method" where C++17 would print a compiler error. The learner's code can be plain C++17.
 - **The C++ lessons are a track of their own**, so they can be switched off.
 - **The pot-odds game is not poker.** One card each, ten cards, and a stated habit for the opponent, so every decision has an exact value.
+- **The SDK was not upgraded, although the App Store's Expo Go no longer opens SDK 57.** The plan forbids it. The upgrade was tested in a temporary copy instead, and is ready as `docs/sdk-58.patch`. Code that behaves differently in 58 was written to work in both.
+- **Running setup again keeps earlier choices** unless something is tapped.

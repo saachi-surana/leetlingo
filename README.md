@@ -31,6 +31,8 @@ npm install
 npx expo start
 ```
 
+On an iPhone, Expo Go must have the same SDK version as the project, and be signed in to the same Expo account as the Mac (`npx expo login`). As of December 2026 the App Store has version 58 and this project is on 57: see [docs/BLOCKED.md](docs/BLOCKED.md), step 0.
+
 Scan the QR code. That is all you need for the lessons, drills, plans and mocks.
 For coding on the laptop you also need Python 3, a JDK (17 or newer) or a C++20 compiler:
 

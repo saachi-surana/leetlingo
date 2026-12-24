@@ -4,6 +4,38 @@ Things the long run could not do itself, with the exact steps to take. None of
 them stops the app from working: without them you have everything except LeetCode
 sync, cloud backups, server reminders and the live Claude features.
 
+## 0. Opening the app on an iPhone needs Expo SDK 58 (your decision)
+
+The App Store's Expo Go is version 58, and each Expo Go opens only its own SDK.
+This project is on SDK 57, so Expo Go will say **"Project is incompatible with
+this version of Expo Go"**. An older Expo Go cannot be installed on an iPhone
+without a paid Apple account. See
+[Expo's page on this error](https://docs.expo.dev/troubleshooting/expo-go-version-mismatch/).
+
+The night plan said not to upgrade the SDK, so `v2-night` stays on 57. The
+upgrade was tried in a throwaway copy: the full check, expo-doctor, the iOS bundle
+and a walk through every screen in a browser all pass. The only change is package
+versions, saved in `docs/sdk-58.patch`. To use it, on a branch of its own:
+
+```bash
+git switch -c sdk-58 v2-night
+git apply docs/sdk-58.patch
+rm -rf node_modules package-lock.json
+npm install
+npm run check
+git commit -am "Upgrade to Expo SDK 58"
+```
+
+Then sign in with your Expo account, on the Mac and in Expo Go. An iPhone only
+opens projects of the account it is signed in to:
+
+```bash
+npx expo login
+npx expo start
+```
+
+To go back: `git switch v2-night`, then `npm ci`.
+
 ## 1. Deploy the Worker (needs your Cloudflare account)
 
 The Worker now refuses every request without a shared secret, so **an old deploy

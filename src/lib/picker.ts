@@ -1,3 +1,4 @@
+import { canonicalTag } from '@/constants/topics';
 import { getConfig } from '@/db/config';
 import type { SkillLevel } from '@/db/config';
 import type { Difficulty } from '@/db/attempts';
@@ -109,7 +110,7 @@ export function candidateWeight(
 ): number {
   if (candidate.tags.length === 0) return DEFAULT_WEAKNESS;
   let sum = 0;
-  for (const tag of candidate.tags) sum += weaknessMap[tag] ?? DEFAULT_WEAKNESS;
+  for (const tag of candidate.tags) sum += weaknessMap[canonicalTag(tag)] ?? DEFAULT_WEAKNESS;
   return sum / candidate.tags.length;
 }
 
@@ -149,7 +150,6 @@ export function difficultyQuotas(
   for (let i = 0; leftover > 0; i = (i + 1) % remainders.length) {
     quotas[remainders[i].d] += 1;
     leftover -= 1;
-    if (i === remainders.length - 1 && leftover > 0) continue;
   }
   return quotas;
 }

@@ -1,3 +1,4 @@
+import { canonicalTags } from '@/constants/topics';
 import { getDb } from '@/db/schema';
 
 export type Difficulty = 'Easy' | 'Medium' | 'Hard';
@@ -65,9 +66,11 @@ function notifyAttemptsChanged(): void {
   for (const listener of listeners) listener();
 }
 
+/** Insert one row. Screens should call recordAttempt (src/lib) instead. */
 export async function addAttempt(attempt: NewAttempt): Promise<Attempt> {
   const db = await getDb();
   const id = generateId();
+  const tags = canonicalTags(attempt.tags);
   const source: AttemptSource = attempt.source ?? 'manual';
   const submissionId = attempt.leetcode_submission_id ?? null;
   const res = await db.runAsync(
@@ -76,7 +79,7 @@ export async function addAttempt(attempt: NewAttempt): Promise<Attempt> {
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     id,
     attempt.problem_slug,
-    JSON.stringify(attempt.tags),
+    JSON.stringify(tags),
     attempt.difficulty,
     attempt.result,
     source,
@@ -89,13 +92,11 @@ export async function addAttempt(attempt: NewAttempt): Promise<Attempt> {
   if (res.changes !== 1) {
     throw new Error(`addAttempt: expected 1 row inserted, got ${res.changes}`);
   }
-  if (__DEV__) {
-    console.log('addAttempt inserted', { id, rowId: res.lastInsertRowId, changes: res.changes });
-  }
   notifyAttemptsChanged();
   return {
     id,
     ...attempt,
+    tags,
     source,
     leetcode_submission_id: submissionId,
   };
@@ -112,6 +113,17 @@ export async function getExistingSubmissionIds(): Promise<Set<string>> {
     'SELECT leetcode_submission_id FROM Attempt WHERE leetcode_submission_id IS NOT NULL',
   );
   return new Set(rows.map((r) => r.leetcode_submission_id));
+}
+
+/** How many attempts exist for a problem on one local date. */
+export async function countAttemptsOn(problemSlug: string, date: string): Promise<number> {
+  const db = await getDb();
+  const row = await db.getFirstAsync<{ n: number }>(
+    'SELECT COUNT(*) AS n FROM Attempt WHERE problem_slug = ? AND date = ?',
+    problemSlug,
+    date,
+  );
+  return row?.n ?? 0;
 }
 
 export async function getAllAttempts(): Promise<Attempt[]> {

@@ -5,7 +5,7 @@
 
 import { getConfig } from '@/db/config';
 import type { Difficulty } from '@/db/attempts';
-import { getDb } from '@/db/schema';
+import { getDb, inTransaction } from '@/db/schema';
 
 export type Problem = {
   slug: string;
@@ -124,7 +124,7 @@ async function fetchAndStore(): Promise<number> {
  *  half-populated table behind a "fresh" timestamp. */
 async function replaceAll(problems: WorkerProblem[]): Promise<void> {
   const db = await getDb();
-  await db.withTransactionAsync(async () => {
+  await inTransaction(db, async () => {
     await db.execAsync('DELETE FROM Problem');
     const stmt = await db.prepareAsync(
       `INSERT OR REPLACE INTO Problem (slug, frontend_id, title, difficulty, tags, paid_only)
@@ -208,7 +208,7 @@ type CompanyTagsResponse = {
 
 // Company tags refresh on the same weekly cadence as the catalog (the Worker's
 // KV cache TTL). Keyed per-company so adding a company forces its first fetch.
-let companyTagsFetchedAt: Record<string, number> = {};
+const companyTagsFetchedAt: Record<string, number> = {};
 
 /**
  * Ensure the company → problem mapping is populated for the given companies.
@@ -257,7 +257,7 @@ export async function ensureCompanyTagsSynced(
 /** Replace one company's slug set transactionally. */
 async function replaceCompanyProblems(company: string, slugs: string[]): Promise<void> {
   const db = await getDb();
-  await db.withTransactionAsync(async () => {
+  await inTransaction(db, async () => {
     await db.runAsync('DELETE FROM CompanyProblem WHERE company = ?', company);
     const stmt = await db.prepareAsync(
       'INSERT OR REPLACE INTO CompanyProblem (company, slug) VALUES (?, ?)',

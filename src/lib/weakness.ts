@@ -1,5 +1,6 @@
 import type { AttemptResult } from '@/db/attempts';
-import { getDb } from '@/db/schema';
+import { canonicalTag, canonicalTags } from '@/constants/topics';
+import { getDb, inTransaction } from '@/db/schema';
 
 /** Penalty per result (SPEC section 5). Higher = weaker signal. */
 export const PENALTY: Record<AttemptResult, number> = {
@@ -102,7 +103,9 @@ export async function getAllWeakness(): Promise<TopicWeakness[]> {
 export async function getWeaknessMap(): Promise<Record<string, number>> {
   const rows = await getAllWeakness();
   const map: Record<string, number> = {};
-  for (const row of rows) map[row.tag] = row.score;
+  // Rows written before tags were canonical may use a display label. Rows come
+  // weakest first, so the weaker score wins when both forms exist.
+  for (const row of rows) map[canonicalTag(row.tag)] ??= row.score;
   return map;
 }
 
@@ -112,10 +115,11 @@ export async function getWeaknessMap(): Promise<Record<string, number>> {
  * pure recompute, and upserts the results.
  */
 export async function updateWeaknessForAttempt(
-  tags: readonly string[],
+  rawTags: readonly string[],
   result: AttemptResult,
   now: string = new Date().toISOString(),
 ): Promise<Record<string, number>> {
+  const tags = canonicalTags(rawTags);
   if (tags.length === 0) return {};
   const db = await getDb();
 
@@ -129,7 +133,7 @@ export async function updateWeaknessForAttempt(
 
   const next = recomputeWeakness(current, tags, result);
 
-  await db.withTransactionAsync(async () => {
+  await inTransaction(db, async () => {
     for (const [tag, score] of Object.entries(next)) {
       await db.runAsync(
         `INSERT INTO TopicWeakness (tag, score, updated_at) VALUES (?, ?, ?)
@@ -151,10 +155,11 @@ export async function updateWeaknessForAttempt(
  * already stored in QuizAttempt regardless.
  */
 export async function updateWeaknessForQuiz(
-  topic: string,
+  rawTopic: string,
   correct: boolean,
   now: string = new Date().toISOString(),
 ): Promise<number> {
+  const topic = canonicalTag(rawTopic);
   const db = await getDb();
   const row = await db.getFirstAsync<{ score: number }>(
     'SELECT score FROM TopicWeakness WHERE tag = ?',
@@ -189,8 +194,8 @@ export async function seedWeaknessFromTopics(
 ): Promise<void> {
   if (weakTopics.length === 0) return;
   const db = await getDb();
-  await db.withTransactionAsync(async () => {
-    for (const tag of weakTopics) {
+  await inTransaction(db, async () => {
+    for (const tag of canonicalTags(weakTopics)) {
       await db.runAsync(
         `INSERT INTO TopicWeakness (tag, score, updated_at) VALUES (?, ?, ?)
          ON CONFLICT(tag) DO NOTHING`,

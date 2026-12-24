@@ -18,6 +18,17 @@ export function getDb(): Promise<SQLite.SQLiteDatabase> {
   return dbPromise;
 }
 
+// expo-sqlite shares one connection, so two overlapping transactions fail with
+// "cannot start a transaction within a transaction". Queue them instead.
+let transactionQueue: Promise<unknown> = Promise.resolve();
+
+/** Run `task` in a transaction, after any transaction already in progress. */
+export function inTransaction(db: SQLite.SQLiteDatabase, task: () => Promise<void>): Promise<void> {
+  const run = transactionQueue.then(() => db.withTransactionAsync(task));
+  transactionQueue = run.catch(() => {});
+  return run;
+}
+
 // Bump on any breaking change to the Attempt / TopicWeakness / ResurfaceQueue
 // shape. On a mismatch those tables are dropped and recreated (pre-launch dev
 // data — no data-preserving migration). Config is left intact across versions.

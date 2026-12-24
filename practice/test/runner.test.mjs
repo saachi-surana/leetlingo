@@ -8,14 +8,14 @@ import path from 'node:path';
 import { after, describe, test } from 'node:test';
 
 import { parseCases, sameValue, splitWords } from '../lib/cases.mjs';
-import { LANGUAGES } from '../lib/languages.mjs';
+import { explainCppCrash, LANGUAGES } from '../lib/languages.mjs';
 import { loadProject, PRACTICE } from '../lib/projects.mjs';
 import { runGroups } from '../lib/run.mjs';
 import { decodeResult } from '../../src/lib/resultCode.ts';
 
 const temp = mkdtempSync(path.join(tmpdir(), 'oa-test-'));
 after(() => rmSync(temp, { recursive: true, force: true }));
-const HAS = { java: LANGUAGES.java.available(), python: LANGUAGES.python.available() };
+const HAS = { java: LANGUAGES.java.available(), python: LANGUAGES.python.available(), cpp: LANGUAGES.cpp.available() };
 
 test('test files parse into calls', () => {
   const [a, b] = parseCases('# one\nnew 5\nput k "a b" [1,"x ]"] -> null\nput k\n\n# two\nget -> -1.5');
@@ -35,6 +35,7 @@ test('values compare loosely for decimals and strictly otherwise', () => {
 const snippets = {
   java: (body) => ({ 'Thing.java': `import java.util.*;\nclass Thing {\n${body}\n}` }),
   python: (body) => ({ 'thing.py': body }),
+  cpp: (body) => ({ 'Thing.cpp': body }),
 };
 async function run(lang, body, cases) {
   const dir = mkdtempSync(path.join(temp, `${lang}-`));
@@ -83,6 +84,149 @@ describe('failures are explained', { concurrency: 3 }, () => {
     assert.match((await run('python', 'def x(:\n', '# a\nx -> 1')).compileError, /SyntaxError/);
   });
 
+  test('c++', { skip: !HAS.cpp }, async () => {
+    const r = await run(
+      'cpp',
+      `#include <iostream>
+#include <optional>
+#include <string>
+#include <vector>
+using namespace std;
+
+class Thing {
+ public:
+  int add(int x) { cout << "noise" << endl; return n += x; }
+  string echo(const string& s) { return s; }
+  vector<int> twice(vector<int>& a) { vector<int> b = a; b.insert(b.end(), a.begin(), a.end()); return b; }
+  int cells(vector<vector<int>> grid) const { return static_cast<int>(grid.size() * grid[0].size()); }
+  optional<string> maybe(bool there) { if (there) return "yes"; return nullopt; }
+  vector<bool> flags() { return {true, false}; }
+  double half(double x) { return x / 2; }
+  long long big(long long x) { return x; }
+  void nothing() {}
+  void delete_() {}
+  int spin() { while (true) {} }
+  int boom() { return stoi("bad"); }
+  int freed() {
+    int* p = new int(3);
+    delete p;
+    return *p;
+  }
+  int over(int x) { return x + 2147483647; }
+  int outside(int i) { vector<int> v{1, 2}; return v[i]; }
+  int deep(int x) { return x == 0 ? 0 : 1 + deep(x + 1); }
+  int forgotten() { return unset; }
+  int wrongType(int id) { return id; }
+  int die() { exit(3); }
+
+ private:
+  int n = 0;
+  int unset;
+  string echo(vector<int>&, int) { return "wrong one"; }
+  int hidden() { return 1; }
+};
+
+int main() { return Thing().add(1); }
+`,
+      String.raw`# ok
+add 2 -> 2
+add 3 -> 5
+echo "tab\t \\ \" é" -> "tab\t \\ \" é"
+twice [1,2] -> [1,2,1,2]
+twice [] -> []
+cells [[1,2],[3,4]] -> 4
+maybe true -> yes
+maybe false -> null
+flags -> [true,false]
+half 5 -> 2.5
+half 0.2 -> 0.1
+big 5000000000 -> 5000000000
+nothing -> null
+delete -> null
+# fresh object
+add 1 -> 2
+# hang
+spin -> 1
+# after a hang
+add 1 -> 1
+# throws
+boom -> 1
+# after an exception
+add 1 -> 1
+# too big
+add 5000000000 -> 1
+# missing
+nope x [1] 1 -> 1
+# private
+hidden -> 1
+# wrong type
+wrongType abc -> 1
+# constructor
+new 5
+add 1 -> 1
+# freed
+freed -> 3
+# overflow
+over 1 -> 1
+# outside
+outside 7 -> 1
+# deep
+deep 1 -> 1
+# forgotten
+forgotten -> 0
+# exits
+die -> 0
+# after an exit
+add 4 -> 4`,
+    );
+    assert.equal(r.compileError, undefined);
+    const g = r.groups[0];
+    const by = Object.fromEntries(g.failures.map((f) => [f.name, f.message]));
+    assert.equal(by.ok, undefined);
+    assert.equal(g.passed, 4);
+    assert.match(by['fresh object'], /add\(1\) returned 1, expected 2/);
+    assert.match(by.hang, /spin\(\) did not finish/);
+    assert.match(by.throws, /boom\(\) threw std::invalid_argument: stoi/);
+    assert.match(by['too big'], /threw std::out_of_range: the argument 5000000000 does not fit/);
+    assert.match(by.missing, /add this to your code: a public method nope\(std::string, std::vector<int>, int\)/);
+    assert.match(by.private, /a public method hidden\(\)/);
+    assert.match(by['wrong type'], /a public method wrongType\(std::string\)/);
+    assert.match(by.constructor, /a public constructor Thing\(int\)/);
+    assert.match(by.freed, /stopped during freed\(\): heap-use-after-free at Thing.cpp:24 .*freed at Thing.cpp:23/);
+    assert.match(by.overflow, /signed integer overflow: 1 \+ 2147483647 .* at Thing.cpp:26/);
+    assert.match(by.outside, / at Thing.cpp:27/);
+    assert.match(by.deep, /stack-overflow at Thing.cpp:28/);
+    assert.match(by.forgotten, /before it was given a value/);
+    assert.match(by.exits, /stopped/);
+  });
+
+  test('c++ code that does not compile', { skip: !HAS.cpp }, async () => {
+    const calls = '# a\nx -> 1';
+    const [syntax, bracket, noClass, warned, noFile] = await Promise.all([
+      run('cpp', 'class Thing {\n public:\n  int x() { return y; }\n};', calls),
+      run('cpp', 'class Thing {\n public:\n  int x() { return 1; }\n', calls),
+      run('cpp', 'int x() { return 1; }', calls),
+      run('cpp', 'class Thing {\n public:\n  int x() { int spare; return 1; }\n};', calls),
+      runGroups('cpp', mkdtempSync(path.join(temp, 'cpp-')), [{ className: 'Thing', cases: parseCases(calls) }]),
+    ]);
+    assert.match(syntax.compileError, /^Thing.cpp:3:20: error: use of undeclared identifier 'y'|^Thing.cpp:.*'y'/);
+    assert.match(bracket.compileError, /^Thing.cpp:\d+:\d+: error/);
+    assert.ok(!bracket.compileError.includes('driver'));
+    assert.match(noClass.groups[0].failures[0].message, /add this to your code: a class called Thing/);
+    assert.equal(warned.groups[0].passed, 1);
+    assert.match(warned.warnings, /^Thing.cpp:3:\d+: warning: unused variable 'spare'/);
+    assert.match(noFile.compileError, /Thing.cpp is missing/);
+  });
+
+  test('c++ crash reports are explained', () => {
+    const files = ['Thing.cpp'];
+    assert.equal(explainCppCrash('/a/Thing.cpp:3:9: runtime error: division by zero\n', files), 'division by zero at Thing.cpp:3');
+    assert.match(explainCppCrash("/usr/x/vector:9: libc++ Hardening assertion n < size() failed: vector[] index out of bounds\n #1 0x1 in f() /a/Thing.cpp:8\n", files), /^vector\[\] index out of bounds at Thing.cpp:8$/);
+    assert.match(explainCppCrash('==1==ERROR: AddressSanitizer: SEGV on unknown address\n #0 0x1 in f() Thing.cpp:4\n', files), /^SEGV at Thing.cpp:4 \(a null/);
+    assert.equal(explainCppCrash('libc++abi: terminating due to uncaught exception of type int', files), 'uncaught exception of type int');
+    assert.equal(explainCppCrash('my own debugging output', files), null);
+  });
+
   test('a whole session from start to code', { skip: !HAS.python }, () => {
     const workspace = path.join(temp, 'workspace');
     const oa = (...args) => {
@@ -96,7 +240,8 @@ describe('failures are explained', { concurrency: 3 }, () => {
     assert.match(oa('list').text, /ledger/);
     assert.match(oa('test').text, /No session is open/);
     assert.match(oa('start', 'nope').text, /no project called/);
-    assert.match(oa('start', 'ledger', '--lang', 'rust').text, /java or python/);
+    assert.match(oa('start', 'ledger', '--lang', 'rust').text, /java, python or cpp/);
+    assert.match(oa('start', 'orders-api', '--lang', 'cpp').text, /has no C\+\+ version. It is available with --lang java or python/);
     assert.equal(oa('start', 'ledger', '--lang', 'python').code, 0);
     assert.match(oa('start', 'ledger', '--lang', 'python').text, /already exists/);
     assert.ok(!readFileSync(path.join(dir, 'SPEC.md'), 'utf8').includes('Level 2'));

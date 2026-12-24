@@ -15,9 +15,22 @@ const WORKSPACE = process.env.OA_WORKSPACE ?? path.join(PRACTICE, 'workspace');
 const CURRENT = path.join(WORKSPACE, '.current');
 const KINDS = { project: 'Four-level projects', set: 'Timed task sets', integration: 'Integration exercises', debug: 'Debugging', 'ai-review': 'Fix the AI draft' };
 
+const NOTES = {
+  python: 'Names are written in camelCase here. In Python use snake_case: `openAccount` is `open_account`.',
+  cpp: `In C++, use the Java signatures with the same method names, in the \`public:\` part of the class, and these types:
+
+- \`boolean\` is \`bool\`, \`String\` is \`std::string\` and \`List<Integer>\` is \`std::vector<int>\`.
+- A result that can be null is a \`std::optional\`, such as \`std::optional<int>\` for \`Integer\`. Return \`std::nullopt\` for null.
+- Take strings and lists as \`const std::string&\` and \`const std::vector<int>&\`.
+- A name that is a C++ keyword gets an underscore at the end: \`delete\` is \`delete_\`.
+
+The tests stop at memory errors, signed overflow and other undefined behavior, and say where it happened.`,
+};
+
 class Stop extends Error {}
 const say = (s = '') => console.log(s);
 const minutes = (ms) => Math.floor(ms / 60_000);
+const listed = (words, last) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} ${last} ${words.at(-1)}`);
 const relative = (p) => path.relative(process.cwd(), p) || '.';
 const localDate = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
@@ -48,7 +61,7 @@ function timeLine(project, session) {
 /** SPEC.md holds the levels unlocked so far, newest last. */
 function writeSpec(project, session, dir) {
   const shown = project.independent ? project.levels : project.levels.slice(0, session.unlocked);
-  const note = session.lang === 'python' ? 'Names are written in camelCase here. In Python use snake_case: `openAccount` is `open_account`.\n\n' : '';
+  const note = NOTES[session.lang] ? `${NOTES[session.lang]}\n\n` : '';
   writeFileSync(path.join(dir, 'SPEC.md'), `# ${project.title}\n\n${note}${shown.map((l) => `## ${project.independent ? 'Task' : 'Level'} ${l.number}: ${l.title}\n\n${l.spec.trim()}\n`).join('\n')}`);
 }
 
@@ -67,8 +80,11 @@ const commands = {
   start(id, { lang = 'java', restart }) {
     if (!id) throw new Stop('Which project? Run: npm run oa list');
     const project = find(id);
-    if (!LANGUAGES[lang]) throw new Stop(`--lang can be ${Object.keys(LANGUAGES).join(' or ')}`);
-    if (!existsSync(project.starter(lang))) throw new Stop(`${project.title} has no ${LANGUAGES[lang].label} version.`);
+    if (!LANGUAGES[lang]) throw new Stop(`--lang can be ${listed(Object.keys(LANGUAGES), 'or')}`);
+    if (!existsSync(project.starter(lang))) {
+      const has = Object.keys(LANGUAGES).filter((l) => existsSync(project.starter(l)));
+      throw new Stop(`${project.title} has no ${LANGUAGES[lang].label} version. It is available with --lang ${listed(has, 'or')}.`);
+    }
     if (!LANGUAGES[lang].available()) throw new Stop(LANGUAGES[lang].missing);
     const name = `${id}-${lang}`;
     const dir = path.join(WORKSPACE, name);
@@ -97,6 +113,7 @@ const commands = {
       process.exitCode = 1;
       return;
     }
+    if (result.warnings) say(`The compiler warns about this:\n\n${result.warnings}\n`);
     const word = project.independent ? 'Task' : 'Level';
     result.groups.forEach((g, i) => {
       say(`${g.failures.length === 0 ? '✓' : '✗'} ${word} ${i + 1}: ${active[i].title}  ${g.passed}/${g.total}`);
@@ -180,7 +197,7 @@ const HELP = `LeetLingo laptop practice
   npm run oa status                              levels, time left and score
   npm run oa finish                              summary, diffs and a code for the app
 
-Languages: java, python`;
+Languages: ${Object.keys(LANGUAGES).join(', ')}. Not every project has every language.`;
 
 try {
   const { positionals, values } = parseArgs({ allowPositionals: true, options: { lang: { type: 'string' }, restart: { type: 'boolean' }, help: { type: 'boolean' } } });

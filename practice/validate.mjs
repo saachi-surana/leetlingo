@@ -43,7 +43,7 @@ function jobsFor(project, lang) {
       if (!existsSync(dir)) return [`${where}: ${label} is missing`];
       const r = await runGroups(lang, dir, wanted, { server: await project.server(), timeoutMs: 8000 });
       if (r.compileError) return [`${where}: ${label} does not compile\n${r.compileError}`];
-      return judge(r.groups).map((m) => `${where}: ${label} ${m}`);
+      return [...(r.warnings ? [`compiles with warnings\n${r.warnings}`] : []), ...judge(r.groups)].map((m) => `${where}: ${label} ${m}`);
     });
   const mustPass = (results) =>
     results.flatMap((g, i) => g.failures.map((f) => `fails level ${i + 1}, "${f.name}"\n    ${f.trace.slice(-3).join('\n    ')}\n    → ${f.message}`));

@@ -308,6 +308,8 @@ function renderOa(dir = PROJECTS_DIR) {
       const { className, levels, ...meta } = readJson(path.join(dir, id, 'project.json'));
       return {
         ...meta,
+        // In the order the app offers them.
+        languages: ['java', 'python', 'cpp'].filter((lang) => fs.existsSync(path.join(dir, id, 'starter', lang))),
         levels: levels.map((l, i) => ({ title: l.title, points: l.points, spec: fs.readFileSync(path.join(dir, id, 'spec', `level${i + 1}.md`), 'utf8').trim() })),
       };
     })

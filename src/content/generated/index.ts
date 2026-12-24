@@ -734,6 +734,120 @@ export const TRACKS: Track[] = [
       "exerciseCount": 5
      }
     ]
+   },
+   {
+    "id": "integrate",
+    "title": "Integration rounds",
+    "blurb": "Someone else's API, its documents, and an hour to make it work.",
+    "lessons": [
+     {
+      "id": "int-paging",
+      "title": "Pages, cursors and rows that move",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "oa-integration"
+      ],
+      "skill": "Integration",
+      "exerciseCount": 6
+     },
+     {
+      "id": "int-retry",
+      "title": "Retries that do no harm",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "oa-integration"
+      ],
+      "skill": "Integration",
+      "exerciseCount": 6
+     },
+     {
+      "id": "int-webhook",
+      "title": "Trust nothing that arrives",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "int-retry"
+      ],
+      "skill": "Integration",
+      "exerciseCount": 6
+     },
+     {
+      "id": "int-money",
+      "title": "Money, time and ids",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "oa-integration"
+      ],
+      "skill": "Integration",
+      "exerciseCount": 6
+     },
+     {
+      "id": "int-reconcile",
+      "title": "Two systems that disagree",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "int-paging",
+       "int-money"
+      ],
+      "skill": "Integration",
+      "exerciseCount": 6
+     }
+    ]
+   },
+   {
+    "id": "debug",
+    "title": "Debugging rounds",
+    "blurb": "Unfamiliar code, a bug report, and a fix you can prove.",
+    "lessons": [
+     {
+      "id": "dbg-report",
+      "title": "From a bug report to a failing test",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "oa-debug"
+      ],
+      "skill": "Debugging",
+      "exerciseCount": 6
+     },
+     {
+      "id": "dbg-trace",
+      "title": "Read a stack trace like a map",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "dbg-report"
+      ],
+      "skill": "Debugging",
+      "exerciseCount": 6
+     },
+     {
+      "id": "dbg-usual",
+      "title": "The usual suspects",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "dbg-report"
+      ],
+      "skill": "Debugging",
+      "exerciseCount": 6
+     },
+     {
+      "id": "dbg-bisect",
+      "title": "Halve the search",
+      "minutes": 7,
+      "version": 1,
+      "prerequisites": [
+       "dbg-trace"
+      ],
+      "skill": "Debugging",
+      "exerciseCount": 6
+     }
+    ]
    }
   ]
  },
@@ -2701,6 +2815,10 @@ export const LESSON_LOADERS: Record<string, () => Lesson> = {
   'cpp-ub': () => require('../../../content/cpp/sharp-edges/cpp-ub.json'),
   'cpp-values': () => require('../../../content/cpp/values/cpp-values.json'),
   'cpp-vector': () => require('../../../content/cpp/library/cpp-vector.json'),
+  'dbg-bisect': () => require('../../../content/oa/debug/dbg-bisect.json'),
+  'dbg-report': () => require('../../../content/oa/debug/dbg-report.json'),
+  'dbg-trace': () => require('../../../content/oa/debug/dbg-trace.json'),
+  'dbg-usual': () => require('../../../content/oa/debug/dbg-usual.json'),
   'dsa-array': () => require('../../../content/dsa/concepts/dsa-array.json'),
   'dsa-binary-search': () => require('../../../content/dsa/concepts/dsa-binary-search.json'),
   'dsa-dynamic-programming': () => require('../../../content/dsa/concepts/dsa-dynamic-programming.json'),
@@ -2708,6 +2826,11 @@ export const LESSON_LOADERS: Record<string, () => Lesson> = {
   'dsa-hash-table': () => require('../../../content/dsa/concepts/dsa-hash-table.json'),
   'dsa-recursion': () => require('../../../content/dsa/concepts/dsa-recursion.json'),
   'dsa-two-pointers': () => require('../../../content/dsa/concepts/dsa-two-pointers.json'),
+  'int-money': () => require('../../../content/oa/integrate/int-money.json'),
+  'int-paging': () => require('../../../content/oa/integrate/int-paging.json'),
+  'int-reconcile': () => require('../../../content/oa/integrate/int-reconcile.json'),
+  'int-retry': () => require('../../../content/oa/integrate/int-retry.json'),
+  'int-webhook': () => require('../../../content/oa/integrate/int-webhook.json'),
   'oa-class-design': () => require('../../../content/oa/build/oa-class-design.json'),
   'oa-debug': () => require('../../../content/oa/finish/oa-debug.json'),
   'oa-first-ten': () => require('../../../content/oa/plan/oa-first-ten.json'),

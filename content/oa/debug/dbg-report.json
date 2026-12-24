@@ -1,0 +1,95 @@
+{
+  "id": "dbg-report",
+  "track": "oa",
+  "unit": "debug",
+  "skill": "Debugging",
+  "title": "From a bug report to a failing test",
+  "minutes": 6,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [
+    "oa-debug"
+  ],
+  "body": "A debugging round starts with a message from a user, not with a failing test. Your first job is to turn that message into a test.\n\n## What the report says\n\nSort each sentence into one of three groups.\n\n- **Observation**: \"I paid 4.90.\" Trust it, and use the exact numbers.\n- **Guess**: \"It must be the new app.\" Keep it as a hint, but do not start there.\n- **Missing**: what the user did just before, and what else worked. A case that works is as useful as one that fails, because the bug lies in the difference.\n\nThen compare the report with the rules. Sometimes the user is wrong and the code is right.\n\n## Reproduce first\n\nRun the reported case on the unchanged code. If it does not fail, you have not understood the report yet, and any change is a guess.\n\n## The smallest failing test\n\nRemove calls and shrink numbers while the test still fails for the same reason. A pass of 1 visit is easier to follow than a pass of 10.\n\n## One bug per fix\n\nEach fix gets its own test. If you change two things at once, you cannot tell which one helped. Write other bugs down, and take them next.\n\n## Worked example\n\n\"My pass for 10 visits let me in only 9 times. I think the new scanner is broken.\"\n\nThe observation is 9 instead of 10. The scanner is a guess. The rule: a pass of size `n` lets you in `n` times.\n\n```java\nboolean enter() {\n  used++;\n  if (used >= size) return false;\n  return true;\n}\n```\n\nWith 10 visits, you would need ten calls to see it. With size 1, one call is enough:\n\n```java\nPass pass = new Pass(1);\nassertTrue(pass.enter());   // fails: got false\nassertFalse(pass.enter());\n```\n\nThe visit is counted before the check, so the last one is refused. The fix is to check `used >= size` first and count only when the person gets in. Then run the test for 1 and the one for 10.\n\n> Keep the test after the fix. It is the proof that this report is closed.",
+  "exercises": [
+    {
+      "id": "dbg-report-q1",
+      "kind": "multi-select",
+      "prompt": "A user writes: \"I bought 3 tickets for 14.00 each and paid 28.00. The new coupon must be the cause. I think your bank also has problems.\" Which parts are observations, not guesses?",
+      "options": [
+        "The new coupon changed the price",
+        "The user bought 3 tickets",
+        "The bank has problems",
+        "The user paid 28.00"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "The number of tickets and the amount paid are facts that a test can use: 3 tickets should cost 42.00. The coupon and the bank are theories about the cause."
+    },
+    {
+      "id": "dbg-report-q2",
+      "kind": "find-the-bug",
+      "prompt": "Shipping is free for members. For others, an order of 50.00 or more ships free, an order below 20.00 costs 6.90, and any other order costs 4.90. All amounts are in cents. A customer who is not a member reports: \"My order was exactly 50.00, and I paid 4.90.\" Tap the faulty line, or say there is no bug.",
+      "code": {
+        "lang": "java",
+        "source": "static int shipping(int total, boolean member) {\n  if (member) {\n    return 0;\n  }\n  if (total > 5000) {\n    return 0;\n  }\n  if (total < 2000) {\n    return 690;\n  }\n  return 490;\n}"
+      },
+      "bugLines": [
+        5
+      ],
+      "explanation": "\"50.00 or more\" includes 50.00, so the check must be `total >= 5000`. The smallest test is one call, `shipping(5000, false)`, which returns 490 and should return 0."
+    },
+    {
+      "id": "dbg-report-q3",
+      "kind": "order-steps",
+      "prompt": "You take one bug report to a finished fix. You see the failure yourself before you write the test, and you write the test before you change any code. Order the steps.",
+      "steps": [
+        "Split the report into facts and guesses",
+        "Run the reported case and see it fail",
+        "Cut that case down to a small failing test",
+        "Change the code until the small test passes",
+        "Run all the other tests as well"
+      ],
+      "explanation": "You need the facts to know what to run. You need a failure that you can repeat before you can shrink it. The full run comes last, because it checks that the fix broke nothing else."
+    },
+    {
+      "id": "dbg-report-q4",
+      "kind": "find-the-bug",
+      "prompt": "A library charges for late books. The first 2 days late are free, and each further day costs 20 cents. The fee is never more than the price of the book. `days_late` and `price` (in cents) are 0 or more. A reader reports: \"I was 2 days late and paid nothing, but my friend was 3 days late and paid 20 cents. That is unfair!\" Tap the faulty line, or say there is no bug.",
+      "code": {
+        "lang": "python",
+        "source": "def late_fee(days_late, price):\n    \"\"\"Return the fee in cents.\"\"\"\n    if days_late <= 2:\n        return 0\n    paid_days = days_late - 2\n    fee = paid_days * 20\n    return min(fee, price)"
+      },
+      "bugLines": [],
+      "explanation": "This is correct. The report describes exactly what the rules ask for: 2 days are free, and the third day costs 20 cents. Compare a report with the rules before you change the code."
+    },
+    {
+      "id": "dbg-report-q5",
+      "kind": "find-the-bug",
+      "prompt": "`next` should remove and return the person who has waited longest, or return `None` if nobody waits. `names` must stay in the order in which people joined, with the newest at the end. Two reports came in: \"I was first, but I was called last\" and \"I came last and was called at once.\" Tap the faulty line, or say there is no bug.",
+      "code": {
+        "lang": "python",
+        "source": "class WaitingList:\n    def __init__(self):\n        self.names = []\n\n    def join(self, name):\n        if name in self.names:\n            return False\n        self.names.append(name)\n        return True\n\n    def next(self):\n        if not self.names:\n            return None\n        return self.names.pop()"
+      },
+      "bugLines": [
+        14
+      ],
+      "explanation": "`pop()` takes the last item, which is the newest person. `pop(0)` takes the one who joined first. Both reports have this one cause, so one test with two people covers them."
+    },
+    {
+      "id": "dbg-report-q6",
+      "kind": "multiple-choice",
+      "prompt": "You are fixing a rounding bug from a report. In the same method you notice that a list is sorted the wrong way, which the report does not mention. What do you do?",
+      "options": [
+        "Fix both at once, so the method is touched only once",
+        "Leave the sorting alone, since nobody complained",
+        "Finish the rounding fix, then give the sorting its own test",
+        "Rewrite the whole method, so that both bugs disappear"
+      ],
+      "answer": 2,
+      "explanation": "With one change per bug, a test that turns green or red points to one cause. The second bug is still real, so note it and handle it next."
+    }
+  ]
+}

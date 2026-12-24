@@ -1,0 +1,88 @@
+{
+  "id": "int-retry",
+  "track": "oa",
+  "unit": "integrate",
+  "title": "Retries that do no harm",
+  "minutes": 7,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "oa-integration"
+  ],
+  "skill": "Integration",
+  "body": "Before you repeat a request, answer three questions: is it safe, how long do I wait, and when do I stop?\n\n**Is it safe?** HTTP defines GET, HEAD, PUT and DELETE as idempotent: sending one twice is meant to leave the same state as sending it once. POST and PATCH promise nothing. For those, use an idempotency key if the service supports one.\n\n**One key per operation.** Create the key before the loop, and send it with every attempt. A new key tells the server that this is a new payment. If your process can crash, store the key first, or derive it from something stable such as the order id.\n\n**How long?** Double the wait each time, up to a cap. Then pick a random time between 0 and that value. This is called full jitter, and it spreads out clients that failed together. If the server sends `Retry-After`, wait at least that long. Its value is a number of seconds or an HTTP date.\n\n**When to stop?** Limit the attempts and also the total time. Your caller has a timeout too, and work done after it is wasted. Retry in one layer only: three layers with 3 attempts each can turn one click into 27 calls.\n\n## Worked example\n\n```java\nstatic long ceiling(int retry) {\n  long wait = 200L << Math.min(retry, 20);\n  return Math.min(5000, wait);\n}\n\nstatic long delay(int retry, long retryAfterMs) {\n  long top = ceiling(retry);\n  long jitter = ThreadLocalRandom.current()\n      .nextLong(top + 1);\n  return retryAfterMs + jitter;\n}\n```\n\nRetries are counted from 0, and `retryAfterMs` is 0 without the header. The ceilings are 200, 400, 800, 1600, 3200 and then 5000 ms. For the third retry (number 2) the wait is between 0 and 800 ms, or 2000 to 2800 ms after `Retry-After: 2`. Before you sleep, check that the wait still fits into the time you have left.\n\n> After the final failure of a payment, the honest result is \"unknown\", not \"failed\". Keep the key, so that somebody can ask again.",
+  "exercises": [
+    {
+      "id": "int-retry-q1",
+      "kind": "numeric",
+      "prompt": "A client waits 100 ms before its first retry and doubles the wait each time, up to a cap of 1000 ms. There is no jitter. It sends one request and 6 retries, and each fails at once. How many milliseconds does it wait in total?",
+      "answer": 3500,
+      "tolerance": 0,
+      "explanation": "The waits are 100, 200, 400, 800, 1000 and 1000 ms. The cap applies from the fifth retry, because 1600 is more than 1000. The sum is 3500."
+    },
+    {
+      "id": "int-retry-q2",
+      "kind": "multi-select",
+      "prompt": "A request times out, and you do not know if it was processed. There is no idempotency key, the server follows the HTTP definitions, and nobody else writes. Which requests are safe to send again?",
+      "options": [
+        "POST /orders with a new order",
+        "PUT /users/7/address with the full address",
+        "PATCH /accounts/7 with {\"add\": 50}",
+        "DELETE /carts/12",
+        "GET /orders/31"
+      ],
+      "answers": [
+        1,
+        3,
+        4
+      ],
+      "explanation": "Replacing an address, deleting a cart and reading an order end in one state, however often you send them. The POST can create a second order, and the PATCH can add 50 twice."
+    },
+    {
+      "id": "int-retry-q3",
+      "kind": "find-the-bug",
+      "prompt": "The payment service returns the first result again when it sees a known idempotency key. Some customers are still charged twice after a 503. Tap the faulty line.",
+      "code": {
+        "lang": "java",
+        "source": "String pay(Api api, String body) {\n  for (int i = 0; i < 3; i++) {\n    String key = UUID.randomUUID().toString();\n    Reply r = api.post(\"/payments\", key, body);\n    if (r.status() == 201) return r.id();\n    if (r.status() < 500) return null;\n    pause(i);\n  }\n  return null;\n}"
+      },
+      "bugLines": [
+        3
+      ],
+      "explanation": "Every attempt gets a new key, so the server sees up to three different payments. Create the key once, before the loop. If the process may restart, also store it or derive it from the order."
+    },
+    {
+      "id": "int-retry-q4",
+      "kind": "numeric",
+      "prompt": "Each request can take up to its timeout of 2 seconds. The waits between attempts are 1, 2 and 4 seconds, and your caller gives up after 10 seconds. In the worst case, how many requests finish before the caller gives up?",
+      "answer": 3,
+      "tolerance": 0,
+      "explanation": "The requests end after 2, 5 and 9 seconds. The next wait of 4 seconds would last until second 13, so a fourth request is of no use to the caller."
+    },
+    {
+      "id": "int-retry-q5",
+      "kind": "multiple-choice",
+      "prompt": "A service answers 429 with `Retry-After: 20`. Your own backoff would wait at most 4 seconds, and your caller expects an answer within 10 seconds. What is the best reaction?",
+      "options": [
+        "Wait 4 seconds, as your backoff says",
+        "Wait 10 seconds and try one more time",
+        "Return now and say when to try again",
+        "Wait 20 seconds and then try again"
+      ],
+      "answer": 2,
+      "explanation": "The server has said that earlier requests are unwelcome, and waiting 20 seconds misses the caller's limit. Failing at once gives the caller time to do something useful."
+    },
+    {
+      "id": "int-retry-q6",
+      "kind": "short-answer",
+      "prompt": "Your code sends a payment with an idempotency key. All three attempts time out. What do you store, what do you show the customer, and what happens next?",
+      "modelAnswer": "I store the payment as pending, together with its key and amount. The card may have been charged, so I do not call it failed.\n\nThe customer sees that the payment is being checked, and cannot start a second one for this order.\n\nA background job later repeats the request with the same key, or looks the payment up, until it gets a clear answer. If that takes too long, it alerts a person.",
+      "checklist": [
+        "Treats the result as unknown, not as failed",
+        "Keeps the key and uses it again",
+        "Has a later step that settles the state"
+      ],
+      "explanation": "A timeout says nothing about what the server did. A new attempt under a new key is the way to a double charge."
+    }
+  ]
+}

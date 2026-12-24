@@ -1,0 +1,7 @@
+# totals
+byRegion ["north,5","south,1","north,2"] -> {"north":7,"south":1}
+# problems name the line
+byRegion ["north,5","south"] -> "error: line 2: expected region,amount"
+byRegion ["north,x"] -> "error: line 1: 'x' is not a whole number"
+# nothing
+byRegion [] -> {}

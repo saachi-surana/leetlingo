@@ -1,0 +1,8 @@
+# zero
+root 0 -> 0
+# small numbers
+root 1 -> 1
+root 8 -> 2
+root 9 -> 3
+# large
+root 2147483647 -> 46340

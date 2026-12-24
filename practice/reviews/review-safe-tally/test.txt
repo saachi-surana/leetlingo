@@ -1,0 +1,2 @@
+# no vote is lost
+hammer 50000 -> 400000

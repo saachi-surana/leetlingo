@@ -1,0 +1,6 @@
+# an even average
+average [4,4,4] -> 4
+# a fraction
+average [4,5] -> 4.5
+# none
+average [] -> 0

@@ -1,0 +1,6 @@
+# overlap and touch
+merge [[5,8],[1,3],[3,4]] -> [[1,4],[5,8]]
+# one inside another
+merge [[1,10],[2,3]] -> [[1,10]]
+# none
+merge [] -> []

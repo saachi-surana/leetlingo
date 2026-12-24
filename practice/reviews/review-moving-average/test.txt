@@ -1,0 +1,6 @@
+# every window
+movingAverage [2,4,6,8] 2 -> [3,5,7]
+# one window
+movingAverage [3,3,6] 3 -> [4]
+# window of one
+movingAverage [5,6] 1 -> [5,6]

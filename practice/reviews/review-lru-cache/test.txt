@@ -1,0 +1,13 @@
+# the oldest drops out
+new 2
+open a
+open b
+open c
+list -> ["b","c"]
+# opening again refreshes
+new 2
+open a
+open b
+open a
+open c
+list -> ["a","c"]

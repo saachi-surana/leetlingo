@@ -1,0 +1,91 @@
+{
+  "id": "ai-review-set-6",
+  "track": "ai-assisted",
+  "unit": "reviews",
+  "title": "Review set 6: Edges and copies",
+  "minutes": 10,
+  "order": 6,
+  "version": 1,
+  "prerequisites": [
+    "ai-review-set-5"
+  ],
+  "skill": "Code review",
+  "body": "Boundaries, copies and memory. Say each rule in words before you trust the operator.\n\nTap every line you believe is wrong. **Some pieces have no bug at all**; say so if that is what you find. Every bug here was proved by a test that fails on this code and passes on the fix.",
+  "exercises": [
+    {
+      "id": "review-same-owner",
+      "kind": "find-the-bug",
+      "prompt": "An assistant wrote this for the task: \"Say whether two documents have the same owner. Owner names are loaded from a file.\" Review it.",
+      "code": {
+        "lang": "java",
+        "source": "/** Compares document owners. */\nclass Owners {\n  static boolean same(String ownerA, String ownerB) {\n    if (ownerA == null || ownerB == null) return false;\n    return ownerA == ownerB;\n  }\n}"
+      },
+      "bugLines": [
+        5
+      ],
+      "explanation": "`==` asks whether both variables point to the same object. Text loaded from a file is a new object each time, so equal names compare as different. In a quick test with two literals it may even return true, because Java reuses literals. Use `equals`.",
+      "difficulty": 1,
+      "fix": "/** Compares document owners. */\nclass Owners {\n  static boolean same(String ownerA, String ownerB) {\n    if (ownerA == null || ownerB == null) return false;\n    return ownerA.equals(ownerB);\n  }\n}"
+    },
+    {
+      "id": "review-moving-average",
+      "kind": "find-the-bug",
+      "prompt": "An assistant wrote this for the task: \"Return the average of every group of `size` neighboring values, in order.\" Review it.",
+      "code": {
+        "lang": "python",
+        "source": "class Trend:\n    \"\"\"Smooths a series of values.\"\"\"\n\n    def moving_average(self, values, size):\n        return [sum(values[i : i + size]) / size for i in range(len(values) - size)]"
+      },
+      "bugLines": [
+        5
+      ],
+      "explanation": "Four values have three neighboring pairs, not two: the number of windows is `n - size + 1`. The last window is missing, so the newest data never appears. Check a tiny case by hand: with n equal to size, there must be exactly one window.",
+      "difficulty": 2,
+      "fix": "class Trend:\n    \"\"\"Smooths a series of values.\"\"\"\n\n    def moving_average(self, values, size):\n        return [sum(values[i : i + size]) / size for i in range(len(values) - size + 1)]"
+    },
+    {
+      "id": "review-ways-memo",
+      "kind": "find-the-bug",
+      "prompt": "An assistant wrote this for the task: \"Count the ways to make an amount from the coins, where order does not matter.\" Review it.",
+      "code": {
+        "lang": "python",
+        "source": "class Change:\n    \"\"\"Counts combinations of coins.\"\"\"\n\n    def __init__(self):\n        self.memo = {}\n\n    def ways(self, amount, coins):\n        if amount == 0:\n            return 1\n        if amount < 0 or not coins:\n            return 0\n        if amount in self.memo:\n            return self.memo[amount]\n        result = self.ways(amount - coins[0], coins) + self.ways(amount, coins[1:])\n        self.memo[amount] = result\n        return result"
+      },
+      "bugLines": [
+        12
+      ],
+      "explanation": "The answer depends on the amount **and** on which coins are left, but only the amount is remembered. So a result for fewer coins is returned where more were allowed. The key of a memo must contain every argument that changes the answer.",
+      "difficulty": 3,
+      "fix": "class Change:\n    \"\"\"Counts combinations of coins.\"\"\"\n\n    def __init__(self):\n        self.memo = {}\n\n    def ways(self, amount, coins):\n        if amount == 0:\n            return 1\n        if amount < 0 or not coins:\n            return 0\n        key = (amount, tuple(coins))\n        if key in self.memo:\n            return self.memo[key]\n        result = self.ways(amount - coins[0], coins) + self.ways(amount, coins[1:])\n        self.memo[key] = result\n        return result"
+    },
+    {
+      "id": "review-login-limit",
+      "kind": "find-the-bug",
+      "prompt": "An assistant wrote this for the task: \"Allow at most 3 failed logins per user. After the third failure, the user is locked.\" Review it.",
+      "code": {
+        "lang": "java",
+        "source": "import java.util.HashMap;\nimport java.util.Map;\n\n/** Locks accounts after repeated failures. */\nclass LoginLimit {\n  private static final int MAX_FAILURES = 3;\n  private final Map<String, Integer> failures = new HashMap<>();\n\n  void fail(String user) {\n    failures.merge(user, 1, Integer::sum);\n  }\n\n  void succeed(String user) {\n    failures.remove(user);\n  }\n\n  boolean isLocked(String user) {\n    return failures.getOrDefault(user, 0) > MAX_FAILURES;\n  }\n}"
+      },
+      "bugLines": [
+        18
+      ],
+      "explanation": "After the third failure the count is 3, and `3 > 3` is false, so a fourth guess is allowed. Name the boundary in words, \"locked **at** three\", and then pick the operator. Security limits are a favorite place for this mistake.",
+      "difficulty": 2,
+      "fix": "import java.util.HashMap;\nimport java.util.Map;\n\n/** Locks accounts after repeated failures. */\nclass LoginLimit {\n  private static final int MAX_FAILURES = 3;\n  private final Map<String, Integer> failures = new HashMap<>();\n\n  void fail(String user) {\n    failures.merge(user, 1, Integer::sum);\n  }\n\n  void succeed(String user) {\n    failures.remove(user);\n  }\n\n  boolean isLocked(String user) {\n    return failures.getOrDefault(user, 0) >= MAX_FAILURES;\n  }\n}"
+    },
+    {
+      "id": "review-nested-copy",
+      "kind": "find-the-bug",
+      "prompt": "An assistant wrote this for the task: \"Return a new board with one cell changed. The original board must stay as it was, so that moves can be undone.\" Review it.",
+      "code": {
+        "lang": "python",
+        "source": "class Board:\n    \"\"\"Moves on a game board, given as a list of rows.\"\"\"\n\n    def play(self, board, row, column, mark):\n        # Copy the board so the original is not modified.\n        new_board = list(board)\n        new_board[row][column] = mark\n        return new_board"
+      },
+      "bugLines": [
+        6
+      ],
+      "explanation": "`list(board)` copies the outer list only. Both boards share the same rows, so changing a cell changes both, and undo does nothing. The comment claims the opposite, so check what the code does, not what it says.",
+      "difficulty": 2,
+      "fix": "class Board:\n    \"\"\"Moves on a game board, given as a list of rows.\"\"\"\n\n    def play(self, board, row, column, mark):\n        # Copy every row so the original is not modified.\n        new_board = [list(cells) for cells in board]\n        new_board[row][column] = mark\n        return new_board"
+    }
+  ]
+}

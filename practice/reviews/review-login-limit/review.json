@@ -1,0 +1,6 @@
+{
+  "id": "review-login-limit",
+  "lang": "java",
+  "className": "LoginLimit",
+  "hasBug": true
+}

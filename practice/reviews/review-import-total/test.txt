@@ -1,0 +1,4 @@
+# valid rows
+total ["5","7"] -> 12
+# a bad row stops the import
+total ["5","x7"] -> "error: row 2 is not a whole number: 'x7'"

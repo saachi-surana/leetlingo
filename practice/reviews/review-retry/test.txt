@@ -1,0 +1,5 @@
+# recovers
+run 0 -> 1
+run 2 -> 3
+# gives up loudly
+run 5 -> "error: failure 3"

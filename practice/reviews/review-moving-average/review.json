@@ -1,0 +1,6 @@
+{
+  "id": "review-moving-average",
+  "lang": "python",
+  "className": "Trend",
+  "hasBug": true
+}

@@ -1,0 +1,6 @@
+{
+  "id": "review-valid-code",
+  "lang": "java",
+  "className": "CodeCheck",
+  "hasBug": true
+}

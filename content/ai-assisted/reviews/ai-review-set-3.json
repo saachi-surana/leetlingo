@@ -1,0 +1,88 @@
+{
+  "id": "ai-review-set-3",
+  "track": "ai-assisted",
+  "unit": "reviews",
+  "title": "Review set 3: Looks right, is it?",
+  "minutes": 10,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "ai-review-set-2"
+  ],
+  "skill": "Code review",
+  "body": "These read well. Test them in your head with extreme values, and with the smallest case that could break them.\n\nTap every line you believe is wrong. **Some pieces have no bug at all**; say so if that is what you find. Every bug here was proved by a test that fails on this code and passes on the fix.",
+  "exercises": [
+    {
+      "id": "review-sort-balances",
+      "kind": "find-the-bug",
+      "prompt": "An assistant wrote this for the task: \"Sort the balances from lowest to highest. A balance can be any int.\" Review it.",
+      "code": {
+        "lang": "java",
+        "source": "import java.util.ArrayList;\nimport java.util.List;\n\n/** Orders account balances for a report. */\nclass Balances {\n  static List<Integer> ascending(List<Integer> balances) {\n    List<Integer> sorted = new ArrayList<>(balances);\n    sorted.sort((a, b) -> a - b);\n    return sorted;\n  }\n}"
+      },
+      "bugLines": [
+        8
+      ],
+      "explanation": "`a - b` overflows when the two are far apart: 2,000,000,000 minus −2,000,000,000 does not fit in an int and comes out negative. Then the largest balance sorts first. Compare, do not subtract.",
+      "difficulty": 2,
+      "fix": "import java.util.ArrayList;\nimport java.util.Comparator;\nimport java.util.List;\n\n/** Orders account balances for a report. */\nclass Balances {\n  static List<Integer> ascending(List<Integer> balances) {\n    List<Integer> sorted = new ArrayList<>(balances);\n    sorted.sort(Comparator.naturalOrder());\n    return sorted;\n  }\n}"
+    },
+    {
+      "id": "review-report-stats",
+      "kind": "find-the-bug",
+      "prompt": "An assistant wrote this for the task: \"Given amounts as text, return the total and the largest amount. There is at least one.\" Review it.",
+      "code": {
+        "lang": "python",
+        "source": "class Report:\n    \"\"\"Calculates the summary line of a report.\"\"\"\n\n    def summary(self, amounts):\n        # A generator avoids building a second list in memory.\n        numbers = (int(a) for a in amounts)\n        total = sum(numbers)\n        largest = max(numbers, default=0)\n        return [total, largest]"
+      },
+      "bugLines": [
+        6
+      ],
+      "explanation": "A generator can be read once. `sum` uses it up, and `max` then finds nothing. Worse, `default=0` hides the failure: without it, Python would have raised an error. Use a list when you need the values twice.",
+      "difficulty": 2,
+      "fix": "class Report:\n    \"\"\"Calculates the summary line of a report.\"\"\"\n\n    def summary(self, amounts):\n        numbers = [int(a) for a in amounts]\n        total = sum(numbers)\n        largest = max(numbers)\n        return [total, largest]"
+    },
+    {
+      "id": "review-lru-cache",
+      "kind": "find-the-bug",
+      "prompt": "An assistant wrote this for the task: \"Remember the most recently opened files, up to a limit. Opening a file again makes it the most recent.\" Review it.",
+      "code": {
+        "lang": "java",
+        "source": "import java.util.ArrayList;\nimport java.util.LinkedHashMap;\nimport java.util.List;\nimport java.util.Map;\n\n/** Keeps the latest files, oldest first. */\nclass RecentFiles {\n  private final Map<String, Boolean> files;\n\n  RecentFiles(int limit) {\n    files = new LinkedHashMap<>(16, 0.75f, true) {\n      @Override\n      protected boolean removeEldestEntry(Map.Entry<String, Boolean> eldest) {\n        return size() > limit;\n      }\n    };\n  }\n\n  void open(String file) {\n    files.put(file, true);\n  }\n\n  List<String> list() {\n    return new ArrayList<>(files.keySet());\n  }\n}"
+      },
+      "bugLines": [],
+      "explanation": "This is correct. The third constructor argument, `true`, keeps entries in order of access rather than insertion, and putting an existing key counts as access. `removeEldestEntry` runs after each insert, so the size never stays above the limit. It looks unusual, but it is the documented way to do this.",
+      "difficulty": 3
+    },
+    {
+      "id": "review-find-threshold",
+      "kind": "find-the-bug",
+      "prompt": "An assistant wrote this for the task: \"Return the largest whole number whose square is at most n, for n of 0 or more.\" Review it.",
+      "code": {
+        "lang": "java",
+        "source": "/** Whole-number square root by binary search. */\nclass Threshold {\n  static int root(int n) {\n    int low = 0;\n    int high = n;\n    while (low < high) {\n      int mid = low + (high - low) / 2;\n      if ((long) mid * mid <= n) low = mid;\n      else high = mid - 1;\n    }\n    return low;\n  }\n}"
+      },
+      "bugLines": [
+        7
+      ],
+      "explanation": "With `low = mid`, the middle must be rounded **up**. When low is 1 and high is 2, mid is 1, so low stays 1, and the loop never ends. Every case where `low = mid` appears needs the upper middle: `high - (high - low) / 2`.",
+      "difficulty": 2,
+      "fix": "/** Whole-number square root by binary search. */\nclass Threshold {\n  static int root(int n) {\n    int low = 0;\n    int high = n;\n    while (low < high) {\n      int mid = high - (high - low) / 2;\n      if ((long) mid * mid <= n) low = mid;\n      else high = mid - 1;\n    }\n    return low;\n  }\n}"
+    },
+    {
+      "id": "review-money-total",
+      "kind": "find-the-bug",
+      "prompt": "An assistant wrote this for the task: \"Say whether a payment covers the invoice exactly. Prices are text such as \"19.99\".\" Review it.",
+      "code": {
+        "lang": "python",
+        "source": "class Invoice:\n    \"\"\"Checks payments against invoices.\"\"\"\n\n    def is_paid_exactly(self, prices, payment):\n        total = sum(float(p) for p in prices)\n        return total == float(payment)"
+      },
+      "bugLines": [
+        5
+      ],
+      "explanation": "0.1 and 0.2 cannot be stored exactly as binary fractions, and their sum is 0.30000000000000004. Money needs `Decimal`, or whole cents. Rounding before comparing would work here, but leaves the same trap for the next calculation.",
+      "difficulty": 2,
+      "fix": "from decimal import Decimal\n\n\nclass Invoice:\n    \"\"\"Checks payments against invoices.\"\"\"\n\n    def is_paid_exactly(self, prices, payment):\n        total = sum(Decimal(p) for p in prices)\n        return total == Decimal(payment)"
+    }
+  ]
+}

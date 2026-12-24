@@ -1,0 +1,6 @@
+# a normal name
+findByName Ana -> [1]
+# a name with an apostrophe
+findByName "Conor O'Neil" -> [3]
+# an attack
+findByName "x' OR '1'='1" -> []

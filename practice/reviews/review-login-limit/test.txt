@@ -1,0 +1,15 @@
+# two failures are fine
+fail ana
+fail ana
+isLocked ana -> false
+# the third locks
+fail ana
+fail ana
+fail ana
+isLocked ana -> true
+# success starts over
+fail ana
+fail ana
+succeed ana
+fail ana
+isLocked ana -> false

@@ -1,0 +1,7 @@
+# valid
+isValid AB12 -> true
+# one bad character is enough
+isValid "AB-12" -> false
+isValid "a1" -> false
+# empty
+isValid "" -> false

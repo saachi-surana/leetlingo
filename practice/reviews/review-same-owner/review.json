@@ -1,0 +1,6 @@
+{
+  "id": "review-same-owner",
+  "lang": "java",
+  "className": "Owners",
+  "hasBug": true
+}

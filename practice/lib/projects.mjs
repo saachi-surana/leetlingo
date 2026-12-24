@@ -15,6 +15,22 @@ import { parseCases } from './cases.mjs';
 
 export const PRACTICE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const PROJECTS = path.join(PRACTICE, 'projects');
+export const REVIEWS = path.join(PRACTICE, 'reviews');
+
+/**
+ * Code review exercises: code/ as shown in the app, fixed/ when it has a bug,
+ * driver/ when the test needs help calling it, and test.txt.
+ */
+export function listReviews(root = REVIEWS) {
+  if (!existsSync(root)) return [];
+  return readdirSync(root, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => {
+      const dir = path.join(root, d.name);
+      const meta = JSON.parse(readFileSync(path.join(dir, 'review.json'), 'utf8'));
+      return { ...meta, dir, group: { className: meta.className, cases: parseCases(readFileSync(path.join(dir, 'test.txt'), 'utf8'), `${d.name}/test.txt`) } };
+    });
+}
 
 /** kind: 'project' (levels build on each other), 'set' (independent tasks),
  *  'integration' or 'ai-review' (levels, with a server or a flawed draft). */

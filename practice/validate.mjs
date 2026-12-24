@@ -2,16 +2,21 @@
 // Proves the practice material works. For every project and language:
 //   - the solution for each level passes that level and all earlier ones
 //   - the starter fails, and the previous level's solution fails the new level
+// For every code review: the test fails on the code shown and passes on the fix,
+// or passes on the code if it is said to have no bug. The app shows this code.
 // Unchanged projects are skipped using a hash of their files; --all reruns them.
 
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { availableParallelism } from 'node:os';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { availableParallelism, tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { LANGUAGES } from './lib/languages.mjs';
-import { listProjects, PRACTICE } from './lib/projects.mjs';
+import { listProjects, listReviews, PRACTICE } from './lib/projects.mjs';
 import { runGroups } from './lib/run.mjs';
+
+const { loadContent } = createRequire(import.meta.url)('../scripts/content/lib.js');
 
 const CACHE = path.resolve(PRACTICE, '..', 'node_modules', '.cache', 'practice-validation.json');
 const all = process.argv.includes('--all');
@@ -91,7 +96,62 @@ for (const project of listProjects().filter((p) => only.length === 0 || only.inc
       });
   }
 }
-const total = queue.length;
+/** Run a review's test on one version of its code. */
+async function testReview(review, version) {
+  const dir = mkdtempSync(path.join(tmpdir(), 'review-'));
+  try {
+    cpSync(path.join(review.dir, version), dir, { recursive: true });
+    if (existsSync(path.join(review.dir, 'driver'))) cpSync(path.join(review.dir, 'driver'), dir, { recursive: true });
+    const r = await runGroups(review.lang, dir, [review.group], { timeoutMs: 2500 });
+    return r.compileError ? { compileError: r.compileError } : r.groups[0];
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+const shown = new Map(
+  loadContent()
+    .lessons.flatMap((l) => l.lesson.exercises)
+    .filter((e) => e.kind === 'find-the-bug')
+    .map((e) => [e.id, e]),
+);
+const source = (dir) => readFileSync(path.join(dir, readdirSync(dir)[0]), 'utf8').trimEnd();
+let reviews = 0;
+for (const review of listReviews().filter((r) => only.length === 0 || only.includes(r.id))) {
+  // The app must show exactly the code that was tested.
+  const e = shown.get(review.id);
+  if (!e) errors.push(`${review.id}: no exercise in the app uses this review`);
+  else {
+    if (e.code.source.trimEnd() !== source(path.join(review.dir, 'code'))) errors.push(`${review.id}: the app shows different code`);
+    if (review.hasBug && e.fix?.trimEnd() !== source(path.join(review.dir, 'fixed'))) errors.push(`${review.id}: the app shows a different fix`);
+    if (review.hasBug !== e.bugLines.length > 0) errors.push(`${review.id}: the app and the review disagree about having a bug`);
+  }
+  if (!languages.includes(review.lang)) continue;
+  const hash = createHash('sha256').update(toolsHash).update(hashDir(review.dir).digest('hex')).digest('hex');
+  if (cache[review.id] === hash) {
+    skipped++;
+    continue;
+  }
+  reviews++;
+  queue.push(async () => {
+    const found = [];
+    const code = await testReview(review, 'code');
+    const describe = (g) => g.compileError ?? g.failures.map((f) => `"${f.name}": ${f.message}`).join('; ');
+    if (code.compileError) found.push(`${review.id}: the code does not compile\n${code.compileError}`);
+    else if (review.hasBug && code.failures.length === 0) found.push(`${review.id}: the test passes on the buggy code`);
+    // A test that calls the code wrongly would also "fail", and prove nothing.
+    else if (code.failures.some((f) => f.message.startsWith('add this to your code'))) found.push(`${review.id}: the test does not match the code: ${describe(code)}`);
+    else if (!review.hasBug && code.failures.length > 0) found.push(`${review.id}: is said to be correct, but fails ${describe(code)}`);
+    if (review.hasBug) {
+      const fixed = await testReview(review, 'fixed');
+      if (fixed.compileError || fixed.failures.length > 0) found.push(`${review.id}: the fix fails ${describe(fixed)}`);
+    }
+    errors.push(...found);
+    if (found.length === 0) cache[review.id] = hash;
+    else delete cache[review.id];
+  });
+}
+const total = queue.length - reviews;
 await Promise.all(
   Array.from({ length: Math.max(2, Math.floor(availableParallelism() / 2)) }, async () => {
     for (let job = queue.shift(); job; job = queue.shift()) await job();
@@ -105,4 +165,4 @@ if (errors.length > 0) {
   console.error(`\n${errors.length} problem(s) in practice/`);
   process.exit(1);
 }
-console.log(`practice: ${total} solutions and starters checked, ${skipped} unchanged project(s) skipped, languages: ${languages.join(', ')}`);
+console.log(`practice: ${total} solutions and starters and ${reviews} code reviews checked, ${skipped} unchanged skipped, languages: ${languages.join(', ')}`);

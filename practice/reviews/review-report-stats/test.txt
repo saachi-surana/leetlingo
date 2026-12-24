@@ -1,0 +1,4 @@
+# total and largest
+summary ["4","9","2"] -> [15,9]
+# one amount
+summary ["7"] -> [7,7]

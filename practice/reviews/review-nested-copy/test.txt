@@ -1,0 +1,4 @@
+# the move is made
+play [["",""],["",""]] 0 1 X -> [["","X"],["",""]]
+# the original is untouched
+originalAfter [["",""],["",""]] 0 1 X -> [["",""],["",""]]

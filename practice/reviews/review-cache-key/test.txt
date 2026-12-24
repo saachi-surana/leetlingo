@@ -1,0 +1,6 @@
+# saved and loaded
+save A1 B2 7
+load A1 B2 -> 7
+# different stops never share an entry
+save "1" "23" 5
+load "12" "3" -> null

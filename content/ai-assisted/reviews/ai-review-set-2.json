@@ -1,0 +1,88 @@
+{
+  "id": "ai-review-set-2",
+  "track": "ai-assisted",
+  "unit": "reviews",
+  "title": "Review set 2: Quiet failures",
+  "minutes": 10,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "ai-review-set-1"
+  ],
+  "skill": "Code review",
+  "body": "Code that fails without telling anyone is the most expensive kind. Look for errors that vanish, and work that gets lost.\n\nTap every line you believe is wrong. **Some pieces have no bug at all**; say so if that is what you find. Every bug here was proved by a test that fails on this code and passes on the fix.",
+  "exercises": [
+    {
+      "id": "review-lower-bound",
+      "kind": "find-the-bug",
+      "prompt": "An assistant wrote this for the task: \"In a sorted array, return the index of the first price that is at least the target, or the length if there is none.\" Review it.",
+      "code": {
+        "lang": "java",
+        "source": "/** Finds positions in a sorted price list. */\nclass Prices {\n  static int firstAtLeast(int[] prices, int target) {\n    int low = 0;\n    int high = prices.length;\n    while (low < high) {\n      int mid = low + (high - low) / 2;\n      if (prices[mid] >= target) high = mid;\n      else low = mid + 1;\n    }\n    return low;\n  }\n}"
+      },
+      "bugLines": [],
+      "explanation": "This is correct. `high` starts at the length, because \"none\" is a possible answer. When the middle fits, it is kept as a candidate with `high = mid`; otherwise it is ruled out with `mid + 1`. So the range always gets smaller, and the loop ends.",
+      "difficulty": 2
+    },
+    {
+      "id": "review-click-counter",
+      "kind": "find-the-bug",
+      "prompt": "An assistant wrote this for the task: \"Count clicks per page. Many threads record clicks at the same time.\" Review it.",
+      "code": {
+        "lang": "java",
+        "source": "import java.util.Map;\nimport java.util.concurrent.ConcurrentHashMap;\n\n/** Thread-safe click counts. */\nclass ClickCounter {\n  private final Map<String, Integer> counts = new ConcurrentHashMap<>();\n\n  void record(String page) {\n    counts.put(page, counts.getOrDefault(page, 0) + 1);\n  }\n\n  int count(String page) {\n    return counts.getOrDefault(page, 0);\n  }\n}"
+      },
+      "bugLines": [
+        9
+      ],
+      "explanation": "A ConcurrentHashMap makes each single call safe, not two calls in a row. Two threads can both read 7 and both write 8, and one click is lost. `merge` does the read and the write as one step.",
+      "difficulty": 2,
+      "fix": "import java.util.Map;\nimport java.util.concurrent.ConcurrentHashMap;\n\n/** Thread-safe click counts. */\nclass ClickCounter {\n  private final Map<String, Integer> counts = new ConcurrentHashMap<>();\n\n  void record(String page) {\n    counts.merge(page, 1, Integer::sum);\n  }\n\n  int count(String page) {\n    return counts.getOrDefault(page, 0);\n  }\n}"
+    },
+    {
+      "id": "review-import-total",
+      "kind": "find-the-bug",
+      "prompt": "An assistant wrote this for the task: \"Add up the amounts in the rows. If a row is not a valid whole number, raise a ValueError, so that a bad file is never imported.\" Review it.",
+      "code": {
+        "lang": "python",
+        "source": "class Importer:\n    \"\"\"Reads amounts from an uploaded file.\"\"\"\n\n    def total(self, rows):\n        total = 0\n        for row in rows:\n            try:\n                total += int(row)\n            except ValueError:\n                # Skip rows that cannot be parsed so one bad row never breaks the import.\n                pass\n        return total"
+      },
+      "bugLines": [
+        11
+      ],
+      "explanation": "The comment sounds sensible, and says the opposite of the task. The file imports \"successfully\" with a wrong total, and nobody finds out. An error that is swallowed is worse than a crash. Report which row was bad.",
+      "difficulty": 2,
+      "fix": "class Importer:\n    \"\"\"Reads amounts from an uploaded file.\"\"\"\n\n    def total(self, rows):\n        total = 0\n        for number, row in enumerate(rows, 1):\n            try:\n                total += int(row)\n            except ValueError:\n                raise ValueError(f\"row {number} is not a whole number: {row!r}\") from None\n        return total"
+    },
+    {
+      "id": "review-unique-visitors",
+      "kind": "find-the-bug",
+      "prompt": "An assistant wrote this for the task: \"Return the visitor ids without repeats, keeping the order of first visits. The list can have 200,000 entries.\" Review it.",
+      "code": {
+        "lang": "java",
+        "source": "import java.util.ArrayList;\nimport java.util.List;\n\n/** Removes repeated visits. */\nclass Visitors {\n  static List<Integer> unique(List<Integer> visits) {\n    List<Integer> unique = new ArrayList<>();\n    for (Integer id : visits) {\n      if (!unique.contains(id)) unique.add(id);\n    }\n    return unique;\n  }\n}"
+      },
+      "bugLines": [
+        9
+      ],
+      "explanation": "The result is right, and the speed is not. `contains` on a list looks at every element, so 200,000 different ids need about 20 billion comparisons. A LinkedHashSet checks in constant time, and keeps the order.",
+      "difficulty": 2,
+      "fix": "import java.util.ArrayList;\nimport java.util.LinkedHashSet;\nimport java.util.List;\n\n/** Removes repeated visits. */\nclass Visitors {\n  static List<Integer> unique(List<Integer> visits) {\n    return new ArrayList<>(new LinkedHashSet<>(visits));\n  }\n}"
+    },
+    {
+      "id": "review-shared-cart",
+      "kind": "find-the-bug",
+      "prompt": "An assistant wrote this for the task: \"A shopping cart. Each customer gets their own Cart object.\" Review it.",
+      "code": {
+        "lang": "python",
+        "source": "class Cart:\n    \"\"\"Holds the items one customer wants to buy.\"\"\"\n\n    items = []\n\n    def add(self, item):\n        self.items.append(item)\n        return len(self.items)\n\n    def contents(self):\n        return list(self.items)"
+      },
+      "bugLines": [
+        4
+      ],
+      "explanation": "`items` belongs to the class, so all carts share one list, and customers see each other's items. A single test with one cart passes, which is why this gets through. Create the list in `__init__`.",
+      "difficulty": 1,
+      "fix": "class Cart:\n    \"\"\"Holds the items one customer wants to buy.\"\"\"\n\n    def __init__(self):\n        self.items = []\n\n    def add(self, item):\n        self.items.append(item)\n        return len(self.items)\n\n    def contents(self):\n        return list(self.items)"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+# during the day
+isOpen 0 9 0 -> true
+isOpen 4 16 59 -> true
+# closed
+isOpen 0 8 59 -> false
+isOpen 5 12 0 -> false
+# closing time
+isOpen 0 17 0 -> false
+isOpen 0 17 30 -> false

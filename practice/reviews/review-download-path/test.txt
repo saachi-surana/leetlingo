@@ -1,0 +1,8 @@
+# a normal file
+locate "a/b.png" -> "/srv/uploads/a/b.png"
+# climbing out
+locate "../../etc/passwd" -> null
+# an absolute path
+locate "/etc/passwd" -> null
+# a folder with a similar name
+locate "../uploads-old/x" -> null

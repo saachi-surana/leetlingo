@@ -1,0 +1,51 @@
+# snapshot counts files and diff finds each kind of change
+put /a 1 -> null
+put /b 2 -> null
+put /c 3 -> null
+snapshot v1 -> 3
+put /b 9 -> 2
+delete /c -> 3
+put /0 1 -> null
+snapshot v2 -> 3
+diff v1 v2 -> ["+/0","~/b","-/c"]
+diff v2 v1 -> ["-/0","~/b","+/c"]
+diff v1 v1 -> []
+# current means now, and is reserved
+put /a 1 -> null
+snapshot current -> null
+snapshot s -> 1
+move /a /b -> true
+diff s current -> ["-/a","+/b"]
+diff current s -> ["+/a","-/b"]
+diff s nope -> null
+diff nope current -> null
+# revert restores files and trashes extras
+put /a 1 -> null
+snapshot s -> 1
+put /a 5 -> 1
+put /new 7 -> null
+revert 10 s -> true
+size /a -> 1
+size /new -> null
+trashSize 10 -> 7
+restore 11 /new -> true
+diff s current -> ["+/new"]
+revert 12 nope -> false
+# a snapshot is a copy, and names can be reused
+put /a 1 -> null
+snapshot s -> 1
+put /b 1 -> null
+diff s current -> ["+/b"]
+snapshot s -> 2
+diff s current -> []
+revert 5 s -> true
+delete /a -> 1
+revert 6 s -> true
+usage / -> 2
+# reverting does not touch files already in the trash
+put /a 4 -> null
+snapshot s -> 1
+deleteAt 5 /a -> 4
+revert 6 s -> true
+trashSize 7 -> 4
+size /a -> 4

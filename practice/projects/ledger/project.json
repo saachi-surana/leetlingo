@@ -1,0 +1,27 @@
+{
+  "id": "ledger",
+  "number": 1,
+  "kind": "project",
+  "title": "Shared ledger",
+  "summary": "Accounts, holds and reversals for a payments team",
+  "minutes": 90,
+  "className": "Ledger",
+  "levels": [
+    {
+      "title": "Accounts and movements",
+      "points": 150
+    },
+    {
+      "title": "Reports",
+      "points": 200
+    },
+    {
+      "title": "Holds that expire",
+      "points": 300
+    },
+    {
+      "title": "Reversals and history",
+      "points": 350
+    }
+  ]
+}

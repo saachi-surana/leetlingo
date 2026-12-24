@@ -1,0 +1,84 @@
+# merging combines units and redirects the old name
+addProduct a x -> true
+addProduct b y -> true
+receive a 3 -> 3
+receive b 4 -> 4
+merge 5 a b -> true
+count a -> 7
+count b -> 7
+receive a 1 -> 8
+categoryTotals -> ["y:8"]
+lowStock 100 -> ["b:8"]
+addProduct a x -> false
+# merge refuses nonsense
+addProduct a x -> true
+addProduct b x -> true
+merge 0 a a -> false
+merge 0 a zzz -> false
+merge 1 a b -> true
+merge 2 a b -> false
+merge 3 b a -> false
+# chains of merges follow through
+addProduct a x -> true
+addProduct b x -> true
+addProduct c x -> true
+receive a 1 -> 1
+merge 1 a b -> true
+merge 2 b c -> true
+count a -> 1
+receive a 2 -> 3
+count c -> 3
+# reservations and sales move too
+addProduct a x -> true
+addProduct b x -> true
+receive a 5 -> 5
+receive b 5 -> 5
+ship a 1 -> 4
+reserve 0 o1 a 2 60 -> true
+merge 1 a b -> true
+free 2 b -> 7
+confirm 3 o1 -> 2
+count b -> 7
+bestSellers 3 -> ["b"]
+# stocktake cancels the newest reservations that no longer fit
+addProduct a x -> true
+receive a 10 -> 10
+reserve 0 o1 a 3 60 -> true
+reserve 1 o2 a 3 60 -> true
+reserve 2 o3 a 3 60 -> true
+stocktake 3 a 6 -> -4
+free 4 a -> 0
+confirm 5 o3 -> 0
+confirm 6 o1 -> 3
+stocktake 7 a 20 -> 17
+stocktake 7 nope 1 -> null
+# merged reservations count as the newest
+addProduct a x -> true
+addProduct b x -> true
+receive a 2 -> 2
+receive b 2 -> 2
+reserve 0 early a 2 60 -> true
+reserve 1 own b 2 60 -> true
+merge 2 a b -> true
+stocktake 3 b 2 -> -2
+confirm 4 early -> 0
+confirm 5 own -> 2
+# history keeps the last count per second
+addProduct a x -> true
+addProduct b x -> true
+receive a 5 -> 5
+receive a 1 -> 6
+stocktake 10 a 6 -> 0
+stocktake 11 a 2 -> -4
+history a -> ["0:6","11:2"]
+receive b 1 -> 1
+merge 12 a b -> true
+ship b 1 -> 2
+history a -> ["11:1","12:2"]
+history none -> []
+# merging an empty product changes no count
+addProduct a x -> true
+addProduct b x -> true
+receive b 1 -> 1
+merge 9 a b -> true
+history b -> ["0:1"]

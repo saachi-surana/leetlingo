@@ -1,0 +1,27 @@
+{
+  "id": "rate-limiter",
+  "number": 5,
+  "kind": "project",
+  "title": "Rate limiter",
+  "summary": "Windows, costs, shared budgets and undo",
+  "minutes": 90,
+  "className": "RateLimiter",
+  "levels": [
+    {
+      "title": "Fixed windows",
+      "points": 150
+    },
+    {
+      "title": "Reporting",
+      "points": 200
+    },
+    {
+      "title": "Sliding windows and costs",
+      "points": 300
+    },
+    {
+      "title": "Shared budgets and undo",
+      "points": 350
+    }
+  ]
+}

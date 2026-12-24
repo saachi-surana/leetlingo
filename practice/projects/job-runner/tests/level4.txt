@@ -1,0 +1,79 @@
+# delays double until retries run out
+add a 1 -> true
+setRetries a 2 10 -> true
+nextAt 0 -> a
+fail 5 a -> 15
+status a -> scheduled
+nextAt 14 -> null
+nextAt 15 -> a
+fail 20 a -> 40
+nextAt 40 -> a
+fail 41 a -> null
+status a -> failed
+log a -> ["0:start","5:fail","15:start","20:fail","40:start","41:fail"]
+# no retries by default, and bad reports are ignored
+add a 1 -> true
+fail 0 a -> null
+status a -> waiting
+nextAt 0 -> a
+fail 1 a -> null
+status a -> failed
+fail 2 a -> null
+setRetries ghost 1 1 -> false
+fail 3 ghost -> null
+log ghost -> []
+# failure cancels dependents and retry brings them back
+add a 1 -> true
+addAfter b 1 ["a"] -> true
+addAfter c 1 ["b"] -> true
+nextAt 0 -> a
+fail 1 a -> null
+status b -> cancelled
+status c -> cancelled
+addAfter d 1 ["a"] -> false
+retry 2 a -> true
+status a -> waiting
+status c -> blocked
+nextAt 2 -> a
+finishAt 3 a -> true
+nextAt 3 -> b
+retry 4 a -> false
+# jobs cancelled by hand stay cancelled
+add a 1 -> true
+addAfter b 1 ["a"] -> true
+addAfter c 1 ["a"] -> true
+cancel b -> 1
+nextAt 0 -> a
+fail 1 a -> null
+retry 2 a -> true
+status b -> cancelled
+status c -> blocked
+# retry restores the allowance
+add a 1 -> true
+setRetries a 1 5 -> true
+nextAt 0 -> a
+fail 0 a -> 5
+nextAt 5 -> a
+fail 5 a -> null
+retry 6 a -> true
+nextAt 6 -> a
+fail 7 a -> 12
+# repeating jobs regain retries and keep their rhythm
+addEvery r 1 0 100 -> true
+setRetries r 1 7 -> true
+nextAt 0 -> r
+fail 1 r -> 8
+nextAt 8 -> r
+finishAt 9 r -> true
+nextAt 99 -> null
+nextAt 100 -> r
+fail 101 r -> 108
+# a dependent already released survives a later failure
+addEvery r 1 0 10 -> true
+addAfter b 0 ["r"] -> true
+nextAt 0 -> r
+finishAt 1 r -> true
+nextAt 10 -> r
+fail 11 r -> null
+status b -> waiting
+nextAt 11 -> b

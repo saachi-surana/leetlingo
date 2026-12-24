@@ -1,0 +1,27 @@
+{
+  "id": "config-store",
+  "number": 3,
+  "kind": "project",
+  "title": "Config store",
+  "summary": "Keys with counters, expiry and nested transactions",
+  "minutes": 90,
+  "className": "ConfigStore",
+  "levels": [
+    {
+      "title": "Keys and values",
+      "points": 150
+    },
+    {
+      "title": "Groups and usage",
+      "points": 200
+    },
+    {
+      "title": "Expiry",
+      "points": 300
+    },
+    {
+      "title": "Transactions",
+      "points": 350
+    }
+  ]
+}

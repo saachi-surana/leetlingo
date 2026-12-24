@@ -1,0 +1,42 @@
+# groups end at a dot
+put a.b "1" -> null
+put a.b.c "1" -> null
+put a.bc "1" -> null
+put z "1" -> null
+keys a.b -> ["a.b","a.b.c"]
+keys a -> ["a.b","a.b.c","a.bc"]
+keys "" -> ["a.b","a.b.c","a.bc","z"]
+keys q -> []
+# reads are counted per key
+put x "1" -> null
+put y "1" -> null
+put w "1" -> null
+get y -> "1"
+get y -> "1"
+get x -> "1"
+get gone -> null
+mostRead "" 5 -> ["y=2","x=1"]
+mostRead "" 1 -> ["y=2"]
+# ties sort by key and groups filter
+put g.b "1" -> null
+put g.a "1" -> null
+put h "1" -> null
+get g.b -> "1"
+get g.a -> "1"
+get h -> "1"
+mostRead g 5 -> ["g.a=1","g.b=1"]
+# replacing keeps reads, removing forgets them
+put k "1" -> null
+get k -> "1"
+put k "2" -> "1"
+mostRead "" 5 -> ["k=1"]
+remove k -> true
+put k "3" -> null
+mostRead "" 5 -> []
+# removing a group
+put s.a "1" -> null
+put s "1" -> null
+put st "1" -> null
+removeGroup s -> 2
+removeGroup s -> 0
+keys "" -> ["st"]

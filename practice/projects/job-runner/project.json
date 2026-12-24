@@ -1,0 +1,27 @@
+{
+  "id": "job-runner",
+  "number": 6,
+  "kind": "project",
+  "title": "Job runner",
+  "summary": "Priorities, dependencies, schedules and retries",
+  "minutes": 90,
+  "className": "JobRunner",
+  "levels": [
+    {
+      "title": "Priorities",
+      "points": 150
+    },
+    {
+      "title": "Dependencies",
+      "points": 200
+    },
+    {
+      "title": "Schedules",
+      "points": 300
+    },
+    {
+      "title": "Failures and retries",
+      "points": 350
+    }
+  ]
+}

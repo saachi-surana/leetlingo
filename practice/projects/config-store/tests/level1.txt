@@ -1,0 +1,27 @@
+# put returns what it replaced
+put color red -> null
+put color blue -> red
+get color -> blue
+# missing keys
+get nope -> null
+remove nope -> false
+# remove forgets the value
+put a "x" -> null
+remove a -> true
+get a -> null
+put a "y" -> null
+# increment creates, adds and subtracts
+increment hits 5 -> 5
+increment hits -7 -> -2
+get hits -> "-2"
+put n "40" -> null
+increment n 2 -> 42
+# increment refuses text
+put color red -> null
+increment color 1 -> null
+get color -> red
+put empty "" -> null
+increment empty 1 -> null
+# spaces and symbols are ordinary characters
+put "a b" "c d" -> null
+get "a b" -> "c d"

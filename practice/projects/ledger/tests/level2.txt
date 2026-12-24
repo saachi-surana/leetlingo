@@ -1,0 +1,34 @@
+# categories are summed and sorted by total
+open a -> true
+credit a 1000 -> 1000
+debit a 100 food -> 900
+debit a 300 rent -> 600
+debit a 250 food -> 350
+topCategories a 2 -> ["food:350","rent:300"]
+topCategories a 1 -> ["food:350"]
+# ties break by name and short lists are fine
+open a -> true
+credit a 100 -> 100
+debit a 10 zoo -> 90
+debit a 10 art -> 80
+topCategories a 5 -> ["art:10","zoo:10"]
+# failed debits are not spending
+open a -> true
+credit a 10 -> 10
+debit a 50 food -> null
+topCategories a 3 -> []
+topCategories ghost 3 -> []
+# activity counts successful movements only
+open c -> true
+open b -> true
+open a -> true
+credit b 5 -> 5
+debit b 1 x -> 4
+debit c 1 x -> null
+credit a 1 -> 1
+mostActive 3 -> ["b","a","c"]
+mostActive 1 -> ["b"]
+# idle accounts are listed last, by id
+open z -> true
+open y -> true
+mostActive 5 -> ["y","z"]

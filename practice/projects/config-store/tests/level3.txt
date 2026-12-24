@@ -1,0 +1,35 @@
+# a key lives until its last second
+putFor 10 k v 5 -> null
+getAt 14 k -> v
+getAt 15 k -> null
+timeLeft 15 k -> null
+# time left counts down, and -1 means forever
+putFor 10 k v 5 -> null
+timeLeft 12 k -> 3
+put p "1" -> null
+timeLeft 12 p -> -1
+timeLeft 12 none -> null
+# older methods see the latest time
+putFor 10 g.a "1" 5 -> null
+put g.b "1" -> null
+keys g -> ["g.a","g.b"]
+getAt 20 g.b -> "1"
+keys g -> ["g.b"]
+remove g.a -> false
+removeGroup g -> 1
+# put clears expiry and increment keeps it
+putFor 0 n "1" 10 -> null
+increment n 4 -> 5
+timeLeft 1 n -> 9
+put n "9" -> "5"
+timeLeft 2 n -> -1
+# expiry forgets the value and the reads
+putFor 0 k "7" 5 -> null
+getAt 1 k -> "7"
+mostRead "" 3 -> ["k=1"]
+putFor 5 k "8" 5 -> null
+mostRead "" 3 -> []
+increment k 1 -> 9
+getAt 10 k -> null
+increment k 1 -> 1
+timeLeft 10 k -> -1

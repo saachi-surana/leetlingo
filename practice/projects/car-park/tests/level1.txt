@@ -1,0 +1,33 @@
+# the smallest space that fits is used first
+addSpace L1 large -> true
+addSpace M1 medium -> true
+addSpace S1 small -> true
+park 0 AA small -> S1
+park 0 BB small -> M1
+park 0 CC small -> L1
+park 0 DD small -> null
+# big vehicles need big spaces
+addSpace S1 small -> true
+addSpace M1 medium -> true
+park 0 AA large -> null
+park 0 BB medium -> M1
+park 0 CC medium -> null
+# equal spaces go by id
+addSpace B small -> true
+addSpace A small -> true
+addSpace A large -> false
+park 0 x small -> A
+park 0 y small -> B
+# leaving frees the space and reports minutes
+addSpace A small -> true
+park 10 x small -> A
+park 11 x small -> null
+find x -> A
+leave 75 x -> 65
+find x -> null
+leave 76 x -> null
+park 80 y small -> A
+leave 80 y -> 0
+# strangers
+find nobody -> null
+leave 0 nobody -> null

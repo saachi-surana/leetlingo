@@ -1,0 +1,34 @@
+# low stock is strict and sorted
+addProduct a c -> true
+addProduct b c -> true
+addProduct d c -> true
+receive a 5 -> 5
+receive d 2 -> 2
+lowStock 5 -> ["b:0","d:2"]
+lowStock 6 -> ["b:0","d:2","a:5"]
+lowStock 0 -> []
+# low stock ties sort by sku
+addProduct z c -> true
+addProduct y c -> true
+lowStock 1 -> ["y:0","z:0"]
+# category totals include empty categories
+addProduct a toys -> true
+addProduct b toys -> true
+addProduct c books -> true
+addProduct d art -> true
+receive a 1 -> 1
+receive b 2 -> 2
+receive c 3 -> 3
+categoryTotals -> ["books:3","toys:3","art:0"]
+# best sellers count units, not orders
+addProduct a c -> true
+addProduct b c -> true
+addProduct d c -> true
+receive a 9 -> 9
+receive b 9 -> 9
+ship a 1 -> 8
+ship a 1 -> 7
+ship b 5 -> 4
+ship b 50 -> null
+bestSellers 5 -> ["b","a"]
+bestSellers 1 -> ["b"]

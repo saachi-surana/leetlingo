@@ -1,0 +1,60 @@
+# entry numbers are shared by every successful movement
+open a -> true
+credit a 100 -> 100
+creditAt 5 a 50 -> e2
+debitAt 6 a 500 food -> null
+placeHold 7 a 20 10 -> h1
+capture 8 h1 hotel -> 130
+debitAt 9 a 30 food -> e4
+debitAt 9 ghost 1 x -> null
+# reversing a debit returns the money and removes the spending
+open a -> true
+creditAt 1 a 100 -> e1
+debitAt 2 a 40 food -> e2
+debitAt 3 a 10 rent -> e3
+reverse 4 e2 -> true
+balance a -> 90
+topCategories a 5 -> ["rent:10"]
+reverse 5 e2 -> false
+reverse 5 e9 -> false
+# reversing a credit needs available money
+open a -> true
+creditAt 1 a 100 -> e1
+debitAt 2 a 40 food -> e2
+reverse 3 e1 -> false
+reverse 4 e2 -> true
+placeHold 5 a 1 10 -> h1
+reverse 6 e1 -> false
+reverse 15 e1 -> true
+balance a -> 0
+# history is never rewritten
+open a -> true
+creditAt 10 a 100 -> e1
+debitAt 20 a 30 food -> e2
+reverse 30 e2 -> true
+balanceAt a 9 -> 0
+balanceAt a 10 -> 100
+balanceAt a 29 -> 70
+balanceAt a 30 -> 100
+balanceAt a 99 -> 100
+balanceAt ghost 5 -> null
+# activity ignores reversed entries
+open a -> true
+open b -> true
+creditAt 1 a 5 -> e1
+creditAt 1 a 5 -> e2
+creditAt 1 b 5 -> e3
+reverse 2 e1 -> true
+reverse 2 e2 -> true
+mostActive 2 -> ["b","a"]
+# two changes in one second leave the last balance
+open a -> true
+creditAt 5 a 10 -> e1
+creditAt 5 a 10 -> e2
+balanceAt a 5 -> 20
+# older methods use the latest time
+open a -> true
+creditAt 50 a 10 -> e1
+credit a 5 -> 15
+balanceAt a 49 -> 0
+balanceAt a 50 -> 15

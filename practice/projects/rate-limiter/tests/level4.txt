@@ -1,0 +1,70 @@
+# members share a budget
+configureGroup g 3 10
+configure a 5 10
+configure b 5 10
+join a g -> true
+join b g -> true
+allowCost 0 a 2 -> true
+remaining 0 b -> 1
+allowCost 0 b 2 -> false
+allow 0 b -> true
+remaining 0 a -> 0
+refused b -> 1
+refused a -> 0
+# a refusal uses up neither limit
+configureGroup g 9 10
+configure a 2 10
+join a g -> true
+allowCost 0 a 3 -> false
+configure b 9 10
+join b g -> true
+remaining 0 b -> 9
+# joining needs both sides
+configure a 1 1
+join a g -> false
+configureGroup g 1 1
+join z g -> false
+join a g -> true
+# retry satisfies both limits
+configureGroup g 2 30
+configure a 2 10
+join a g -> true
+allowCost 1 a 2 -> true
+retryAfter 2 a 1 -> 29
+configureGroup g 1 30
+retryAfter 2 a 1 -> 8
+retryAfter 2 a 2 -> null
+# refund gives units back to both
+configureGroup g 5 10
+configure a 5 10
+join a g -> true
+allowCost 1 a 2 -> true
+allowCost 2 a 3 -> true
+remaining 2 a -> 0
+refund 3 a -> 3
+remaining 3 a -> 3
+refund 3 a -> 2
+refund 3 a -> 0
+busiestWindow a -> null
+# only the current window can be refunded
+configure a 5 10
+allow 9 a -> true
+refund 10 a -> 0
+configureSliding b 5 10
+allow 11 b -> true
+refund 20 b -> 1
+refund 21 b -> 0
+refund 21 ghost -> 0
+# a refund goes to the group that was charged
+configureGroup g 2 100
+configureGroup h 2 100
+configure a 2 100
+configure b 2 100
+join a g -> true
+join b g -> true
+allowCost 0 a 2 -> true
+join a h -> true
+remaining 1 b -> 0
+refund 2 a -> 2
+remaining 3 b -> 2
+remaining 3 a -> 2

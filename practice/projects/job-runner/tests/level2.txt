@@ -1,0 +1,61 @@
+# blocked jobs wait for all their needs
+add a 1 -> true
+add b 1 -> true
+addAfter c 9 ["a","b"] -> true
+status c -> blocked
+next -> a
+next -> b
+next -> null
+finish a -> true
+status c -> blocked
+finish b -> true
+status c -> waiting
+next -> c
+# needs must exist, and finished needs do not block
+addAfter x 1 ["nope"] -> false
+status x -> null
+add a 1 -> true
+next -> a
+finish a -> true
+addAfter b 1 ["a"] -> true
+status b -> waiting
+addAfter c 1 [] -> true
+status c -> waiting
+# cancelling takes dependents with it
+add a 1 -> true
+addAfter b 1 ["a"] -> true
+addAfter c 1 ["b"] -> true
+addAfter d 1 ["b","c"] -> true
+add e 1 -> true
+cancel b -> 3
+status d -> cancelled
+status e -> waiting
+cancel b -> 0
+cancel ghost -> 0
+addAfter f 1 ["b"] -> false
+add b 1 -> false
+next -> a
+cancel a -> 0
+# plan respects priorities as jobs unblock
+add a 1 -> true
+add b 5 -> true
+addAfter c 9 ["a"] -> true
+add d 2 -> true
+plan -> ["b","d","a","c"]
+status a -> waiting
+next -> b
+plan -> ["d","a","c"]
+# an unblocked job keeps its place in line
+add a 9 -> true
+addAfter early 5 ["a"] -> true
+add late 5 -> true
+next -> a
+finish a -> true
+next -> early
+next -> late
+# plan assumes running jobs finish
+add a 1 -> true
+addAfter b 1 ["a"] -> true
+next -> a
+plan -> ["b"]
+next -> null

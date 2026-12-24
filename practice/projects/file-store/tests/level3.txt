@@ -1,0 +1,48 @@
+# delete and restore
+put /a 5 -> null
+deleteAt 10 /a -> 5
+size /a -> null
+usage / -> 0
+trashSize 10 -> 5
+restore 20 /a -> true
+size /a -> 5
+trashSize 20 -> 0
+restore 21 /a -> false
+# the last restorable second
+put /a 5 -> null
+deleteAt 10 /a -> 5
+trashSize 109 -> 5
+trashSize 110 -> 0
+restore 110 /a -> false
+# a path in use blocks a restore
+put /a 5 -> null
+deleteAt 1 /a -> 5
+put /a 6 -> null
+restore 2 /a -> false
+deleteAt 3 /a -> 6
+restore 4 /a -> true
+size /a -> 6
+# repeated deletes restore newest first
+put /a 1 -> null
+deleteAt 1 /a -> 1
+put /a 2 -> null
+deleteAt 50 /a -> 2
+trashSize 60 -> 3
+restore 60 /a -> true
+size /a -> 2
+move /a /b -> true
+restore 61 /a -> true
+size /a -> 1
+# plain delete uses the latest time
+put /a 5 -> null
+put /b 7 -> null
+deleteAt 200 /a -> 5
+delete /b -> 7
+trashSize 299 -> 12
+trashSize 300 -> 0
+deleteAt 300 /a -> null
+# replacing a file does not fill the trash
+put /a 1 -> null
+put /a 2 -> 1
+trashSize 0 -> 0
+restore 0 /a -> false

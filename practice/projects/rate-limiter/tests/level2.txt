@@ -1,0 +1,36 @@
+# refusals add up across windows and settings
+configure a 1 10
+allow 0 a -> true
+allow 1 a -> false
+allow 2 a -> false
+configure a 0 10
+allow 3 a -> false
+refused a -> 3
+refused never -> 0
+# noisiest sorts by count then name
+configure b 0 5
+configure a 0 5
+allow 0 b -> false
+allow 0 a -> false
+allow 0 ghost -> false
+allow 1 ghost -> false
+configure quiet 5 5
+allow 1 quiet -> true
+noisiest 5 -> ["ghost:2","a:1","b:1"]
+noisiest 1 -> ["ghost:2"]
+# busiest window counts allowed requests
+configure a 3 10
+busiestWindow a -> null
+allow 5 a -> true
+allow 12 a -> true
+allow 13 a -> true
+allow 21 a -> true
+busiestWindow a -> 10
+# ties go to the earliest window
+configure a 1 10
+allow 35 a -> true
+allow 47 a -> true
+busiestWindow a -> 30
+configure a 1 10
+busiestWindow a -> null
+busiestWindow none -> null

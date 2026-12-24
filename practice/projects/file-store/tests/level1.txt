@@ -1,0 +1,31 @@
+# put, read and replace
+put /a.txt 10 -> null
+size /a.txt -> 10
+put /a.txt 25 -> 10
+size /a.txt -> 25
+# missing files
+size /nope -> null
+delete /nope -> null
+move /nope /x -> false
+# move keeps the size and frees the old path
+put /a 7 -> null
+move /a /dir/b -> true
+size /a -> null
+size /dir/b -> 7
+put /a 1 -> null
+# move never overwrites
+put /a 1 -> null
+put /b 2 -> null
+move /a /b -> false
+move /a /a -> false
+size /a -> 1
+size /b -> 2
+# delete returns the size once
+put /a 9 -> null
+delete /a -> 9
+delete /a -> null
+size /a -> null
+# empty files are real files
+put /empty 0 -> null
+size /empty -> 0
+delete /empty -> 0

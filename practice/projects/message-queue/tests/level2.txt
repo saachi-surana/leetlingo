@@ -1,0 +1,45 @@
+# lag shrinks as messages are read
+createTopic t -> true
+publish t a -> 0
+publish t b -> 1
+lag t c -> 2
+poll t c -> a
+lag t c -> 1
+lag nope c -> null
+# slowest ranks consumers that have polled
+createTopic t -> true
+poll t early -> null
+publish t a -> 0
+publish t b -> 1
+publish t c -> 2
+poll t x -> a
+poll t y -> a
+poll t y -> b
+lag t never -> 3
+slowest t 9 -> ["early:3","x:2","y:1"]
+slowest t 1 -> ["early:3"]
+slowest nope 3 -> []
+# search is by substring
+createTopic t -> true
+publish t "order paid" -> 0
+publish t "order sent" -> 1
+publish t "refund paid" -> 2
+search t paid -> [0,2]
+search t order -> [0,1]
+search t nothing -> []
+search t "" -> [0,1,2]
+search nope a -> []
+# seek goes both ways
+createTopic t -> true
+publish t a -> 0
+publish t b -> 1
+seek t c 1 -> true
+poll t c -> b
+seek t c 0 -> true
+poll t c -> a
+seek t c 99 -> true
+poll t c -> null
+publish t d -> 2
+poll t c -> d
+seek t c -1 -> false
+seek nope c 0 -> false

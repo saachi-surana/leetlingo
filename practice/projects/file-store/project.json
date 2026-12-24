@@ -1,0 +1,27 @@
+{
+  "id": "file-store",
+  "number": 2,
+  "kind": "project",
+  "title": "File store",
+  "summary": "Paths, folder reports, a trash can and snapshots",
+  "minutes": 90,
+  "className": "FileStore",
+  "levels": [
+    {
+      "title": "Files",
+      "points": 150
+    },
+    {
+      "title": "Folder reports",
+      "points": 200
+    },
+    {
+      "title": "Trash",
+      "points": 300
+    },
+    {
+      "title": "Snapshots",
+      "points": 350
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+# reserved units are not free but stay on the shelf
+addProduct a c -> true
+receive a 10 -> 10
+reserve 0 o1 a 6 60 -> true
+free 1 a -> 4
+count a -> 10
+reserve 2 o2 a 5 60 -> false
+ship a 5 -> null
+ship a 4 -> 6
+# reservations expire
+addProduct a c -> true
+receive a 5 -> 5
+reserve 10 o1 a 5 30 -> true
+free 39 a -> 0
+free 40 a -> 5
+confirm 41 o1 -> 0
+count a -> 5
+# confirm ships every line once
+addProduct a c -> true
+addProduct b c -> true
+receive a 5 -> 5
+receive b 5 -> 5
+reserve 0 o1 a 2 60 -> true
+reserve 1 o1 b 3 60 -> true
+reserve 2 o1 a 1 60 -> true
+confirm 3 o1 -> 6
+confirm 4 o1 -> 0
+count a -> 2
+count b -> 2
+free 5 a -> 2
+bestSellers 2 -> ["a","b"]
+# only live lines are confirmed
+addProduct a c -> true
+receive a 5 -> 5
+reserve 0 o1 a 2 10 -> true
+reserve 0 o1 a 1 20 -> true
+confirm 10 o1 -> 1
+count a -> 4
+# cancel releases
+addProduct a c -> true
+receive a 5 -> 5
+reserve 0 o1 a 5 60 -> true
+cancel 1 o1 -> 5
+cancel 2 o1 -> 0
+free 3 a -> 5
+reserve 4 o2 zzz 1 5 -> false
+free 5 zzz -> null
+confirm 6 nobody -> 0

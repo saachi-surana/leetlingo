@@ -1,0 +1,30 @@
+# a new account starts at zero
+open ana -> true
+balance ana -> 0
+# opening twice fails and keeps the balance
+open ana -> true
+credit ana 500 -> 500
+open ana -> false
+balance ana -> 500
+# unknown accounts return null
+credit ghost 5 -> null
+debit ghost 5 food -> null
+balance ghost -> null
+# a debit may empty the account but not overdraw it
+open ana -> true
+credit ana 100 -> 100
+debit ana 101 food -> null
+balance ana -> 100
+debit ana 100 food -> 0
+debit ana 1 food -> null
+# accounts are independent
+open a -> true
+open b -> true
+credit a 10 -> 10
+credit b 20 -> 20
+debit a 3 rent -> 7
+balance b -> 20
+# totals can pass one billion cents
+open big -> true
+credit big 1500000000 -> 1500000000
+debit big 1 fee -> 1499999999

@@ -1,0 +1,42 @@
+# hours are rounded up
+addSpace A small -> true
+setRate small 200
+park 0 x small -> A
+checkout 60 x -> 200
+park 100 x small -> A
+checkout 161 x -> 400
+park 200 x small -> A
+checkout 200 x -> 0
+checkout 201 x -> null
+revenue -> 600
+# the space decides the rate
+addSpace A large -> true
+setRate small 100
+setRate large 900
+park 0 x small -> A
+checkout 1 x -> 900
+# the rate at departure applies
+addSpace A small -> true
+park 0 x small -> A
+setRate small 50
+checkout 10 x -> 50
+# leave earns its fee too
+addSpace A small -> true
+setRate small 10
+park 0 x small -> A
+leave 61 x -> 61
+revenue -> 20
+topPayers 3 -> ["x:20"]
+# payers are ranked and free stays left out
+addSpace A small -> true
+addSpace B small -> true
+addSpace C medium -> true
+setRate small 10
+park 0 y small -> A
+park 0 x small -> B
+park 0 z medium -> C
+checkout 5 y -> 10
+checkout 5 x -> 10
+checkout 500 z -> 0
+topPayers 5 -> ["x:10","y:10"]
+topPayers 1 -> ["x:10"]

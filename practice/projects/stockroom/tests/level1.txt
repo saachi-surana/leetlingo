@@ -1,0 +1,20 @@
+# products start empty
+addProduct mug kitchen -> true
+count mug -> 0
+addProduct mug garden -> false
+# receive and ship
+addProduct mug kitchen -> true
+receive mug 10 -> 10
+ship mug 4 -> 6
+ship mug 7 -> null
+count mug -> 6
+ship mug 6 -> 0
+# unknown products
+receive x 1 -> null
+ship x 1 -> null
+count x -> null
+# a failed second registration keeps the stock
+addProduct mug kitchen -> true
+receive mug 3 -> 3
+addProduct mug kitchen -> false
+count mug -> 3

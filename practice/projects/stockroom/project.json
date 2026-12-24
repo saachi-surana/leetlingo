@@ -1,0 +1,27 @@
+{
+  "id": "stockroom",
+  "number": 4,
+  "kind": "project",
+  "title": "Stockroom",
+  "summary": "Stock counts, reservations and warehouse merges",
+  "minutes": 90,
+  "className": "Stockroom",
+  "levels": [
+    {
+      "title": "Counting stock",
+      "points": 150
+    },
+    {
+      "title": "Reports",
+      "points": 200
+    },
+    {
+      "title": "Reservations",
+      "points": 300
+    },
+    {
+      "title": "Merges and stocktakes",
+      "points": 350
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "ai-full-round",
+  "track": "ai-assisted",
+  "unit": "judgment",
+  "title": "A full round, step by step",
+  "minutes": 6,
+  "order": 4,
+  "version": 1,
+  "prerequisites": [
+    "ai-own-it"
+  ],
+  "skill": "Judgment",
+  "body": "Here is how 45 minutes might go. **Task: \"Add a rate limit to this API: 100 requests a minute for each key.\"**\n\n- **0 to 5. Understand.** Read the code. Ask: \"Is one server enough to think about? What should a blocked caller see?\" Answers: one server for now; status 429.\n- **5 to 8. Decide.** \"A sliding window that keeps the times of recent requests. Simple, exact, and 100 numbers per key is little memory. With several servers I would move it to Redis.\"\n- **8 to 12. Cases.** Request 100 passes, and 101 fails. It passes again after a minute. Two keys are separate. An unknown key.\n- **12 to 20. First piece.** Ask for a `RateLimiter` with `allow(key, now)`, passing the time in so it can be tested. Read it. It uses `>` where it needs `>=`: the test for request 101 fails. Fix it by hand, and say why.\n- **20 to 32. Connect it.** Add it to the request path. Return 429 with a Retry-After header.\n- **32 to 40. Attack it.** \"What if somebody sends random keys?\" Old keys are never removed, so memory grows. Remove keys with no recent requests.\n- **40 to 45. Sum up.** What works, what I would do next, and one thing I am unsure about.\n\n> Notice how little of this is generating code.",
+  "exercises": [
+    {
+      "id": "ai-full-round-q1",
+      "kind": "multiple-choice",
+      "prompt": "Why pass the current time into allow(key, now)?",
+      "options": [
+        "The system clock is unreliable",
+        "Tests need not wait a minute",
+        "It makes the method much faster",
+        "The assistant cannot read clocks"
+      ],
+      "answer": 1,
+      "explanation": "With a parameter, a test can jump 60 seconds ahead. This small design choice makes everything after it easier."
+    },
+    {
+      "id": "ai-full-round-q2",
+      "kind": "multiple-choice",
+      "prompt": "In the example, what did attacking the solution reveal?",
+      "options": [
+        "The limit was set much too low",
+        "Memory grows with random keys",
+        "The response had the wrong status",
+        "The tests were running slowly"
+      ],
+      "answer": 1,
+      "explanation": "Nothing removed old keys. Asking \"what would a hostile user do?\" finds what ordinary tests do not."
+    },
+    {
+      "id": "ai-full-round-q3",
+      "kind": "multi-select",
+      "prompt": "Which parts of this round did the candidate do without the assistant?",
+      "options": [
+        "Listing the cases to test",
+        "Writing the first version of the class",
+        "Formatting the final code",
+        "Choosing the method and naming its limit"
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "Those are the parts that show judgment, and the ones to say aloud."
+    },
+    {
+      "id": "ai-full-round-q4",
+      "kind": "short-answer",
+      "prompt": "Your 45 minutes are nearly over, and one part is unfinished. Give a one-minute summary of your work for the interviewer.",
+      "modelAnswer": "The limiter works for one server: 100 requests a minute per key, a clear 429 with a wait time, and tests at the boundary and across the window.\n\nUnfinished: cleaning up old keys is written, but not tested. I would do that next.\n\nI am least sure about how it behaves when many requests for one key arrive at the same moment. I would test that with threads before shipping.\n\nFor several servers, I would move the counts to Redis, with one atomic script.",
+      "checklist": [
+        "Says what works",
+        "Is honest about what is unfinished",
+        "Names a next step or a risk"
+      ],
+      "explanation": "An honest, organised summary leaves a better impression than a feature that was rushed in during the last minute."
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "id": "ai-interview-format",
+  "track": "ai-assisted",
+  "unit": "directing",
+  "title": "What these rounds test",
+  "minutes": 4,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [],
+  "skill": "Prompting",
+  "body": "In an AI-assisted round, you get a task and an assistant, and you share your screen. The assistant can write code faster than you. So typing speed is not what they measure.\n\nThey watch whether you:\n\n- **understand the task** before asking for anything\n- **split it** into pieces small enough to check\n- **notice** when the output is wrong\n- **decide**, and can say why\n\nA candidate who pastes the task, accepts everything, and cannot explain line 40 does worse than one who finishes less and owns all of it.\n\n## Worked example\n\nTwo candidates build a bookings feature. One gets 300 lines in a single answer, spends 25 minutes hunting a date bug, and cannot say how conflicts are found. The other asks for the conflict check first, tests it with two touching bookings, and builds on it. The second had less code after 10 minutes, and working code after 40.\n\n> You are responsible for every line that you accept, exactly as if you had typed it.",
+  "exercises": [
+    {
+      "id": "ai-interview-format-q1",
+      "kind": "multiple-choice",
+      "prompt": "What is an AI-assisted interview mainly testing?",
+      "options": [
+        "How quickly you can produce a lot of code",
+        "Whether you can direct and verify the work",
+        "Whether you know the best prompt phrases",
+        "How well you remember library functions"
+      ],
+      "answer": 1,
+      "explanation": "The assistant supplies the speed. Your judgment is what is left to measure."
+    },
+    {
+      "id": "ai-interview-format-q2",
+      "kind": "multiple-choice",
+      "prompt": "The assistant returns 250 lines that seem to work. The interviewer asks how one method behaves with an empty list. What is the best response?",
+      "options": [
+        "Say the assistant usually handles that",
+        "Read it with them and check",
+        "Ask the assistant to answer for you",
+        "Say you will look at it at the end"
+      ],
+      "answer": 1,
+      "explanation": "Tracing it aloud shows understanding. If you do not know, finding out in front of them is a good answer."
+    },
+    {
+      "id": "ai-interview-format-q3",
+      "kind": "order-steps",
+      "prompt": "Put this approach in order.",
+      "steps": [
+        "Restate the task and ask what is unclear",
+        "Split it into pieces",
+        "Ask for the first piece with an example",
+        "Test that piece",
+        "Build the next piece on it"
+      ],
+      "explanation": "Each piece is checked before anything depends on it."
+    },
+    {
+      "id": "ai-interview-format-q4",
+      "kind": "multi-select",
+      "prompt": "Which behaviors help you in such a round?",
+      "options": [
+        "Hiding that you are unsure about a line",
+        "Saying why you reject a suggestion",
+        "Running small tests as you go",
+        "Accepting code quickly to look confident"
+      ],
+      "answers": [
+        1,
+        2
+      ],
+      "explanation": "Interviewers can only credit reasoning that they hear."
+    }
+  ]
+}

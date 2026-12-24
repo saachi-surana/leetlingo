@@ -1,0 +1,71 @@
+{
+  "id": "ai-own-it",
+  "track": "ai-assisted",
+  "unit": "judgment",
+  "title": "Keeping ownership",
+  "minutes": 4,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "ai-explain"
+  ],
+  "skill": "Judgment",
+  "body": "After an hour with an assistant, you should be able to delete the chat, and still know your system. To keep it that way:\n\n- **Sketch the design yourself** before the first request.\n- **Read as you accept,** not at the end.\n- **Rename and simplify** until it reads like your code.\n- **Ask for less.** Generated code tends to grow: extra options, layers and comments nobody asked for. Every line has to be read, tested and maintained.\n- **Every ten minutes,** say the current state in two sentences. If you cannot, stop and read.\n\n## Worked example\n\nYou asked for a function to load settings. You got a class with a cache, a file watcher, three formats and a logging hook. It all works. The task needed one JSON file, read once: six lines. Keep the six lines. The rest is work for somebody, forever, and probably for you.\n\n> Nobody asks \"did the AI write this?\" when it fails at night. They ask who owns it.",
+  "exercises": [
+    {
+      "id": "ai-own-it-q1",
+      "kind": "multiple-choice",
+      "prompt": "You get three times as much code as the task needs, and all of it works. What is best?",
+      "options": [
+        "Keep it, as it may be useful one day",
+        "Keep only what the task needs",
+        "Keep it, but hide it behind a setting",
+        "Ask for comments that explain it all"
+      ],
+      "answer": 1,
+      "explanation": "Unused code still has to be read, tested and kept secure. Ask for the smaller version."
+    },
+    {
+      "id": "ai-own-it-q2",
+      "kind": "multiple-choice",
+      "prompt": "Halfway through, you cannot describe how the parts fit together. What now?",
+      "options": [
+        "Continue, and document at the end",
+        "Stop, and read until you can",
+        "Ask for the next feature quickly",
+        "Start a new chat and go on"
+      ],
+      "answer": 1,
+      "explanation": "Every further piece rests on something that you do not understand. It gets harder from here."
+    },
+    {
+      "id": "ai-own-it-q3",
+      "kind": "multi-select",
+      "prompt": "Which habits keep the code yours?",
+      "options": [
+        "Renaming things to fit the project",
+        "Accepting now and reading tonight",
+        "Letting each answer choose the structure",
+        "Sketching the design before asking"
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "Structure and names carry the understanding. Reading later usually means reading never."
+    },
+    {
+      "id": "ai-own-it-q4",
+      "kind": "multiple-choice",
+      "prompt": "A generated helper fails in production. Who is responsible?",
+      "options": [
+        "The maker of the assistant",
+        "Whoever accepted it",
+        "The person who wrote the prompt guide",
+        "Nobody, since it was generated"
+      ],
+      "answer": 1,
+      "explanation": "It is your name on the change. That is the reason for every checking step in this track."
+    }
+  ]
+}

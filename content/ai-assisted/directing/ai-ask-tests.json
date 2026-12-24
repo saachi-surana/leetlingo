@@ -1,0 +1,71 @@
+{
+  "id": "ai-ask-tests",
+  "track": "ai-assisted",
+  "unit": "directing",
+  "title": "Let tests lead",
+  "minutes": 5,
+  "order": 5,
+  "version": 1,
+  "prerequisites": [
+    "ai-context"
+  ],
+  "skill": "Prompting",
+  "body": "Ask for tests, and choose the cases yourself. If the assistant writes both the code and the tests, the same misunderstanding ends up in both, and everything is green.\n\nA good order:\n\n1. **You** list the cases, in words: normal, edges, errors.\n2. The assistant turns them into test code.\n3. You read the expected values. Are they right?\n4. Then ask for the implementation.\n5. Break the code on purpose. Does a test fail?\n\n## Worked example\n\nTask: \"a discount of 10% for orders of $100 or more.\"\n\nThe assistant writes `if (total > 100)`, and a test with $150. It passes. Your own list had \"exactly $100\", and that test fails at once. One wrong symbol, found in a minute.\n\nBeware of tests that only repeat the code: `assertEquals(calculate(5), calculate(5))` always passes, and says nothing.\n\n> A test is only useful if you know what would make it fail.",
+  "exercises": [
+    {
+      "id": "ai-ask-tests-q1",
+      "kind": "multiple-choice",
+      "prompt": "An assistant wrote the function and its tests, and all pass. What is the main risk?",
+      "options": [
+        "The tests will run too slowly",
+        "Both share the same misunderstanding",
+        "The tests cannot be changed later",
+        "The function has too few lines"
+      ],
+      "answer": 1,
+      "explanation": "If it misread the task, it tested the misreading. Bring your own cases."
+    },
+    {
+      "id": "ai-ask-tests-q2",
+      "kind": "multi-select",
+      "prompt": "For \"free shipping from $50\", which cases should be on your list?",
+      "options": [
+        "An order with a long address",
+        "An order of exactly $50",
+        "An order of $49.99",
+        "An order placed by a new user"
+      ],
+      "answers": [
+        1,
+        2
+      ],
+      "explanation": "The rule changes at 50, so test on both sides of it, and exactly on it."
+    },
+    {
+      "id": "ai-ask-tests-q3",
+      "kind": "multiple-choice",
+      "prompt": "You change < to <= in the code, and every test still passes. What have you learned?",
+      "options": [
+        "The change makes no difference",
+        "No test covers the boundary",
+        "The tests are too strict here",
+        "The code was wrong before"
+      ],
+      "answer": 1,
+      "explanation": "Breaking the code on purpose shows what the tests really guard."
+    },
+    {
+      "id": "ai-ask-tests-q4",
+      "kind": "order-steps",
+      "prompt": "Put these steps in the most useful order.",
+      "steps": [
+        "List the cases in words",
+        "Have them written as tests",
+        "Check the expected values",
+        "Ask for the implementation",
+        "Break it on purpose to see a test fail"
+      ],
+      "explanation": "Your list comes first, because it is the only step that does not depend on the assistant."
+    }
+  ]
+}

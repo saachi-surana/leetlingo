@@ -1,0 +1,33 @@
+{
+  "id": "ai-assisted",
+  "title": "AI-assisted programming",
+  "blurb": "Direct an assistant, check its work, and explain your choices.",
+  "order": 5,
+  "units": [
+    {
+      "id": "directing",
+      "title": "Directing",
+      "blurb": "Break the work down, and ask for exactly what you need."
+    },
+    {
+      "id": "checking",
+      "title": "Checking",
+      "blurb": "Read generated code as if a stranger wrote it. One did."
+    },
+    {
+      "id": "judgment",
+      "title": "Judgment",
+      "blurb": "When to use it, when not to, and how to talk about it."
+    },
+    {
+      "id": "prompts",
+      "title": "Prompt practice",
+      "blurb": "Write a prompt, then compare it with a strong one."
+    },
+    {
+      "id": "reviews",
+      "title": "Code review practice",
+      "blurb": "30 pieces of generated-looking code. Most have one bug. Some have none."
+    }
+  ]
+}

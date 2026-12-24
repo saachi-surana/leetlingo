@@ -1,0 +1,66 @@
+{
+  "id": "ai-explain",
+  "track": "ai-assisted",
+  "unit": "judgment",
+  "title": "Explaining your decisions aloud",
+  "minutes": 5,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "ai-when-not"
+  ],
+  "skill": "Judgment",
+  "body": "Interviewers cannot see your thoughts, only the screen. Silence while text appears looks like waiting for a machine. Say what you are doing:\n\n- **Before asking:** \"I want the conflict check first, since everything depends on it.\"\n- **While reading:** \"It sorts by start time. Good. I want to see what happens when two touch.\"\n- **When rejecting:** \"This loads all rows into memory. With a million bookings that hurts, so I will ask for a query instead.\"\n- **When unsure:** \"I do not know this method. Let me check the documentation.\"\n\nA useful shape for any decision: **what I chose, what else I considered, why, and what it costs.**\n\n## Worked example\n\n\"I am keeping the bookings in a sorted list, not a tree. We expect a few hundred per room, so inserting is cheap, and the code stays short. With hundreds of thousands I would switch.\"\n\nFour sentences, and the interviewer knows that you know both options, looked at the numbers, and see the limit.\n\n> Narrate decisions, not keystrokes. \"Now I am typing a loop\" helps nobody.",
+  "exercises": [
+    {
+      "id": "ai-explain-q1",
+      "kind": "multiple-choice",
+      "prompt": "Which remark tells an interviewer the most?",
+      "options": [
+        "\"Now I am going to press Enter and wait\"",
+        "\"I rejected that, since it hides the error\"",
+        "\"The assistant is really good at this\"",
+        "\"I am just going to try a few things\""
+      ],
+      "answer": 1,
+      "explanation": "It shows that you read the code, found a problem, and hold a standard."
+    },
+    {
+      "id": "ai-explain-q2",
+      "kind": "multiple-choice",
+      "prompt": "You do not recognise a method in the output. What should you say?",
+      "options": [
+        "\"I assume that this one is correct\"",
+        "\"I will check what this does first\"",
+        "Nothing, and hope that it works",
+        "\"The assistant knows this better\""
+      ],
+      "answer": 1,
+      "explanation": "Not knowing is normal. Accepting without knowing is what worries them."
+    },
+    {
+      "id": "ai-explain-q3",
+      "kind": "short-answer",
+      "prompt": "Explain aloud why you would store dates as text in the form \"2026-03-09\" in a small app's database, and what it costs.",
+      "modelAnswer": "I chose text in the form year-month-day. I also considered a timestamp number.\n\nFor whole days, the text sorts correctly, is easy to read when debugging, and has no time zone that could shift a day.\n\nThe cost is that arithmetic, such as \"days between\", needs a conversion, and nothing stops invalid text unless I check it. If I needed exact moments, I would store a timestamp in UTC.",
+      "checklist": [
+        "Names the choice and an alternative",
+        "Gives a reason tied to this app",
+        "Names a cost or a limit"
+      ],
+      "explanation": "Any choice is defensible with this shape. Without a cost, it sounds like a slogan."
+    },
+    {
+      "id": "ai-explain-q4",
+      "kind": "order-steps",
+      "prompt": "Order the parts of a clear explanation of a decision.",
+      "steps": [
+        "What I chose",
+        "What else I considered",
+        "Why this one fits here",
+        "What it costs, and when I would change it"
+      ],
+      "explanation": "Lead with the choice, so the listener knows what the reasons are for."
+    }
+  ]
+}

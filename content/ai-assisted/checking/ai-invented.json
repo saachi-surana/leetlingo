@@ -1,0 +1,71 @@
+{
+  "id": "ai-invented",
+  "track": "ai-assisted",
+  "unit": "checking",
+  "title": "Invented functions",
+  "minutes": 5,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "ai-review-diff"
+  ],
+  "skill": "Code review",
+  "body": "Assistants sometimes use functions, parameters or whole packages that do not exist. They sound right, because they are what such a thing *would* be called.\n\nSigns to look for:\n\n- a method that does **exactly** what you need, and that you have never seen\n- parameters that belong to a different version, or another language\n- a package you do not know, for something small\n\n**Check** in the official documentation for your version, or let the compiler and a tiny test decide. In Python, a wrong name appears only when that line runs, perhaps in an error handler, weeks later.\n\nA package that does not exist is also a **security** problem: somebody may publish harmful code under that name. Never install something only because generated code imports it. Look at who maintains it, how old it is, and how much it is used.\n\n## Worked example\n\n```python\nrows = csv.read_dicts(\"orders.csv\")\n```\n\nPython's `csv` module has `DictReader`, and no `read_dicts`. The line looks completely natural. That is the problem.\n\n> The more perfectly it fits, the more it deserves a look.",
+  "exercises": [
+    {
+      "id": "ai-invented-q1",
+      "kind": "multiple-choice",
+      "prompt": "Generated Java calls list.removeDuplicates(). What should you conclude?",
+      "options": [
+        "It exists, but only in very old versions",
+        "It does not exist in the standard library",
+        "It works on sorted lists, but not others",
+        "It is slow and should not be used"
+      ],
+      "answer": 1,
+      "explanation": "java.util.List has no such method. A LinkedHashSet or stream().distinct() does this."
+    },
+    {
+      "id": "ai-invented-q2",
+      "kind": "multiple-choice",
+      "prompt": "Why are invented names more dangerous in Python than in Java?",
+      "options": [
+        "Python has a smaller library",
+        "They only fail when that line runs",
+        "Python ignores unknown names",
+        "Java never uses packages"
+      ],
+      "answer": 1,
+      "explanation": "The Java compiler rejects them at once. Python needs the line to be executed, so test the error paths too."
+    },
+    {
+      "id": "ai-invented-q3",
+      "kind": "multiple-choice",
+      "prompt": "Generated code imports a package you do not know, to pad text on the left. What is best?",
+      "options": [
+        "Install it, as it must be popular",
+        "Use what the language already has",
+        "Copy its code from a forum post",
+        "Ask the assistant if it is safe"
+      ],
+      "answer": 1,
+      "explanation": "Left-padding is built in. For anything larger, check the package's owner, age and use before you install it."
+    },
+    {
+      "id": "ai-invented-q4",
+      "kind": "multi-select",
+      "prompt": "How can you verify that an unfamiliar function exists?",
+      "options": [
+        "Run a two-line test that calls it",
+        "Look in the documentation for your version",
+        "Ask the assistant whether it is sure",
+        "Check that the name sounds sensible"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "The first two consult reality. An assistant may confidently confirm its own invention."
+    }
+  ]
+}

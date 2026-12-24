@@ -39,3 +39,7 @@ One or two lines each: the decision, then the reason. Newest at the bottom.
 - **The market-making game uses the sum of six dice.** The fair value is always known exactly, so the review can say which quotes were mistakes.
 - **Mental math has one skill level per question type**, kept in the last result, so a backup restores it.
 - **Mock rounds hold feedback back until the end** and record each answer as it is given, so closing the app loses only the summary.
+- **The 30 code reviews are real files** in `practice/reviews/`, and the check proves each one: the test fails on the code shown, passes on the fix, and the app shows exactly the tested code. A test that calls the code wrongly is rejected, since it would "fail" without proving anything.
+- **Five reviews have no bug**, at varying positions, and the lesson says so. Otherwise people learn to always find something.
+- **Prompt exercises are self-graded** against a checklist and a strong example. Nothing calls a model.
+- **The four AI-draft projects use the same runner** as the others. The flawed draft is the starter, so the usual rule that a starter must fail also proves the draft is wrong.

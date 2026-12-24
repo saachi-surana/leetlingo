@@ -1,0 +1,67 @@
+{
+  "id": "ai-decompose",
+  "track": "ai-assisted",
+  "unit": "directing",
+  "title": "Break the task down first",
+  "minutes": 5,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "ai-interview-format"
+  ],
+  "skill": "Prompting",
+  "body": "Large requests give large answers, and large answers hide mistakes. Split the work so that each piece has:\n\n- a **clear input and output**\n- a **test** you can run in a minute\n- **few decisions** left open\n\nA good split usually follows the data: read it, check it, change it, store it, show it.\n\n## Worked example\n\n\"Build an importer that reads a CSV of orders, skips duplicates, and reports totals per customer.\"\n\n1. Parse one line into an order, or an error that says why.\n2. Remove duplicates by order id, keeping the first.\n3. Total by customer.\n4. Put it together, with a summary of errors.\n\nPiece 1 has the nasty details: quotes, empty fields, wrong numbers. In one big request, they would be buried. Alone, you test five strange lines, and move on.\n\n**You** make the decisions the task leaves open: is the same id with a different amount a duplicate, or an error? If you do not decide, the assistant will, and it may not tell you.\n\n> Write the list of pieces before you open the chat. It takes two minutes.",
+  "exercises": [
+    {
+      "id": "ai-decompose-q1",
+      "kind": "multiple-choice",
+      "prompt": "Which first request is best for \"add login to this app\"?",
+      "options": [
+        "Build the full login system with pages",
+        "Hash and verify a password, with tests",
+        "Improve the security of the whole app",
+        "Suggest everything a login could need"
+      ],
+      "answer": 1,
+      "explanation": "It has a clear input and output, and you can test it at once. The others cannot be checked in one go."
+    },
+    {
+      "id": "ai-decompose-q2",
+      "kind": "multiple-choice",
+      "prompt": "Why split off the parsing of one line from the rest of an importer?",
+      "options": [
+        "Parsing is always the slowest step",
+        "Its odd cases are easy to test alone",
+        "Assistants cannot write long files",
+        "It makes the final code shorter"
+      ],
+      "answer": 1,
+      "explanation": "Quotes, blanks and bad numbers can be tried in seconds with single strings."
+    },
+    {
+      "id": "ai-decompose-q3",
+      "kind": "short-answer",
+      "prompt": "Split this task: \"Show a weekly summary email with each user's completed tasks and the time they spent.\" List the pieces, and one decision you must make yourself.",
+      "modelAnswer": "1. Query: completed tasks for one user between two dates.\n2. Total the time for a list of tasks.\n3. Turn the summary into the text of an email.\n4. Send for all users, and continue if one fails.\n\nA decision for me: when does the week start, and in whose time zone? And should users with nothing completed get an email at all?",
+      "checklist": [
+        "Pieces with clear inputs and outputs",
+        "Sending kept separate from building the text",
+        "At least one open decision named"
+      ],
+      "explanation": "Time zones and empty cases are where such features usually go wrong."
+    },
+    {
+      "id": "ai-decompose-q4",
+      "kind": "multiple-choice",
+      "prompt": "The task does not say what to do with duplicate records. What should you do?",
+      "options": [
+        "Leave it out, as it is a detail",
+        "Decide, and state it in the request",
+        "Let the assistant pick the best way",
+        "Delete duplicates to be safe"
+      ],
+      "answer": 1,
+      "explanation": "An unstated decision still gets made. You want it to be yours, and visible."
+    }
+  ]
+}

@@ -538,5 +538,85 @@
     "spec": "- If a batch gets a 5xx answer, stop there, and return how many were created so far. That batch was not saved.\n- `left` returns the emails accepted by `importAll` that have not been sent successfully yet, in order.\n- `resume` continues with what is left, under the same rules, and returns how many it created. Calling `importAll` again adds the new emails after what is left and then continues.\n- If the server answers 413, the batch is too large for it. Halve the batch size, rounding down but never below 1, and send again; keep the smaller size from then on.\n\n```java\nList<String> left()\nint resume()\n```\n\n```python\ndef left(self) -> list[str]\ndef resume(self) -> int\n```"
    }
   ]
+ },
+ {
+  "id": "ai-expense-split",
+  "number": 301,
+  "kind": "ai-review",
+  "title": "Expense splitter",
+  "summary": "Repair a draft that loses cents and people",
+  "minutes": 60,
+  "levels": [
+   {
+    "title": "Repair the draft",
+    "points": 150,
+    "spec": "A group of friends shares costs on a trip. All amounts are whole cents.\n\nYou start with a first draft written by an assistant. It compiles, reads well, and is wrong in several places. Use any assistant you like to repair and extend it. The tests are hidden, as in a real round: read the rules, find the cases yourself, and test before you trust.\n\n- `addExpense` records that `payer` paid `cents` for the people in `shared`, split as evenly as possible. When it does not divide evenly, the first people in the list each pay one cent more. It returns false, and changes nothing, if `cents` is less than 1, `shared` is empty, or `shared` names someone twice. The payer need not be in `shared`.\n- `balance` returns what a person is owed (positive) or owes (negative). It is 0 for someone unknown.\n- `people` lists everyone who ever paid or shared, sorted.\n\nAll balances always add up to exactly 0.\n\n```java\nboolean addExpense(String payer, int cents, List<String> shared)\nint balance(String person)\nList<String> people()\n```\n\n```python\ndef add_expense(self, payer: str, cents: int, shared: list[str]) -> bool\ndef balance(self, person: str) -> int\ndef people(self) -> list[str]\n```"
+   },
+   {
+    "title": "Settle up",
+    "points": 200,
+    "spec": "- `settle` returns a list of payments that brings everyone to 0, as `\"from>to:cents\"`. Repeatedly let the person who owes the most pay the person who is owed the most, as much as possible. Among equals, take the first by name. It records nothing.\n- `undo` removes the most recent accepted expense and returns true, or false if there is none. People who no longer appear in any expense are forgotten.\n- `spent` returns a person's total share of all expenses: what they cost, not what they paid.\n\n```java\nList<String> settle()\nboolean undo()\nint spent(String person)\n```\n\n```python\ndef settle(self) -> list[str]\ndef undo(self) -> bool\ndef spent(self, person: str) -> int\n```"
+   }
+  ]
+ },
+ {
+  "id": "ai-search-index",
+  "number": 302,
+  "kind": "ai-review",
+  "title": "Note search",
+  "summary": "Repair a search that misses and misorders notes",
+  "minutes": 60,
+  "levels": [
+   {
+    "title": "Repair the draft",
+    "points": 150,
+    "spec": "A note-taking app needs search. A word is a run of letters and digits; everything else separates words. Upper and lower case do not matter.\n\nYou start with a first draft written by an assistant. It compiles, reads well, and is wrong in several places. Use any assistant you like to repair and extend it. The tests are hidden, as in a real round: read the rules, find the cases yourself, and test before you trust.\n\n- `add` stores a note under an id, replacing any note with that id.\n- `remove` deletes a note and returns whether it existed.\n- `search` returns the ids of the notes that contain **every** word of the query as a whole word: \"art\" does not match \"start\". Order by the total number of times the query's different words occur, most first, then by id. A query without any word returns an empty list.\n\n```java\nvoid add(String id, String text)\nboolean remove(String id)\nList<String> search(String query)\n```\n\n```python\ndef add(self, id: str, text: str) -> None\ndef remove(self, id: str) -> bool\ndef search(self, query: str) -> list[str]\n```"
+   },
+   {
+    "title": "Prefixes and phrases",
+    "points": 200,
+    "spec": "- A query word that ends in `*` matches every word that starts with it: `mil*` matches \"milk\" and \"mild\". All matching words count toward the order. A lone `*` is not a word.\n- Words between double quotes must appear next to each other, in that order: `\"new bike\"`. Each place where the phrase occurs counts once. Quotes and other words can be mixed. `*` has no special meaning inside quotes, and a quote that is never closed is ignored.\n- `suggest` returns up to `n` different words from all notes that start with the given letters, in lower case. The most frequent come first, then alphabetical order.\n\n```java\nList<String> suggest(String start, int n)\n```\n\n```python\ndef suggest(self, start: str, n: int) -> list[str]\n```"
+   }
+  ]
+ },
+ {
+  "id": "ai-quota-meter",
+  "number": 303,
+  "kind": "ai-review",
+  "title": "Usage meter",
+  "summary": "Repair billing that is wrong at every boundary",
+  "minutes": 60,
+  "levels": [
+   {
+    "title": "Repair the draft",
+    "points": 150,
+    "spec": "A cloud service bills customers for the hours their machines run. Time is in minutes since the start of the month, and never decreases between calls.\n\nYou start with a first draft written by an assistant. It compiles, reads well, and is wrong in several places. Use any assistant you like to repair and extend it. The tests are hidden, as in a real round: read the rules, find the cases yourself, and test before you trust.\n\n- `start` records that a machine begins to run. It returns false if that machine is already running.\n- `stop` ends the run and returns its length in minutes, or null if the machine is not running.\n- `minutes` returns the total minutes a customer has used up to `time`, **including** machines that are still running.\n- `bill` returns the cost in cents at `time`: the first 600 minutes of a customer are free, the next 6,000 cost 2 cents each, and all others 1 cent each. Minutes of all the customer's machines are added together first.\n\nThe same machine name can be used by different customers.\n\n```java\nboolean start(int time, String customer, String machine)\nInteger stop(int time, String customer, String machine)\nint minutes(int time, String customer)\nint bill(int time, String customer)\n```\n\n```python\ndef start(self, time: int, customer: str, machine: str) -> bool\ndef stop(self, time: int, customer: str, machine: str) -> int | None\ndef minutes(self, time: int, customer: str) -> int\ndef bill(self, time: int, customer: str) -> int\n```"
+   },
+   {
+    "title": "Budgets",
+    "points": 200,
+    "spec": "- `setBudget` sets a customer's budget in cents. When the bill **would go above** it, all the customer's machines stop at the last minute at which the bill was still within the budget. From then on, `start` returns false for that customer, until a higher budget allows at least one more minute. Setting a new budget never undoes a stop. If the bill is already above a budget when it is set, the machines stop at that moment.\n- `runsOutAt` returns the time at which the machines would be stopped if nothing else changes, or null if that would never happen, because there is no budget or no running machine. If they have already been stopped by the budget, it returns the time of that stop.\n- `topMachines` lists a customer's `n` machines with the most minutes as `\"machine:minutes\"`, most first, then by name.\n\nSeveral machines running at once use several minutes per minute, so the budget may be reached between two minutes; stop at the earlier one. Older methods take budgets into account at the time they are called with.\n\n```java\nvoid setBudget(int time, String customer, int cents)\nInteger runsOutAt(int time, String customer)\nList<String> topMachines(int time, String customer, int n)\n```\n\n```python\ndef set_budget(self, time: int, customer: str, cents: int) -> None\ndef runs_out_at(self, time: int, customer: str) -> int | None\ndef top_machines(self, time: int, customer: str, n: int) -> list[str]\n```"
+   }
+  ]
+ },
+ {
+  "id": "ai-form-rules",
+  "number": 304,
+  "kind": "ai-review",
+  "title": "Form rules",
+  "summary": "Repair a validator that accepts and rejects the wrong things",
+  "minutes": 60,
+  "levels": [
+   {
+    "title": "Repair the draft",
+    "points": 150,
+    "spec": "A form builder checks answers against rules. A form is described by lines such as `age: number, required, min 18`, and answers arrive as lines such as `age=21`.\n\nYou start with a first draft written by an assistant. It compiles, reads well, and is wrong in several places. Use any assistant you like to repair and extend it. The tests are hidden, as in a real round: read the rules, find the cases yourself, and test before you trust.\n\n- `check` takes the rules and the answers and returns a list of problems as `\"field: problem\"`, in the order of the rules, and an empty list if all is well.\n\nA rule is a field name, a colon, and parts separated by commas. The first part is the type: `text` or `number` (a whole number, possibly negative). The others, in any order and each optional: `required`, `min N` and `max N`. For numbers they limit the value; for text, the length. Both limits are allowed values themselves.\n\n- An answer that is missing, empty, or only spaces counts as not given. Then the only possible problem is `\"is required\"`.\n- Otherwise remove spaces around the answer, and report the **first** problem of: `\"must be a number\"`, `\"must be at least N\"`, `\"must be at most N\"`. For text, the last two are `\"must have at least N characters\"` and `\"must have at most N characters\"`.\n- Only the first `=` separates the name from the answer. If a field is answered twice, the last one counts. Answers for unknown fields are ignored.\n\n```java\nList<String> check(List<String> rules, List<String> answers)\n```\n\n```python\ndef check(self, rules: list[str], answers: list[str]) -> list[str]\n```"
+   },
+   {
+    "title": "Choices and conditions",
+    "points": 200,
+    "spec": "Add two things to the rules. Everything from level 1 still works.\n\n- The type `choice` is followed by the allowed values, separated by `|`: `size: choice S|M|L, required`. Compare without regard to upper and lower case. The problem is `\"must be one of S, M, L\"`, as written in the rule.\n- The part `if F is V` makes a rule apply only if the answer to field F equals V, ignoring case and spaces around it: `company: text, required, if work is yes`. If the condition is not met, the field is not checked at all. F may come before or after the field. If F has a condition of its own that is not met, F counts as not given.\n\n- `unused` returns, in order and without repeats, the names of answered fields that no rule mentions, or whose condition is not met. An empty answer still counts as answered.\n\n```java\nList<String> unused(List<String> rules, List<String> answers)\n```\n\n```python\ndef unused(self, rules: list[str], answers: list[str]) -> list[str]\n```"
+   }
+  ]
  }
 ]

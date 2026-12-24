@@ -1,0 +1,68 @@
+{
+  "id": "ai-iterate",
+  "track": "ai-assisted",
+  "unit": "directing",
+  "title": "When the answer is wrong",
+  "minutes": 4,
+  "order": 6,
+  "version": 1,
+  "prerequisites": [
+    "ai-ask-tests"
+  ],
+  "skill": "Prompting",
+  "body": "The first answer is often close. What you say next decides whether it converges or wanders.\n\n- **Be specific:** \"for an empty list it throws; it should return 0\", not \"it does not work\".\n- **Change one thing** at a time, and test again.\n- **Keep the good version.** Save or commit before each new attempt.\n- **After two failed corrections, stop.** The conversation is now full of wrong attempts. Start fresh, with what you have learned in the first message.\n\n## Worked example\n\nA date function fails on the last day of the month. You reply \"still broken\" three times. Each answer adds another `if`, and now two older cases fail too.\n\nStarting again: \"Add n months to a date. If the day does not exist, use the last day of that month: Jan 31 + 1 month = Feb 28. Use `LocalDate.plusMonths`.\" It is right at once, in one line. You had been repairing a bad idea.\n\nAnd sometimes the quickest path is to fix the line yourself.\n\n> Repeating a request louder is not a new request.",
+  "exercises": [
+    {
+      "id": "ai-iterate-q1",
+      "kind": "multiple-choice",
+      "prompt": "A generated function fails for one input. Which reply is most useful?",
+      "options": [
+        "\"That is still wrong, please try again\"",
+        "The input, the actual result and the expected one",
+        "\"Are you sure that this code is correct?\"",
+        "\"Rewrite the function in a better way\""
+      ],
+      "answer": 1,
+      "explanation": "It says exactly what is wrong, and what right looks like."
+    },
+    {
+      "id": "ai-iterate-q2",
+      "kind": "multiple-choice",
+      "prompt": "Two corrections have failed, and the code is getting longer. What now?",
+      "options": [
+        "Send the same correction a third time",
+        "Start again with a better first request",
+        "Accept it, and note the open problem",
+        "Ask for even more comments in the code"
+      ],
+      "answer": 1,
+      "explanation": "Old wrong attempts keep influencing new ones. A fresh start with what you learned is usually faster."
+    },
+    {
+      "id": "ai-iterate-q3",
+      "kind": "multiple-choice",
+      "prompt": "You see that one comparison is the wrong way round. What is the fastest good move?",
+      "options": [
+        "Describe the problem to the assistant",
+        "Fix it yourself and run the tests",
+        "Ask for a complete rewrite of the file",
+        "Generate three versions and compare"
+      ],
+      "answer": 1,
+      "explanation": "It is a one-character change that you understand. Use the assistant where it saves time."
+    },
+    {
+      "id": "ai-iterate-q4",
+      "kind": "multiple-choice",
+      "prompt": "Why save the working version before asking for a change?",
+      "options": [
+        "It makes the assistant answer faster",
+        "You can return if things get worse",
+        "It is needed to run the tests again",
+        "The assistant reads your saved files"
+      ],
+      "answer": 1,
+      "explanation": "Generated changes sometimes break other parts. A known good point makes trying cheap."
+    }
+  ]
+}

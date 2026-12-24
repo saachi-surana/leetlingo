@@ -1310,11 +1310,317 @@ export const TRACKS: Track[] = [
     ]
    }
   ]
+ },
+ {
+  "id": "ai-assisted",
+  "title": "AI-assisted programming",
+  "blurb": "Direct an assistant, check its work, and explain your choices.",
+  "order": 5,
+  "units": [
+   {
+    "id": "directing",
+    "title": "Directing",
+    "blurb": "Break the work down, and ask for exactly what you need.",
+    "lessons": [
+     {
+      "id": "ai-interview-format",
+      "title": "What these rounds test",
+      "minutes": 4,
+      "version": 1,
+      "prerequisites": [],
+      "skill": "Prompting",
+      "exerciseCount": 4
+     },
+     {
+      "id": "ai-decompose",
+      "title": "Break the task down first",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "ai-interview-format"
+      ],
+      "skill": "Prompting",
+      "exerciseCount": 4
+     },
+     {
+      "id": "ai-precise-prompt",
+      "title": "Precise requests",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "ai-decompose"
+      ],
+      "skill": "Prompting",
+      "exerciseCount": 4
+     },
+     {
+      "id": "ai-context",
+      "title": "Giving the right context",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "ai-precise-prompt"
+      ],
+      "skill": "Prompting",
+      "exerciseCount": 4
+     },
+     {
+      "id": "ai-ask-tests",
+      "title": "Let tests lead",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "ai-context"
+      ],
+      "skill": "Prompting",
+      "exerciseCount": 4
+     },
+     {
+      "id": "ai-iterate",
+      "title": "When the answer is wrong",
+      "minutes": 4,
+      "version": 1,
+      "prerequisites": [
+       "ai-ask-tests"
+      ],
+      "skill": "Prompting",
+      "exerciseCount": 4
+     }
+    ]
+   },
+   {
+    "id": "checking",
+    "title": "Checking",
+    "blurb": "Read generated code as if a stranger wrote it. One did.",
+    "lessons": [
+     {
+      "id": "ai-review-diff",
+      "title": "Reviewing a change",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "ai-ask-tests"
+      ],
+      "skill": "Code review",
+      "exerciseCount": 4
+     },
+     {
+      "id": "ai-invented",
+      "title": "Invented functions",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "ai-review-diff"
+      ],
+      "skill": "Code review",
+      "exerciseCount": 4
+     },
+     {
+      "id": "ai-edge-cases",
+      "title": "Edges, by habit",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "ai-invented"
+      ],
+      "skill": "Code review",
+      "exerciseCount": 4
+     },
+     {
+      "id": "ai-security",
+      "title": "Security in generated code",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "ai-edge-cases"
+      ],
+      "skill": "Code review",
+      "exerciseCount": 4
+     }
+    ]
+   },
+   {
+    "id": "judgment",
+    "title": "Judgment",
+    "blurb": "When to use it, when not to, and how to talk about it.",
+    "lessons": [
+     {
+      "id": "ai-when-not",
+      "title": "When not to use it",
+      "minutes": 4,
+      "version": 1,
+      "prerequisites": [
+       "ai-iterate",
+       "ai-review-diff"
+      ],
+      "skill": "Judgment",
+      "exerciseCount": 4
+     },
+     {
+      "id": "ai-explain",
+      "title": "Explaining your decisions aloud",
+      "minutes": 5,
+      "version": 1,
+      "prerequisites": [
+       "ai-when-not"
+      ],
+      "skill": "Judgment",
+      "exerciseCount": 4
+     },
+     {
+      "id": "ai-own-it",
+      "title": "Keeping ownership",
+      "minutes": 4,
+      "version": 1,
+      "prerequisites": [
+       "ai-explain"
+      ],
+      "skill": "Judgment",
+      "exerciseCount": 4
+     },
+     {
+      "id": "ai-full-round",
+      "title": "A full round, step by step",
+      "minutes": 6,
+      "version": 1,
+      "prerequisites": [
+       "ai-own-it"
+      ],
+      "skill": "Judgment",
+      "exerciseCount": 4
+     }
+    ]
+   },
+   {
+    "id": "prompts",
+    "title": "Prompt practice",
+    "blurb": "Write a prompt, then compare it with a strong one.",
+    "lessons": [
+     {
+      "id": "ai-prompts-1",
+      "title": "Prompt practice 1",
+      "minutes": 20,
+      "version": 1,
+      "prerequisites": [
+       "ai-context"
+      ],
+      "skill": "Prompting",
+      "exerciseCount": 5
+     },
+     {
+      "id": "ai-prompts-2",
+      "title": "Prompt practice 2",
+      "minutes": 20,
+      "version": 1,
+      "prerequisites": [
+       "ai-prompts-1"
+      ],
+      "skill": "Prompting",
+      "exerciseCount": 5
+     }
+    ]
+   },
+   {
+    "id": "reviews",
+    "title": "Code review practice",
+    "blurb": "30 pieces of generated-looking code. Most have one bug. Some have none.",
+    "lessons": [
+     {
+      "id": "ai-review-set-1",
+      "title": "Review set 1: Spot the obvious",
+      "minutes": 10,
+      "version": 1,
+      "prerequisites": [
+       "ai-review-diff"
+      ],
+      "skill": "Code review",
+      "exerciseCount": 5
+     },
+     {
+      "id": "ai-review-set-2",
+      "title": "Review set 2: Quiet failures",
+      "minutes": 10,
+      "version": 1,
+      "prerequisites": [
+       "ai-review-set-1"
+      ],
+      "skill": "Code review",
+      "exerciseCount": 5
+     },
+     {
+      "id": "ai-review-set-3",
+      "title": "Review set 3: Looks right, is it?",
+      "minutes": 10,
+      "version": 1,
+      "prerequisites": [
+       "ai-review-set-2"
+      ],
+      "skill": "Code review",
+      "exerciseCount": 5
+     },
+     {
+      "id": "ai-review-set-4",
+      "title": "Review set 4: Whose data is it?",
+      "minutes": 10,
+      "version": 1,
+      "prerequisites": [
+       "ai-review-set-3"
+      ],
+      "skill": "Code review",
+      "exerciseCount": 5
+     },
+     {
+      "id": "ai-review-set-5",
+      "title": "Review set 5: Read the request again",
+      "minutes": 10,
+      "version": 1,
+      "prerequisites": [
+       "ai-review-set-4"
+      ],
+      "skill": "Code review",
+      "exerciseCount": 5
+     },
+     {
+      "id": "ai-review-set-6",
+      "title": "Review set 6: Edges and copies",
+      "minutes": 10,
+      "version": 1,
+      "prerequisites": [
+       "ai-review-set-5"
+      ],
+      "skill": "Code review",
+      "exerciseCount": 5
+     }
+    ]
+   }
+  ]
  }
 ];
 
 /** Each lesson is parsed only when its loader is called. */
 export const LESSON_LOADERS: Record<string, () => Lesson> = {
+  'ai-ask-tests': () => require('../../../content/ai-assisted/directing/ai-ask-tests.json'),
+  'ai-context': () => require('../../../content/ai-assisted/directing/ai-context.json'),
+  'ai-decompose': () => require('../../../content/ai-assisted/directing/ai-decompose.json'),
+  'ai-edge-cases': () => require('../../../content/ai-assisted/checking/ai-edge-cases.json'),
+  'ai-explain': () => require('../../../content/ai-assisted/judgment/ai-explain.json'),
+  'ai-full-round': () => require('../../../content/ai-assisted/judgment/ai-full-round.json'),
+  'ai-interview-format': () => require('../../../content/ai-assisted/directing/ai-interview-format.json'),
+  'ai-invented': () => require('../../../content/ai-assisted/checking/ai-invented.json'),
+  'ai-iterate': () => require('../../../content/ai-assisted/directing/ai-iterate.json'),
+  'ai-own-it': () => require('../../../content/ai-assisted/judgment/ai-own-it.json'),
+  'ai-precise-prompt': () => require('../../../content/ai-assisted/directing/ai-precise-prompt.json'),
+  'ai-prompts-1': () => require('../../../content/ai-assisted/prompts/ai-prompts-1.json'),
+  'ai-prompts-2': () => require('../../../content/ai-assisted/prompts/ai-prompts-2.json'),
+  'ai-review-diff': () => require('../../../content/ai-assisted/checking/ai-review-diff.json'),
+  'ai-review-set-1': () => require('../../../content/ai-assisted/reviews/ai-review-set-1.json'),
+  'ai-review-set-2': () => require('../../../content/ai-assisted/reviews/ai-review-set-2.json'),
+  'ai-review-set-3': () => require('../../../content/ai-assisted/reviews/ai-review-set-3.json'),
+  'ai-review-set-4': () => require('../../../content/ai-assisted/reviews/ai-review-set-4.json'),
+  'ai-review-set-5': () => require('../../../content/ai-assisted/reviews/ai-review-set-5.json'),
+  'ai-review-set-6': () => require('../../../content/ai-assisted/reviews/ai-review-set-6.json'),
+  'ai-security': () => require('../../../content/ai-assisted/checking/ai-security.json'),
+  'ai-when-not': () => require('../../../content/ai-assisted/judgment/ai-when-not.json'),
   'dsa-array': () => require('../../../content/dsa/concepts/dsa-array.json'),
   'dsa-binary-search': () => require('../../../content/dsa/concepts/dsa-binary-search.json'),
   'dsa-dynamic-programming': () => require('../../../content/dsa/concepts/dsa-dynamic-programming.json'),

@@ -8,6 +8,7 @@ Install Node 22.18 or newer and [Expo Go](https://expo.dev/go).
 
 ```bash
 npm install
+npx expo login   # needed for an iPhone
 npx expo start
 ```
 
@@ -64,6 +65,32 @@ Console. Without a key, use the "Copy prompt" buttons with any chat app.
 practiced. Keep it in Files or iCloud Drive. **Open a file** puts it back, for
 example on a new phone.
 
+## 6. Check that it works
+
+Ten minutes on the phone, before you rely on it:
+
+1. Choose what you are preparing for and tap **Start**. The first lesson opens.
+2. Finish it. The streak becomes 1, and Home shows a tick for today.
+3. Answer a question, close the app fully, and open it again. The lesson goes on
+   where you left it.
+4. **Practice > Interview timer:** start it, close the app for a minute, and
+   return. The clock is still right.
+5. **Settings > Save to a file**, then **Open a file**.
+
+[PHONE_CHECK.md](PHONE_CHECK.md) has the full list. On the laptop,
+`npm run check` tests everything, and `npm run worker:e2e` runs the Worker against
+a fake LeetCode without any account.
+
+## Good to know
+
+- **No person has reviewed the lessons.** They were written with an AI and
+  checked by other AI reviewers who did not see the answers. Scripts also check
+  the numbers, the SQL and the code. If an answer looks wrong, it may be.
+- **C++ was only run with Apple's compiler**, and covers 10 of the 36 projects.
+- **`npm audit` reports warnings** in the tools that build, test and deploy. The
+  Worker code that is deployed has none.
+- More limits are in [RISKS.md](RISKS.md).
+
 ## If something is wrong
 
 | You see | Do this |
@@ -72,4 +99,6 @@ example on a new phone.
 | Only well-known LeetCode problems appear | The full list comes from the Worker. Settings > Sync now |
 | No reminders from the server | Expo Go cannot receive remote push. The phone's own daily reminder still works |
 | `npm run oa` cannot find Java | macOS ships a stub. Install a real JDK, then check `java -version` |
+| Expo complains about your Node version | Use Node 22, 24 or 26. Expo does not support odd versions such as 25 |
+| `npm run check` says a solution did not finish in time | Close heavy programs and run it again. The first check after installing takes a few minutes |
 | Changes to a lesson do not show | Run `npm run content`, or restart Expo |

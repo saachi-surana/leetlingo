@@ -52,7 +52,7 @@ One or two lines each: the decision, then the reason. Newest at the bottom.
 - **Claude's grade is advice.** The learner still picks the grade that drives review.
 - **An interview with Claude is stored on the phone as it goes**, so closing the app does not lose replies already paid for.
 
-## Phase 8
+## Plans, mock interviews and search
 
 - **An interview plan stores four choices, not a schedule.** The weeks are rebuilt from what is undone, so missing a week never leaves a backlog.
 - **Practice that has waited longest goes first in a week.** Otherwise a 90-minute OA never fits beside short sessions.
@@ -62,17 +62,17 @@ One or two lines each: the decision, then the reason. Newest at the bottom.
 - **Milestones need results under real conditions** (time limits, no hints). Nothing rewards opening the app.
 - **Removed five unused packages** (`expo-device`, `expo-image`, `expo-glass-effect`, `expo-symbols`, `@expo/ui`). Expo Router brings the ones it needs.
 
-## Phase 9
+## Backups, SQL and behavioral
 
 - **A new phone may not overwrite a cloud backup by itself.** Automatic uploads start only after you have restored, backed up by hand, or the server says it has none. Before, the first sync on a new phone replaced the good backup with nearly nothing.
 - **The bundled LeetCode list holds names and topics only**, written by hand. It is replaced as soon as a Worker answers.
-- **SQL and Behavioral are tracks of their own**, so the plan's five became seven. They still sit under the same five tabs.
+- **SQL and Behavioral are tracks of their own**, so five tracks became seven. They still sit under the same five tabs.
 - **The app offers no example stories for behavioral answers**, only structure. Borrowed stories fall apart in follow-up questions.
 - **Every question must stand alone**, because reviews and mocks show it without its lesson. The content check enforces it.
 
-## Night run, December 24
+## Checking the content, C++ and the look
 
-- **Blind checks use a script** (`scripts/content/blind.mjs`). It exports questions without answers, and only shows the stored answers once a full set of blind answers exists. Numeric quant questions are included later in the night, since scripts prove their answers but not their wording.
+- **Blind checks use a script** (`scripts/content/blind.mjs`). It exports questions without answers, and only shows the stored answers once a full set of blind answers exists. Numeric quant questions are included too, since scripts prove their answers but not their wording.
 - **The LeetCode list was compared with a public dataset**, not leetcode.com, which has no public list to read without its undocumented API.
 - **A tap within half a second of the last one on the same button is ignored**, unless the button changed. Steppers are exempt. Answers and finished sessions are also guarded where they are saved.
 - **The reminder is set for seven days ahead**, then stops. Before, only the next one was set, so skipping a day ended the reminders for good.
@@ -85,7 +85,7 @@ One or two lines each: the decision, then the reason. Newest at the bottom.
 - **C++ is compiled as C++20 with address and undefined behavior checks.** C++20 lets the runner say "add this method" where C++17 would print a compiler error. The learner's code can be plain C++17.
 - **The C++ lessons are a track of their own**, so they can be switched off.
 - **The pot-odds game is not poker.** One card each, ten cards, and a stated habit for the opponent, so every decision has an exact value.
-- **The SDK was not upgraded, although the App Store's Expo Go no longer opens SDK 57.** The plan forbids it. The upgrade was tested in a temporary copy instead, and is ready as `docs/sdk-58.patch`. Code that behaves differently in 58 was written to work in both.
+- **The SDK was not upgraded, although the App Store's Expo Go no longer opens SDK 57.** The upgrade was first tested in a temporary copy. It came later, see below. Code that behaves differently in 58 was written to work in both.
 - **Running setup again keeps earlier choices** unless something is tapped.
 - **Two right answers in a row clear a review**, as the tests have always said. The README promised steps of 14 and 30 days that were never reached, so the README was changed, not the rule. Longer steps would mean more reviews a day: your call.
 - **One solve is one attempt.** If you log a problem and LeetCode reports it too, the two are merged, and your word on hints wins.
@@ -94,9 +94,9 @@ One or two lines each: the decision, then the reason. Newest at the bottom.
 - **The Worker has two schedules:** LeetCode every 3 hours, and the reminder every 15 minutes. With only the old one, late reminders never went out.
 - **Going back asks first only when something would be lost:** an unsaved story, or a round that has started.
 
-## Getting ready for the iPhone, SDK 58 (December 24)
+## Getting ready for the iPhone, SDK 58
 
-- **The upgrade is on `sdk-58`, with exactly the versions tried overnight.** `docs/sdk-58.patch` is gone, since the branch replaces it.
+- **The project was upgraded to SDK 58**, with exactly the versions tested in the temporary copy.
 - **Page headers stay solid.** SDK 58 makes them see-through on iOS 26, with the page under them. All pages here start below the header.
 - **Only a swipe from the left edge goes back.** iOS 26 also accepts one from anywhere, which would fight with the sliders and with code that scrolls sideways.
 - **`expo-symbols` was added.** SDK 58 no longer brings it along, and without it Android has no tab icons. It is part of Expo Go.

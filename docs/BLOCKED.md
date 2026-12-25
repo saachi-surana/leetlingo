@@ -1,6 +1,6 @@
-# Blocked: needs Saachi
+# Steps only the owner can do
 
-Things the long run could not do itself, with the exact steps to take. None of
+Things that need an account, a key or a phone, with the exact steps to take. None of
 them stops the app from working: without them you have everything except LeetCode
 sync, cloud backups, server reminders and the live Claude features.
 
@@ -21,9 +21,6 @@ scan the code. If the phone cannot connect, use `npx expo start --tunnel`.
 This Mac has Node 25. Expo supports Node 22, 24 and 26, not odd versions. The
 check, the bundles and the development server all worked with it, but if Expo
 complains, install one of those.
-
-To go back to SDK 57: `git switch v2-night`, then `npm ci`. To return:
-`git switch sdk-58`, then `npm ci`.
 
 ## 1. Deploy the Worker (needs your Cloudflare account)
 
@@ -91,6 +88,6 @@ the token, and VoiceOver. `docs/PHONE_CHECK.md` lists the exact taps, riskiest f
 
 ## 4. Old LeetCode questions that only a live run can answer
 
-Carried over from before this run: the field name for the runtime percentile and
+The field name for the runtime percentile and
 the Premium company lists are undocumented. If every synced solve says "Solved" and
 never "Optimal", see the notes at the end of `worker/README.md`.

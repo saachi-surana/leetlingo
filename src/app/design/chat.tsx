@@ -1,11 +1,12 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { RichText } from '@/components/rich-text';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { CopyButton } from '@/components/ui/copy-button';
+import { GrowingInput } from '@/components/ui/growing-input';
 import { Screen } from '@/components/ui/screen';
 import { Loading, Message } from '@/components/ui/state';
 import { getScenario, interviewerPrompt, type Scenario } from '@/content/design';
@@ -82,7 +83,7 @@ function Chat({ scenario }: { scenario: Scenario }) {
         footer={
           turns.length > 0 && !waiting && !full ? (
             <>
-              <TextInput
+              <GrowingInput
                 value={text}
                 onChangeText={setText}
                 multiline

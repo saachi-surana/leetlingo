@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { AppState, StyleSheet, TextInput, View } from 'react-native';
+import { AppState, StyleSheet, View } from 'react-native';
 
 import { InterviewLink } from '@/components/exercise/ai-help';
 import { DesignComparison } from '@/components/design-comparison';
@@ -11,6 +11,7 @@ import { SectionTitle } from '@/components/ui/section-title';
 import { Button } from '@/components/ui/button';
 import { CopyButton } from '@/components/ui/copy-button';
 import { ProgressBar } from '@/components/ui/progress-bar';
+import { GrowingInput } from '@/components/ui/growing-input';
 import { Screen } from '@/components/ui/screen';
 import { Loading, Message } from '@/components/ui/state';
 import { DESIGN_STEPS, getScenario, interviewerPrompt, RUBRIC_AREAS, RUBRIC_SCALE, type Scenario } from '@/content/design';
@@ -162,7 +163,7 @@ function Step({ scenario, session, step, last, update }: StepProps) {
         </ThemedText>
       </View>
       <InlineText text={step.ask} />
-      <TextInput
+      <GrowingInput
         value={session.notes[step.id] ?? ''}
         onChangeText={(t) => update((s) => ({ notes: { ...s.notes, [step.id]: t } }))}
         multiline

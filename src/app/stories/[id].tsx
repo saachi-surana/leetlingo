@@ -1,10 +1,11 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import { ChipGroup, SelectChip } from '@/components/onboarding-ui';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
+import { GrowingInput } from '@/components/ui/growing-input';
 import { Screen } from '@/components/ui/screen';
 import { Loading, Message } from '@/components/ui/state';
 import { MinTouch, Radius, Spacing } from '@/constants/theme';
@@ -65,7 +66,7 @@ function Editor({ initial }: { initial: StoryDraft }) {
         {FIELDS.map((f) => (
           <View key={f.key} style={styles.field}>
             <ThemedText type="smallBold">{f.label}</ThemedText>
-            <TextInput
+            <GrowingInput
               value={draft[f.key]}
               onChangeText={(text) => setDraft((d) => ({ ...d, [f.key]: text }))}
               placeholder={f.hint}

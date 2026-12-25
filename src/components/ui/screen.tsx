@@ -5,11 +5,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { FollowPageContext, useFollowCaret } from '@/hooks/use-follow-caret';
 
 /** Scrolling page. Use `tab` for tab screens, which have no header and sit
- *  above the tab bar. Inputs and the footer stay above the keyboard. */
+ *  above the tab bar. Inputs and the footer stay above the keyboard. Use
+ *  GrowingInput for multiline fields, so that the line being typed does too. */
 export function Screen({ children, tab, footer, ...rest }: ScrollViewProps & { children: ReactNode; tab?: boolean; footer?: ReactNode }) {
   const headerHeight = useContext(HeaderHeightContext) ?? 0;
+  const { page: followPage, scrollProps } = useFollowCaret(Boolean(footer));
   const page = (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea} edges={tab ? ['top'] : ['bottom']}>
@@ -19,9 +22,9 @@ export function Screen({ children, tab, footer, ...rest }: ScrollViewProps & { c
           keyboardShouldPersistTaps="handled"
           // Number pads have no key that closes them.
           keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
-          automaticallyAdjustKeyboardInsets={!footer}
+          {...scrollProps}
           {...rest}>
-          {children}
+          <FollowPageContext.Provider value={followPage}>{children}</FollowPageContext.Provider>
         </ScrollView>
         {footer ? <ThemedView style={styles.footer}>{footer}</ThemedView> : null}
       </SafeAreaView>

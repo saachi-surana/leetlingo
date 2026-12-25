@@ -10,6 +10,7 @@ import { GradeHelp, HintHelp } from '@/components/exercise/ai-help';
 import { ThemedText } from '@/components/themed-text';
 import { Appear } from '@/components/ui/appear';
 import { Button } from '@/components/ui/button';
+import { GrowingInput } from '@/components/ui/growing-input';
 import type { Exercise } from '@/content/types';
 import { MinTouch, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -303,7 +304,7 @@ function SelfGraded({ result, onAnswer, write, revealLabel, help, children }: Se
   return (
     <View style={styles.options}>
       {write ? (
-        <TextInput
+        <GrowingInput
           value={saved?.text ?? text}
           onChangeText={setText}
           editable={!revealed && !result}

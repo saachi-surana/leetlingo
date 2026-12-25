@@ -15,6 +15,7 @@ import { Platform } from 'react-native';
 import { getStreakDates } from '@/db/activity';
 import { localDateString } from '@/db/attempts';
 import { getConfig } from '@/db/config';
+import { computeStreak } from '@/lib/streak';
 
 /** Reminders are set for this many days, then stop until the app is opened. */
 export const REMINDER_DAYS = 7;
@@ -36,14 +37,12 @@ export function parseHHMM(value: string | null): { hour: number; minute: number 
   return { hour, minute };
 }
 
-/** Whether a streak-counting attempt is already recorded for today (local). */
-async function solvedToday(): Promise<boolean> {
-  try {
-    const dates = await getStreakDates();
-    return dates.includes(localDateString());
-  } catch {
-    return false;
-  }
+/** What a reminder says on a day with nothing finished yet. A week is set ahead,
+ *  so the streak is the one that will be left on that day. */
+export function reminderText(streakDates: readonly string[], day: string): { title: string; body: string } {
+  return computeStreak(streakDates, day).days === 0
+    ? { title: 'Start a streak today', body: 'Nothing finished yet today. One lesson or problem is enough.' }
+    : { title: 'Keep your streak alive 🔥', body: 'Nothing finished yet today. One lesson or problem keeps the streak going.' };
 }
 
 /**
@@ -144,13 +143,13 @@ export async function scheduleDailyReminder(): Promise<string | null> {
 
     await ensureAndroidChannel();
 
-    const dates = fireDates(time.hour, time.minute, await solvedToday());
+    const streakDates = await getStreakDates().catch((): string[] => []);
+    const dates = fireDates(time.hour, time.minute, streakDates.includes(localDateString()));
     for (const [i, date] of dates.entries()) {
       await Notifications.scheduleNotificationAsync({
         identifier: REMINDER_IDS[i],
         content: {
-          title: 'Keep your streak alive 🔥',
-          body: 'Nothing finished yet today. One lesson or problem keeps the streak going.',
+          ...reminderText(streakDates, localDateString(date)),
           sound: IS_EXPO_GO ? undefined : 'default',
         },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date },

@@ -106,3 +106,6 @@ One or two lines each: the decision, then the reason. Newest at the bottom.
 - **The Worker's test on this machine is a command of its own**, `npm run worker:e2e`, and not part of `npm run check`. It opens ports and needs `wrangler`, and the check should run anywhere.
 - **The test wraps the Worker instead of changing it.** The wrapper sends every address except the fake LeetCode to the fake server, so no push message or Claude call can get out.
 - **The `npm audit` warnings stay.** They are all in build, test and deploy tools, and the offered fix for the app would install a much older Expo.
+- **The page works out where the caret is by itself.** iOS moves the page only when the keyboard changes size, and React Native does not report the caret's position. So a hidden copy of the text tells which line it is on. Used by `GrowingInput`, for every multiline field.
+- **Only pages with such a field manage the space for the keyboard themselves.** The others keep iOS's own way, which already works on a phone.
+- **The reminder's words follow the streak of the day it comes**, since a week is set ahead. The Worker's push keeps its old words: Expo Go cannot receive it.

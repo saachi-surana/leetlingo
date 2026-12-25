@@ -1,0 +1,70 @@
+{
+  "id": "pat-answer-search",
+  "track": "dsa",
+  "unit": "patterns",
+  "title": "Binary search on the answer",
+  "minutes": 5,
+  "order": 4,
+  "version": 1,
+  "prerequisites": [],
+  "skill": "Binary Search",
+  "body": "**Signal:** \"the smallest x such that it is possible to…\", or \"make the largest part as small as possible\". You cannot compute x directly, but for a *given* x you can check it quickly.\n\nIt works when the check is **monotonic**: once some x is enough, every larger x is enough too. The answers then look like no, no, no, yes, yes, yes, and you search for the first yes.\n\n## Worked example\n\nParcels must ship in order within `days` days. What is the smallest truck capacity that works?\n\n```java\nint lo = max(weights), hi = sum(weights);\nwhile (lo < hi) {\n    int mid = lo + (hi - lo) / 2;\n    if (daysNeeded(weights, mid) <= days) hi = mid;\n    else lo = mid + 1;\n}\nreturn lo;\n```\n\n`daysNeeded` loads greedily in one pass, so the total cost is O(n log(sum)). Note the lower bound: a truck smaller than the heaviest parcel can never work.\n\n> Always say the monotonic claim aloud: \"If capacity 10 works, 11 works, because I can load it the same way.\"",
+  "exercises": [
+    {
+      "id": "pat-answer-search-q1",
+      "kind": "multiple-choice",
+      "prompt": "You search for the smallest capacity that works, with `while (lo < hi)`. When `mid` works, why set `hi = mid` and not `hi = mid - 1`?",
+      "options": [
+        "`mid - 1` could be below the heaviest parcel",
+        "The loop would end one step too late",
+        "`mid` works, so it may be the answer",
+        "Integer division has already rounded it down"
+      ],
+      "answer": 2,
+      "explanation": "A working value must stay in the range. A failing value can be dropped, which is why the other branch uses `mid + 1`."
+    },
+    {
+      "id": "pat-answer-search-q2",
+      "kind": "multiple-choice",
+      "prompt": "Which question can **not** be solved by binary search on x?",
+      "options": [
+        "Can one worker finish by hour x?",
+        "Do x machines make 500 parts in a day?",
+        "Can k ropes of length x be cut from these?",
+        "Is there a subset with a sum of exactly x?"
+      ],
+      "answer": 3,
+      "explanation": "Reaching 7 exactly says nothing about 8, so there is no single switch from no to yes. The others change once."
+    },
+    {
+      "id": "pat-answer-search-q3",
+      "kind": "numeric",
+      "prompt": "Weights `4, 2, 5, 3`, shipped in order within 2 days. What is the smallest capacity?",
+      "answer": 8,
+      "tolerance": 0,
+      "explanation": "Splits: 4 | 10, 6 | 8, 11 | 3. The best worst-case is 8."
+    },
+    {
+      "id": "pat-answer-search-q4",
+      "kind": "numeric",
+      "prompt": "The answer lies between 1 and 1,000,000. At most how many checks does binary search need?",
+      "answer": 20,
+      "tolerance": 0,
+      "explanation": "2²⁰ is 1,048,576, just above a million, so 20 halvings are enough."
+    },
+    {
+      "id": "pat-answer-search-q5",
+      "kind": "find-the-bug",
+      "prompt": "This should find the largest rope length `x` for which at least `k` pieces can be cut. It sometimes never ends. Tap the faulty line, or say there is no bug.",
+      "code": {
+        "lang": "java",
+        "source": "int longest(int[] ropes, int k) {\n    int lo = 0, hi = max(ropes);\n    while (lo < hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (pieces(ropes, mid) >= k) lo = mid;\n        else hi = mid - 1;\n    }\n    return lo;\n}"
+      },
+      "bugLines": [
+        4
+      ],
+      "explanation": "With lo = 4 and hi = 5, mid is 4 and `lo = mid` changes nothing. When you keep `lo = mid`, round up. (Rounding up also keeps mid above 0, so `pieces` never divides by zero.)",
+      "fix": "int mid = lo + (hi - lo + 1) / 2;"
+    }
+  ]
+}

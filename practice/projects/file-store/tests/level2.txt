@@ -1,0 +1,37 @@
+# usage counts everything below a folder
+put /a/x 1 -> null
+put /a/b/y 2 -> null
+put /c 4 -> null
+usage / -> 7
+usage /a -> 3
+usage /a/b -> 2
+usage /zzz -> 0
+# similar names are different folders
+put /docs/a 1 -> null
+put /docs2/b 10 -> null
+usage /docs -> 1
+largest /docs 5 -> ["/docs/a(1)"]
+usage /docs/a -> 0
+# largest sorts by size then path
+put /b 5 -> null
+put /a 5 -> null
+put /d/c 9 -> null
+largest / 2 -> ["/d/c(9)","/a(5)"]
+largest / 10 -> ["/d/c(9)","/a(5)","/b(5)"]
+largest /none 3 -> []
+# children are listed once, folders marked
+put /p/a.txt 1 -> null
+put /p/sub/one 1 -> null
+put /p/sub/two 1 -> null
+put /q 1 -> null
+children / -> ["p/","q"]
+children /p -> ["a.txt","sub/"]
+children /p/sub -> ["one","two"]
+children /q -> []
+# reports follow moves and deletes
+put /a/x 3 -> null
+move /a/x /b/x -> true
+usage /a -> 0
+children / -> ["b/"]
+delete /b/x -> 3
+children / -> []

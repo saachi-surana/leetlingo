@@ -1,0 +1,76 @@
+{
+  "id": "sd-latency",
+  "track": "system-design",
+  "unit": "foundations",
+  "title": "What is fast and what is slow",
+  "minutes": 5,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "sd-estimation"
+  ],
+  "body": "Knowing rough speeds lets you predict where a request spends its time.\n\n| Operation | Rough time |\n|---|---|\n| Read from memory | 100 ns |\n| Read from an SSD | 100 µs |\n| Round trip in one data center | 0.5 ms |\n| Simple indexed database query | 1 to 5 ms |\n| Round trip across an ocean | 100 to 150 ms |\n\nTwo different things get called \"speed\":\n\n- **Latency:** how long one request takes.\n- **Throughput:** how many finish per second.\n\nYou can improve one and hurt the other. Batching writes raises throughput, and each write waits longer.\n\n## Worked example\n\nA page makes 20 database calls one after another, at 3 ms each: 60 ms. Fetch the 20 rows in one query and it is about 5 ms. Nothing got faster; you removed round trips.\n\nReport latency as **percentiles**. If p99 is 2 seconds, one request in a hundred takes at least that long, and a page that makes 100 calls will usually hit one.\n\n> Before adding a cache, count the round trips.",
+  "exercises": [
+    {
+      "id": "sd-latency-q1",
+      "kind": "numeric",
+      "prompt": "A page makes 30 database calls in sequence at 4 ms each. How many milliseconds is that?",
+      "answer": 120,
+      "tolerance": 0,
+      "explanation": "30 × 4 = 120 ms. Combining them into one query, or running them in parallel, removes most of it.",
+      "unit": "ms"
+    },
+    {
+      "id": "sd-latency-q2",
+      "kind": "multiple-choice",
+      "prompt": "Median latency is 40 ms and p99 is 3 seconds. What does that tell you?",
+      "options": [
+        "A few requests are very slow",
+        "Most requests take about 1.5 seconds",
+        "The service is down 1% of the time",
+        "The measurements must be wrong"
+      ],
+      "answer": 0,
+      "explanation": "Half finish within 40 ms, but 1 in 100 takes 3 seconds or more. An average would hide this."
+    },
+    {
+      "id": "sd-latency-q3",
+      "kind": "numeric",
+      "prompt": "A page needs 100 independent calls, and each has a 1% chance of being slow. What is the chance that at least one is slow, in percent?",
+      "answer": 63.4,
+      "tolerance": 1.5,
+      "explanation": "1 - 0.99^100 = 1 - 0.366 = 63.4%. This is why tail latency matters more as systems split into more services.",
+      "unit": "%",
+      "answerText": "63.4"
+    },
+    {
+      "id": "sd-latency-q4",
+      "kind": "multiple-choice",
+      "prompt": "A user in Sydney calls a server in Virginia. The server answers in 5 ms, but the page takes 250 ms. What helps most?",
+      "options": [
+        "Buy faster servers in Virginia",
+        "Add an index to the database",
+        "Compress the server logs",
+        "Serve the content from closer to the user"
+      ],
+      "answer": 3,
+      "explanation": "Distance dominates: the round trip alone is around 200 ms. A CDN or a nearby region removes it; faster servers save at most 5 ms."
+    },
+    {
+      "id": "sd-latency-q5",
+      "kind": "multi-select",
+      "prompt": "Which can raise throughput while making a single request slower?",
+      "options": [
+        "Moving servers closer to users",
+        "Batching many writes together",
+        "Adding a missing index",
+        "Waiting briefly to combine requests"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Batching and combining make each item wait for its companions. An index and shorter distance improve latency directly."
+    }
+  ]
+}

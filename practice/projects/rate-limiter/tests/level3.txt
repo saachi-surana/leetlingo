@@ -1,0 +1,44 @@
+# a sliding window has no boundary burst
+configureSliding a 2 10
+allow 8 a -> true
+allow 9 a -> true
+allow 10 a -> false
+allow 17 a -> false
+allow 18 a -> true
+remaining 18 a -> 0
+remaining 19 a -> 1
+# costs are all or nothing
+configure a 5 10
+allowCost 0 a 3 -> true
+allowCost 1 a 3 -> false
+allowCost 1 a 2 -> true
+remaining 1 a -> 0
+refused a -> 1
+# retry for fixed windows waits for the next window
+configure a 5 10
+allowCost 3 a 4 -> true
+retryAfter 4 a 1 -> 0
+retryAfter 4 a 2 -> 6
+retryAfter 4 a 6 -> null
+retryAfter 4 ghost 1 -> null
+# retry for sliding windows waits for enough to leave
+configureSliding a 5 10
+allowCost 0 a 2 -> true
+allowCost 3 a 2 -> true
+allowCost 4 a 1 -> true
+retryAfter 5 a 1 -> 5
+retryAfter 5 a 3 -> 8
+retryAfter 5 a 5 -> 9
+retryAfter 5 a 6 -> null
+retryAfter 10 a 2 -> 0
+# busiest window measures units
+configureSliding a 9 10
+allowCost 5 a 1 -> true
+allowCost 6 a 1 -> true
+allowCost 25 a 5 -> true
+busiestWindow a -> 20
+# switching kind clears usage
+configureSliding a 1 10
+allow 0 a -> true
+configure a 1 10
+allow 0 a -> true

@@ -1,0 +1,19 @@
+# choices
+check ["size: choice S|M|L, required"] ["size=m"] -> []
+check ["size: choice S|M|L"] ["size=XL"] -> ["size: must be one of S, M, L"]
+check ["size: choice S|M|L"] [] -> []
+check ["size: choice S|M|L, required"] [] -> ["size: is required"]
+# conditions
+check ["work: choice yes|no","company: text, required, if work is yes"] ["work=yes"] -> ["company: is required"]
+check ["work: choice yes|no","company: text, required, if work is yes"] ["work=no"] -> []
+check ["work: choice yes|no","company: text, required, if work is yes"] ["work= YES "] -> ["company: is required"]
+check ["company: text, required, if work is yes","work: text"] ["work=yes"] -> ["company: is required"]
+# an unchecked field may hold anything
+check ["work: text","n: number, if work is yes"] ["work=no","n=abc"] -> []
+# conditions follow each other
+check ["a: text","b: text, if a is 1","c: text, required, if b is 2"] ["a=1","b=2"] -> ["c: is required"]
+check ["a: text","b: text, if a is 1","c: text, required, if b is 2"] ["a=0","b=2"] -> []
+# unused answers
+unused ["a: text"] ["b=1","a=2","c=","b=3"] -> ["b","c"]
+unused ["a: text","b: text, if a is 1"] ["a=2","b=5"] -> ["b"]
+unused ["a: text","b: text, if a is 1"] ["a=1","b=5"] -> []

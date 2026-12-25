@@ -1,0 +1,51 @@
+# a booked space is kept for its driver
+addSpace A small -> true
+book 0 x small 10 20 -> A
+park 5 y small -> A
+leave 9 y -> 4
+park 10 y small -> null
+park 12 x small -> A
+# bookings may touch but not overlap
+addSpace A small -> true
+book 0 x small 10 20 -> A
+book 0 y small 19 30 -> null
+book 0 y small 20 30 -> A
+book 0 z small 0 10 -> A
+book 0 z small 5 5 -> null
+book 6 z small 3 9 -> null
+# a booking can use a bigger space
+addSpace L large -> true
+addSpace M medium -> true
+book 0 x small 0 10 -> M
+book 0 y small 0 10 -> L
+book 0 z small 0 10 -> null
+park 0 y small -> L
+# unused bookings simply end
+addSpace A small -> true
+book 0 x small 0 10 -> A
+freeSpaces 9 -> 0
+park 9 y small -> null
+freeSpaces 10 -> 1
+park 10 y small -> A
+freeSpaces 11 -> 0
+# occupied spaces can be booked for later only
+addSpace A small -> true
+park 0 y small -> A
+book 1 x small 1 5 -> null
+book 1 x small 2 5 -> A
+park 3 x small -> null
+leave 4 y -> 4
+park 4 x small -> A
+# cancelling a booking
+addSpace A small -> true
+book 0 x small 10 20 -> A
+cancelBooking x 11 -> false
+cancelBooking x 10 -> true
+cancelBooking x 10 -> false
+park 12 y small -> A
+# the driver with a blocked booking may use another space
+addSpace A small -> true
+addSpace B small -> true
+park 0 y small -> A
+book 0 x small 5 9 -> A
+park 5 x small -> B

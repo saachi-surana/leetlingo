@@ -1,0 +1,39 @@
+# in proportion to the lines
+new $BASE
+refund r1 p1 500 -> refunded
+noteLines p1 r1 -> [200,300]
+noteLines p1 r2 -> null
+# remaining cents
+new $BASE
+refund r1 p2 100 -> refunded
+noteLines p2 r1 -> [34,33,33]
+refund r2 p2 100 -> refunded
+noteLines p2 r2 -> [33,34,33]
+# the largest fraction comes first, not the first line
+new $BASE
+refund r1 p3 10 -> refunded
+noteLines p3 r1 -> [1,3,6]
+# no line gets back more than it cost
+new $BASE
+refund r1 p4 50 -> refunded
+noteLines p4 r1 -> [1,49]
+refund r2 p4 50 -> refunded
+noteLines p4 r2 -> [0,50]
+# lines that cost nothing
+new $BASE
+refund r1 p5 999 -> refunded
+noteLines p5 r1 -> [0,999]
+refund r2 p5 1 -> refunded
+noteLines p5 r2 -> [0,1]
+# large amounts
+new $BASE
+refund r1 p6 100000001 -> refunded
+noteLines p6 r1 -> [75000001,25000000]
+refund r2 p6 99999999 -> refunded
+noteLines p6 r2 -> [74999999,25000000]
+# a repeat does not change the note
+new $BASE
+refund notelost-1 p2 100 -> refunded
+refund r2 p2 1000 -> refunded
+refund notelost-1 p2 100 -> refunded
+noteLines p2 notelost-1 -> [34,33,33]

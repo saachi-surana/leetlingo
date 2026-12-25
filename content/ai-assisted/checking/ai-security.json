@@ -1,0 +1,71 @@
+{
+  "id": "ai-security",
+  "track": "ai-assisted",
+  "unit": "checking",
+  "title": "Security in generated code",
+  "minutes": 5,
+  "order": 4,
+  "version": 1,
+  "prerequisites": [
+    "ai-edge-cases"
+  ],
+  "skill": "Code review",
+  "body": "Ask for a feature, and you usually get the feature, without the attack. Look for the places where **outside data** meets something that **executes or decides**.\n\n- **SQL:** text glued into a query. Use parameters.\n- **HTML:** user text shown without escaping lets others run scripts.\n- **Files:** a name like `../../secret`. Resolve, then check the folder.\n- **Commands:** never build a shell command from input.\n- **Permissions:** it checks that you are logged in, but is this **your** order?\n- **Secrets:** keys written into the code, or printed in logs.\n\n## Worked example\n\n```python\n@app.get(\"/orders/{order_id}\")\ndef get_order(order_id: int, user=Depends(current_user)):\n    return db.get_order(order_id)\n```\n\nLogin: checked. Input: a proper number. Yet any customer can read all orders by counting upward. It needs to load the order first, and then check the owner: `if order.user_id != user.id: raise HTTPException(status_code=404)`. No tool complains, because every line is valid.\n\n> For each request, ask: who is calling, what may they touch, and where does each value come from?",
+  "exercises": [
+    {
+      "id": "ai-security-q1",
+      "kind": "multiple-choice",
+      "prompt": "An endpoint checks the login, and then returns the invoice whose id is in the address. What is missing?",
+      "options": [
+        "A longer and more random password",
+        "A check that the invoice is theirs",
+        "A limit on the size of the invoice",
+        "A second database for the invoices"
+      ],
+      "answer": 1,
+      "explanation": "Being logged in is not the same as being allowed. This is one of the most common real vulnerabilities."
+    },
+    {
+      "id": "ai-security-q2",
+      "kind": "multiple-choice",
+      "prompt": "Which line is safe with user input?",
+      "options": [
+        "db.query(\"... WHERE id = ?\", id)",
+        "db.query(\"... WHERE id = \" + id)",
+        "db.query(f\"... WHERE id = {id}\")",
+        "db.query(\"... WHERE id = '\" + id + \"'\")"
+      ],
+      "answer": 0,
+      "explanation": "With a parameter, the database treats the value as data. Quotes added by hand can be closed by the attacker."
+    },
+    {
+      "id": "ai-security-q3",
+      "kind": "multi-select",
+      "prompt": "Which of these should never appear in generated code that you accept?",
+      "options": [
+        "A password printed to the log",
+        "An API key written in the source",
+        "An error message with a request id",
+        "A time limit on a request"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "Secrets in code or logs spread to backups, tools and people. Load them from the environment."
+    },
+    {
+      "id": "ai-security-q4",
+      "kind": "multiple-choice",
+      "prompt": "A page inserts a user's comment into its HTML without changing it. What can go wrong?",
+      "options": [
+        "It can fill the database with text",
+        "It can slow the server for everyone",
+        "It can run a script in other browsers",
+        "It can change the order of comments"
+      ],
+      "answer": 2,
+      "explanation": "Escape text when putting it into HTML. Most frameworks do so by default, unless someone turns it off."
+    }
+  ]
+}

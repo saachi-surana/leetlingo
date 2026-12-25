@@ -1,0 +1,32 @@
+# every word must appear
+add a "Buy milk and bread"
+add b "Buy a new bike"
+search "buy milk" -> ["a"]
+search buy -> ["a","b"]
+# whole words, any case, any punctuation
+add a "Start the ART-class, today!"
+search art -> ["a"]
+search "class today" -> ["a"]
+search star -> []
+# more matches come first
+add a "tea"
+add b "tea, tea and more tea"
+search tea -> ["b","a"]
+# repeating a word in the query changes nothing
+add a "tea milk milk milk"
+add b "tea tea milk"
+search "tea tea tea milk" -> ["a","b"]
+# replacing forgets the old text
+add a "old words"
+add a "new words"
+search old -> []
+search words -> ["a"]
+# removing
+add a "one"
+remove a -> true
+remove a -> false
+search one -> []
+# empty queries
+add a "something"
+search "" -> []
+search "?!" -> []

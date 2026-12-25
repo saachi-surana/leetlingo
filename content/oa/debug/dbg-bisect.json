@@ -1,0 +1,90 @@
+{
+  "id": "dbg-bisect",
+  "track": "oa",
+  "unit": "debug",
+  "skill": "Debugging",
+  "title": "Halve the search",
+  "minutes": 7,
+  "order": 4,
+  "version": 1,
+  "prerequisites": [
+    "dbg-trace"
+  ],
+  "body": "When you have no idea where the bug is, do not read everything. Ask a question that rules out half of what is left. For `n` suspects you need about log2(n) questions: 10 for 1,000 and 20 for 1,000,000.\n\n## Halve the input\n\nA file with 800 rows fails? Try the first 400. If they pass alone, try the other half. If both halves pass, the bug needs rows from both. Then keep what is needed and remove smaller pieces.\n\n## Halve the code path\n\nCheck the value in the middle of the path. If it is right there, the bug comes later. If it is wrong, the bug is at that point or before it.\n\n## Halve the history\n\nIf it worked last month, let git search. You need one good commit, one bad commit, and a command that tells them apart by its exit code:\n\n- **0**: good\n- **1 to 127, except 125**: bad\n- **125**: cannot be tested, skip it\n- Any other code stops the search.\n\nA crash in your script also counts as bad, so first run it by hand on a good and on a bad commit.\n\n## Print or debugger?\n\nA debugger is good when you can stop once and look around. Printing is better when the bug shows after thousands of loops, when stopping changes the timing, or when you want to compare a good run with a bad run line by line.\n\n## Prove the fix\n\nRun the test without the fix and see it fail. Run it with the fix and see it pass. A test that never failed proves nothing.\n\n## Worked example\n\nThe total was right in the commit tagged `v1`. There are 100 commits after it, and the newest one is wrong. This is `check.sh`, kept **outside** the repository so that it does not change with the commits:\n\n```sh\n#!/bin/sh\npython3 -m py_compile total.py || exit 125\npython3 -c \"import total; assert total.add(2, 3) == 5\"\n```\n\n```sh\ngit bisect start\ngit bisect bad HEAD\ngit bisect good v1\ngit bisect run ../check.sh\ngit bisect reset\n```\n\nA script ends with the exit code of its last command: 0 if the assert holds, and 1 if not. Git needs at most 7 tests for the 100 commits, if none are skipped, because 2 to the power of 7 is 128. It then prints the first bad commit, and `reset` takes you back to where you were.\n\n> Before each check, ask: \"Does either answer remove about half?\" If not, pick a better check.",
+  "exercises": [
+    {
+      "id": "dbg-bisect-q1",
+      "kind": "numeric",
+      "prompt": "One commit is known to be good. After it come 1,000 commits, and the newest of them is known to be bad. Exactly one of the 1,000 introduced the bug, and every commit from there on is bad. No commit has to be skipped. How many commits do you have to test at most, if you always halve?",
+      "answer": 10,
+      "tolerance": 0,
+      "explanation": "There are 1,000 candidates, and each test halves them. 2 to the power of 9 is 512, which is too few, and 2 to the power of 10 is 1,024."
+    },
+    {
+      "id": "dbg-bisect-q2",
+      "kind": "find-the-bug",
+      "prompt": "`commits[0]` is good and the last commit is bad. There are at least two commits. Once a commit is bad, all later ones are bad too. This should return the first bad commit. Tap the faulty line, or say there is no bug.",
+      "code": {
+        "lang": "python",
+        "source": "def first_bad(commits, is_bad):\n    good = 0\n    bad = len(commits) - 1\n    while bad - good > 1:\n        mid = (good + bad) // 2\n        if is_bad(commits[mid]):\n            bad = mid\n        else:\n            good = mid\n    return commits[good]"
+      },
+      "bugLines": [
+        10
+      ],
+      "explanation": "`good` always points to a good commit, and `bad` to a bad one. The loop ends when they are neighbors, so the first bad commit is `commits[bad]`. The code returns the last good one."
+    },
+    {
+      "id": "dbg-bisect-q3",
+      "kind": "find-the-bug",
+      "prompt": "`git bisect run` calls this script on each commit. Commits that do not build cannot be judged, so git must skip them. For the others, a failed self-test means bad. The commands `make` and `./app` exist. Tap the faulty line, or say there is no bug.",
+      "code": {
+        "lang": "python",
+        "source": "import subprocess\nimport sys\n\nbuild = subprocess.run([\"make\", \"app\"])\nif build.returncode != 0:\n    sys.exit(1)\n\ntest = subprocess.run([\"./app\", \"--self-test\"])\nif test.returncode != 0:\n    sys.exit(1)\nsys.exit(0)"
+      },
+      "bugLines": [
+        6
+      ],
+      "explanation": "Exit code 1 means bad, so git would blame a commit that only fails to build. Code 125 tells git to skip it. The second `sys.exit(1)` is right, because there the commit was really tested."
+    },
+    {
+      "id": "dbg-bisect-q4",
+      "kind": "multi-select",
+      "prompt": "`git bisect run` runs your script on a commit. Which exit codes make git treat that commit as bad?",
+      "options": [
+        "0",
+        "1",
+        "125",
+        "127"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "0 means good, and 125 means skip. All other codes from 1 to 127 mean bad. The shell uses 127 for \"command not found\", so older git versions take a typing mistake in your script for a bug in the commit. Newer ones run the script on the good commit too, and stop if it fails there in the same way."
+    },
+    {
+      "id": "dbg-bisect-q5",
+      "kind": "find-the-bug",
+      "prompt": "The full list `rows` makes the import fail. If the first `k` rows fail, every longer start of the list fails too. This should return the length of the shortest start of the list that fails. It may be 0 if even an empty list fails. Tap the faulty line, or say there is no bug.",
+      "code": {
+        "lang": "java",
+        "source": "static int shortestFailing(List<String> rows,\n                           Predicate<List<String>> fails) {\n  int lo = 0;\n  int hi = rows.size();\n  while (lo < hi) {\n    int mid = lo + (hi - lo) / 2;\n    if (fails.test(rows.subList(0, mid))) {\n      hi = mid;\n    } else {\n      lo = mid + 1;\n    }\n  }\n  return lo;\n}"
+      },
+      "bugLines": [],
+      "explanation": "This is correct. `hi` is always a length that fails, and every length below `lo` passes. If `mid` fails, it may be the answer, so `hi = mid` keeps it. If it passes, the answer is at least `mid + 1`. The last row of that shortest start triggers the failure."
+    },
+    {
+      "id": "dbg-bisect-q6",
+      "kind": "short-answer",
+      "prompt": "You changed one line, and your new test passes. How do you show that this line fixed the reported bug, and that nothing else broke?",
+      "modelAnswer": "I take the change out and run the new test. It must fail with the wrong result from the report. Then I put the change back, and the same test must pass. So the only difference between red and green is my line.\n\nAfter that I run all tests, and I repeat the case from the report itself, not only my small version of it.",
+      "checklist": [
+        "Runs the test without the fix and sees it fail",
+        "The failure matches the report",
+        "Runs the same test with the fix and sees it pass",
+        "Runs all the other tests"
+      ],
+      "explanation": "A test that also passes without the fix does not cover the bug. The full run finds places that relied on the old behavior."
+    }
+  ]
+}

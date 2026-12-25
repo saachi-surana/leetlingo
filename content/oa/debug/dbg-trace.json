@@ -1,0 +1,92 @@
+{
+  "id": "dbg-trace",
+  "track": "oa",
+  "unit": "debug",
+  "skill": "Debugging",
+  "title": "Read a stack trace like a map",
+  "minutes": 7,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "dbg-report"
+  ],
+  "body": "A stack trace answers \"where did it stop?\". You still have to answer \"who made the bad value?\".\n\n## Start at your own code\n\nIn Java, the first `at` line is where the exception was created. Often that is inside the library. Go down to the **first line that belongs to your code** and open it. The lines below it say who called it.\n\n## \"Caused by\"\n\nWhen code catches one exception and throws another, Java prints the new one first and the original below it, after `Caused by:`. With several, the last `Caused by:` is the root. Start there.\n\n## Helpful null messages\n\nModern Java says what was null:\n\n- `Cannot invoke \"String.trim()\" because \"name\" is null`: the variable itself is null.\n- `... because the return value of \"Order.note()\" is null`: the call worked and gave back null.\n\nIf you see `\"<local4>\"` instead of a name, the code was compiled without debug information (`javac -g`).\n\n## Python prints it the other way round\n\nThe **last line** has the error, and the last `File …` entry above it is where it was raised. Read upward to find the callers. For two linked errors, the original comes first:\n\n- `The above exception was the direct cause...`: somebody wrote `raise ... from error`.\n- `During handling of the above exception, another exception occurred`: a second error happened inside an `except` or `finally` block.\n\n## Worked example\n\n```java\nvoid load(String row) {              // line 7\n  String[] p = row.split(\",\");\n  stock.put(p[0], Integer.parseInt(p[1]));\n}\nint left(String item) {\n  return stock.get(item);            // line 12\n}\n```\n\nAfter `load(\"tea ,4\")`, asking for `\"tea\"` gives:\n\n```text\nIllegalStateException: no report for tea\n    at Shop.report(Shop.java:18)\n    at Shop.main(Shop.java:24)\nCaused by: java.lang.NullPointerException:\n  Cannot invoke \"java.lang.Integer.intValue()\"\n  because the return value of\n  \"java.util.Map.get(Object)\" is null\n    at Shop.left(Shop.java:12)\n    at Shop.report(Shop.java:16)\n```\n\nThe root is line 12: the map gave back null, and Java could not turn it into an `int`. But line 12 only *found* the problem. The key was stored as `\"tea \"`, with a space, on line 9. Returning 0 on line 12 would hide the bug. The fix is `p[0].trim()`.\n\n> The trace names the line that throws. Follow the bad value back to the line that made it.",
+  "exercises": [
+    {
+      "id": "dbg-trace-q1",
+      "kind": "numeric",
+      "prompt": "All of your own code is in the package `shop`. A Java trace has these frames, from top to bottom: `java.lang.Integer.parseInt(Integer.java:565)`, `shop.Csv.quantity(Csv.java:31)`, `shop.Csv.load(Csv.java:18)`, `shop.Main.main(Main.java:9)`. Which line number of your own code do you open first?",
+      "answer": 31,
+      "tolerance": 0,
+      "explanation": "`Csv.java:31` is the highest frame in your own code: it passed the bad text to `parseInt`. Lines 18 and 9 only show how the program got there."
+    },
+    {
+      "id": "dbg-trace-q2",
+      "kind": "find-the-bug",
+      "prompt": "A badge gets a name and a team, neither of them null. `new Badge(\"Ana\", \"Red\").label()` should return `\"Ana / RED\"`. Instead, `label` throws: `Cannot invoke \"String.toUpperCase()\" because \"this.team\" is null`. Tap the line that has to change, or say there is no bug.",
+      "code": {
+        "lang": "java",
+        "source": "class Badge {\n  private String name;\n  private String team;\n\n  Badge(String name, String team) {\n    this.name = name;\n    team = team;\n  }\n\n  String label() {\n    return name + \" / \" + team.toUpperCase();\n  }\n}"
+      },
+      "bugLines": [
+        7
+      ],
+      "explanation": "`team = team` assigns the parameter to itself, so the field stays null. It must be `this.team = team`. The line in `label` throws, but it only finds the null that the constructor left behind."
+    },
+    {
+      "id": "dbg-trace-q3",
+      "kind": "multiple-choice",
+      "prompt": "A Python traceback shows `KeyError: 'rate'`, then \"During handling of the above exception, another exception occurred\", then `NameError: name 'logg' is not defined`. What happened?",
+      "options": [
+        "The NameError came first and led to the KeyError",
+        "Somebody wrote `raise NameError from error`",
+        "Two threads failed at about the same time",
+        "The code that handled the KeyError has a bug too"
+      ],
+      "answer": 3,
+      "explanation": "Python prints the original error first. \"During handling\" means that the second error happened while the first was being handled, here a wrong name. `raise ... from` would print \"The above exception was the direct cause\"."
+    },
+    {
+      "id": "dbg-trace-q4",
+      "kind": "find-the-bug",
+      "prompt": "`times` maps each runner to a time, and all times are different. This should return the names of the three fastest runners, fastest first, or fewer names if there are fewer runners. The traceback ends at the line with `rows[:3]`: `TypeError: 'NoneType' object is not subscriptable`. Tap the line that has to change, or say there is no bug.",
+      "code": {
+        "lang": "python",
+        "source": "def podium(times):\n    rows = []\n    for name, time in times.items():\n        rows.append((time, name))\n    rows = rows.sort()\n    names = []\n    for time, name in rows[:3]:\n        names.append(name)\n    return names"
+      },
+      "bugLines": [
+        5
+      ],
+      "explanation": "`list.sort()` sorts in place and returns `None`, so `rows` becomes `None`. Write `rows.sort()` or `rows = sorted(rows)`. The loop is fine: it is only the first line that uses the bad value."
+    },
+    {
+      "id": "dbg-trace-q5",
+      "kind": "find-the-bug",
+      "prompt": "Each row should look like `\"tea=4\"`. For a row that cannot be read, this must throw an `IllegalStateException` that names the row and has the original exception as its cause, so that the trace shows a \"Caused by\" part. Tap the faulty line, or say there is no bug.",
+      "code": {
+        "lang": "java",
+        "source": "static Map<String, Integer> parse(List<String> rows) {\n  Map<String, Integer> out = new TreeMap<>();\n  for (String row : rows) {\n    try {\n      String[] p = row.split(\"=\");\n      out.put(p[0], Integer.parseInt(p[1]));\n    } catch (RuntimeException e) {\n      String text = \"bad row: \" + row;\n      throw new IllegalStateException(text);\n    }\n  }\n  return out;\n}"
+      },
+      "bugLines": [
+        9
+      ],
+      "explanation": "The new exception does not know about `e`, so the trace loses the real reason. Pass it on: `new IllegalStateException(text, e)`. Then \"Caused by\" tells a missing `=` from a number that is not a number."
+    },
+    {
+      "id": "dbg-trace-q6",
+      "kind": "multi-select",
+      "prompt": "A Java program stops with: `Cannot invoke \"String.length()\" because the return value of \"Order.note()\" is null`. `note()` is an ordinary, non-static method. What does this message prove?",
+      "options": [
+        "`note()` was called and returned null",
+        "`note()` must never return null",
+        "The `Order` object itself was not null",
+        "The order was never saved"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Java could call `note()`, so there was an `Order` object, and the result was null. The message cannot say whether null is allowed there. That depends on the rules of the program."
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "webhook-inbox",
+  "number": 206,
+  "kind": "integration",
+  "title": "Webhook inbox",
+  "summary": "Signatures, replays and events in the wrong order",
+  "minutes": 60,
+  "className": "WebhookInbox",
+  "levels": [
+    {
+      "title": "Is it really them?",
+      "points": 200
+    },
+    {
+      "title": "Old and repeated deliveries",
+      "points": 200
+    },
+    {
+      "title": "Out of order",
+      "points": 300
+    }
+  ]
+}

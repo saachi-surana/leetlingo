@@ -1,0 +1,122 @@
+{
+  "id": "dsa-array",
+  "track": "dsa",
+  "unit": "concepts",
+  "title": "Arrays",
+  "minutes": 5,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [],
+  "skill": "Array",
+  "body": "An array is one block of memory, so the address of index `i` is `base + i * size`. That single fact explains its whole cost profile: reading or writing by index is constant time, but anything that must keep the block contiguous (inserting or deleting in the middle) shifts elements.\n\n## Worked example\n\nRemove every zero from an array of length n.\n\n- Calling `remove(i)` in a loop shifts up to n elements each time: O(n²).\n- Keeping a write index and copying non-zero values forward touches each element once: O(n).\n\n```java\nint w = 0;\nfor (int x : a) if (x != 0) a[w++] = x;\n// the first w slots hold the answer\n```\n\n> If your loop calls insert or remove on a list, stop and check for a hidden n².",
+  "exercises": [
+    {
+      "id": "array-1",
+      "kind": "multiple-choice",
+      "prompt": "What is the time complexity of accessing an element by index in an array?",
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "answer": 0,
+      "explanation": "Arrays store elements in contiguous memory, so the address of index i is computed directly (base + i × size). No traversal — constant time.",
+      "keepOrder": true
+    },
+    {
+      "id": "array-2",
+      "kind": "multiple-choice",
+      "prompt": "What is the cost of inserting an element at the FRONT of an array of n elements?",
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n log n)"
+      ],
+      "answer": 2,
+      "explanation": "Every existing element must shift one slot to the right to make room, so front insertion is O(n). Appending to the end is O(1) amortized.",
+      "keepOrder": true
+    },
+    {
+      "id": "array-3",
+      "kind": "multiple-choice",
+      "prompt": "Why do arrays tend to outperform linked lists for sequential iteration?",
+      "options": [
+        "They use far less memory per element",
+        "They never need to be resized as they grow",
+        "Neighbours share cache lines",
+        "They support O(1) insertion at the front"
+      ],
+      "answer": 2,
+      "explanation": "Contiguous storage means adjacent elements sit together in memory, so the CPU cache prefetches them efficiently. Linked-list nodes scattered across the heap cause more cache misses."
+    },
+    {
+      "id": "array-4",
+      "kind": "multiple-choice",
+      "prompt": "Searching for a value in an UNSORTED array takes, in the worst case:",
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "answer": 2,
+      "explanation": "With no ordering to exploit you may have to check every element, so it is O(n). Sorting first would enable O(log n) binary search but costs O(n log n) up front.",
+      "keepOrder": true
+    },
+    {
+      "id": "array-5",
+      "kind": "multiple-choice",
+      "prompt": "Appending to a dynamic array (like a list/vector) is described as O(1) amortized because:",
+      "options": [
+        "Rare O(n) resizes average out to O(1)",
+        "Resizing never actually happens in practice",
+        "The array reserves unlimited space up front",
+        "Every single append takes exactly the same time"
+      ],
+      "answer": 0,
+      "explanation": "Most appends are O(1). When capacity is exceeded the array doubles and copies (O(n)), but doublings are exponentially spaced, so the average cost per append is constant."
+    },
+    {
+      "id": "array-6",
+      "kind": "multiple-choice",
+      "prompt": "What extra space does reversing an array IN PLACE require?",
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "answer": 0,
+      "explanation": "Swapping elements from both ends toward the middle uses only a couple of index variables — constant extra space. Building a new reversed array would cost O(n).",
+      "keepOrder": true
+    },
+    {
+      "id": "array-7",
+      "kind": "multiple-choice",
+      "prompt": "A common off-by-one pitfall when iterating an array of length n is:",
+      "options": [
+        "Starting the loop at index 0",
+        "Using a for-loop where a while-loop is needed",
+        "Reading index n, one past the end",
+        "Reading index 0 twice in the same pass"
+      ],
+      "answer": 2,
+      "explanation": "Valid indices are 0 to n−1. Looping while i <= n (instead of i < n) reads index n, which is out of bounds — a classic source of crashes."
+    },
+    {
+      "id": "array-8",
+      "kind": "multiple-choice",
+      "prompt": "Which scenario is the STRONGEST fit for a plain array over other structures?",
+      "options": [
+        "Frequent insertion and removal at arbitrary positions",
+        "Fast membership tests on a large set of unique keys",
+        "Keeping elements in sorted order under many inserts",
+        "Fast access by index over a fixed-size collection"
+      ],
+      "answer": 3,
+      "explanation": "Arrays shine at O(1) index access on a stable-size collection. Inserts and removals next to a node you already hold favor linked lists; membership favors hash sets; staying sorted under many inserts favors balanced trees."
+    }
+  ]
+}

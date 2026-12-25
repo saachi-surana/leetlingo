@@ -3,13 +3,16 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { Button } from '@/components/ui/button';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
+const STEPS = 5;
+
 /**
  * Shared frame for every onboarding step: scrollable titled body plus a
- * pinned primary action at the bottom. Keeps the five wizard screens visually
- * consistent with the card-based dark style used elsewhere in the app.
+ * pinned primary action at the bottom. Every
+ * step can be skipped.
  */
 export function OnboardingScreen({
   title,
@@ -18,7 +21,9 @@ export function OnboardingScreen({
   primaryLabel,
   onPrimary,
   primaryDisabled,
-  stepText,
+  step,
+  onSkip,
+  skipLabel = 'Skip',
 }: {
   title: string;
   subtitle?: string;
@@ -26,7 +31,10 @@ export function OnboardingScreen({
   primaryLabel: string;
   onPrimary: () => void;
   primaryDisabled?: boolean;
-  stepText?: string;
+  /** Left out on the first screen, which is enough by itself. */
+  step?: number;
+  onSkip: () => void;
+  skipLabel?: string;
 }) {
   return (
     <ThemedView style={styles.container}>
@@ -35,9 +43,9 @@ export function OnboardingScreen({
           style={styles.scroll}
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled">
-          {stepText ? (
-            <ThemedText type="smallBold" themeColor="accent">
-              {stepText}
+          {step ? (
+            <ThemedText type="smallBold" themeColor="pen">
+              Step {step} of {STEPS}
             </ThemedText>
           ) : null}
           <ThemedText type="subtitle">{title}</ThemedText>
@@ -50,42 +58,11 @@ export function OnboardingScreen({
         </ScrollView>
 
         <View style={styles.footer}>
-          <PrimaryButton label={primaryLabel} onPress={onPrimary} disabled={primaryDisabled} />
+          <Button label={primaryLabel} onPress={onPrimary} disabled={primaryDisabled} />
+          <Button label={skipLabel} variant="plain" onPress={onSkip} />
         </View>
       </SafeAreaView>
     </ThemedView>
-  );
-}
-
-/** Filled accent-colored primary action button. */
-export function PrimaryButton({
-  label,
-  onPress,
-  disabled,
-}: {
-  label: string;
-  onPress: () => void;
-  disabled?: boolean;
-}) {
-  const theme = useTheme();
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="button"
-      style={({ pressed }) => [
-        styles.primaryButton,
-        {
-          backgroundColor: disabled ? theme.backgroundSelected : theme.accent,
-          opacity: pressed && !disabled ? 0.8 : 1,
-        },
-      ]}>
-      <ThemedText
-        type="smallBold"
-        style={{ color: disabled ? theme.textSecondary : theme.onAccent }}>
-        {label}
-      </ThemedText>
-    </Pressable>
   );
 }
 
@@ -104,19 +81,20 @@ export function SelectChip({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
+      accessibilityLabel={label}
       accessibilityState={{ selected }}
       hitSlop={6}
       style={({ pressed }) => [
         styles.chip,
         {
-          backgroundColor: selected ? theme.accent : theme.backgroundElement,
-          borderColor: selected ? theme.accent : 'transparent',
+          backgroundColor: selected ? theme.penSurface : theme.backgroundElement,
+          borderColor: selected ? theme.pen : theme.border,
           opacity: pressed ? 0.75 : 1,
         },
       ]}>
       <ThemedText
         type={selected ? 'smallBold' : 'small'}
-        style={{ color: selected ? theme.onAccent : theme.text }}>
+        style={{ color: selected ? theme.pen : theme.text }}>
         {label}
       </ThemedText>
     </Pressable>
@@ -159,11 +137,6 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.two,
     paddingBottom: Spacing.three,
   },
-  primaryButton: {
-    paddingVertical: Spacing.three,
-    borderRadius: Spacing.two,
-    alignItems: 'center',
-  },
   chipRow: {
     flexDirection: 'row',
     gap: Spacing.two,
@@ -172,9 +145,9 @@ const styles = StyleSheet.create({
   chip: {
     minHeight: 44,
     justifyContent: 'center',
-    paddingHorizontal: Spacing.four,
+    paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
-    borderRadius: Spacing.four,
-    borderWidth: 2,
+    borderRadius: 22,
+    borderWidth: 1.5,
   },
 });

@@ -1,0 +1,60 @@
+{
+  "id": "quant-prob-independence",
+  "track": "quant",
+  "unit": "probability",
+  "title": "And, or, and independence",
+  "minutes": 6,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "quant-prob-complement"
+  ],
+  "skill": "Basic probability",
+  "body": "**Or:** P(A or B) = P(A) + P(B) − P(A and B). Subtract the overlap, because it was counted twice.\n\n**And:** if knowing A tells you nothing about B, they are **independent**, and P(A and B) = P(A) × P(B).\n\nDo not mix up independent and **exclusive**. Exclusive events cannot both happen. If one happens, the other certainly did not, so they are strongly dependent.\n\n## Worked example\n\nRoll two dice. Let A be \"the first die is 3\", and B \"the sum is 7\".\n\n- P(A) = 1/6, and P(B) = 1/6.\n- Both: only (3,4), so 1/36 = 1/6 × 1/6.\n\nThey are independent. Now let C be \"the sum is 8\". P(C) = 5/36, and P(A and C) = 1/36, from (3,5). But 1/6 × 5/36 = 5/216, which is not 1/36. Not independent: with a first die of 3, a sum of 8 is a bit more likely, since a 1 would have ruled it out.\n\n> Independence is something you check or are told. Never assume it because it is convenient.",
+  "exercises": [
+    {
+      "id": "quant-prob-independence-q1",
+      "kind": "numeric",
+      "prompt": "A card is drawn from 52. What is the probability that it is a heart or a king?",
+      "answer": 0.3076923076923077,
+      "tolerance": 0.0006,
+      "explanation": "13/52 + 4/52 − 1/52 = 16/52 = 4/13.",
+      "answerText": "4/13"
+    },
+    {
+      "id": "quant-prob-independence-q2",
+      "kind": "multiple-choice",
+      "prompt": "A coin lands heads five times in a row. The coin is fair. What is the chance of heads next?",
+      "options": [
+        "1/2",
+        "Less than 1/2, as tails is due",
+        "More than 1/2, as it is on a run",
+        "1/64"
+      ],
+      "answer": 0,
+      "explanation": "Flips are independent: the coin has no memory. 1/64 is the chance of six heads in a row before you start."
+    },
+    {
+      "id": "quant-prob-independence-q3",
+      "kind": "numeric",
+      "prompt": "Two servers fail independently with probabilities 0.1 and 0.2. What is the probability that exactly one fails?",
+      "answer": 0.26,
+      "tolerance": 0.0006,
+      "explanation": "0.1 × 0.8 + 0.9 × 0.2 = 0.08 + 0.18 = 0.26.",
+      "answerText": "0.26"
+    },
+    {
+      "id": "quant-prob-independence-q4",
+      "kind": "multiple-choice",
+      "prompt": "A and B cannot both happen, and each has a chance of 0.3. Are they independent?",
+      "options": [
+        "Yes, because they never overlap",
+        "Yes, because their chances are equal",
+        "No, one rules out the other",
+        "It depends on the sample space"
+      ],
+      "answer": 2,
+      "explanation": "Independence would need P(A and B) = 0.09. Here it is 0."
+    }
+  ]
+}

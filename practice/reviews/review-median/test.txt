@@ -1,0 +1,4 @@
+# the middle value
+median [9,1,5] -> 5
+# the list belongs to the caller
+listAfter [9,1,5] -> [9,1,5]

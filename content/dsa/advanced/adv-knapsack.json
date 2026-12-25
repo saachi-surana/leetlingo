@@ -1,0 +1,105 @@
+{
+  "id": "adv-knapsack",
+  "track": "dsa",
+  "unit": "advanced",
+  "title": "The knapsack family",
+  "minutes": 8,
+  "order": 9,
+  "version": 1,
+  "prerequisites": [
+    "pat-search-or-dp"
+  ],
+  "skill": "Dynamic Programming",
+  "body": "**Signal:** choose items under a budget of weight, time or money, and the budget is small enough for one array cell per unit.\n\nOne array and two loops solve the whole family. Only the **loop order** changes:\n\n| Question | Outer loop | Inner loop |\n|---|---|---|\n| Each item at most once | items | capacity, **down** |\n| Unlimited copies | items | capacity, **up** |\n| Count sets of coins | coins | amount, up |\n| Count orders of coins | amount | coins |\n\n## Worked example\n\nEach item at most once:\n\n```java\nint bestValue(int[] weight, int[] value, int cap) {\n    int[] best = new int[cap + 1];\n    for (int i = 0; i < weight.length; i++)\n        for (int c = cap; c >= weight[i]; c--)\n            best[c] = Math.max(best[c],\n                best[c - weight[i]] + value[i]);\n    return best[cap];\n}\n```\n\nGoing down, `best[c - weight]` still belongs to the items *before* this one. Going up, it may already contain this item, so the item is used again. That is a bug here, and exactly right for unlimited copies.\n\nFor counting, the outer loop decides what \"different\" means. Coins outside: each set is built in one fixed order of coins, so 1 + 2 and 2 + 1 count once. Amount outside: every coin can come last, so they count twice.\n\n> The cost is O(items × capacity). That depends on the *value* of the capacity, not on the input length. A capacity of 10⁹ needs another idea.",
+  "exercises": [
+    {
+      "id": "adv-knapsack-q1",
+      "kind": "numeric",
+      "prompt": "Items have (weight, value): (3, 4), (4, 5) and (5, 7). Each can be taken once, and the bag holds a weight of 7. What is the highest total value?",
+      "answer": 9,
+      "tolerance": 0,
+      "explanation": "3 + 4 = 7 gives 4 + 5 = 9. The item of weight 5 has the best value per unit of weight, but after it nothing else fits, so it gives only 7."
+    },
+    {
+      "id": "adv-knapsack-q2",
+      "kind": "numeric",
+      "prompt": "You can climb 1, 2 or 3 stairs at a time. In how many different ways can you climb 5 stairs, if the order of the steps matters?",
+      "answer": 13,
+      "tolerance": 0,
+      "explanation": "The last step is 1, 2 or 3, so ways(n) = ways(n−1) + ways(n−2) + ways(n−3). Starting from 1, 1, 2, 4 for n = 0 to 3, this gives 7 for n = 4 and 13 for n = 5."
+    },
+    {
+      "id": "adv-knapsack-q3",
+      "kind": "find-the-bug",
+      "prompt": "Each item can be taken at most once. This should return the highest value for a bag with capacity `cap`. Tap the faulty line, or say there is no bug.",
+      "code": {
+        "lang": "java",
+        "source": "int bestValue(int[] weight, int[] value, int cap) {\n    int[] best = new int[cap + 1];\n    for (int i = 0; i < weight.length; i++)\n        for (int c = weight[i]; c <= cap; c++)\n            best[c] = Math.max(best[c],\n                best[c - weight[i]] + value[i]);\n    return best[cap];\n}"
+      },
+      "bugLines": [
+        4
+      ],
+      "explanation": "Going up, `best[c - weight[i]]` may already include item i, so the item is taken several times. Going down reads values from before this item.",
+      "fix": "for (int c = cap; c >= weight[i]; c--)"
+    },
+    {
+      "id": "adv-knapsack-q4",
+      "kind": "multiple-choice",
+      "prompt": "The coins are 1 and 2. What does this method return for an amount of 3?",
+      "code": {
+        "lang": "java",
+        "source": "long count(int[] coins, int amount) {\n    long[] ways = new long[amount + 1];\n    ways[0] = 1;\n    for (int a = 1; a <= amount; a++)\n        for (int coin : coins)\n            if (coin <= a) ways[a] += ways[a - coin];\n    return ways[amount];\n}"
+      },
+      "options": [
+        "3, because 1+2 and 2+1 are counted separately",
+        "2, because only the choice of coins is counted",
+        "2, because each coin can be used only once",
+        "4, because the empty choice is counted as well"
+      ],
+      "answer": 0,
+      "explanation": "The amount is in the outer loop, so each coin can come last: 1+1+1, 1+2 and 2+1. With the coins in the outer loop, the answer would be 2."
+    },
+    {
+      "id": "adv-knapsack-q5",
+      "kind": "find-the-bug",
+      "prompt": "The coins are all different, and each can be used any number of times. This should count the ways to pay `amount` when the order does not matter. The result fits in a `long`. Tap the faulty line, or say there is no bug.",
+      "code": {
+        "lang": "java",
+        "source": "long ways(int[] coins, int amount) {\n    long[] ways = new long[amount + 1];\n    ways[0] = 1;\n    for (int coin : coins)\n        for (int a = coin; a <= amount; a++)\n            ways[a] += ways[a - coin];\n    return ways[amount];\n}"
+      },
+      "bugLines": [],
+      "explanation": "This is correct. Coins in the outer loop count each set once, and going up lets a coin be used again. `ways[0] = 1` is right too: there is one way to pay nothing."
+    },
+    {
+      "id": "adv-knapsack-q6",
+      "kind": "multiple-choice",
+      "prompt": "You have 100 items, each at most once. Weights go up to 10⁹, and so does the capacity. Values are whole numbers from 1 to 100. Which DP is small enough?",
+      "options": [
+        "The highest value for each capacity",
+        "The highest value for each set of items",
+        "The lowest weight for each total value",
+        "The highest value per kilogram for each item"
+      ],
+      "answer": 2,
+      "explanation": "The total value is at most 10,000, so the array has 10,001 cells and the DP does about a million steps. An array over the capacity would need 10⁹ cells, and there are 2¹⁰⁰ sets."
+    },
+    {
+      "id": "adv-knapsack-q7",
+      "kind": "multi-select",
+      "prompt": "Which problems are a knapsack in which each item is used at most once?",
+      "options": [
+        "Split a list of numbers into two groups with the closest sums",
+        "Pay an amount with the fewest coins, with an unlimited supply",
+        "Put + or − before each number so that the total is T",
+        "Cut a long rod into pieces to sell, where any length can be repeated",
+        "Pick projects within a budget to earn the most"
+      ],
+      "answers": [
+        0,
+        2,
+        4
+      ],
+      "explanation": "For two groups, or for + and −, each number is either in the chosen group or not. Unlimited coins and repeated piece lengths are the other variant, in which the inner loop goes up."
+    }
+  ]
+}

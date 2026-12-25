@@ -1,0 +1,7 @@
+# full pages
+pageCount ["a","b","c","d"] 2 -> 2
+# a last page that is not full
+pageCount ["a","b","c"] 2 -> 2
+page ["a","b","c"] 2 2 -> ["c"]
+# nothing
+pageCount [] 2 -> 0

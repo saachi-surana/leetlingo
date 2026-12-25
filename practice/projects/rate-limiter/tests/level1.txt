@@ -1,0 +1,33 @@
+# requests pass until the limit
+configure a 2 10
+allow 0 a -> true
+remaining 0 a -> 1
+allow 5 a -> true
+allow 9 a -> false
+remaining 9 a -> 0
+# windows align to time zero
+configure a 1 10
+allow 9 a -> true
+allow 10 a -> true
+allow 19 a -> false
+remaining 20 a -> 1
+# clients are separate and unknown ones are refused
+configure a 1 10
+allow 0 a -> true
+allow 0 b -> false
+remaining 0 b -> null
+configure b 1 10
+allow 0 b -> true
+# configuring again starts fresh
+configure a 1 10
+allow 1 a -> true
+allow 2 a -> false
+configure a 2 5
+allow 3 a -> true
+allow 4 a -> true
+allow 4 a -> false
+allow 5 a -> true
+# a zero limit refuses everything
+configure a 0 10
+allow 0 a -> false
+remaining 0 a -> 0

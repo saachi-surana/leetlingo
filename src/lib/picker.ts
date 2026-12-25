@@ -1,4 +1,6 @@
+import { canonicalTag } from '@/constants/topics';
 import { getConfig } from '@/db/config';
+import { getDb, inTransaction } from '@/db/schema';
 import type { SkillLevel } from '@/db/config';
 import type { Difficulty } from '@/db/attempts';
 import { getAllAttempts, localDateString, SOLVED_RESULTS } from '@/db/attempts';
@@ -14,12 +16,13 @@ import {
   seedWeaknessFromTopics,
 } from '@/lib/weakness';
 import {
+  getAllResurfaceItems,
   getDueResurfaceItems,
   type ResurfaceItem,
 } from '@/lib/spacedRepetition';
 
 /** A problem that could be picked. `companies` is optional metadata used only
- *  for the target-company filter (SPEC section 5 step 3). */
+ *  for the target-company filter. */
 export type PickerCandidate = {
   problem_slug: string;
   tags: string[];
@@ -30,7 +33,7 @@ export type PickerCandidate = {
 /** A chosen problem plus why it was picked. */
 export type DailyPick = PickerCandidate & { reason: 'resurface' | 'weakness' };
 
-/** Relative target proportions per difficulty (SPEC section 5 difficulty mix).
+/** Relative target proportions per difficulty.
  *  Biased toward Medium for interview prep; resolved to integer quotas via
  *  largest-remainder over the requested count. */
 export const DEFAULT_DIFFICULTY_MIX: Record<Difficulty, number> = {
@@ -109,7 +112,7 @@ export function candidateWeight(
 ): number {
   if (candidate.tags.length === 0) return DEFAULT_WEAKNESS;
   let sum = 0;
-  for (const tag of candidate.tags) sum += weaknessMap[tag] ?? DEFAULT_WEAKNESS;
+  for (const tag of candidate.tags) sum += weaknessMap[canonicalTag(tag)] ?? DEFAULT_WEAKNESS;
   return sum / candidate.tags.length;
 }
 
@@ -149,7 +152,6 @@ export function difficultyQuotas(
   for (let i = 0; leftover > 0; i = (i + 1) % remainders.length) {
     quotas[remainders[i].d] += 1;
     leftover -= 1;
-    if (i === remainders.length - 1 && leftover > 0) continue;
   }
   return quotas;
 }
@@ -168,7 +170,7 @@ function weightedPick(weights: number[], rng: () => number): number {
 }
 
 /**
- * Pure daily selection (SPEC section 5, 4-step):
+ * Pure daily selection:
  *   1. Due resurface items first.
  *   2. Fill the rest by weighted-random over weakness score.
  *   3. Candidates filtered by target companies (when set).
@@ -310,7 +312,7 @@ function catalogCandidates(
  * applied when the pool actually carries company data, so a not-yet-synced
  * mapping falls back to weakness-only selection instead of zeroing the pool.
  */
-export async function getDailyPicks(
+export async function generatePicks(
   candidates?: readonly PickerCandidate[],
   today: string = localDateString(),
 ): Promise<DailyPick[]> {
@@ -336,11 +338,10 @@ export async function getDailyPicks(
   const attempts = await getAllAttempts();
 
   let weaknessMap = await getWeaknessMap();
-  if (Object.keys(weaknessMap).length === 0 && (config?.weak_topics.length ?? 0) > 0) {
-    if (attempts.length === 0) {
-      await seedWeaknessFromTopics(config!.weak_topics);
-      weaknessMap = await getWeaknessMap();
-    }
+  // An answered question may have scored a topic already. That one is kept.
+  if (attempts.length === 0 && (config?.weak_topics.length ?? 0) > 0) {
+    await seedWeaknessFromTopics(config!.weak_topics);
+    weaknessMap = await getWeaknessMap();
   }
 
   // Difficulty mix is capped by self-rated skill level. A Beginner is held to
@@ -362,11 +363,50 @@ export async function getDailyPicks(
   const poolHasCompanyData = pool.some((c) => (c.companies?.length ?? 0) > 0);
   const targetCompanies = poolHasCompanyData ? configuredCompanies : [];
 
-  return pickDaily(pool, {
-    count: config?.problems_per_day ?? 3,
-    weaknessMap,
-    targetCompanies,
-    dueItems,
-    difficultyMix,
+  // Something new each day. Problems in the review queue come back when due, and
+  // solved ones only when nothing else is left.
+  const count = config?.problems_per_day ?? 3;
+  const queued = new Set((await getAllResurfaceItems()).map((i) => i.problem_slug));
+  const solved = new Set(attempts.filter((a) => SOLVED_RESULTS.includes(a.result)).map((a) => a.problem_slug));
+  const open = pool.filter((c) => !queued.has(c.problem_slug));
+  const options = { weaknessMap, targetCompanies, difficultyMix };
+  const picks = pickDaily(open.filter((c) => !solved.has(c.problem_slug)), { ...options, count, dueItems });
+  if (picks.length < count) picks.push(...pickDaily(open.filter((c) => solved.has(c.problem_slug)), { ...options, count: count - picks.length }));
+  return picks;
+}
+
+export type TodayPick = DailyPick & { done: boolean };
+
+let generating: Promise<void> | null = null;
+
+/**
+ * Today's picks. Chosen once per day and stored, so the list stays put while
+ * problems are ticked off. Changing a setting that affects picks clears them
+ * (see setConfig).
+ */
+export async function getDailyPicks(today: string = localDateString()): Promise<TodayPick[]> {
+  const db = await getDb();
+  const read = () => db.getAllAsync<{ pick: string }>('SELECT pick FROM DailyPick WHERE date = ? ORDER BY position', today);
+  let rows = await read();
+  if (rows.length === 0) {
+    // Home and Interview can ask at the same moment; choose only once.
+    generating ??= (async () => {
+      const picks = await generatePicks(undefined, today);
+      await inTransaction(db, async () => {
+        await db.execAsync('DELETE FROM DailyPick');
+        for (const [i, p] of picks.entries())
+          await db.runAsync('INSERT INTO DailyPick (date, position, pick) VALUES (?, ?, ?)', today, i, JSON.stringify(p));
+      });
+    })().finally(() => {
+      generating = null;
+    });
+    await generating;
+    rows = await read();
+  }
+  const solved = await db.getAllAsync<{ problem_slug: string }>('SELECT DISTINCT problem_slug FROM Attempt WHERE date = ?', today);
+  const done = new Set(solved.map((s) => s.problem_slug));
+  return rows.map((r) => {
+    const pick = JSON.parse(r.pick) as DailyPick;
+    return { ...pick, done: done.has(pick.problem_slug) };
   });
 }

@@ -1,0 +1,68 @@
+{
+  "id": "sd-transactions",
+  "track": "system-design",
+  "unit": "data",
+  "title": "Transactions",
+  "minutes": 6,
+  "order": 4,
+  "version": 1,
+  "prerequisites": [
+    "sd-indexing"
+  ],
+  "body": "A transaction groups changes so they succeed or fail as one. The promises are called **ACID**:\n\n- **Atomic:** all or nothing.\n- **Consistent:** the rules you declared still hold.\n- **Isolated:** concurrent transactions do not trip over each other.\n- **Durable:** once committed, it survives a crash.\n\nIsolation is the subtle one. Full isolation is slower, so many databases default to a weaker level, and some races remain possible.\n\n## Worked example: the lost update\n\nTwo people buy the last ticket.\n\n1. A reads `left = 1`.\n2. B reads `left = 1`.\n3. A writes `left = 0` and confirms.\n4. B writes `left = 0` and confirms.\n\nTwo buyers, one ticket. Three fixes:\n\n- **Let the database decide:** `UPDATE events SET left = left - 1 WHERE id = 9 AND left > 0`, then check whether a row changed.\n- **Lock first:** `SELECT ... FOR UPDATE` makes B wait for A.\n- **Check a version:** update only if the version is still the one you read, and retry if not.\n\n> The dangerous pattern is always the same: read, decide in your code, then write.",
+  "exercises": [
+    {
+      "id": "sd-transactions-q1",
+      "kind": "find-the-bug",
+      "prompt": "Two requests can both pass the check on line 3. Tap a database call that is not safe here.",
+      "code": {
+        "lang": "python",
+        "source": "def buy(event_id):\n    left = db.query(\"SELECT remaining FROM events WHERE id = ?\", event_id)\n    if left > 0:\n        db.execute(\"UPDATE events SET remaining = ? WHERE id = ?\", left - 1, event_id)\n        return \"confirmed\"\n    return \"sold out\""
+      },
+      "bugLines": [
+        2,
+        4
+      ],
+      "explanation": "The value can change between the read and the write. Use UPDATE ... SET remaining = remaining - 1 WHERE id = ? AND remaining > 0, and confirm only if one row changed."
+    },
+    {
+      "id": "sd-transactions-q2",
+      "kind": "multiple-choice",
+      "prompt": "A server crashes after taking money from account A and before adding it to B, inside one transaction. What is the result?",
+      "options": [
+        "Only the first change is kept",
+        "Neither change is kept",
+        "Both changes are completed on restart",
+        "The account A row is locked forever"
+      ],
+      "answer": 1,
+      "explanation": "Atomicity: a transaction that never committed is undone on recovery."
+    },
+    {
+      "id": "sd-transactions-q3",
+      "kind": "multiple-choice",
+      "prompt": "When does checking a version number (optimistic locking) work best?",
+      "options": [
+        "When every request edits the same row",
+        "When reads must block writes",
+        "When conflicts are rare",
+        "When the database has no indexes"
+      ],
+      "answer": 2,
+      "explanation": "You pay almost nothing until a conflict, then you retry. With constant conflicts, most of the work is thrown away, and a lock is better."
+    },
+    {
+      "id": "sd-transactions-q4",
+      "kind": "multiple-choice",
+      "prompt": "Why not run everything at the strictest isolation level?",
+      "options": [
+        "It stops data from being saved to disk",
+        "It only works with a single table",
+        "It prevents the use of indexes",
+        "It costs speed, and more transactions abort"
+      ],
+      "answer": 3,
+      "explanation": "The database must detect or block more conflicts. Use it where correctness demands it, and be ready to retry."
+    }
+  ]
+}

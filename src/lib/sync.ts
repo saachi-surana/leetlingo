@@ -1,4 +1,4 @@
-// Worker sync (SPEC section 6c). Pulls auto-classified Attempt rows the
+// Worker sync. Pulls auto-classified Attempt rows the
 // Cloudflare Worker has queued (GET /sync-pull), inserts the new ones into
 // local SQLite with source='auto', then confirms the inserted submission ids
 // (POST /sync-ack) so the Worker drops them from its pending queue.
@@ -6,14 +6,14 @@
 // The Worker base URL is user-configured (Settings > Worker URL, stored in
 // Config.worker_url). Sync is a no-op when it is unset.
 
-import { getConfig } from '@/db/config';
 import {
-  addAttempt,
   getExistingSubmissionIds,
   type AttemptResult,
   type Difficulty,
 } from '@/db/attempts';
 import { maybeAutoBackup } from '@/lib/backup';
+import { recordAttempt } from '@/lib/recordAttempt';
+import { callWorker, workerBase } from '@/lib/workerClient';
 
 /** Attempt row shape the Worker returns from /sync-pull (see worker AutoAttempt). */
 type WorkerAttempt = {
@@ -54,11 +54,6 @@ function normalizeDifficulty(value: string): Difficulty {
     : 'Medium';
 }
 
-/** Trim a trailing slash so `${base}/sync-pull` never doubles up. */
-function normalizeBaseUrl(url: string): string {
-  return url.trim().replace(/\/+$/, '');
-}
-
 /**
  * Pull queued auto rows from the Worker and insert the new ones locally, then
  * ack the inserted ids. Debounced: repeated calls within MIN_SYNC_INTERVAL_MS
@@ -72,16 +67,14 @@ export async function syncFromWorker(force = false): Promise<SyncResult> {
   // Coalesce overlapping runs (mount + focus firing together).
   if (inFlight) return inFlight;
 
-  inFlight = runSync().finally(() => {
+  inFlight = runSync(force).finally(() => {
     inFlight = null;
   });
   return inFlight;
 }
 
-async function runSync(): Promise<SyncResult> {
-  const config = await getConfig();
-  const base = config?.worker_url ? normalizeBaseUrl(config.worker_url) : '';
-  if (!base) return { pulled: 0, inserted: 0, skipped: true };
+async function runSync(loud: boolean): Promise<SyncResult> {
+  if (!(await workerBase())) return { pulled: 0, inserted: 0, skipped: true };
 
   // Mark the attempt time up front so a slow/failing Worker still throttles
   // subsequent focus events.
@@ -89,29 +82,36 @@ async function runSync(): Promise<SyncResult> {
 
   let payload: SyncPullResponse;
   try {
-    const res = await fetch(`${base}/sync-pull`, { method: 'GET' });
-    if (!res.ok) throw new Error(`sync-pull HTTP ${res.status}`);
-    payload = (await res.json()) as SyncPullResponse;
+    payload = await callWorker<SyncPullResponse>('/sync-pull');
   } catch (err) {
-    // Network/Worker errors are non-fatal — the app works offline off local
-    // data. Surface for debugging without crashing the caller.
-    if (__DEV__) console.log('syncFromWorker: pull failed', String(err));
+    // A background sync may fail quietly: the app works from local data. A sync
+    // the user asked for has to say what is wrong.
+    if (loud) throw err;
     return { pulled: 0, inserted: 0, skipped: false };
   }
 
   const attempts = Array.isArray(payload.attempts) ? payload.attempts : [];
-  if (attempts.length === 0) return { pulled: 0, inserted: 0, skipped: false };
+  if (attempts.length === 0) {
+    // Lessons and drills are worth a backup on days without a solve too.
+    void maybeAutoBackup();
+    return { pulled: 0, inserted: 0, skipped: false };
+  }
 
   const existing = await getExistingSubmissionIds();
-  const insertedIds: string[] = [];
+  const storedIds: string[] = [];
+  let inserted = 0;
 
   for (const a of attempts) {
     const submissionId = a.leetcode_submission_id;
-    if (!submissionId || existing.has(submissionId)) continue; // dedupe
+    if (!submissionId) continue;
+    if (existing.has(submissionId)) {
+      storedIds.push(submissionId); // an earlier acknowledgement got lost
+      continue;
+    }
 
     const result: AttemptResult = a.result === 'optimal' ? 'optimal' : 'solved';
     try {
-      await addAttempt({
+      await recordAttempt({
         problem_slug: a.problem_slug,
         tags: Array.isArray(a.tags) ? a.tags : [],
         difficulty: normalizeDifficulty(a.difficulty),
@@ -122,27 +122,23 @@ async function runSync(): Promise<SyncResult> {
         date: a.date,
         leetcode_submission_id: submissionId,
       });
-      existing.add(submissionId); // guard against dupes within this batch too
-      insertedIds.push(submissionId);
-    } catch (err) {
-      // A UNIQUE-index collision (row inserted since the read) is expected and
-      // benign — treat it as already-synced and still ack it below.
-      if (__DEV__) console.log('syncFromWorker: insert skipped', submissionId, String(err));
-      insertedIds.push(submissionId);
+      inserted += 1;
+    } catch {
+      // Saving failed. Unless another sync stored this row meanwhile, leave it
+      // unacknowledged, so that the Worker keeps it for the next try.
+      if (!(await getExistingSubmissionIds()).has(submissionId)) continue;
     }
+    existing.add(submissionId);
+    storedIds.push(submissionId);
   }
 
   // Ack every id we now hold locally so the Worker stops serving them. Best
   // effort — if this fails the next pull re-sends them and dedupe skips them.
-  if (insertedIds.length > 0) {
+  if (storedIds.length > 0) {
     try {
-      await fetch(`${base}/sync-ack`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ids: insertedIds }),
-      });
-    } catch (err) {
-      if (__DEV__) console.log('syncFromWorker: ack failed', String(err));
+      await callWorker('/sync-ack', { body: { ids: storedIds } });
+    } catch {
+      // The next pull sends them again, and they are recognised above.
     }
   }
 
@@ -151,5 +147,5 @@ async function runSync(): Promise<SyncResult> {
   // the sync result.
   void maybeAutoBackup();
 
-  return { pulled: attempts.length, inserted: insertedIds.length, skipped: false };
+  return { pulled: attempts.length, inserted, skipped: false };
 }

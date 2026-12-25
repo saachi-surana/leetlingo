@@ -1,0 +1,80 @@
+{
+  "id": "design-file-sync",
+  "title": "Folder sync",
+  "summary": "The same folder on every computer",
+  "difficulty": 3,
+  "prompt": "Design a service that keeps a folder the same on all of a person's computers. They may edit files offline, and files can be several gigabytes.",
+  "steps": {
+    "requirements": {
+      "hints": [
+        "What if the same file is edited on two computers while both are offline?",
+        "How should a one-line change in a 2 GB file be sent?"
+      ],
+      "model": "**Does:** changes on one computer appear on the others; offline edits sync later; earlier versions can be restored for 30 days.\n\n**Leaves out:** editing together live, and sharing with other people.\n\n**Qualities, in order:** never lose anyone's work; do not send what the other side already has; changes arrive within seconds when online."
+    },
+    "estimates": {
+      "hints": [
+        "How many computers are connected, waiting for news?",
+        "Compare the size of the files with the size of the list of files."
+      ],
+      "model": "10 million users with 20 GB each: **200 PB** of files. Even a small saving from not storing copies twice is worth a lot.\n\nEach changes 50 files a day: 500 million changes a day, or 5,000 a second, and 15,000 at peak.\n\nDetails per file are about 500 bytes. With 10,000 files each, that is 5 MB per user, or 50 TB in total: a database spread over several machines, but no more than that."
+    },
+    "api": {
+      "hints": [
+        "How does a computer learn what changed since it was last online?",
+        "Can the client find out which pieces the server lacks?"
+      ],
+      "model": "- `GET /changes?since={cursor}` returns changes in order, and a new cursor.\n- `GET /changes/wait?since={cursor}` stays open until something happens, for up to a minute.\n- `POST /blocks/missing` with a list of hashes returns those the server does not have, with signed upload links.\n- `POST /files/commit` with `{ path, baseVersion, blocks: [hash, ...] }` returns the new version, or 409 if `baseVersion` is out of date."
+    },
+    "data": {
+      "hints": [
+        "A file does not have to be stored as one piece.",
+        "What single number could stand for \"everything up to here\"?"
+      ],
+      "model": "**Blocks** in object storage, about 4 MB each, named by the hash of their content. Equal content is stored once.\n\n- `files(user_id, path, version, blocks[], deleted, modified_at)`\n- `changes(user_id, seq, path, version)`, a log with a number that increases for each user.\n\nA file is a list of hashes, so an old version is just an old list, and costs almost nothing extra. Partition both tables by `user_id`: everything about one person is in one place, and can be changed in one transaction."
+    },
+    "architecture": {
+      "hints": [
+        "Which data flows through your servers, and which goes around them?",
+        "Trace a saved file from one laptop to the other."
+      ],
+      "model": "```diagram\nLaptop A {client} | Laptop B {client}\nSync API | Notifier\nFile database {store} | Block storage {store}\n---\nLaptop A -> Sync API: 1. commit\nSync API -> File database: 2. save\nSync API -> Notifier: 3. changed\nNotifier -> Laptop B: 4. look\n```\n\nThe client splits the file, asks which blocks are missing, and uploads those directly to block storage. Then it commits the list of hashes. The API saves the new version and adds a line to the change log in one transaction, and tells the notifier.\n\nLaptop B asks for changes after its cursor, downloads the blocks it lacks, puts the file together under a temporary name, and swaps it in."
+    },
+    "deep-dive": {
+      "hints": [
+        "Insert one byte at the start of a file cut every 4 MB. How many blocks change?",
+        "What does the server do with a commit based on version 6 when it already has 7?"
+      ],
+      "model": "**Conflicts.** Each commit names the version it started from. If the server is still at that version, it is accepted. If not, the answer is 409, and the client:\n\n1. downloads the newer version,\n2. keeps its own as \"report (Ana's laptop, 23 Dec).docx\",\n3. uploads that as a new file.\n\nNobody loses work, and the user decides. Merging automatically is not safe for files whose format we do not know.\n\n**Cutting into blocks.** With fixed cuts every 4 MB, one byte inserted at the start shifts everything, and every block changes. **Content-defined** cuts depend on the bytes themselves: cut wherever a rolling hash over the last few bytes matches a pattern. After an insertion, the later cuts fall in the same places, and only one or two blocks change."
+    },
+    "bottlenecks": {
+      "hints": [
+        "What if the client crashes after uploading blocks and before committing?",
+        "When is it safe to delete a block?"
+      ],
+      "model": "- **Crash before the commit:** blocks without a file. A retry finds them already there, so nothing is wasted. A cleaner removes blocks no version uses.\n- **Deleting safely:** wait at least 30 days after the last use, and check again just before deleting, because a new file may have started using the block.\n- **Notifier down:** clients also ask every few minutes. Sync is slower, and still correct.\n- **Damaged download:** the hash does not match, so fetch the block again.\n- **A folder with a million small files:** commit changes in batches, or each needs its own round trip."
+    }
+  },
+  "rubric": {
+    "scope": "Raises offline edits on two computers early, and puts never losing work first.",
+    "numbers": "Separates petabytes of content from a much smaller set of details, and draws conclusions from it.",
+    "interfaces": "Uses a cursor over an ordered change log, and commits that name the version they started from.",
+    "architecture": "Sends file content directly to storage, and keeps the API for details.",
+    "depth": "Resolves conflicts without losing data, and explains why content-defined cuts send less.",
+    "tradeoffs": "Covers a crash between upload and commit, deleting blocks safely, and working without notifications."
+  },
+  "followUps": [
+    {
+      "question": "Storing equal blocks once across all users: is there a privacy problem?",
+      "answer": "Yes. If the server says \"I have that already\", someone can learn that a certain file exists in another account. Share blocks only within one account, or always ask for the upload when it is new to that user."
+    },
+    {
+      "question": "How would you add shared folders?",
+      "answer": "Give each folder its own change log and permissions, and let users subscribe to several. The log is then partitioned by folder instead of by user."
+    },
+    {
+      "question": "How does the client notice changes on disk?",
+      "answer": "The operating system reports them, but reports get lost. So also compare sizes and times with the last known state when starting, and wait until a file has been quiet for a moment before reading it."
+    }
+  ]
+}

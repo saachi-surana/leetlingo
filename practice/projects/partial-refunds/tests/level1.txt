@@ -1,0 +1,20 @@
+# a part, and then the rest
+new $BASE
+refund r1 p1 1200 -> refunded
+refund r2 p1 3800 -> refunded
+# never more than what is left
+new $BASE
+refund r1 p1 5001 -> "too much"
+refund r1 p1 4000 -> refunded
+refund r2 p1 1001 -> "too much"
+refund r3 p1 1000 -> refunded
+refund r4 p1 1 -> "too much"
+# refunds made by somebody else count too
+new $BASE
+refund r1 p-old 301 -> "too much"
+refund r1 p-old 300 -> refunded
+# unknown and invalid
+new $BASE
+refund r1 p99 100 -> unknown
+refund r1 p1 0 -> invalid
+refund r1 p1 -5 -> invalid

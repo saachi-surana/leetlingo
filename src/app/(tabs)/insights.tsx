@@ -1,371 +1,275 @@
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import {
-  getAllAttempts,
-  subscribeAttempts,
-  type Attempt,
-  type AttemptResult,
-} from '@/db/attempts';
+import { Row } from '@/components/ui/row';
+import { Screen } from '@/components/ui/screen';
+import { Loading, Message } from '@/components/ui/state';
+import { getTracks } from '@/content';
+import { Spacing } from '@/constants/theme';
+import { getActivity, getStreakDates } from '@/db/activity';
+import { getAllAttempts, localDateString } from '@/db/attempts';
+import { getDesignSessions } from '@/db/design';
+import { getAllDrills } from '@/db/drills';
+import { getProgressMap, getSkillStats } from '@/db/lessons';
+import { getOaSessions } from '@/db/sessions';
+import { useLive } from '@/hooks/use-live';
 import { useTheme } from '@/hooks/use-theme';
+import {
+  calendarWeeks,
+  dailyTotals,
+  formatMinutes,
+  problemBreakdown,
+  RESULT_LABEL,
+  resultBreakdown,
+  shade,
+  tagBreakdown,
+  trackSummaries,
+  weakestSkills,
+  type DaySummary,
+  type ProblemGroup,
+} from '@/lib/insights';
+import { titleFromSlug } from '@/lib/leetcode';
+import { MILESTONES } from '@/lib/milestones';
+import { computeStreak } from '@/lib/streak';
 
-type TagCount = { tag: string; count: number };
-type ResultCount = { result: AttemptResult; label: string; count: number };
+const WEEKS = 12;
+const PROBLEMS_SHOWN = 10;
 
-/** Count attempts per tag across all attempts, most frequent first. Pure. */
-export function tagBreakdown(attempts: readonly Attempt[]): TagCount[] {
-  const counts = new Map<string, number>();
-  for (const attempt of attempts) {
-    for (const tag of attempt.tags) {
-      counts.set(tag, (counts.get(tag) ?? 0) + 1);
-    }
-  }
-  return [...counts.entries()]
-    .map(([tag, count]) => ({ tag, count }))
-    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
-}
-
-// Fixed display order + labels for every result value, so the outcome
-// breakdown lists all buckets (including zero-count ones) in a stable order.
-const RESULT_LABELS: { result: AttemptResult; label: string }[] = [
-  { result: 'optimal', label: 'Optimal' },
-  { result: 'solved', label: 'Solved' },
-  { result: 'needed_hints', label: 'Needed Hints' },
-  { result: 'couldnt_solve', label: "Couldn't Solve" },
-];
-
-const RESULT_LABEL: Record<AttemptResult, string> = Object.fromEntries(
-  RESULT_LABELS.map(({ result, label }) => [result, label]),
-) as Record<AttemptResult, string>;
-
-/** Count attempts per result value, in fixed order. Pure. */
-export function resultBreakdown(attempts: readonly Attempt[]): ResultCount[] {
-  const counts = new Map<AttemptResult, number>();
-  for (const attempt of attempts) {
-    counts.set(attempt.result, (counts.get(attempt.result) ?? 0) + 1);
-  }
-  return RESULT_LABELS.map(({ result, label }) => ({
-    result,
-    label,
-    count: counts.get(result) ?? 0,
-  }));
-}
-
-type ProblemGroup = {
-  slug: string;
-  attempts: Attempt[]; // oldest -> newest
-  count: number;
-  latestResult: AttemptResult;
-  latestDate: string;
-};
-
-/**
- * Group attempts by problem slug. Within each group, attempts are ordered
- * oldest -> newest (so history reads top-to-bottom chronologically); groups are
- * ordered by most-recent attempt first. Pure. getAllAttempts returns rows
- * newest-first, but this sorts explicitly so it is order-independent.
- */
-export function problemBreakdown(attempts: readonly Attempt[]): ProblemGroup[] {
-  const bySlug = new Map<string, Attempt[]>();
-  for (const attempt of attempts) {
-    const list = bySlug.get(attempt.problem_slug);
-    if (list) list.push(attempt);
-    else bySlug.set(attempt.problem_slug, [attempt]);
-  }
-
-  const groups: ProblemGroup[] = [];
-  for (const [slug, list] of bySlug) {
-    const ordered = [...list].sort((a, b) => a.date.localeCompare(b.date));
-    const latest = ordered[ordered.length - 1];
-    groups.push({
-      slug,
-      attempts: ordered,
-      count: ordered.length,
-      latestResult: latest.result,
-      latestDate: latest.date,
-    });
-  }
-
-  return groups.sort(
-    (a, b) => b.latestDate.localeCompare(a.latestDate) || a.slug.localeCompare(b.slug),
-  );
-}
-
-function formatDuration(sec: number): string {
-  if (sec <= 0) return '0m';
-  const m = Math.round(sec / 60);
-  if (m < 60) return `${m}m`;
-  const h = Math.floor(m / 60);
-  return `${h}h ${m % 60}m`;
+async function loadInsights() {
+  const [attempts, activity, stats, streakDates, lessons, oa, design, drills] = await Promise.all([
+    getAllAttempts(),
+    getActivity(),
+    getSkillStats(),
+    getStreakDates(),
+    getProgressMap(),
+    getOaSessions(),
+    getDesignSessions(),
+    getAllDrills(),
+  ]);
+  const today = localDateString();
+  const days = dailyTotals(activity, attempts);
+  const tracks = getTracks();
+  return {
+    today,
+    streak: computeStreak(streakDates).days,
+    milestones: MILESTONES.map((m) => ({ ...m, value: m.progress({ attempts, lessons, oa, design, drills }) })),
+    daysActive: days.size,
+    minutes: [...days.values()].reduce((n, d) => n + d.minutes, 0),
+    weeks: calendarWeeks(days, today, WEEKS),
+    tracks: trackSummaries(tracks.map((t) => t.id), stats, activity).map((s, i) => ({ ...s, title: tracks[i].title })),
+    weak: weakestSkills(stats),
+    attempts: attempts.length,
+    results: resultBreakdown(attempts),
+    topics: tagBreakdown(attempts).slice(0, 12),
+    problems: problemBreakdown(attempts),
+  };
 }
 
 export default function InsightsScreen() {
-  const [attempts, setAttempts] = useState<Attempt[] | null>(null);
-  const [expanded, setExpanded] = useState<Set<string>>(new Set());
-  const mounted = useRef(true);
-
-  const toggleProblem = useCallback((slug: string) => {
-    setExpanded((prev) => {
-      const next = new Set(prev);
-      if (next.has(slug)) next.delete(slug);
-      else next.add(slug);
-      return next;
-    });
-  }, []);
-
-  const refresh = useCallback(() => {
-    getAllAttempts()
-      .then((rows) => {
-        if (mounted.current) setAttempts(rows);
-      })
-      .catch(() => {
-        if (mounted.current) setAttempts([]);
-      });
-  }, []);
-
-  useFocusEffect(refresh);
-
-  useEffect(() => {
-    mounted.current = true;
-    const unsubscribe = subscribeAttempts(refresh);
-    return () => {
-      mounted.current = false;
-      unsubscribe();
-    };
-  }, [refresh]);
-
-  const topics = attempts ? tagBreakdown(attempts) : [];
-  const results = attempts ? resultBreakdown(attempts) : [];
-  const problems = attempts ? problemBreakdown(attempts) : [];
-  const topicMax = topics.length > 0 ? topics[0].count : 0;
-  const resultMax = results.reduce((m, r) => Math.max(m, r.count), 0);
-
+  const { data, failed, reload } = useLive(loadInsights);
+  const router = useRouter();
+  const [allProblems, setAllProblems] = useState(false);
+  if (!data) {
+    return <Screen tab>{failed ? <Message title="Could not load insights" action="Try again" onAction={reload} /> : <Loading />}</Screen>;
+  }
+  const practiced = data.tracks.filter((t) => t.answered > 0 || t.minutes > 0);
+  const topicMax = data.topics[0]?.count ?? 0;
+  const resultMax = Math.max(0, ...data.results.map((r) => r.count));
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['bottom']}>
-        <ScrollView
-          style={styles.scroll}
-          contentContainerStyle={styles.content}>
-          {attempts === null ? (
-            <ThemedText type="small" themeColor="textSecondary" style={styles.empty}>
-              Loading…
-            </ThemedText>
-          ) : attempts.length === 0 ? (
-            <ThemedText type="small" themeColor="textSecondary" style={styles.empty}>
-              No attempts yet. Log a problem to see your breakdown.
-            </ThemedText>
-          ) : (
-            <>
-              <ThemedText type="small" themeColor="textSecondary">
-                Attempts by outcome
-              </ThemedText>
-              <View style={styles.list}>
-                {results.map((row) => (
-                  <Bar key={row.result} label={row.label} count={row.count} max={resultMax} />
-                ))}
-              </View>
+    <Screen tab>
+      <ThemedText type="subtitle" accessibilityRole="header">
+        Insights
+      </ThemedText>
+      <View style={styles.stats}>
+        <Stat value={String(data.streak)} label="day streak" />
+        <Stat value={String(data.daysActive)} label="days active" />
+        <Stat value={formatMinutes(data.minutes)} label="practiced" />
+      </View>
 
-              <ThemedText type="small" themeColor="textSecondary" style={styles.sectionGap}>
-                Attempts by topic
-              </ThemedText>
-              <View style={styles.list}>
-                {topics.map((row) => (
-                  <Bar key={row.tag} label={row.tag} count={row.count} max={topicMax} />
-                ))}
-              </View>
+      <Row title="This week" subtitle="Compared with last week, and what to work on" onPress={() => router.push('/week')} />
 
-              <ThemedText type="small" themeColor="textSecondary" style={styles.sectionGap}>
-                By problem
-              </ThemedText>
-              <View style={styles.list}>
-                {problems.map((group) => (
-                  <ProblemRow
-                    key={group.slug}
-                    group={group}
-                    expanded={expanded.has(group.slug)}
-                    onToggle={() => toggleProblem(group.slug)}
-                  />
-                ))}
-              </View>
-            </>
-          )}
-        </ScrollView>
-      </SafeAreaView>
-    </ThemedView>
-  );
-}
+      <Section title={`Last ${WEEKS} weeks`} />
+      <Calendar weeks={data.weeks} today={data.today} />
 
-function ProblemRow({
-  group,
-  expanded,
-  onToggle,
-}: {
-  group: ProblemGroup;
-  expanded: boolean;
-  onToggle: () => void;
-}) {
-  const theme = useTheme();
-  const attemptLabel = group.count === 1 ? 'attempt' : 'attempts';
-  return (
-    <ThemedView type="backgroundElement" style={styles.problemCard}>
-      <Pressable
-        onPress={onToggle}
-        accessibilityRole="button"
-        accessibilityState={{ expanded }}
-        style={({ pressed }) => [styles.problemHeader, { opacity: pressed ? 0.7 : 1 }]}>
-        <View style={styles.problemHeaderText}>
-          <ThemedText type="smallBold" numberOfLines={1}>
-            {group.slug}
-          </ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            {group.count} {attemptLabel} · latest: {RESULT_LABEL[group.latestResult]}
-          </ThemedText>
-        </View>
-        <ThemedText type="small" themeColor="textSecondary">
-          {expanded ? '▲' : '▼'}
-        </ThemedText>
-      </Pressable>
-
-      {expanded && (
-        <View style={[styles.historyList, { borderTopColor: theme.backgroundSelected }]}>
-          {group.attempts.map((attempt) => (
-            <View key={attempt.id} style={styles.historyRow}>
-              <ThemedText type="small" themeColor="textSecondary" style={styles.historyDate}>
-                {attempt.date}
-              </ThemedText>
-              <ThemedText type="small" style={styles.historyResult}>
-                {RESULT_LABEL[attempt.result]}
-              </ThemedText>
-              <ThemedText type="small" themeColor="textSecondary" style={styles.historyMeta}>
-                {formatDuration(attempt.time_spent_sec)}
-                {attempt.hints_used > 0 ? ` · ${attempt.hints_used}h` : ''}
-              </ThemedText>
-            </View>
-          ))}
-        </View>
+      <Section title="By track" />
+      {practiced.length === 0 ? (
+        <Hint>Finish a lesson to see your time and accuracy here.</Hint>
+      ) : (
+        practiced.map((t) => (
+          <Bar
+            key={t.track}
+            label={t.title}
+            value={t.accuracy === null ? formatMinutes(t.minutes) : `${Math.round(t.accuracy * 100)}% right · ${formatMinutes(t.minutes)}`}
+            fraction={t.accuracy ?? 0}
+          />
+        ))
       )}
-    </ThemedView>
+
+      <Section title="Weakest skills" />
+      {data.weak.length === 0 ? (
+        <Hint>Skills appear after four answers with at least one miss.</Hint>
+      ) : (
+        data.weak.map((w) => <Bar key={`${w.track}-${w.skill}`} label={w.skill} value={`${Math.round(w.accuracy * 100)}% of ${w.answered}`} fraction={w.accuracy} />)
+      )}
+
+      <Section title="Milestones" />
+      <Hint>{`${data.milestones.filter((m) => m.value >= 1).length} of ${data.milestones.length} reached. Each one is something you can do, not time spent.`}</Hint>
+      {data.milestones.map((m) => (
+        <Bar key={m.id} label={`${m.value >= 1 ? '✓ ' : ''}${m.title}`} detail={m.how} value={m.value >= 1 ? 'Reached' : `${Math.floor(m.value * 100)}%`} fraction={m.value} />
+      ))}
+
+      <Section title="LeetCode" />
+      {data.attempts === 0 ? (
+        <Hint>No attempts yet. Log one from the Practice tab.</Hint>
+      ) : (
+        <>
+          <ThemedText type="smallBold">Outcomes</ThemedText>
+          {data.results.map((r) => (
+            <Bar key={r.label} label={r.label} value={String(r.count)} fraction={resultMax ? r.count / resultMax : 0} />
+          ))}
+          <ThemedText type="smallBold" style={styles.gap}>
+            Topics
+          </ThemedText>
+          {data.topics.map((t) => (
+            <Bar key={t.label} label={t.label} value={String(t.count)} fraction={t.count / topicMax} />
+          ))}
+          <ThemedText type="smallBold" style={styles.gap}>
+            Problems
+          </ThemedText>
+          {(allProblems ? data.problems : data.problems.slice(0, PROBLEMS_SHOWN)).map((g) => (
+            <Problem key={g.slug} group={g} />
+          ))}
+          {!allProblems && data.problems.length > PROBLEMS_SHOWN ? (
+            <Row title={`Show all ${data.problems.length} problems`} onPress={() => setAllProblems(true)} />
+          ) : null}
+        </>
+      )}
+    </Screen>
   );
 }
 
-function Bar({ label, count, max }: { label: string; count: number; max: number }) {
-  const theme = useTheme();
-  const fraction = max > 0 ? count / max : 0;
+const Section = ({ title }: { title: string }) => (
+  <ThemedText type="heading" accessibilityRole="header" style={styles.gap}>
+    {title}
+  </ThemedText>
+);
+const Hint = ({ children }: { children: string }) => (
+  <ThemedText type="small" themeColor="textSecondary">
+    {children}
+  </ThemedText>
+);
+
+function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <ThemedView style={styles.row}>
-      <View style={styles.rowHeader}>
-        <ThemedText type="smallBold" numberOfLines={1} style={styles.rowTag}>
+    <View style={styles.stat} accessible accessibilityLabel={`${value} ${label}`}>
+      <ThemedText type="heading">{value}</ThemedText>
+      <ThemedText type="small" themeColor="textSecondary">
+        {label}
+      </ThemedText>
+    </View>
+  );
+}
+
+function Bar({ label, detail, value, fraction }: { label: string; detail?: string; value: string; fraction: number }) {
+  const theme = useTheme();
+  return (
+    <View style={styles.bar} accessible accessibilityLabel={`${label}: ${value}${detail ? `. ${detail}` : ''}`}>
+      <View style={styles.barText}>
+        <ThemedText type="small" style={styles.flex}>
           {label}
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          {count}
+          {value}
         </ThemedText>
       </View>
+      {detail ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          {detail}
+        </ThemedText>
+      ) : null}
       <View style={[styles.track, { backgroundColor: theme.backgroundElement }]}>
-        <View
-          style={[
-            styles.fill,
-            { backgroundColor: theme.accent, width: `${Math.max(4, fraction * 100)}%` },
-          ]}
-        />
+        {fraction > 0 ? <View style={[styles.fill, { backgroundColor: theme.pen, width: `${Math.max(2, fraction * 100)}%` }]} /> : null}
       </View>
-    </ThemedView>
+    </View>
+  );
+}
+
+const dayLabel = (d: DaySummary) =>
+  `${new Date(`${d.date}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}: ${
+    d.count === 0 ? 'nothing finished' : `${d.count} finished, ${formatMinutes(d.minutes)}`
+  }`;
+
+/** One column per week, darker for more finished that day. Tap a day for detail. */
+function Calendar({ weeks, today }: { weeks: (DaySummary | null)[][]; today: string }) {
+  const theme = useTheme();
+  const [selected, setSelected] = useState(today);
+  const chosen = weeks.flat().find((d) => d?.date === selected);
+  const opacity = [0, 0.3, 0.5, 0.75, 1];
+  return (
+    <View style={styles.calendar}>
+      <View style={styles.weeks}>
+        {weeks.map((week, w) => (
+          <View key={w} style={styles.week}>
+            {week.map((d, i) =>
+              d ? (
+                <Pressable
+                  key={d.date}
+                  onPress={() => setSelected(d.date)}
+                  accessibilityRole="button"
+                  accessibilityLabel={dayLabel(d)}
+                  accessibilityState={{ selected: d.date === selected }}
+                  style={[styles.day, { backgroundColor: theme.backgroundElement, borderColor: d.date === selected ? theme.text : 'transparent' }]}>
+                  <View style={[styles.shade, { backgroundColor: theme.pen, opacity: opacity[shade(d.count)] }]} />
+                </Pressable>
+              ) : (
+                <View key={i} style={[styles.day, { borderColor: 'transparent' }]} />
+              ),
+            )}
+          </View>
+        ))}
+      </View>
+      <ThemedText type="small" themeColor="textSecondary" accessibilityLiveRegion="polite">
+        {chosen ? dayLabel(chosen) : ''}
+      </ThemedText>
+    </View>
+  );
+}
+
+function Problem({ group }: { group: ProblemGroup }) {
+  const [open, setOpen] = useState(false);
+  const n = group.attempts.length;
+  return (
+    <Row
+      title={titleFromSlug(group.slug)}
+      subtitle={`${n} attempt${n === 1 ? '' : 's'} · latest: ${RESULT_LABEL[group.latest.result]}`}
+      trailing={open ? 'Hide' : 'Show'}
+      onPress={() => setOpen((o) => !o)}>
+      {open
+        ? group.attempts.map((a) => (
+            <ThemedText key={a.id} type="small" themeColor="textSecondary">
+              {a.date} · {RESULT_LABEL[a.result]} · {formatMinutes(a.time_spent_sec / 60)}
+              {a.hints_used > 0 ? ` · ${a.hints_used} hint${a.hints_used === 1 ? '' : 's'}` : ''}
+            </ThemedText>
+          ))
+        : null}
+    </Row>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  safeArea: {
-    flex: 1,
-    alignSelf: 'stretch',
-  },
-  scroll: {
-    flex: 1,
-    alignSelf: 'center',
-    width: '100%',
-    maxWidth: MaxContentWidth,
-  },
-  content: {
-    padding: Spacing.four,
-    gap: Spacing.three,
-    width: '100%',
-    maxWidth: MaxContentWidth,
-    paddingBottom: BottomTabInset + Spacing.four,
-  },
-  empty: {
-    marginTop: Spacing.four,
-    textAlign: 'center',
-  },
-  sectionGap: {
-    marginTop: Spacing.four,
-  },
-  list: {
-    gap: Spacing.three,
-    marginTop: Spacing.two,
-  },
-  row: {
-    gap: Spacing.two,
-  },
-  rowHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: Spacing.two,
-  },
-  rowTag: {
-    flexShrink: 1,
-  },
-  track: {
-    height: 12,
-    borderRadius: 6,
-    overflow: 'hidden',
-  },
-  fill: {
-    height: '100%',
-    borderRadius: 6,
-  },
-  problemCard: {
-    borderRadius: Spacing.two,
-    overflow: 'hidden',
-  },
-  problemHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: Spacing.two,
-    padding: Spacing.three,
-    minHeight: 44,
-  },
-  problemHeaderText: {
-    flexShrink: 1,
-    gap: Spacing.half,
-  },
-  historyList: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    paddingHorizontal: Spacing.three,
-    paddingBottom: Spacing.two,
-  },
-  historyRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-    paddingVertical: Spacing.two,
-  },
-  historyDate: {
-    width: 96,
-  },
-  historyResult: {
-    flex: 1,
-  },
-  historyMeta: {
-    textAlign: 'right',
-  },
+  flex: { flex: 1 },
+  gap: { marginTop: Spacing.two },
+  stats: { flexDirection: 'row', gap: Spacing.three },
+  stat: { flex: 1 },
+  bar: { gap: Spacing.one },
+  barText: { flexDirection: 'row', gap: Spacing.two },
+  track: { height: 8, borderRadius: 4, overflow: 'hidden' },
+  fill: { height: '100%', borderTopRightRadius: 4, borderBottomRightRadius: 4 },
+  calendar: { gap: Spacing.two },
+  weeks: { flexDirection: 'row', gap: 3 },
+  week: { flex: 1, gap: 3, maxWidth: 40 },
+  day: { aspectRatio: 1, borderRadius: 5, borderWidth: 2, overflow: 'hidden' },
+  shade: { flex: 1 },
 });

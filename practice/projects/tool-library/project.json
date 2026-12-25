@@ -1,0 +1,19 @@
+{
+  "id": "tool-library",
+  "number": 210,
+  "kind": "integration",
+  "title": "Tool library",
+  "summary": "Two new features in a codebase you have never seen",
+  "minutes": 60,
+  "className": "ToolLibrary",
+  "levels": [
+    {
+      "title": "Renew a loan",
+      "points": 400
+    },
+    {
+      "title": "More than one copy",
+      "points": 600
+    }
+  ]
+}

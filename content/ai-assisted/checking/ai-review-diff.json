@@ -1,0 +1,68 @@
+{
+  "id": "ai-review-diff",
+  "track": "ai-assisted",
+  "unit": "checking",
+  "title": "Reviewing a change",
+  "minutes": 6,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [
+    "ai-ask-tests"
+  ],
+  "skill": "Code review",
+  "body": "Generated code looks finished: good names, tidy comments, confident tone. None of that is evidence. Review in this order:\n\n1. **Does it do the task?** Compare with the request, phrase by phrase.\n2. **What did it change besides?** Look for edits you did not ask for.\n3. **What happens at the edges?** Empty, one, many, equal, negative, missing.\n4. **What happens on failure?** Errors that disappear, resources left open.\n5. **Is it safe?** User input in SQL, paths, HTML, or shell commands.\n6. Only then style.\n\n## Worked example\n\nYou ask for a retry around one API call. The change adds it, and also raises a timeout from 5 to 60 seconds \"for reliability\". The retry is fine. The timeout would tie up threads during an outage. It was in a file you did not expect to change, and a quick look at the list of changed files reveals it.\n\nIf a change is too large to review, do not review it badly. Ask for it in parts.\n\n> Read the diff, not the summary. The summary says what was intended.",
+  "exercises": [
+    {
+      "id": "ai-review-diff-q1",
+      "kind": "order-steps",
+      "prompt": "Order these review questions from first to last. Settle the scope of the change before its failures, and ordinary failures before attacks.",
+      "steps": [
+        "Does it do what was asked?",
+        "What else did it change?",
+        "What happens at the edges and on errors?",
+        "Is it safe with hostile input?",
+        "Is the style consistent?"
+      ],
+      "explanation": "First check that it is the right change and only that change, then how it fails by accident, then how it fails under attack. Style comes last: perfectly formatted code for the wrong task is worth nothing."
+    },
+    {
+      "id": "ai-review-diff-q2",
+      "kind": "multiple-choice",
+      "prompt": "The summary says \"added validation\". What should you rely on?",
+      "options": [
+        "The summary, as it is shorter",
+        "The number of tests added",
+        "The names of the new methods",
+        "The changed lines themselves"
+      ],
+      "answer": 3,
+      "explanation": "A summary describes intentions. The code is what will run."
+    },
+    {
+      "id": "ai-review-diff-q3",
+      "kind": "multiple-choice",
+      "prompt": "A change of 900 lines arrives for a small feature. What is the best response?",
+      "options": [
+        "Ask for it in smaller parts",
+        "Read the first 100 lines carefully",
+        "Approve it if all the tests pass",
+        "Look only at the file names"
+      ],
+      "answer": 0,
+      "explanation": "Nobody reviews 900 lines well. Smaller parts are also easier to undo."
+    },
+    {
+      "id": "ai-review-diff-q4",
+      "kind": "find-the-bug",
+      "prompt": "The request was: \"Show the newest 10 comments.\" Tap the line that does something else.",
+      "code": {
+        "lang": "java",
+        "source": "List<Comment> newest(List<Comment> comments) {\n  return comments.stream()\n      .sorted(Comparator.comparing(Comment::createdAt))\n      .limit(10)\n      .toList();\n}"
+      },
+      "bugLines": [
+        3
+      ],
+      "explanation": "This sorts oldest first, so it returns the ten **oldest**. It needs .reversed(). The method's name says one thing, and the code another."
+    }
+  ]
+}

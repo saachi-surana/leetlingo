@@ -1,0 +1,41 @@
+# one parcel only
+new 3 0 0
+dropOff books ana S 2030-05-01T12:00 -> 1
+dropOff present ana S 2030-05-01T12:00 -> 2
+allow books gran -> true
+pickUp present gran 2030-05-02T12:00 -> null
+pickUp books gran 2030-05-02T12:00 -> 0
+pickUp present ana 2030-05-02T12:00 -> 0
+# not for later parcels
+new 3 0 0
+dropOff books ana S 2030-05-01T12:00 -> 1
+allow books gran -> true
+dropOff present ana S 2030-05-01T13:00 -> 2
+pickUp present gran 2030-05-02T12:00 -> null
+# together with helpers from the profile
+new 3 0 0
+addHelper ana bo
+dropOff books ana S 2030-05-01T12:00 -> 1
+dropOff present ana S 2030-05-01T12:00 -> 2
+allow books gran -> true
+pickUp present gran 2030-05-02T12:00 -> null
+pickUp present bo 2030-05-02T12:00 -> 0
+pickUp books bo 2030-05-02T12:00 -> 0
+# a new helper is for later parcels
+new 3 0 0
+dropOff p1 ana S 2030-05-01T12:00 -> 1
+addHelper ana bo
+dropOff p2 ana S 2030-05-01T13:00 -> 2
+pickUp p1 bo 2030-05-02T12:00 -> null
+pickUp p2 bo 2030-05-02T12:00 -> 0
+allow p1 bo -> true
+pickUp p1 bo 2030-05-02T12:00 -> 0
+# other customers
+new 3 0 0
+addHelper ana bo
+dropOff p1 ana S 2030-05-01T12:00 -> 1
+dropOff p2 cy S 2030-05-01T12:00 -> 2
+allow p1 dee -> true
+pickUp p2 bo 2030-05-02T12:00 -> null
+pickUp p2 dee 2030-05-02T12:00 -> null
+pickUp p1 dee 2030-05-02T12:00 -> 0

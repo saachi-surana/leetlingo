@@ -1,0 +1,18 @@
+{
+  "id": "behavioral",
+  "title": "Behavioral",
+  "blurb": "Tell your own stories clearly, and answer what was asked.",
+  "order": 7,
+  "units": [
+    {
+      "id": "stories",
+      "title": "Your stories",
+      "blurb": "Pick them, shape them, and survive the follow-up."
+    },
+    {
+      "id": "questions",
+      "title": "The hard questions",
+      "blurb": "Conflict, failure, your best project, and why you."
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "beh-why",
+  "track": "behavioral",
+  "unit": "questions",
+  "title": "You, them, and your questions",
+  "minutes": 5,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "beh-shape"
+  ],
+  "skill": "Hard questions",
+  "body": "**\"Tell me about yourself\"** is not your life story. Use about a minute: what you do now, one or two things that led here and fit this job, and why you are talking to them.\n\n**\"Why us?\"** needs something that would not fit another company. Connect *a fact about them* with *something you have done or want*. Look at the product, and at what the team has written, not only at the values page.\n\n**\"Do you have questions for us?\"** is still part of the interview. Good questions help *you* decide:\n\n- \"What does someone in this role finish in their first three months?\"\n- \"How do you decide what not to build?\"\n- \"What is hard about working here?\"\n\n## Worked example\n\nTest your \"why us\" with a swap: put a competitor's name in it. If the sentence is still true, it says nothing.\n\n- \"You are a leader in a fast-growing market.\" Survives the swap. Weak.\n- \"[Product] lets people [thing], and I have [built or needed something close].\" Fails the swap. Good.\n\n> Do not ask what a quick search would have told you. Do ask what only this person can tell you.",
+  "exercises": [
+    {
+      "id": "beh-why-q1",
+      "kind": "multiple-choice",
+      "prompt": "Which question at the end helps you most?",
+      "options": [
+        "\"What does your company do exactly?\"",
+        "\"Did I do well in this interview?\"",
+        "\"How many people work at the company?\"",
+        "\"What did the last new person here struggle with?\""
+      ],
+      "answer": 3,
+      "explanation": "It is specific, and only an insider can answer it. What the company does, and how large it is, is a quick search away."
+    },
+    {
+      "id": "beh-why-q2",
+      "kind": "multiple-choice",
+      "prompt": "How long should \"Tell me about yourself\" take?",
+      "options": [
+        "About ten seconds",
+        "About four minutes",
+        "About one minute",
+        "Until they stop you"
+      ],
+      "answer": 2,
+      "explanation": "Long enough for a thread they can pull on, short enough that they still want to."
+    },
+    {
+      "id": "beh-why-q3",
+      "kind": "multiple-choice",
+      "prompt": "Swap a competitor's name into each \"why us\". Which one is still just as true, and so is weak?",
+      "options": [
+        "\"Your outage report on the queue made me rethink mine\"",
+        "\"I admire your strong culture of innovation\"",
+        "\"I teach with your tool, and know where students get stuck\"",
+        "\"You publish your pricing model, and I have built one\""
+      ],
+      "answer": 1,
+      "explanation": "Put any other company in, and \"a strong culture of innovation\" is just as true. The others name something particular."
+    },
+    {
+      "id": "beh-why-q4",
+      "kind": "order-steps",
+      "prompt": "Order a one-minute introduction.",
+      "steps": [
+        "What you do now",
+        "One thing you did that fits this job",
+        "What it made you want to do next",
+        "Why that brought you to them"
+      ],
+      "explanation": "Each sentence leads to the next, and the last one invites their first question."
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+import json
+import time
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+
+MAX_REQUESTS = 3
+DELAY_SECONDS = 0.02
+
+
+class RefundDesk:
+    def __init__(self, base_url: str) -> None:
+        self.base = base_url
+
+    def refund(self, reference: str, payment_id: str, cents: int) -> str:
+        if cents <= 0:
+            return "invalid"
+        status, payment = self._send(f"/payments/{payment_id}")
+        if status == 404:
+            return "unknown"
+        if status != 200:
+            return "pending"
+        return self._refund_once(reference, payment, cents)
+
+    def _refund_once(self, reference: str, payment: dict, cents: int) -> str:
+        # Look for our own refund first: it is part of what is no longer left.
+        for r in payment["refunds"]:
+            if r["reference"] == reference:
+                return "refunded" if r["cents"] == cents else "mismatch"
+        if cents > payment["cents"] - sum(r["cents"] for r in payment["refunds"]):
+            return "too much"
+        status, _ = self._send(f"/payments/{payment['id']}/refunds", {"reference": reference, "cents": cents})
+        return {201: "refunded", 409: "mismatch"}.get(status, "pending")
+
+    def _send(self, path: str, body: dict | None = None) -> tuple[int, dict]:
+        """Send with retries, and return the last answer. Only for requests that are safe to repeat."""
+        for sent in range(MAX_REQUESTS):
+            if sent:
+                time.sleep(DELAY_SECONDS)
+            status, answer = self._request(path, body)
+            if status < 500:
+                break
+        return status, answer
+
+    def _request(self, path: str, body: dict | None = None) -> tuple[int, dict]:
+        data = None if body is None else json.dumps(body).encode()
+        try:
+            with urlopen(Request(self.base + path, data, {"Content-Type": "application/json"})) as response:
+                return response.status, json.load(response)
+        except HTTPError as e:
+            return e.code, {}

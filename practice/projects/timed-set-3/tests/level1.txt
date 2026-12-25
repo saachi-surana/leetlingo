@@ -1,0 +1,8 @@
+# example
+risingCodes [139,22,5,31] -> 2
+# nothing given
+risingCodes [] -> 0
+# zero is one digit
+risingCodes [0,10,1] -> 2
+# the longest possible code
+risingCodes [123456789,123456788,987654321] -> 1

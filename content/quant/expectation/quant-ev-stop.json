@@ -1,0 +1,55 @@
+{
+  "id": "quant-ev-stop",
+  "track": "quant",
+  "unit": "expectation",
+  "title": "When to stop",
+  "minutes": 7,
+  "order": 4,
+  "version": 1,
+  "prerequisites": [
+    "quant-ev-indicators"
+  ],
+  "skill": "Optimal stopping",
+  "body": "Some games let you choose. The rule: **continue only if the value of continuing is higher than what you have.** Work backwards from the end.\n\n## Worked example\n\nYou roll a die, and may take the number in dollars, or roll once more and must take the second. What is it worth?\n\n- The last roll is worth 3.5.\n- So keep the first roll if it is above 3.5: 4, 5 or 6.\n- Half the time you keep, with an average of 5. Half the time you roll again, for 3.5.\n\nValue: 1/2 × 5 + 1/2 × 3.5 = **4.25**.\n\nWith **three** rolls, the value of continuing after the first is 4.25. Now you keep only 5 or 6: 1/3 × 5.5 + 2/3 × 4.25 = **4.67**.\n\nEach extra chance makes continuing worth more, so the lowest number you accept rises or stays the same. With unlimited free rolls, you would wait for a six.\n\n> Always solve the last decision first. Its value becomes the bar for the one before.",
+  "exercises": [
+    {
+      "id": "quant-ev-stop-q1",
+      "kind": "numeric",
+      "prompt": "You roll a fair 8-sided die, numbered 1 to 8, and may take the number in dollars. Or you may roll once more, but must then take the second number. What is the game worth in dollars with best play?",
+      "answer": 5.5,
+      "tolerance": 0.0006,
+      "explanation": "A roll is worth 4.5. Keep 5 to 8, average 6.5: 1/2 × 6.5 + 1/2 × 4.5 = 5.5.",
+      "answerText": "5.5"
+    },
+    {
+      "id": "quant-ev-stop-q2",
+      "kind": "numeric",
+      "prompt": "You may roll a fair six-sided die up to three times. After each roll you either stop and take that number in dollars, or give it up and roll again. The third roll must be taken. With best play, what is the probability that you use all three rolls?",
+      "answer": 0.3333333333333333,
+      "tolerance": 0.0006,
+      "explanation": "You pass the first with chance 4/6 (1 to 4), and the second with 3/6 (1 to 3): 1/3.",
+      "answerText": "1/3"
+    },
+    {
+      "id": "quant-ev-stop-q3",
+      "kind": "numeric",
+      "prompt": "You may roll a die as often as you like. A 1 to 5 adds to your total, and you may stop at any time. A 6 ends the game, and you lose everything. At what total are you indifferent between stopping and rolling once more?",
+      "answer": 15,
+      "tolerance": 0,
+      "explanation": "Rolling gains (1+2+3+4+5)/6 = 2.5 on average, and risks total/6. They are equal at 15."
+    },
+    {
+      "id": "quant-ev-stop-q4",
+      "kind": "multiple-choice",
+      "prompt": "You roll a die and may take the number in dollars, or give it up and re-roll, up to a fixed number of re-rolls. Now you are allowed one more re-roll. With best play, what happens to the lowest number you should accept on the first roll?",
+      "options": [
+        "It rises or stays the same",
+        "It falls or stays the same",
+        "It always falls by exactly one",
+        "It does not depend on this"
+      ],
+      "answer": 0,
+      "explanation": "More chances make continuing more valuable, so the bar goes up. It cannot go down, since you may ignore the extra chance."
+    }
+  ]
+}

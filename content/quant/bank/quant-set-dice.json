@@ -1,0 +1,148 @@
+{
+  "id": "quant-set-dice",
+  "track": "quant",
+  "unit": "bank",
+  "title": "Set 2: Dice and coins",
+  "minutes": 20,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "quant-prob-independence"
+  ],
+  "skill": "Basic probability",
+  "body": "Ten problems on dice and coins.\n\nWork on paper first. Give an exact fraction when you can. Hints are there if you are stuck, and each problem has a worked solution.",
+  "exercises": [
+    {
+      "id": "quant-set-dice-q1",
+      "kind": "numeric",
+      "prompt": "Two dice are rolled. What is the probability that the product is even?",
+      "answer": 0.75,
+      "tolerance": 0.0006,
+      "explanation": "It is odd only if both are odd: 1/4.",
+      "answerText": "3/4",
+      "difficulty": 1,
+      "hints": [
+        "When is a product odd?"
+      ]
+    },
+    {
+      "id": "quant-set-dice-q2",
+      "kind": "numeric",
+      "prompt": "Three dice are rolled. What is the probability that all three show different numbers?",
+      "answer": 0.5555555555555556,
+      "tolerance": 0.0006,
+      "explanation": "1 × 5/6 × 4/6 = 20/36 = 5/9.",
+      "answerText": "5/9",
+      "difficulty": 1,
+      "hints": [
+        "Roll them one at a time."
+      ]
+    },
+    {
+      "id": "quant-set-dice-q3",
+      "kind": "numeric",
+      "prompt": "A fair coin is flipped 5 times. What is the probability of more heads than tails?",
+      "answer": 0.5,
+      "tolerance": 0.0006,
+      "explanation": "With an odd number of flips there is no tie, and heads and tails are symmetric.",
+      "answerText": "1/2",
+      "difficulty": 1,
+      "hints": [
+        "Can there be a tie?"
+      ]
+    },
+    {
+      "id": "quant-set-dice-q4",
+      "kind": "numeric",
+      "prompt": "Two dice are rolled. What is the probability that at least one is a 6, or the sum is 7?",
+      "answer": 0.4166666666666667,
+      "tolerance": 0.0006,
+      "explanation": "11/36 + 6/36 − 2/36 = 15/36 = 5/12. The overlap is (1,6) and (6,1).",
+      "answerText": "5/12",
+      "difficulty": 1,
+      "hints": [
+        "Add, and then remove the overlap."
+      ]
+    },
+    {
+      "id": "quant-set-dice-q5",
+      "kind": "numeric",
+      "prompt": "A fair coin is flipped 4 times. What is the probability that there are two heads in a row somewhere?",
+      "answer": 0.5,
+      "tolerance": 0.0006,
+      "explanation": "Of 16 sequences, 8 have no HH (a Fibonacci number). So 8/16.",
+      "answerText": "1/2",
+      "difficulty": 2,
+      "hints": [
+        "Count the sequences without HH.",
+        "Those of length n number 2, 3, 5, 8, ..."
+      ]
+    },
+    {
+      "id": "quant-set-dice-q6",
+      "kind": "numeric",
+      "prompt": "Ana rolls one die, and Bo rolls two and keeps the higher. What is the probability that Ana rolls strictly higher than Bo?",
+      "answer": 0.25462962962962965,
+      "tolerance": 0.0006,
+      "explanation": "For Ana = a, both of Bo's must be below a: (a − 1)²/36. The sum 0 + 1 + 4 + 9 + 16 + 25 = 55, over 216.",
+      "answerText": "55/216",
+      "difficulty": 2,
+      "hints": [
+        "Fix the number Ana rolls."
+      ]
+    },
+    {
+      "id": "quant-set-dice-q7",
+      "kind": "numeric",
+      "prompt": "Two players take turns flipping a fair coin. The first to get heads wins. What is the probability that the first player wins?",
+      "answer": 0.6666666666666666,
+      "tolerance": 0.0006,
+      "explanation": "P = 1/2 + 1/4 × P, so P = 2/3.",
+      "answerText": "2/3",
+      "difficulty": 2,
+      "hints": [
+        "What happens if both miss once?"
+      ]
+    },
+    {
+      "id": "quant-set-dice-q8",
+      "kind": "numeric",
+      "prompt": "A die is rolled until a 5 or a 6 appears. What is the probability that it is a 6?",
+      "answer": 0.5,
+      "tolerance": 0.0006,
+      "explanation": "The two are equally likely to come first.",
+      "answerText": "1/2",
+      "difficulty": 1,
+      "hints": [
+        "Is either number special?"
+      ]
+    },
+    {
+      "id": "quant-set-dice-q9",
+      "kind": "numeric",
+      "prompt": "A fair coin is flipped 10 times. What is the probability that the first five flips have as many heads as the last five?",
+      "answer": 0.24609375,
+      "tolerance": 0.0006,
+      "explanation": "The sum of C(5, k)² is C(10, 5) = 252. So 252/1024 = 63/256.",
+      "answerText": "63/256",
+      "difficulty": 3,
+      "hints": [
+        "Turn over the last five coins in your mind.",
+        "Then ask how many heads there are in all."
+      ]
+    },
+    {
+      "id": "quant-set-dice-q10",
+      "kind": "numeric",
+      "prompt": "Ana flips 5 fair coins and Bo flips 4. What is the probability that Ana has more heads than Bo?",
+      "answer": 0.5,
+      "tolerance": 0.0006,
+      "explanation": "Either Ana has more heads or more tails than Bo, never both and never neither. By symmetry, each has a chance of 1/2.",
+      "answerText": "1/2",
+      "difficulty": 3,
+      "hints": [
+        "Compare \"more heads\" with \"more tails\"."
+      ]
+    }
+  ]
+}

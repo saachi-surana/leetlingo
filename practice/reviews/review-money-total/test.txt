@@ -1,0 +1,5 @@
+# exact amounts
+isPaidExactly ["0.10","0.20"] "0.30" -> true
+isPaidExactly ["19.99","5.01"] "25.00" -> true
+# one cent short
+isPaidExactly ["19.99","5.01"] "24.99" -> false

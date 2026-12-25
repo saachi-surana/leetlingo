@@ -1,0 +1,99 @@
+{
+  "id": "cpp-values",
+  "track": "cpp",
+  "unit": "values",
+  "title": "Values, not references",
+  "minutes": 5,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [],
+  "skill": "C++ values",
+  "body": "In Java, a variable of a class type holds a reference, so `b = a` gives one object two names. In C++, the variable **is** the object, and `b = a` copies it.\n\n```cpp\nstd::vector<int> a = {1, 2, 3};\nstd::vector<int> b = a;  // copies every element\nb.push_back(4);          // a still has 3 elements\n```\n\nA call works the same way. A parameter `std::vector<int> v` receives its own copy. The caller never sees the changes, and pays O(n) for the copy.\n\nThree more habits to change:\n\n- **`==` compares contents** for library types such as `std::string` and `std::vector`. There is no `equals`. For your own class, `==` does not compile until you define it.\n- **An object is never null.** `std::string s;` is an empty string, ready to use. For \"maybe no value\", use `std::optional<T>` (C++17).\n- **You rarely need `new`.** `Point p{1, 2};` makes a local object. It is destroyed at the closing brace of its block.\n\n## Worked example\n\nGive every account a bonus of 500 cents:\n\n```cpp\nstruct Account { std::string owner; int cents; };\n\nvoid addBonus(std::vector<Account>& accounts) {\n    for (auto a : accounts) a.cents += 500;   // changes copies\n    for (auto& a : accounts) a.cents += 500;  // changes the accounts\n}\n```\n\nRead `&` in a declaration as \"the original, not a copy\". The first loop compiles, runs and has no effect on the accounts. In Java, the same loop over objects would work, so this mistake is easy to miss.\n\n> At every `=`, every parameter and every loop variable, ask: is this a copy, and did I want one?",
+  "exercises": [
+    {
+      "id": "cpp-values-q1",
+      "kind": "numeric",
+      "prompt": "What does this print?",
+      "code": {
+        "lang": "cpp",
+        "source": "std::vector<int> a = {1, 2, 3};\nstd::vector<int> b = a;\nb.push_back(4);\nb[0] = 9;\nstd::cout << a.size() * 10 + a[0];"
+      },
+      "answer": 31,
+      "tolerance": 0,
+      "explanation": "`b` is a separate copy. `a` keeps its 3 elements and its first element 1, so the result is 3 * 10 + 1."
+    },
+    {
+      "id": "cpp-values-q2",
+      "kind": "multiple-choice",
+      "prompt": "A recursive flood fill has this signature, and marks visited cells by writing into `grid`. What goes wrong?",
+      "code": {
+        "lang": "cpp",
+        "source": "int fill(std::vector<std::vector<int>> grid, int row, int col);"
+      },
+      "options": [
+        "The grid is empty after the first call returns",
+        "All calls share one grid, so marks are never undone",
+        "It does not compile, because arrays cannot be parameters",
+        "Each call marks its own copy, so cells get visited again"
+      ],
+      "answer": 3,
+      "explanation": "The parameter has no `&`, so every call copies the whole grid. Marks made in one branch are lost for the others, and each copy costs time and memory. `std::vector<std::vector<int>>& grid` fixes both."
+    },
+    {
+      "id": "cpp-values-q3",
+      "kind": "multiple-choice",
+      "prompt": "Two variables are declared as `std::string a = \"cat\";` and `std::string b = \"cat\";`. What is `a == b`?",
+      "options": [
+        "True, because the characters are equal",
+        "False, because they are two objects",
+        "True or false, depending on a string pool",
+        "An error, because `==` needs numbers"
+      ],
+      "answer": 0,
+      "explanation": "`std::string` defines `==` as a comparison of contents. There is no `equals`, and no pool that could change the result."
+    },
+    {
+      "id": "cpp-values-q4",
+      "kind": "find-the-bug",
+      "prompt": "This should lower every price above 100 by 10, but the caller sees no change. Tap the line to correct.",
+      "code": {
+        "lang": "cpp",
+        "source": "struct Item { std::string name; int price; };\n\nvoid discount(std::vector<Item>& items) {\n    for (auto item : items) {\n        if (item.price > 100) {\n            item.price -= 10;\n        }\n    }\n}"
+      },
+      "bugLines": [
+        4
+      ],
+      "explanation": "`auto item` makes a copy of each element, and the copy is thrown away. `auto&` names the element itself. The `&` on the parameter alone is not enough.",
+      "fix": "    for (auto& item : items) {"
+    },
+    {
+      "id": "cpp-values-q5",
+      "kind": "multi-select",
+      "prompt": "`a` is a `std::vector<int>` with a million elements, and `f` is declared as `void f(std::vector<int> v);`. Which lines copy all the elements?",
+      "options": [
+        "`auto& c = a;`",
+        "`auto b = a;`",
+        "`std::vector<int>* p = &a;`",
+        "`f(a);`"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "`auto` alone makes a new vector, and `f` takes its parameter by value. A reference is a second name, and a pointer holds only an address."
+    },
+    {
+      "id": "cpp-values-q6",
+      "kind": "multiple-choice",
+      "prompt": "`User` is a struct with a `std::string name` and an `int age`. `User findUser(int id)` must be able to say that nobody has this id. Which change does that most clearly?",
+      "options": [
+        "Keep the type, and return `nullptr`",
+        "Return `std::optional<User>`",
+        "Keep the type, and return a `User` with an empty name",
+        "Return a reference to a local `User`"
+      ],
+      "answer": 1,
+      "explanation": "A `User` value cannot be null, so returning `nullptr` does not compile here. An empty name looks like real data, and a reference to a local is invalid after the return. `std::optional` (C++17) puts \"maybe nothing\" into the type."
+    }
+  ]
+}

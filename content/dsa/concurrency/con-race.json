@@ -1,0 +1,64 @@
+{
+  "id": "con-race",
+  "track": "dsa",
+  "unit": "concurrency",
+  "title": "What a race is",
+  "minutes": 5,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [],
+  "skill": "Concurrency",
+  "body": "Two threads run `count++` on the same field, 100,000 times each. The result is often less than 200,000.\n\n`count++` looks like one step, but it is three: **read**, **add**, **write**. If both threads read 5, both write 6, and one increment is lost. That is a **race**: the result depends on timing.\n\nRaces hide in every \"check, then act\":\n\n```java\nif (!map.containsKey(k)) map.put(k, load(k));   // two threads can both see \"no\"\n```\n\nThere is a second problem: **visibility**. Without synchronization, a thread may never notice that another one changed a field.\n\n## Worked example\n\nThree ways to repair a counter:\n\n- `synchronized` around the read and the write: one thread at a time, and changes become visible.\n- `AtomicInteger.incrementAndGet()`: the three steps as one.\n- Do not share: each thread counts for itself, and you add up at the end. The fastest, and the easiest to reason about.\n\n`volatile` is **not** enough here. It fixes visibility, but the three steps can still interleave.\n\n> Ask first: \"Can I avoid sharing this?\" Only then: \"Which lock protects it?\"",
+  "exercises": [
+    {
+      "id": "con-race-q1",
+      "kind": "numeric",
+      "prompt": "Two threads each run `count++` exactly once on a plain field that starts at 0. What is the smallest value it can have afterward?",
+      "answer": 1,
+      "tolerance": 0,
+      "explanation": "Both read 0 and both write 1. It cannot stay 0, because each thread writes 1 or more, and both writes are finished."
+    },
+    {
+      "id": "con-race-q2",
+      "kind": "multiple-choice",
+      "prompt": "`count` is declared `volatile`, and two threads run `count++` on it. Is the total always right?",
+      "options": [
+        "Yes, since volatile makes each write visible",
+        "Yes, since volatile locks the field briefly",
+        "No, two threads can still read the same value",
+        "No, since volatile only works for objects"
+      ],
+      "answer": 2,
+      "explanation": "Volatile makes the read and the write visible, but does not join them into one step."
+    },
+    {
+      "id": "con-race-q3",
+      "kind": "multiple-choice",
+      "prompt": "What is the correct way to fill a `ConcurrentHashMap` on demand, once per key?",
+      "options": [
+        "`if (!map.containsKey(k)) map.put(k, load(k))`",
+        "`map.computeIfAbsent(k, this::load)`",
+        "`if (map.get(k) == null) map.put(k, load(k))`",
+        "`map.put(k, map.getOrDefault(k, load(k)))`"
+      ],
+      "answer": 1,
+      "explanation": "Each single call on the map is safe, but two calls in a row are not. `computeIfAbsent` is one call, and runs the function at most once for each key."
+    },
+    {
+      "id": "con-race-q4",
+      "kind": "multi-select",
+      "prompt": "Which of these are safe to share between threads without a lock?",
+      "options": [
+        "An `ArrayList` that one thread adds to while others read",
+        "A `HashMap` that several threads write to",
+        "An `AtomicLong` that only gets incremented",
+        "An immutable record with `int` fields"
+      ],
+      "answers": [
+        2,
+        3
+      ],
+      "explanation": "What never changes cannot race, and atomics do each step whole. Ordinary collections can break internally."
+    }
+  ]
+}

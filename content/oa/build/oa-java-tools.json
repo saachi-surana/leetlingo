@@ -1,0 +1,81 @@
+{
+  "id": "oa-java-tools",
+  "track": "oa",
+  "unit": "build",
+  "title": "Java tools worth knowing cold",
+  "minutes": 6,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "oa-class-design"
+  ],
+  "body": "Looking these up costs minutes. Practice them until they are automatic.\n\n```java\nmap.merge(key, 1, Integer::sum);                    // count\nmap.computeIfAbsent(key, k -> new ArrayList<>()).add(x); // group\nmap.getOrDefault(key, 0);                           // read safely\n```\n\nSort by a number descending, then by name:\n\n```java\nlist.sort(Comparator.comparingInt((Item i) -> -i.score)\n    .thenComparing(i -> i.name));\n```\n\n- `TreeMap`: sorted keys, plus `floorKey`, `ceilingKey` and `headMap`. Ideal for \"latest value at or before time t\".\n- `ArrayDeque`: queue and stack.\n- `PriorityQueue`: smallest first.\n- `LinkedHashMap`: remembers insertion order.\n\n## Worked example\n\n\"What was the balance at time 25?\" with changes at 10, 20 and 40:\n\n```java\nMap.Entry<Integer, Integer> e = history.floorEntry(25); // the entry for 20\nreturn e == null ? 0 : e.getValue();\n```\n\n> Compare boxed numbers with `equals`. `==` on two `Integer` objects is only reliable from -128 to 127.",
+  "exercises": [
+    {
+      "id": "oa-java-tools-q1",
+      "kind": "multiple-choice",
+      "prompt": "Which call adds 1 to a counter that may not exist yet?",
+      "options": [
+        "map.merge(k, 1, Integer::sum)",
+        "map.put(k, map.get(k) + 1)",
+        "map.computeIfPresent(k, (a, b) -> b + 1)",
+        "map.putIfAbsent(k, 1)"
+      ],
+      "answer": 0,
+      "explanation": "merge inserts 1 or adds to what is there. The get version throws a NullPointerException the first time, and the other two handle only one of the cases."
+    },
+    {
+      "id": "oa-java-tools-q2",
+      "kind": "multiple-choice",
+      "prompt": "A TreeMap has keys 10, 20 and 40. What does floorKey(39) return?",
+      "options": [
+        "10",
+        "20",
+        "40",
+        "null"
+      ],
+      "answer": 1,
+      "explanation": "floorKey gives the greatest key less than or equal to the argument.",
+      "keepOrder": false
+    },
+    {
+      "id": "oa-java-tools-q3",
+      "kind": "find-the-bug",
+      "prompt": "This sorts by score descending, then by name. Tap the faulty line, or say there is no bug.",
+      "code": {
+        "lang": "java",
+        "source": "list.sort((a, b) -> {\n  if (a.score != b.score) return a.score - b.score;\n  return a.name.compareTo(b.name);\n});"
+      },
+      "bugLines": [
+        2
+      ],
+      "explanation": "a.score - b.score sorts ascending. Use Integer.compare(b.score, a.score), which also avoids overflow when scores are large with opposite signs."
+    },
+    {
+      "id": "oa-java-tools-q4",
+      "kind": "find-the-bug",
+      "prompt": "Both ids are Integer objects. Tap the line that works in small tests and fails in big ones.",
+      "code": {
+        "lang": "java",
+        "source": "boolean sameOwner(Item a, Item b) {\n  Integer x = a.ownerId;\n  Integer y = b.ownerId;\n  return x == y;\n}"
+      },
+      "bugLines": [
+        4
+      ],
+      "explanation": "== compares references. Java caches Integer objects from -128 to 127, so small ids seem to work. Use x.equals(y)."
+    },
+    {
+      "id": "oa-java-tools-q5",
+      "kind": "multiple-choice",
+      "prompt": "You need the most recently added items first, and to remove from the same end. Which class fits?",
+      "options": [
+        "ArrayDeque",
+        "PriorityQueue",
+        "TreeSet",
+        "LinkedHashMap"
+      ],
+      "answer": 0,
+      "explanation": "push and pop on an ArrayDeque give last in, first out. PriorityQueue orders by value, not by arrival."
+    }
+  ]
+}

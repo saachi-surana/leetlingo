@@ -1,0 +1,41 @@
+# a hold reduces available money but not the balance
+open a -> true
+credit a 100 -> 100
+placeHold 10 a 60 30 -> h1
+available 10 a -> 40
+balance a -> 100
+placeHold 11 a 41 5 -> null
+placeHold 12 a 40 5 -> h2
+available 12 a -> 0
+# holds end exactly at their expiry
+open a -> true
+credit a 100 -> 100
+placeHold 10 a 60 30 -> h1
+available 39 a -> 40
+available 40 a -> 100
+capture 40 h1 hotel -> null
+# capture spends the money once
+open a -> true
+credit a 100 -> 100
+placeHold 0 a 60 100 -> h1
+capture 5 h1 hotel -> 40
+capture 6 h1 hotel -> null
+available 6 a -> 40
+topCategories a 3 -> ["hotel:60"]
+mostActive 1 -> ["a"]
+# plain debits respect live holds at the latest time
+open a -> true
+credit a 100 -> 100
+placeHold 10 a 70 20 -> h1
+debit a 31 food -> null
+debit a 30 food -> 70
+available 30 a -> 70
+debit a 70 food -> 0
+# bad requests
+open a -> true
+placeHold 1 ghost 5 5 -> null
+capture 1 h9 x -> null
+available 1 ghost -> null
+placeHold 1 a 1 5 -> null
+credit a 1 -> 1
+placeHold 2 a 1 5 -> h1

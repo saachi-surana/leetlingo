@@ -1,34 +1,33 @@
-// Local notification scheduling (SPEC build order step 9). A client-side
-// fallback/supplement to the Worker's server push (SPEC 6e): schedule a local
-// reminder at the user's configured notif_time, but only when no optimal/solved
-// attempt is already recorded locally for today.
+// Local notifications: the daily reminder and practice timers. They work in Expo
+// Go. The Worker's push is a separate, optional nudge.
 //
-// A purely local reminder cannot run "was it solved?" logic at fire time (no
-// server, no background evaluation), so we re-evaluate at SCHEDULE time instead:
-// this runs on launch and whenever notif_time changes, cancels the previous
-// reminder, and schedules a one-shot for the next notif_time that is still
-// "unsolved" — today if the time is still ahead and nothing is solved yet,
-// otherwise tomorrow. Solving then relaunching pushes the reminder to tomorrow.
+// A local reminder cannot check at fire time whether you have practiced, so it
+// is set again whenever something changes: today is left out once it is counted.
+// A whole week is set ahead, or skipping one day would end the reminders.
 //
-// Expo-Go-safe: appOwnership is checked and every native call is wrapped so a
-// missing permission or unavailable API can never crash the app.
+// Every native call is wrapped: a missing permission must never crash the app.
 
-import Constants from 'expo-constants';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 
-import { getSolvedDates, localDateString } from '@/db/attempts';
+import { getStreakDates } from '@/db/activity';
+import { localDateString } from '@/db/attempts';
 import { getConfig } from '@/db/config';
+import { computeStreak } from '@/lib/streak';
 
-// Stable identifier so each reschedule replaces the prior reminder rather than
-// stacking duplicates.
+/** Reminders are set for this many days, then stop until the app is opened. */
+export const REMINDER_DAYS = 7;
+// Stable identifiers, so setting them again replaces them.
 const REMINDER_ID = 'leetlingo-daily-reminder';
+const REMINDER_IDS = Array.from({ length: REMINDER_DAYS }, (_, i) => (i === 0 ? REMINDER_ID : `${REMINDER_ID}-${i}`));
 
 // Local scheduled notifications work in Expo Go, but we still guard every call.
-const IS_EXPO_GO = Constants.appOwnership === 'expo';
+const IS_EXPO_GO = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 
 /** Parse "HH:MM" into {hour, minute}, or null when malformed. */
-function parseHHMM(value: string | null): { hour: number; minute: number } | null {
+export function parseHHMM(value: string | null): { hour: number; minute: number } | null {
   if (!value) return null;
   const m = /^(\d{1,2}):(\d{2})$/.exec(value.trim());
   if (!m) return null;
@@ -38,25 +37,20 @@ function parseHHMM(value: string | null): { hour: number; minute: number } | nul
   return { hour, minute };
 }
 
-/** Whether a streak-counting attempt is already recorded for today (local). */
-async function solvedToday(): Promise<boolean> {
-  try {
-    const dates = await getSolvedDates();
-    return dates.includes(localDateString());
-  } catch {
-    return false;
-  }
+/** What a reminder says on a day with nothing finished yet. A week is set ahead,
+ *  so the streak is the one that will be left on that day. */
+export function reminderText(streakDates: readonly string[], day: string): { title: string; body: string } {
+  return computeStreak(streakDates, day).days === 0
+    ? { title: 'Start a streak today', body: 'Nothing finished yet today. One lesson or problem is enough.' }
+    : { title: 'Keep your streak alive 🔥', body: 'Nothing finished yet today. One lesson or problem keeps the streak going.' };
 }
 
 /**
  * Compute the next fire Date for the reminder given the configured time:
  *   - today at HH:MM when that is still in the future and nothing is solved yet;
  *   - otherwise tomorrow at HH:MM.
- * Returns null when there is nothing to schedule (already solved today AND the
- * time has passed is still scheduled for tomorrow — so this only returns null
- * on malformed input).
  */
-function nextFireDate(
+export function nextFireDate(
   hour: number,
   minute: number,
   isSolvedToday: boolean,
@@ -71,16 +65,42 @@ function nextFireDate(
   return fire;
 }
 
+/** The next days' reminders, at the same clock time across a clock change. */
+export function fireDates(hour: number, minute: number, isSolvedToday: boolean, now: Date = new Date()): Date[] {
+  const first = nextFireDate(hour, minute, isSolvedToday, now);
+  return REMINDER_IDS.map((_, i) => new Date(first.getFullYear(), first.getMonth(), first.getDate() + i, hour, minute));
+}
+
+/** Show alerts while the app is open too: iOS hides them unless told otherwise. */
+export function showAlertsInForeground(): void {
+  if (Platform.OS === 'web') return;
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
+  });
+}
+
 /** Best-effort: ensure the Android channel exists before scheduling. */
 async function ensureAndroidChannel(): Promise<void> {
   if (Platform.OS !== 'android') return;
   try {
     await Notifications.setNotificationChannelAsync('default', {
       name: 'Daily reminders',
-      importance: Notifications.AndroidImportance.DEFAULT,
+      importance: AndroidImportance.DEFAULT,
     });
   } catch {
     // Channel setup is best-effort; scheduling below is still attempted.
+  }
+}
+
+/** Whether notifications are allowed, asking first if the user was never asked. Never throws. */
+export async function askForNotifications(): Promise<boolean> {
+  try {
+    // Android shows the prompt only once a channel exists.
+    await ensureAndroidChannel();
+    const { status } = await Notifications.getPermissionsAsync();
+    return status === 'granted' || (await Notifications.requestPermissionsAsync()).status === 'granted';
+  } catch {
+    return false;
   }
 }
 
@@ -90,10 +110,12 @@ async function ensureAndroidChannel(): Promise<void> {
  * reschedule so reminders never stack.
  */
 export async function cancelDailyReminder(): Promise<void> {
-  try {
-    await Notifications.cancelScheduledNotificationAsync(REMINDER_ID);
-  } catch {
-    // No matching notification / API unavailable — nothing to cancel.
+  for (const id of REMINDER_IDS) {
+    try {
+      await Notifications.cancelScheduledNotificationAsync(id);
+    } catch {
+      // Nothing to cancel, or not available here.
+    }
   }
 }
 
@@ -114,32 +136,49 @@ export async function scheduleDailyReminder(): Promise<string | null> {
     await cancelDailyReminder();
     if (!time) return null;
 
-    // Local notifications need permission too; do not prompt here (onboarding
-    // owns the prompt) — only schedule when already granted.
+    // Local notifications need permission too; do not prompt here (setup and
+    // Settings do) — only schedule when already granted.
     const { status } = await Notifications.getPermissionsAsync();
     if (status !== 'granted') return null;
 
     await ensureAndroidChannel();
 
-    const fire = nextFireDate(time.hour, time.minute, await solvedToday());
-
-    await Notifications.scheduleNotificationAsync({
-      identifier: REMINDER_ID,
-      content: {
-        title: 'Keep your streak alive 🔥',
-        body: "You haven't solved a problem today. A quick one keeps the streak going.",
-        sound: IS_EXPO_GO ? undefined : 'default',
-      },
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.DATE,
-        date: fire,
-      },
-    });
-
-    return fire.toISOString();
+    const streakDates = await getStreakDates().catch((): string[] => []);
+    const dates = fireDates(time.hour, time.minute, streakDates.includes(localDateString()));
+    for (const [i, date] of dates.entries()) {
+      await Notifications.scheduleNotificationAsync({
+        identifier: REMINDER_IDS[i],
+        content: {
+          ...reminderText(streakDates, localDateString(date)),
+          sound: IS_EXPO_GO ? undefined : 'default',
+        },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date },
+      });
+    }
+    return dates[0].toISOString();
   } catch {
     // Any native/permission/API failure: leave the app running without a local
-    // reminder. The Worker push (SPEC 6e) remains the guaranteed nudge.
+    // reminder. The Worker push remains the guaranteed nudge.
     return null;
   }
+}
+
+const timerAlertId = (key: string) => `leetlingo-timer-${key}`;
+
+/** Tell the user when a practice timer runs out, if notifications are allowed. */
+export async function scheduleTimerAlert(key: string, title: string, at: Date): Promise<void> {
+  if (Platform.OS === 'web') return;
+  const { status } = await Notifications.getPermissionsAsync();
+  if (status !== 'granted') return;
+  await ensureAndroidChannel();
+  await Notifications.scheduleNotificationAsync({
+    identifier: timerAlertId(key),
+    content: { title: "Time's up", body: title },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at },
+  });
+}
+
+export async function cancelTimerAlert(key: string): Promise<void> {
+  if (Platform.OS === 'web') return;
+  await Notifications.cancelScheduledNotificationAsync(timerAlertId(key));
 }

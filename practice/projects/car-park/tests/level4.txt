@@ -1,0 +1,83 @@
+# a departure lets in the first that fits
+addSpace S small -> true
+park 0 a small -> S
+parkOrWait 1 big large -> null
+parkOrWait 2 b small -> null
+parkOrWait 3 c small -> null
+waiting -> ["big","b","c"]
+leave 5 a -> 5
+find b -> S
+waiting -> ["big","c"]
+leave 9 b -> 4
+find c -> S
+# nobody waits twice, and parked vehicles do not wait
+addSpace S small -> true
+parkOrWait 0 a small -> S
+parkOrWait 1 a small -> null
+parkOrWait 1 b small -> null
+parkOrWait 2 b small -> null
+waiting -> ["b"]
+stopWaiting b -> true
+stopWaiting b -> false
+leave 3 a -> 3
+find b -> null
+# parking directly takes a vehicle off the list
+addSpace S small -> true
+parkOrWait 0 a small -> S
+parkOrWait 1 b small -> null
+addSpace T small -> true
+waiting -> ["b"]
+park 2 b small -> T
+waiting -> []
+# bookings still hold against the waiting list
+addSpace S small -> true
+parkOrWait 0 a small -> S
+book 0 v small 5 10 -> S
+parkOrWait 1 b small -> null
+leave 6 a -> 6
+find b -> null
+parkOrWait 7 v small -> S
+leave 12 v -> 5
+find b -> S
+# moving keeps the stay and lets others in
+addSpace S small -> true
+addSpace L large -> true
+setRate small 100
+setRate large 500
+park 0 a small -> S
+parkOrWait 1 b large -> L
+parkOrWait 2 c small -> null
+moveTo 3 a L -> false
+leave 4 b -> 3
+find c -> L
+leave 5 c -> 1
+parkOrWait 6 d small -> L
+leave 7 d -> 1
+parkOrWait 8 e small -> L
+parkOrWait 9 f small -> null
+leave 10 e -> 2
+leave 11 f -> 1
+moveTo 20 a L -> true
+find a -> L
+checkout 61 a -> 1000
+visits a -> ["L:61"]
+# a move opens the old space
+addSpace A small -> true
+addSpace B small -> true
+park 0 a small -> A
+park 0 b small -> B
+parkOrWait 1 c small -> null
+addSpace M medium -> true
+moveTo 2 a M -> true
+find c -> A
+moveTo 3 ghost M -> false
+moveTo 3 b nope -> false
+moveTo 3 b B -> false
+# visits are kept in order
+addSpace A small -> true
+park 0 a small -> A
+leave 5 a -> 5
+park 6 a small -> A
+checkout 6 a -> 0
+visits a -> ["A:5","A:0"]
+visits z -> []

@@ -1,0 +1,66 @@
+# unacknowledged messages come back
+createTopic t -> true
+publish t a -> 0
+publish t b -> 1
+receive 0 t c 10 -> "0:a"
+receive 1 t c 10 -> "1:b"
+receive 9 t c 10 -> null
+receive 10 t c 10 -> "0:a"
+receive 11 t c 10 -> "1:b"
+receive 19 t c 10 -> null
+# acknowledged messages do not
+createTopic t -> true
+publish t a -> 0
+receive 0 t c 5 -> "0:a"
+pending t c -> [0]
+ack t c 0 -> true
+ack t c 0 -> false
+pending t c -> []
+receive 9 t c 5 -> null
+# a late acknowledgement still counts
+createTopic t -> true
+publish t a -> 0
+receive 0 t c 5 -> "0:a"
+ack t c 0 -> true
+receive 5 t c 5 -> null
+ack t c 7 -> false
+ack t other 0 -> false
+ack nope c 0 -> false
+# redelivery comes before new messages, lowest first
+createTopic t -> true
+publish t a -> 0
+publish t b -> 1
+publish t c -> 2
+receive 0 t c 9 -> "0:a"
+receive 1 t c 1 -> "1:b"
+receive 9 t c 5 -> "0:a"
+receive 9 t c 5 -> "1:b"
+receive 9 t c 5 -> "2:c"
+# lag includes pending, and poll skips it
+createTopic t -> true
+publish t a -> 0
+publish t b -> 1
+receive 0 t c 5 -> "0:a"
+lag t c -> 2
+poll t c -> b
+lag t c -> 1
+poll t c -> null
+slowest t 5 -> ["c:1"]
+ack t c 0 -> true
+lag t c -> 0
+# seeking forgets pending messages
+createTopic t -> true
+publish t a -> 0
+receive 0 t c 5 -> "0:a"
+seek t c 1 -> true
+pending t c -> []
+receive 99 t c 5 -> null
+receive 99 nope c 5 -> null
+pending nope c -> []
+# consumers have their own pending messages
+createTopic t -> true
+publish t a -> 0
+receive 0 t x 5 -> "0:a"
+receive 0 t y 5 -> "0:a"
+ack t x 0 -> true
+pending t y -> [0]

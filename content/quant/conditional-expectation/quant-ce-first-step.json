@@ -1,0 +1,48 @@
+{
+  "id": "quant-ce-first-step",
+  "track": "quant",
+  "unit": "conditional-expectation",
+  "title": "First-step analysis",
+  "minutes": 7,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "quant-ce-tower"
+  ],
+  "skill": "Conditional expectation",
+  "body": "For a process that may start over, give the unknown a name, look one step ahead, and write an equation.\n\n## Worked example: how long until two heads in a row?\n\nLet E be the expected number of flips from the start, and A from the point where the last flip was heads.\n\n- E = 1 + 1/2 A + 1/2 E\n- A = 1 + 1/2 × 0 + 1/2 E\n\nFrom the second, A = 1 + E/2. Put it into the first: E = 1 + 1/2 + E/4 + E/2. So E/4 = 3/2, and **E = 6**.\n\nFor heads then tails (HT) the answer is **4**. Both have a chance of 1/4 on any two flips, so why the difference? When waiting for HT, a second head loses nothing: you still have a head. When waiting for HH, a tail throws away all progress.\n\n> One equation per state you can be in. \"1 +\" for the step you take, then the average of where you land.",
+  "exercises": [
+    {
+      "id": "quant-ce-first-step-q1",
+      "kind": "numeric",
+      "prompt": "What is the expected number of flips of a fair coin until the first tail?",
+      "answer": 2,
+      "tolerance": 0,
+      "explanation": "E = 1 + E/2 gives 2."
+    },
+    {
+      "id": "quant-ce-first-step-q2",
+      "kind": "numeric",
+      "prompt": "What is the expected number of flips of a fair coin until you have seen heads and then, at some later point, a tail?",
+      "answer": 4,
+      "tolerance": 0,
+      "explanation": "2 flips for the first head, then 2 for the next tail. This is the same as waiting for HT."
+    },
+    {
+      "id": "quant-ce-first-step-q3",
+      "kind": "numeric",
+      "prompt": "What is the expected number of flips of a fair coin until you get three heads in a row?",
+      "answer": 14,
+      "tolerance": 0,
+      "explanation": "With 0, 1 and 2 heads so far: the general answer is 2^(k+1) − 2, so 14."
+    },
+    {
+      "id": "quant-ce-first-step-q4",
+      "kind": "numeric",
+      "prompt": "You roll a die until a 6 appears. What is the expected sum of all rolls, including the 6?",
+      "answer": 21,
+      "tolerance": 0,
+      "explanation": "6 rolls on average, at 3.5 each: 21. Or E = 3.5 + 5/6 E."
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "timed-set-5",
+  "number": 105,
+  "kind": "set",
+  "title": "Timed set 5",
+  "summary": "Valleys, templates, floods and shifts",
+  "minutes": 70,
+  "className": "Task1",
+  "levels": [
+    {
+      "title": "Valleys",
+      "points": 200,
+      "className": "Task1"
+    },
+    {
+      "title": "Fill the template",
+      "points": 250,
+      "className": "Task2"
+    },
+    {
+      "title": "After the flood",
+      "points": 300,
+      "className": "Task3"
+    },
+    {
+      "title": "Two shifts",
+      "points": 250,
+      "className": "Task4"
+    }
+  ]
+}

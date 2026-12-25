@@ -1,0 +1,74 @@
+{
+  "id": "adv-dp-interval",
+  "track": "dsa",
+  "unit": "advanced",
+  "title": "Interval DP",
+  "minutes": 8,
+  "order": 7,
+  "version": 1,
+  "prerequisites": [
+    "pat-search-or-dp",
+    "pat-prefix"
+  ],
+  "skill": "Dynamic Programming",
+  "body": "**Signal:** neighbors get joined, or things are removed from the middle, and the price depends on what is next to each other *at that moment*. n is at most a few hundred.\n\nThe state is a range (l, r). Do not ask what happens first. Ask what happens **last**: the last step splits the range into parts that never touch each other before it.\n\n## Worked example\n\nPiles stand in a row. Joining two *neighboring* piles costs the sum of both. What is the lowest cost to end with one pile?\n\n```java\nint cheapestMerge(int[] a) {\n    int n = a.length;\n    int[] sum = new int[n + 1];\n    for (int i = 0; i < n; i++) sum[i + 1] = sum[i] + a[i];\n    int[][] cost = new int[n][n];            // one pile costs 0\n    for (int len = 2; len <= n; len++)\n        for (int l = 0; l + len <= n; l++) {\n            int r = l + len - 1;\n            int best = Integer.MAX_VALUE;\n            for (int m = l; m < r; m++)      // last merge: l..m, m+1..r\n                best = Math.min(best, cost[l][m] + cost[m + 1][r]);\n            cost[l][r] = best + sum[r + 1] - sum[l];\n        }\n    return cost[0][n - 1];\n}\n```\n\nThe last merge joins a left part with a right part, and it always costs the sum of the whole range. The loop goes by **length**, because both parts are shorter and must be ready.\n\nThere are about n²/2 ranges with up to n splits each: O(n³) time, O(n²) memory.\n\nGreedy fails here. For 3, 2, 2, 3, joining the smallest neighbors first costs 21, but 20 is possible.\n\n> If you are free to join *any* two piles, this is a different problem: always join the two smallest, with a heap. \"Neighboring\" is what makes it interval DP.",
+  "exercises": [
+    {
+      "id": "adv-dp-interval-q1",
+      "kind": "numeric",
+      "prompt": "Piles of 3, 2, 2 and 3 stand in a row. You may join only two neighboring piles, and each join costs the sum of the two. What is the lowest total cost to end with one pile?",
+      "answer": 20,
+      "tolerance": 0,
+      "explanation": "Join 3 + 2 = 5 on the left and 2 + 3 = 5 on the right, then 5 + 5 = 10: a total of 20. Joining the two 2s first costs 4, then 7, then 10, which is 21."
+    },
+    {
+      "id": "adv-dp-interval-q2",
+      "kind": "multiple-choice",
+      "prompt": "An interval DP fills `cost[l][r]` from `cost[l][m]` and `cost[m + 1][r]`, for each split m from l to r − 1. Why does the outer loop go over the *length* of the range?",
+      "options": [
+        "Both parts are shorter, so they are already filled",
+        "It avoids ranges in which l is larger than r",
+        "It needs one loop less than going over l and r",
+        "It makes each range get tried only once"
+      ],
+      "answer": 0,
+      "explanation": "Any order works in which the parts come before the whole. Going up by length is one such order. Going down over l and up over r is another."
+    },
+    {
+      "id": "adv-dp-interval-q3",
+      "kind": "find-the-bug",
+      "prompt": "This should return the length of the longest palindrome you can get by deleting letters of a non-empty string. Tap the faulty line, or say there is no bug.",
+      "code": {
+        "lang": "java",
+        "source": "int longestPalindrome(String s) {\n    int n = s.length();\n    int[][] best = new int[n][n];\n    for (int l = 0; l < n; l++) {\n        best[l][l] = 1;\n        for (int r = l + 1; r < n; r++)\n            if (s.charAt(l) == s.charAt(r))\n                best[l][r] = best[l + 1][r - 1] + 2;\n            else\n                best[l][r] = Math.max(best[l + 1][r], best[l][r - 1]);\n    }\n    return best[0][n - 1];\n}"
+      },
+      "bugLines": [
+        4
+      ],
+      "explanation": "Row l reads row l + 1, which is still all zeros when l goes up. Going down fills the shorter ranges first.",
+      "fix": "for (int l = n - 1; l >= 0; l--) {"
+    },
+    {
+      "id": "adv-dp-interval-q4",
+      "kind": "multiple-choice",
+      "prompt": "Tiles with numbers stand in a row. Removing a tile earns its number times the numbers of its two *current* neighbors (1 if there is none). You remove all tiles and want the most points. Which question splits a range into independent parts?",
+      "options": [
+        "Which tile of the range is removed first?",
+        "Which tile of the range is removed last?",
+        "Which tile of the range has the largest number?",
+        "Which tile of the range has the smallest neighbors?"
+      ],
+      "answer": 1,
+      "explanation": "If a tile is removed first, its left and right sides become neighbors and affect each other. If it is removed last, it separates them the whole time, and its neighbors at the end are the ones just outside the range."
+    },
+    {
+      "id": "adv-dp-interval-q5",
+      "kind": "numeric",
+      "prompt": "An interval DP on n = 300 items tries every split m with l ≤ m < r for every range l < r. About how many **million** splits is that in total? Round to one decimal.",
+      "answer": 4.5,
+      "tolerance": 0.05,
+      "explanation": "The count is n(n² − 1)/6 = 300 × 89,999 / 6 = 4,499,950. This is why O(n³) is no problem for a few hundred items.",
+      "unit": "million"
+    }
+  ]
+}

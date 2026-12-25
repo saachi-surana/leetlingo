@@ -1,0 +1,13 @@
+# example
+run ["PUSH 7","PUSH 2","SUB"] -> 5
+# all instructions
+run ["PUSH 3","DUP","MUL","PUSH 10","SWAP","SUB"] -> 1
+run ["PUSH 1","PUSH 2","POP"] -> 1
+run ["PUSH -4","PUSH 4","ADD"] -> 0
+# empty at the end
+run [] -> null
+run ["PUSH 1","POP"] -> null
+# not enough values
+run ["ADD"] -> null
+run ["PUSH 1","SWAP","PUSH 2"] -> null
+run ["DUP","PUSH 5"] -> null

@@ -1,0 +1,79 @@
+{
+  "id": "sql-pivot",
+  "track": "sql",
+  "unit": "patterns",
+  "title": "Counting with conditions",
+  "minutes": 6,
+  "order": 5,
+  "version": 1,
+  "prerequisites": [
+    "sql-order",
+    "sql-null"
+  ],
+  "skill": "Grouping",
+  "body": "\"Per day: all orders, large orders, and the share that is large.\" That is three numbers from the same rows. Do not write three queries. Put a condition **inside** the aggregate.\n\n## Worked example\n\n```sql\nSELECT day,\n  COUNT(*) AS n,\n  SUM(CASE WHEN amount >= 50 THEN 1 ELSE 0 END) AS large,\n  ROUND(100.0 * SUM(CASE WHEN amount >= 50 THEN 1 ELSE 0 END) / COUNT(*)) AS pct\nFROM orders\nGROUP BY day\nORDER BY day;\n```\n\n| day | n | large | pct |\n|---|---|---|---|\n| Jan 1 | 1 | 1 | 100 |\n| Jan 2 | 2 | 1 | 50 |\n| Jan 4 | 1 | 0 | 0 |\n| Jan 5 | 2 | 1 | 50 |\n\nThe same trick turns rows into columns: one `SUM(CASE WHEN month = 1 THEN amount ELSE 0 END)` for each month.\n\nThree traps:\n\n- **COUNT counts zeros.** `COUNT(CASE WHEN … THEN 1 ELSE 0 END)` counts every row, because 0 is not NULL. Use SUM, or leave out the ELSE.\n- **Whole-number division.** In PostgreSQL, SQL Server and SQLite, `1 / 2` is 0. Multiply by `100.0` first.\n- **Dividing by zero.** `NULLIF(x, 0)` turns a zero into NULL, and the result is NULL instead of an error.\n\n> A condition in WHERE removes the row for every column. A condition in CASE only affects that one column.",
+  "exercises": [
+    {
+      "id": "sql-pivot-q1",
+      "kind": "numeric",
+      "prompt": "Table `orders(id, customer_id, amount, day)` = (10, 1, 50, Jan 1), (11, 1, 30, Jan 2), (12, 2, 80, Jan 2), (13, 3, 20, Jan 4), (14, 3, 20, Jan 5), (15, NULL, 99, Jan 5).\n\nWhat number does this return?",
+      "answer": 6,
+      "tolerance": 0,
+      "explanation": "COUNT counts everything that is not NULL, and 0 is not NULL. All six rows are counted.",
+      "code": {
+        "lang": "sql",
+        "source": "SELECT COUNT(CASE WHEN amount >= 50 THEN 1 ELSE 0 END)\nFROM orders;"
+      }
+    },
+    {
+      "id": "sql-pivot-q2",
+      "kind": "numeric",
+      "prompt": "Table `orders(id, customer_id, amount, day)` = (10, 1, 50, Jan 1), (11, 1, 30, Jan 2), (12, 2, 80, Jan 2), (13, 3, 20, Jan 4), (14, 3, 20, Jan 5), (15, NULL, 99, Jan 5).\n\nWhat number does this return?",
+      "answer": 3,
+      "tolerance": 0,
+      "explanation": "Without ELSE, the other rows become NULL, and COUNT skips them. Orders 10, 12 and 15 are left.",
+      "code": {
+        "lang": "sql",
+        "source": "SELECT COUNT(CASE WHEN amount >= 50 THEN 1 END)\nFROM orders;"
+      }
+    },
+    {
+      "id": "sql-pivot-q3",
+      "kind": "numeric",
+      "prompt": "Table `orders(id, customer_id, amount, day)` = (10, 1, 50, Jan 1), (11, 1, 30, Jan 2), (12, 2, 80, Jan 2), (13, 3, 20, Jan 4), (14, 3, 20, Jan 5), (15, NULL, 99, Jan 5).\n\nWhat number does this return in SQLite or PostgreSQL?",
+      "answer": 0,
+      "tolerance": 0,
+      "explanation": "3 / 6 is a division of whole numbers, which gives 0, and 0 times 100 is 0. Start with `100.0 *` to get 50.",
+      "code": {
+        "lang": "sql",
+        "source": "SELECT SUM(CASE WHEN amount >= 50 THEN 1 ELSE 0 END) / COUNT(*) * 100\nFROM orders;"
+      }
+    },
+    {
+      "id": "sql-pivot-q4",
+      "kind": "multiple-choice",
+      "prompt": "One query should show, for each city, the number of all orders and the number of refunded orders. Where does the test for \"refunded\" go?",
+      "options": [
+        "In WHERE, before the grouping",
+        "In HAVING, after the grouping",
+        "In the ON clause of an inner join",
+        "In a CASE inside an aggregate"
+      ],
+      "answer": 3,
+      "explanation": "WHERE and HAVING would also change the count of all orders, or drop whole cities. A CASE affects one column only."
+    },
+    {
+      "id": "sql-pivot-q5",
+      "kind": "multiple-choice",
+      "prompt": "In PostgreSQL, dividing by zero is an error. `clicks` is 0 for some rows. You want `100.0 * sales / clicks`, with NULL where there were no clicks. What do you write?",
+      "options": [
+        "`100.0 * sales / NULLIF(clicks, 0)`",
+        "`100.0 * sales / COALESCE(clicks, 0)`",
+        "`COALESCE(100.0 * sales / clicks, 0)`",
+        "`100.0 * sales / (clicks + 1)`"
+      ],
+      "answer": 0,
+      "explanation": "NULLIF returns NULL when its two arguments are equal, and dividing by NULL gives NULL. COALESCE does the opposite: it replaces a NULL."
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+# waits as long as asked
+new $BASE
+tickets -> ["2:open","9:open","10:closed","30:open","31:new"]
+# three errors, then an answer
+new $BASE
+tickets -> ["2:open","9:open","10:closed","30:open","31:new"]
+# every page has its own four requests
+new $BASE
+tickets -> ["2:open","9:open","10:closed","30:open","31:new"]
+# gives up after four requests
+new $BASE
+tickets -> null
+# a refused request is not repeated
+new $BASE
+tickets -> null

@@ -1,0 +1,146 @@
+{
+  "id": "quant-set-ev2",
+  "track": "quant",
+  "unit": "bank",
+  "title": "Set 6: Linearity and indicators",
+  "minutes": 20,
+  "order": 6,
+  "version": 1,
+  "prerequisites": [
+    "quant-ev-indicators"
+  ],
+  "skill": "Expected value",
+  "body": "Ten problems that become easy when you add up small pieces.\n\nWork on paper first. Give an exact fraction when you can. Hints are there if you are stuck, and each problem has a worked solution.",
+  "exercises": [
+    {
+      "id": "quant-set-ev2-q1",
+      "kind": "numeric",
+      "prompt": "20 people each choose a number from 1 to 10 at random. What is the expected number who choose 7?",
+      "answer": 2,
+      "tolerance": 0,
+      "explanation": "20 × 1/10.",
+      "difficulty": 1,
+      "hints": [
+        "One indicator per person."
+      ]
+    },
+    {
+      "id": "quant-set-ev2-q2",
+      "kind": "numeric",
+      "prompt": "In a group of 30 people, what is the expected number of pairs with the same birthday? Use 365 days.",
+      "answer": 1.1917808219178083,
+      "tolerance": 0.0006,
+      "explanation": "C(30, 2) = 435 pairs, each with chance 1/365: 435/365 = 1.19.",
+      "answerText": "87/73",
+      "difficulty": 1,
+      "hints": [
+        "How many pairs are there?"
+      ]
+    },
+    {
+      "id": "quant-set-ev2-q3",
+      "kind": "numeric",
+      "prompt": "A fair coin is flipped 10 times. What is the expected number of runs? A run is a stretch of equal results that cannot be made longer, so HHTH has 3: HH, T and H.",
+      "answer": 5.5,
+      "tolerance": 0.0006,
+      "explanation": "One run to begin with, and a new one at each of 9 places with chance 1/2: 5.5.",
+      "answerText": "5.5",
+      "difficulty": 2,
+      "hints": [
+        "When does a new run begin?"
+      ]
+    },
+    {
+      "id": "quant-set-ev2-q4",
+      "kind": "numeric",
+      "prompt": "Ten people sit at random around a round table: 5 women and 5 men. What is the expected number of people whose two neighbors are both women?",
+      "answer": 2.2222222222222223,
+      "tolerance": 0.0006,
+      "explanation": "For a man: 5/9 × 4/8 = 5/18. For a woman: 4/9 × 3/8 = 1/6. So 5 × 5/18 + 5 × 1/6 = 25/18 + 15/18 = 40/18 = 20/9.",
+      "answerText": "20/9",
+      "difficulty": 3,
+      "hints": [
+        "One indicator per seat.",
+        "What is the chance that two given seats both hold women?"
+      ]
+    },
+    {
+      "id": "quant-set-ev2-q5",
+      "kind": "numeric",
+      "prompt": "A shuffled deck is dealt out face up. What is the expected number of times that two aces come one right after the other? Three aces in a row count as two times.",
+      "answer": 0.23076923076923078,
+      "tolerance": 0.0006,
+      "explanation": "51 neighboring pairs, each with chance 4/52 × 3/51: 51 × 12/2652 = 3/13.",
+      "answerText": "3/13",
+      "difficulty": 2,
+      "hints": [
+        "One indicator per neighboring pair of positions."
+      ]
+    },
+    {
+      "id": "quant-set-ev2-q6",
+      "kind": "numeric",
+      "prompt": "Eight balls are thrown at random into 8 boxes. What is the expected number of boxes with exactly one ball? Give 3 decimals or a fraction.",
+      "answer": 3.1415672302246094,
+      "tolerance": 0.0006,
+      "explanation": "Each ball is alone with chance (7/8)⁷, and there are 8 balls: 8 × (7/8)⁷ = 3.142.",
+      "answerText": "823543/262144",
+      "difficulty": 2,
+      "hints": [
+        "When is a given ball alone in its box?"
+      ]
+    },
+    {
+      "id": "quant-set-ev2-q7",
+      "kind": "numeric",
+      "prompt": "In a random ordering of 1 to 6, a number is a \"record\" if it is larger than all before it. What is the expected number of records?",
+      "answer": 2.45,
+      "tolerance": 0.0006,
+      "explanation": "The k-th number is the largest of the first k with chance 1/k. 1 + 1/2 + ... + 1/6 = 2.45.",
+      "answerText": "2.45",
+      "difficulty": 2,
+      "hints": [
+        "What is the chance that the k-th number is a record?"
+      ]
+    },
+    {
+      "id": "quant-set-ev2-q8",
+      "kind": "numeric",
+      "prompt": "10 couples go to a party, and 6 of the 20 people leave early at random. What is the expected number of couples still complete?",
+      "answer": 4.7894736842105265,
+      "tolerance": 0.0006,
+      "explanation": "A given couple stays with chance 14/20 × 13/19 = 91/190. Times 10: 91/19 = 4.79.",
+      "answerText": "91/19",
+      "difficulty": 2,
+      "hints": [
+        "What is the chance that one given couple stays?"
+      ]
+    },
+    {
+      "id": "quant-set-ev2-q9",
+      "kind": "numeric",
+      "prompt": "A random ordering of 1 to 5 is written down. What is the expected number of pairs that are out of order, meaning the larger number stands first?",
+      "answer": 5,
+      "tolerance": 0,
+      "explanation": "C(5, 2) = 10 pairs, each out of order with chance 1/2.",
+      "difficulty": 1,
+      "hints": [
+        "One indicator per pair of numbers."
+      ]
+    },
+    {
+      "id": "quant-set-ev2-q10",
+      "kind": "numeric",
+      "prompt": "100 people, each with an assigned seat, board a full plane one at a time. The first sits in a random seat. Everyone else takes their own seat if it is free, and otherwise a random free one. What is the probability that the last person gets their own seat?",
+      "answer": 0.5,
+      "tolerance": 0.0006,
+      "explanation": "At every random choice, the first person's seat and the last person's seat are equally likely. The last person finds one of those two free, with equal chance.",
+      "answerText": "1/2",
+      "difficulty": 3,
+      "hints": [
+        "Try it with 2 and with 3 people.",
+        "Which seats can be left for the last person?"
+      ]
+    }
+  ]
+}

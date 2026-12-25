@@ -1,0 +1,21 @@
+# stop, look, and continue
+new $BASE
+importAll ["a@x.io","b@x.io","c@x.io","crash@x.io","e@x.io"] -> 3
+left -> ["crash@x.io","e@x.io"]
+resume -> 2
+left -> []
+resume -> 0
+# new emails wait behind what is left
+new $BASE
+importAll ["crash@x.io"] -> 0
+importAll ["a@x.io","crash@x.io"] -> 2
+left -> []
+# a smaller batch when asked
+new $BASE
+importAll ["huge-1@x.io","huge-2@x.io","c@x.io","d@x.io"] -> 4
+# rejects are not left over
+new $BASE
+importAll ["bad-1","crash@x.io"] -> 0
+rejected -> []
+resume -> 1
+rejected -> ["bad-1:invalid"]

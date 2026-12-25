@@ -1,0 +1,90 @@
+{
+  "id": "con-queue",
+  "track": "dsa",
+  "unit": "concurrency",
+  "title": "Build a bounded blocking queue",
+  "minutes": 7,
+  "order": 4,
+  "version": 1,
+  "prerequisites": [
+    "con-tools"
+  ],
+  "skill": "Concurrency",
+  "body": "Interviewers like this one because it is short and has many traps. The rules: `put` waits while the queue is full, `take` waits while it is empty, and no thread uses CPU while it waits.\n\n## One lock, two conditions\n\nOne lock guards the list and the `closed` flag. Each **condition** is a waiting room that belongs to that lock. Producers wait in `notFull`, consumers in `notEmpty`.\n\n`await()` releases the lock, sleeps, and takes the lock again before it returns. In between, other threads can change everything. That is why the check is a `while` and not an `if`. The JDK also allows **spurious wakeups**: `await()` may return although nobody signalled.\n\n## signal or signalAll\n\n`signal()` wakes one waiting thread. It is enough when every thread in that waiting room can use the change, and one change helps only one thread. Use `signalAll()` when different kinds of threads share a condition, or when the change concerns everybody, such as closing.\n\n## Worked example\n\n```java\nclass BoundedQueue<T> {\n    private final Deque<T> items = new ArrayDeque<>();\n    private final int capacity;\n    private final Lock lock = new ReentrantLock();\n    private final Condition notFull = lock.newCondition();\n    private final Condition notEmpty = lock.newCondition();\n    private boolean closed;\n\n    BoundedQueue(int capacity) { this.capacity = capacity; }\n\n    void put(T item) throws InterruptedException {\n        lock.lock();\n        try {\n            while (items.size() == capacity && !closed) notFull.await();\n            if (closed) throw new IllegalStateException(\"closed\");\n            items.addLast(item);\n            notEmpty.signal();\n        } finally { lock.unlock(); }\n    }\n\n    T take() throws InterruptedException {   // null: closed and empty\n        lock.lock();\n        try {\n            while (items.isEmpty() && !closed) notEmpty.await();\n            if (items.isEmpty()) return null;\n            T item = items.removeFirst();\n            notFull.signal();\n            return item;\n        } finally { lock.unlock(); }\n    }\n\n    void close() {\n        lock.lock();\n        try {\n            closed = true;\n            notFull.signalAll();\n            notEmpty.signalAll();\n        } finally { lock.unlock(); }\n    }\n}\n```\n\nAfter `close()`, `put` fails at once, and consumers still get what is left. Only then does `take` return `null`.\n\nIn real code, use `ArrayBlockingQueue`. It works the same way inside, with one lock and two conditions, but it has no `close`.\n\n> Say the three traps before you are asked: `while` around `await`, unlock in `finally`, and wake everybody on shutdown.",
+  "exercises": [
+    {
+      "id": "con-queue-q1",
+      "kind": "multiple-choice",
+      "prompt": "In Java, a thread holds a `ReentrantLock` and calls `await()` on one of its conditions. What happens to the lock?",
+      "options": [
+        "It stays locked until the thread is signalled",
+        "It is released, and taken again before `await()` returns",
+        "It is released, and the thread must lock it again itself",
+        "It passes directly to the thread that signals"
+      ],
+      "answer": 1,
+      "explanation": "If the lock stayed locked, no other thread could make the change that everyone waits for. When `await()` returns, the thread holds the lock again, so it can safely check its condition."
+    },
+    {
+      "id": "con-queue-q2",
+      "kind": "find-the-bug",
+      "prompt": "This queue holds at most 100 jobs. After it has been full once, producers stay blocked although consumers have made room. Tap the faulty line, or say there is no bug.",
+      "code": {
+        "lang": "java",
+        "source": "class JobQueue {\n    private final Deque<String> jobs = new ArrayDeque<>();\n    private final Lock lock = new ReentrantLock();\n    private final Condition notFull = lock.newCondition();\n    private final Condition notEmpty = lock.newCondition();\n\n    void put(String job) throws InterruptedException {\n        lock.lock();\n        try {\n            while (jobs.size() == 100) notFull.await();\n            jobs.addLast(job);\n            notEmpty.signal();\n        } finally { lock.unlock(); }\n    }\n    String take() throws InterruptedException {\n        lock.lock();\n        try {\n            while (jobs.isEmpty()) notEmpty.await();\n            String job = jobs.removeFirst();\n            notEmpty.signal();\n            return job;\n        } finally { lock.unlock(); }\n    }\n}"
+      },
+      "bugLines": [
+        20
+      ],
+      "explanation": "Taking a job makes room, so it must wake a producer. Producers wait on `notFull`, but this line signals `notEmpty`, where only consumers wait.",
+      "fix": "            notFull.signal();"
+    },
+    {
+      "id": "con-queue-q3",
+      "kind": "multiple-choice",
+      "prompt": "A blocking queue holds 1 item. Producers and consumers all wait on the same condition, in `while` loops, and every `put` and `take` ends with `signal()`. What can go wrong?",
+      "options": [
+        "Two consumers can remove the same item",
+        "An item can be put into a full queue",
+        "All threads can end up waiting forever",
+        "Nothing, because the loops check again"
+      ],
+      "answer": 2,
+      "explanation": "After a `take`, `signal()` may wake another consumer. It finds the queue empty and waits again, and the producer that could go on is never woken. Use two conditions, or `signalAll()`."
+    },
+    {
+      "id": "con-queue-q4",
+      "kind": "numeric",
+      "prompt": "A blocking queue has room for 3 items and starts empty. Five threads each call `put` once, and nobody calls `take`. When all have run as far as they can, `close()` sets a flag and wakes everybody. A `put` that finds the flag set throws. How many of the five calls throw?",
+      "answer": 2,
+      "tolerance": 0,
+      "explanation": "Three calls store their item and return. The other two wait for room, wake up on `close()`, see the flag and throw."
+    },
+    {
+      "id": "con-queue-q5",
+      "kind": "order-steps",
+      "prompt": "Order the steps of `take()` in a blocking queue that is built with one lock and two conditions. The signal is sent only after the change that it reports.",
+      "steps": [
+        "Lock the lock",
+        "While the queue is empty, wait on `notEmpty`",
+        "Remove the oldest item",
+        "Signal `notFull`",
+        "Unlock in `finally` and return the item"
+      ],
+      "explanation": "The check, the removal and the signal all happen under the lock. In Java, `signal()` on a condition of a `ReentrantLock` throws `IllegalMonitorStateException` if the thread does not hold the lock."
+    },
+    {
+      "id": "con-queue-q6",
+      "kind": "short-answer",
+      "prompt": "Several consumer threads loop on `take()` of a blocking queue that you wrote yourself. At shutdown, some of them are asleep on an empty queue. Explain how you stop all of them without losing jobs that are still in the queue.",
+      "modelAnswer": "I add a `closed` flag that is guarded by the same lock as the items. `close()` sets it and calls `signalAll()` on both conditions, because every sleeping thread has to notice. `put` throws once the flag is set. `take` waits only while the queue is empty and not closed. If items are left it returns one, and only when the queue is empty and closed does it return an end marker, so each consumer leaves its loop. The main thread then joins the consumers. An alternative is to put one special stop item per consumer into the queue, after the last real job.",
+      "checklist": [
+        "Uses a flag under the same lock, or one stop item per consumer",
+        "Wakes all waiting threads, not just one",
+        "Lets consumers empty the queue before they stop",
+        "Says what `put` does after closing"
+      ],
+      "explanation": "A flag alone is not enough, because a sleeping thread does not look at it. Interrupting the consumers wakes them too, but then you must take care of the remaining jobs separately."
+    }
+  ]
+}

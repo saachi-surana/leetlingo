@@ -1,0 +1,80 @@
+{
+  "id": "beh-trading",
+  "track": "behavioral",
+  "unit": "questions",
+  "title": "Why trading?",
+  "minutes": 5,
+  "order": 6,
+  "version": 1,
+  "prerequisites": [
+    "beh-why"
+  ],
+  "skill": "Hard questions",
+  "body": "Trading firms ask fewer \"tell me about a time\" questions, but the ones they ask are about **thinking**. Expect: \"Why trading and not software?\", \"Tell me about a decision under uncertainty\", \"When did you change your mind?\"\n\n**Why trading?** Money is not a surprise to them, and need not be your answer. Give a reason with evidence from your own life: you like fast feedback, you keep score of your guesses, you enjoy games with hidden information. Then the evidence.\n\n**A decision and its result are different things.** You can decide well and lose, or decide badly and win. Say which one you are talking about.\n\n## Worked example\n\n\"Tell me about a bet that went wrong.\" A bet can be any choice under uncertainty, such as which exam topic to skip.\n\n- **What I knew:** the topic had come up in 1 of the last 8 exams.\n- **What I chose:** I skipped it, and used the time for two topics that came up nearly every year.\n- **What happened:** it came up.\n- **Was it wrong?** \"With what I knew, I would do it again. What I would change is that I never asked whether the professor was new.\"\n\nThe last line is the good part. It looks for missing information, and does not blame luck or itself.\n\n**Changing your mind** is a strength here. Say what you believed, what you saw, and how far it moved you.\n\n> Do not claim that you can beat the market. Say what you do not know, and how you would find out.",
+  "exercises": [
+    {
+      "id": "beh-trading-q1",
+      "kind": "multiple-choice",
+      "prompt": "You made a careful choice with good odds, and it went badly. How do you judge it in an interview?",
+      "options": [
+        "By the result, since results are what count for a trading firm",
+        "As bad luck, and nothing more",
+        "By what you knew, and could have found out",
+        "As a mistake, to show that you are humble"
+      ],
+      "answer": 2,
+      "explanation": "One result says little about a decision. What you knew and what you could have checked cheaply says a lot."
+    },
+    {
+      "id": "beh-trading-q2",
+      "kind": "multiple-choice",
+      "prompt": "Which reason for wanting to trade is the strongest?",
+      "options": [
+        "\"I write down my forecasts, and I like finding out where I was wrong.\"",
+        "\"I have always been passionate about the markets and about finance.\"",
+        "\"Trading firms hire the smartest people, and I want to work with them.\"",
+        "\"I made 40% on one single stock last year, after only a week of reading.\""
+      ],
+      "answer": 0,
+      "explanation": "It is a habit that can be asked about, and it is close to the work. One good trade is not evidence of skill, and the other two could be said by anyone."
+    },
+    {
+      "id": "beh-trading-q3",
+      "kind": "multiple-choice",
+      "prompt": "\"When did you last change your mind?\" What must the answer contain?",
+      "options": [
+        "Proof that you were right in the end",
+        "A topic from finance or mathematics",
+        "A person who disagreed with you",
+        "The evidence that moved you"
+      ],
+      "answer": 3,
+      "explanation": "They look for people who update on evidence. Without it, a changed mind is only a changed mood."
+    },
+    {
+      "id": "beh-trading-q4",
+      "kind": "multiple-choice",
+      "prompt": "An interviewer asks how sure you are of an estimate. You have not thought about it much. What is best?",
+      "options": [
+        "\"I am completely sure of it, since I did the whole calculation twice.\"",
+        "\"Perhaps 60% that it is within a tenth. One assumption is shaky.\"",
+        "\"I cannot give a number for how sure I am of something.\"",
+        "\"I am as sure as anyone could be in this short time.\""
+      ],
+      "answer": 1,
+      "explanation": "A range with a probability shows how much you would risk on it, and naming the weak assumption shows how it could change. Trading is this, all day."
+    },
+    {
+      "id": "beh-trading-q5",
+      "kind": "short-answer",
+      "prompt": "Describe one real choice of yours that was made under uncertainty. Write what you knew, what you chose, and what you could have found out before choosing.",
+      "modelAnswer": "A skeleton to fill with your own facts:\n\n\"I knew [facts], and I did not know [unknown]. I chose [option], because [reason]. It turned out [result]. Before choosing, I could have [cheap check], which would have told me [what].\"",
+      "checklist": [
+        "Separates what you knew from what happened",
+        "Gives a reason for the choice",
+        "Names something you could have checked"
+      ],
+      "explanation": "The choice does not need to be about money. The structure is what they listen for."
+    }
+  ]
+}

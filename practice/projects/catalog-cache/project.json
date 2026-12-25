@@ -1,0 +1,23 @@
+{
+  "id": "catalog-cache",
+  "number": 204,
+  "kind": "integration",
+  "title": "Catalog cache",
+  "summary": "Extend code you did not write, and cache with ETags",
+  "minutes": 60,
+  "className": "Catalog",
+  "levels": [
+    {
+      "title": "Prices",
+      "points": 150
+    },
+    {
+      "title": "Do not download what you have",
+      "points": 200
+    },
+    {
+      "title": "Ride out an outage",
+      "points": 300
+    }
+  ]
+}

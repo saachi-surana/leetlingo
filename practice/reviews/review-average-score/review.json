@@ -1,0 +1,6 @@
+{
+  "id": "review-average-score",
+  "lang": "java",
+  "className": "Ratings",
+  "hasBug": true
+}

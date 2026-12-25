@@ -1,0 +1,89 @@
+{
+  "id": "adv-bfs-variants",
+  "track": "dsa",
+  "unit": "advanced",
+  "title": "BFS with many sources or free moves",
+  "minutes": 7,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "pat-graph-choice",
+    "adv-dijkstra"
+  ],
+  "skill": "Graph",
+  "body": "Plain BFS needs one start and equal costs. Two small changes stretch it further, and both stay O(V + E).\n\n**Many sources.** \"How far is each cell from the *nearest* exit?\" Put every exit into the queue at distance 0, then run BFS once. It is as if one extra node were joined to all exits for free.\n\n**Costs of 0 or 1.** Use a deque. A free move goes to the **front**, a move that costs 1 goes to the **back**. The deque then holds at most two different distances at a time, in order. It does the job of Dijkstra's heap without the log factor.\n\n## Worked example\n\nWhat is the fewest walls to break on the way from the top left to the bottom right?\n\n```java\nint fewestWalls(char[][] g) {      // '#' costs 1 to enter\n    int R = g.length, C = g[0].length;\n    int[] dist = new int[R * C];\n    Arrays.fill(dist, Integer.MAX_VALUE);\n    dist[0] = g[0][0] == '#' ? 1 : 0;\n    Deque<Integer> dq = new ArrayDeque<>(List.of(0));\n    int[][] moves = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n    while (!dq.isEmpty()) {\n        int cur = dq.pollFirst();\n        for (int[] m : moves) {\n            int r = cur / C + m[0], c = cur % C + m[1];\n            if (r < 0 || c < 0 || r == R || c == C) continue;\n            int next = r * C + c, w = g[r][c] == '#' ? 1 : 0;\n            if (dist[cur] + w >= dist[next]) continue;\n            dist[next] = dist[cur] + w;\n            if (w == 0) dq.addFirst(next);\n            else dq.addLast(next);\n        }\n    }\n    return dist[R * C - 1];\n}\n```\n\nHere the cost depends only on the cell you enter, so each cell enters the deque once. If costs sit on the edges, a node can enter twice: at distance d + 1, and again if a free move then reaches it at distance d.\n\n> With costs 0, 1 and 5 this trick fails, because the deque is no longer in order. Go back to Dijkstra.",
+  "exercises": [
+    {
+      "id": "adv-bfs-variants-q1",
+      "kind": "numeric",
+      "prompt": "A fire starts in two cells of an empty grid with 4 rows and 5 columns: row 1, column 1 and row 4, column 5. Each minute it spreads up, down, left and right. After how many minutes is the whole grid on fire?",
+      "answer": 3,
+      "tolerance": 0,
+      "explanation": "The time for a cell is its distance to the nearer start. The two distances of a cell always add up to 7, so the smaller one is at most 3. Cells such as row 1, column 4 reach it."
+    },
+    {
+      "id": "adv-bfs-variants-q2",
+      "kind": "find-the-bug",
+      "prompt": "This should give the number of steps from each cell to its nearest exit. There are no walls and at least one exit. Tap the faulty line, or say there is no bug.",
+      "code": {
+        "lang": "java",
+        "source": "int[][] toNearestExit(boolean[][] exit) {\n    int R = exit.length, C = exit[0].length;\n    int[][] dist = new int[R][C];\n    for (int[] row : dist) Arrays.fill(row, -1);   // not seen\n    Queue<int[]> queue = new ArrayDeque<>();\n    for (int r = 0; r < R; r++)\n        for (int c = 0; c < C; c++)\n            if (exit[r][c]) queue.add(new int[]{r, c});\n    int[][] moves = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n    while (!queue.isEmpty()) {\n        int[] cur = queue.poll();\n        for (int[] m : moves) {\n            int r = cur[0] + m[0], c = cur[1] + m[1];\n            if (r < 0 || c < 0 || r == R || c == C) continue;\n            if (dist[r][c] != -1) continue;\n            dist[r][c] = dist[cur[0]][cur[1]] + 1;\n            queue.add(new int[]{r, c});\n        }\n    }\n    return dist;\n}"
+      },
+      "bugLines": [
+        8
+      ],
+      "explanation": "The exits enter the queue but keep the distance −1. Their neighbors get 0 instead of 1, and the exits themselves are later treated as unseen cells.",
+      "fix": "if (exit[r][c]) { dist[r][c] = 0; queue.add(new int[]{r, c}); }"
+    },
+    {
+      "id": "adv-bfs-variants-q3",
+      "kind": "numeric",
+      "prompt": "In a grid, `#` is a wall and `.` is open. Moves go up, down, left and right. The rows from top to bottom are `.##.`, `##.#` and `.#..`. What is the fewest walls you must break to get from the top left to the bottom right?",
+      "answer": 2,
+      "tolerance": 0,
+      "explanation": "One way is right, right, down, down, right: it breaks the two walls in the top row, and the rest is open. One wall is not enough: both neighbors of the start are walls, and each of them is followed only by more walls or by a corner that is closed in."
+    },
+    {
+      "id": "adv-bfs-variants-q4",
+      "kind": "multiple-choice",
+      "prompt": "Each move costs 0 or 1. You use a deque, but you add every improved node to the back, also after a free move. What goes wrong?",
+      "options": [
+        "Some reachable nodes are never visited",
+        "Distances after free moves become too small",
+        "The loop never ends if there is a free cycle",
+        "Nodes no longer come out in order of distance"
+      ],
+      "answer": 3,
+      "explanation": "A node reached for free belongs before those at distance d + 1. At the back it comes too late, so its neighbors may first get a distance that is too large and must be corrected later."
+    },
+    {
+      "id": "adv-bfs-variants-q5",
+      "kind": "multiple-choice",
+      "prompt": "Edges cost 0, 1 or 5. What is the right tool for the cheapest route between two nodes in a large graph?",
+      "options": [
+        "Deque BFS, with edges of cost 5 added to the back",
+        "Dijkstra with a heap",
+        "Plain BFS that counts edges",
+        "Deque BFS, with edges of cost 5 added to the front"
+      ],
+      "answer": 1,
+      "explanation": "With three costs the deque can hold a node at d + 5 before one at d + 1, so it is not sorted. A heap keeps the order for any costs that are not negative."
+    },
+    {
+      "id": "adv-bfs-variants-q6",
+      "kind": "multi-select",
+      "prompt": "Every move costs the same. For which questions is **one** BFS that starts from several sources enough?",
+      "options": [
+        "For each house, the distance to its nearest hospital",
+        "For each house, the total distance to all hospitals",
+        "For each room, when a fire that starts in 5 rooms at once arrives",
+        "For each pair of hospitals, the distance between them"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "One BFS from many sources gives each node the distance to its *nearest* source. Totals and distances between pairs need the distance from each source separately, so a BFS for each one."
+    }
+  ]
+}

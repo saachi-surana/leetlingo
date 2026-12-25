@@ -1,75 +1,66 @@
 # LeetLingo
 
-A self-hostable, single-user, Duolingo-style habit tracker for LeetCode:
-streaks, daily reminders, adaptive problem picks, spaced repetition, an
-interview timer, and company-tag targeting. Local-first — your data lives in
-on-device SQLite. Solving on LeetCode auto-updates the app; manual logging is
-optional, only for flagging "needed hints" or "couldn't solve."
+A Duolingo-style app for technical interview practice that you host yourself.
+Short lessons on your phone, real coding on your laptop, and one streak for all
+of it. It works offline, has no accounts, and keeps your data on your phone.
 
-No accounts, no shared backend, no community feed. Each deploy is one person's
-Expo app plus their own free Cloudflare Worker.
+| Track | What you practice |
+| --- | --- |
+| Data structures & algorithms | Patterns from the basics to interval DP and 0-1 BFS, object-oriented design and concurrency lessons, plus daily LeetCode picks aimed at your weak topics |
+| Online assessments | Four-level projects, timed sets, API integrations and bug hunts you code on your laptop in Java or Python, some also in C++ |
+| System design | Building blocks, then guided 45-minute interviews with a rubric |
+| SQL | Joins, NULL, window functions, indexes, and writing queries |
+| Behavioral | Shaping true stories, a private story bank, and answering aloud |
+| Quant trading | Probability, expected value, mental math, market making, bet sizing, pot odds and trader mocks |
+| C++ for Java people | Ownership, the STL for interviews, moves and undefined behavior |
+| Working with AI | Reviewing generated code, writing precise prompts, and rescuing broken projects |
 
-## How it fits together
+Missed questions come back after 3 days, and once more a week later. An interview plan spreads
+everything over the weeks you have. Mock interviews combine several timed parts
+into one report.
 
-```
-[Expo app on phone]  <--HTTPS-->  [your Cloudflare Worker]  <--GraphQL-->  [leetcode.com]
-   expo-sqlite (local)                Cloudflare KV + cron
-```
+All questions, projects and scenarios are original. Quant answers are recomputed
+by a script, SQL answers are checked against a real database, and every coding task ships with solutions that pass its own tests.
 
-- The **app** owns your history, streak, picks, and reminders locally.
-- The **Worker** polls LeetCode for new accepted submissions, classifies them
-  (`optimal` / `solved`), and queues them for the app to pull. It also sends the
-  daily "keep your streak" push.
+## Start
 
-## Docs
-
-- [`docs/SPEC.md`](docs/SPEC.md) — full product + architecture spec.
-- [`worker/README.md`](worker/README.md) — deploy your own Worker end to end
-  (cookies, KV, secrets, deploy).
-
-## Run the app yourself
-
-Prerequisites: Node 18+, the [Expo](https://docs.expo.dev/) toolchain, and the
-[Expo Go](https://expo.dev/go) app on your phone (or an iOS/Android simulator).
+You need Node 22.18 or newer and [Expo Go](https://expo.dev/go) on your phone.
 
 ```bash
 npm install
 npx expo start
 ```
 
-Open the project in Expo Go (scan the QR code) or a simulator, then:
+On an iPhone, Expo Go must have the same SDK version as the project (58, the one in the App Store), and be signed in to the same Expo account as the Mac (`npx expo login`). See [docs/BLOCKED.md](docs/BLOCKED.md), step 0.
 
-1. Complete the **onboarding wizard** (dream company, weak spots, motivation /
-   interview date, daily commitment, notifications).
-2. Deploy your Worker following [`worker/README.md`](worker/README.md).
-3. In the app, open **Settings** and paste your deployed **Worker URL**, then
-   tap **Save** (or **Sync now**). Auto-synced solves start flowing in.
-4. Optionally set a **Daily reminder time** in Settings for a local nudge.
-
-Lint and typecheck:
+Scan the QR code. That is all you need for the lessons, drills, plans and mocks.
+For coding on the laptop you also need Python 3, a JDK (17 or newer) or a C++20 compiler:
 
 ```bash
-npx expo lint
-npx tsc --noEmit
+npm run oa list
 ```
 
-### App-side configuration
+**Optional:** your own free Cloudflare Worker adds LeetCode sync, cloud backups
+and server reminders. Your own Claude API key adds a live interviewer, hints and
+grading. See [docs/SETUP.md](docs/SETUP.md).
 
-All runtime configuration the app needs is entered in-app (Settings > Worker URL
-and reminder time; the onboarding wizard covers the rest) and stored in local
-SQLite — there is no app-side `.env` to fill in. The only build-time value,
-`extra.eas.projectId` in `app.json`, is created for you by EAS and is not a
-secret. See [`.env.example`](.env.example) for the (empty) app-side surface and
-a pointer to the Worker's own secrets.
+## Work on it
 
-## Notes
+```bash
+npm run check
+```
 
-- **Expo Go** runs the app for daily use. Local notifications work there; remote
-  push tokens do not (that's fine — the Worker push covers remote, and the app
-  degrades gracefully).
-- No App Store distribution without a paid Apple account — use Expo Go or an
-  internal EAS build.
+This runs types, lint, unit tests, content checks, the laptop runner's tests,
+all quant and SQL answers, and the Worker tests. Lessons are JSON files, so adding one
+needs no app code: see [docs/TRACKS.md](docs/TRACKS.md).
 
-## License
+| Read | For |
+| --- | --- |
+| [docs/SETUP.md](docs/SETUP.md) | Phone, laptop, Worker and Claude setup |
+| [docs/SPEC.md](docs/SPEC.md) | What the app does and how it is built |
+| [docs/TRACKS.md](docs/TRACKS.md) | Writing lessons, projects and scenarios |
+| [docs/RISKS.md](docs/RISKS.md) | What can break, and what is not covered |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Why things are the way they are |
 
-MIT — see [`LICENSE`](LICENSE).
+MIT license, see [LICENSE](LICENSE). Not affiliated with LeetCode or any
+assessment company.

@@ -1,0 +1,30 @@
+# two in a row
+join eva@club.org Eva 2023 -> true
+join fay@club.org Fay 2020 -> true
+join gus@club.org Gus 2020 -> true
+join hal@club.org Hal 2021 -> true
+removeInactive 2021 -> 2
+find fay@club.org -> null
+find gus@club.org -> null
+find eva@club.org -> Eva
+find hal@club.org -> Hal
+removeInactive 2021 -> 0
+# everybody
+join ana@club.org Ana 2019 -> true
+join bo@club.org Bo 2018 -> true
+join cy@club.org Cy 2019 -> true
+join dee@club.org Dee 2017 -> true
+join eva@club.org Eva 2019 -> true
+removeInactive 2020 -> 5
+pages 10 -> 0
+find eva@club.org -> null
+# a visit keeps a member
+join ana@club.org Ana 2019 -> true
+join bo@club.org Bo 2019 -> true
+join cy@club.org Cy 2019 -> true
+visit cy@club.org 2024 -> true
+removeInactive 2024 -> 2
+find cy@club.org -> Cy
+leave cy@club.org -> true
+join cy@club.org Cyrus 2024 -> true
+find cy@club.org -> Cyrus

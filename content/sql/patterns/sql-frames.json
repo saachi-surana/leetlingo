@@ -1,0 +1,79 @@
+{
+  "id": "sql-frames",
+  "track": "sql",
+  "unit": "patterns",
+  "title": "Moving averages",
+  "minutes": 6,
+  "order": 7,
+  "version": 1,
+  "prerequisites": [
+    "sql-running"
+  ],
+  "skill": "Window functions",
+  "body": "A window function can look at a **frame**: some of the rows around the current one. That gives you moving sums and averages.\n\n- `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW`: this row and the two before it.\n- `ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING`: one on each side.\n- `OVER ()`: all rows. Useful for \"share of the total\".\n\n## Worked example\n\nThe total per day, and the sum of the last three rows:\n\n```sql\nSELECT day, total,\n  SUM(total) OVER (\n    ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW\n  ) AS last3\nFROM (\n  SELECT day, SUM(amount) AS total\n  FROM orders GROUP BY day\n) d\nORDER BY day;\n```\n\n| day | total | last3 |\n|---|---|---|\n| Jan 1 | 50 | 50 |\n| Jan 2 | 110 | 160 |\n| Jan 4 | 20 | 180 |\n| Jan 5 | 119 | 249 |\n\nThree traps:\n\n- **Rows are not days.** January 3 has no row, so the last line covers January 2 to 5. For real days, first join to a list of all dates.\n- **The start is short.** The first two rows have fewer than three values. Ask if they should be shown.\n- **The default frame stops at the current row, plus any rows tied with it,** when there is an ORDER BY. So `LAST_VALUE(x) OVER (ORDER BY day)` does not give the last value of the whole table.\n\n> Write the frame out, even when the default would do. It shows that you know what is in it.",
+  "exercises": [
+    {
+      "id": "sql-frames-q1",
+      "kind": "numeric",
+      "prompt": "Table `orders(id, customer_id, amount, day)` = (10, 1, 50, Jan 1), (11, 1, 30, Jan 2), (12, 2, 80, Jan 2), (13, 3, 20, Jan 4), (14, 3, 20, Jan 5), (15, NULL, 99, Jan 5).\n\nWhat number does this return?",
+      "answer": 119,
+      "tolerance": 0,
+      "explanation": "Each sum covers one order and the one before it: 50, 80, 110, 100, 40 and 119.",
+      "code": {
+        "lang": "sql",
+        "source": "SELECT MAX(s) FROM (\n  SELECT SUM(amount) OVER (\n    ORDER BY id\n    ROWS BETWEEN 1 PRECEDING AND CURRENT ROW\n  ) AS s\n  FROM orders\n) t;"
+      }
+    },
+    {
+      "id": "sql-frames-q2",
+      "kind": "numeric",
+      "prompt": "Table `orders(id, customer_id, amount, day)` = (10, 1, 50, Jan 1), (11, 1, 30, Jan 2), (12, 2, 80, Jan 2), (13, 3, 20, Jan 4), (14, 3, 20, Jan 5), (15, NULL, 99, Jan 5). All days are in 2026.\n\nWhat number does this return?",
+      "answer": 50,
+      "tolerance": 0,
+      "explanation": "With ORDER BY, the default frame ends at the current row, so the \"last value\" for order 10 is its own amount. Add `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING` to get 99.",
+      "code": {
+        "lang": "sql",
+        "source": "SELECT last_amount FROM (\n  SELECT id, LAST_VALUE(amount) OVER (ORDER BY id) AS last_amount\n  FROM orders\n) t\nWHERE id = 10;"
+      }
+    },
+    {
+      "id": "sql-frames-q3",
+      "kind": "multiple-choice",
+      "prompt": "Table `daily_sales(day, total)` has one row per day, but no row for a day without sales. A 7-day moving sum uses `ROWS BETWEEN 6 PRECEDING AND CURRENT ROW`. What is wrong with it?",
+      "options": [
+        "It covers 6 days in place of 7",
+        "It counts the current day twice",
+        "It fails when a day has several sales",
+        "It can reach back further than 7 days"
+      ],
+      "answer": 3,
+      "explanation": "The frame takes 7 rows, however far apart their dates are. Join to a list of all dates first, so that empty days have a row with 0."
+    },
+    {
+      "id": "sql-frames-q4",
+      "kind": "multiple-choice",
+      "prompt": "Table `sales(product, amount)` has one row per product. You want the share of each product in the total. Which expression works without a join or a subquery?",
+      "options": [
+        "`amount * 1.0 / SUM(amount)`",
+        "`amount * 1.0 / SUM(amount) OVER ()`",
+        "`amount * 1.0 / SUM(amount) OVER (ORDER BY product)`",
+        "`amount * 1.0 / SUM(amount) OVER (PARTITION BY product)`"
+      ],
+      "answer": 1,
+      "explanation": "An empty OVER makes all rows the window, and keeps each row. ORDER BY would give a running total, and PARTITION BY would divide each amount by itself."
+    },
+    {
+      "id": "sql-frames-q5",
+      "kind": "multiple-choice",
+      "prompt": "How many values are in the frame `ROWS BETWEEN 3 PRECEDING AND 1 FOLLOWING` for a row in the middle of a large table?",
+      "options": [
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "answer": 2,
+      "explanation": "Three before, the current row, and one after."
+    }
+  ]
+}

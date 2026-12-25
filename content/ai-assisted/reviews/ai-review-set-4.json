@@ -1,0 +1,89 @@
+{
+  "id": "ai-review-set-4",
+  "track": "ai-assisted",
+  "unit": "reviews",
+  "title": "Review set 4: Whose data is it?",
+  "minutes": 10,
+  "order": 4,
+  "version": 2,
+  "prerequisites": [
+    "ai-review-set-3"
+  ],
+  "skill": "Code review",
+  "body": "Ask who owns each piece of data, where it came from, and who else can see it change.\n\nTap every line you believe is wrong. **Some pieces have no bug at all**; say so if that is what you find. Every bug here was proved by a test that fails on this code and passes on the fix.",
+  "exercises": [
+    {
+      "id": "review-median",
+      "kind": "find-the-bug",
+      "prompt": "An assistant wrote this for the task: \"Return the median of a list with an odd number of values.\" Review it.",
+      "code": {
+        "lang": "java",
+        "source": "import java.util.Collections;\nimport java.util.List;\n\n/** Small statistics helpers. */\nclass Stats {\n  static int median(List<Integer> values) {\n    Collections.sort(values);\n    return values.get(values.size() / 2);\n  }\n}"
+      },
+      "bugLines": [
+        7
+      ],
+      "explanation": "The number returned is right, but the method also reorders the **caller's** list. A chart that shows readings over time would silently become a sorted list. A method that sounds like a question should not change anything. Sort a copy.",
+      "difficulty": 2,
+      "fix": "import java.util.ArrayList;\nimport java.util.Collections;\nimport java.util.List;\n\n/** Small statistics helpers. */\nclass Stats {\n  static int median(List<Integer> values) {\n    List<Integer> sorted = new ArrayList<>(values);\n    Collections.sort(sorted);\n    return sorted.get(sorted.size() / 2);\n  }\n}"
+    },
+    {
+      "id": "review-download-path",
+      "kind": "find-the-bug",
+      "prompt": "An assistant wrote this for the task: \"Turn a file name from the URL into a full path inside the uploads folder. Return None for anything outside it.\" Review it.",
+      "code": {
+        "lang": "python",
+        "source": "import os\n\n\nclass Files:\n    \"\"\"Serves uploaded files.\"\"\"\n\n    root = \"/srv/uploads\"\n\n    def locate(self, name):\n        if not name:\n            return None\n        return os.path.join(self.root, name)"
+      },
+      "bugLines": [
+        12
+      ],
+      "explanation": "`../../etc/passwd` climbs out of the folder, and with an absolute name, `join` throws the folder away completely. Clean up the path first, and then check that it is still inside. (`normpath` does not follow symbolic links; if uploads can contain them, use `os.path.realpath` on both paths.) Compare with the separator included, or `/srv/uploads-old` would pass.",
+      "difficulty": 2,
+      "fix": "import os\n\n\nclass Files:\n    \"\"\"Serves uploaded files.\"\"\"\n\n    root = \"/srv/uploads\"\n\n    def locate(self, name):\n        if not name:\n            return None\n        path = os.path.normpath(os.path.join(self.root, name))\n        return path if path.startswith(self.root + os.sep) else None"
+    },
+    {
+      "id": "review-cache-key",
+      "kind": "find-the-bug",
+      "prompt": "An assistant wrote this for the task: \"Remember the distance between a start and an end stop, both identified by text.\" Review it.",
+      "code": {
+        "lang": "java",
+        "source": "import java.util.HashMap;\nimport java.util.Map;\n\n/** Caches distances between stops. */\nclass RouteCache {\n  private final Map<String, Integer> distances = new HashMap<>();\n\n  void save(String from, String to, int distance) {\n    distances.put(key(from, to), distance);\n  }\n\n  Integer load(String from, String to) {\n    return distances.get(key(from, to));\n  }\n\n  private static String key(String from, String to) {\n    return from + to;\n  }\n}"
+      },
+      "bugLines": [
+        17
+      ],
+      "explanation": "\"1\" + \"23\" and \"12\" + \"3\" are both \"123\", so two different routes share one entry, and one gets the other's distance. Use a key with separate parts: a record, or a `List`. A separator helps only if it can never occur in the text.",
+      "difficulty": 2,
+      "fix": "import java.util.HashMap;\nimport java.util.List;\nimport java.util.Map;\n\n/** Caches distances between stops. */\nclass RouteCache {\n  private final Map<List<String>, Integer> distances = new HashMap<>();\n\n  void save(String from, String to, int distance) {\n    distances.put(key(from, to), distance);\n  }\n\n  Integer load(String from, String to) {\n    return distances.get(key(from, to));\n  }\n\n  private static List<String> key(String from, String to) {\n    return List.of(from, to);\n  }\n}"
+    },
+    {
+      "id": "review-valid-code",
+      "kind": "find-the-bug",
+      "prompt": "An assistant wrote this for the task: \"A code is valid if it is not empty and every character is a digit or an uppercase letter.\" Review it.",
+      "code": {
+        "lang": "java",
+        "source": "/** Validates voucher codes. */\nclass CodeCheck {\n  static boolean isValid(String code) {\n    for (char c : code.toCharArray()) {\n      boolean ok = (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z');\n      if (ok) return true;\n    }\n    return false;\n  }\n}"
+      },
+      "bugLines": [
+        6,
+        8
+      ],
+      "explanation": "It answers \"is **any** character fine?\" instead of \"are **all** fine?\", because it returns at the first good one. For \"all\", leave early with false on a bad one, and decide true only at the end. Then handle empty text separately.",
+      "difficulty": 1,
+      "fix": "/** Validates voucher codes. */\nclass CodeCheck {\n  static boolean isValid(String code) {\n    for (char c : code.toCharArray()) {\n      boolean ok = (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z');\n      if (!ok) return false;\n    }\n    return !code.isEmpty();\n  }\n}"
+    },
+    {
+      "id": "review-csv-totals",
+      "kind": "find-the-bug",
+      "prompt": "An assistant wrote this for the task: \"Add up sales per region from lines such as \"north,120\". Raise a ValueError that names the line if one is malformed.\" Review it.",
+      "code": {
+        "lang": "python",
+        "source": "class Sales:\n    \"\"\"Totals per region.\"\"\"\n\n    def by_region(self, lines):\n        totals = {}\n        for number, line in enumerate(lines, 1):\n            region, separator, amount = line.partition(\",\")\n            if not separator or not region:\n                raise ValueError(f\"line {number}: expected region,amount\")\n            try:\n                value = int(amount)\n            except ValueError:\n                raise ValueError(f\"line {number}: {amount!r} is not a whole number\") from None\n            totals[region] = totals.get(region, 0) + value\n        return totals"
+      },
+      "bugLines": [],
+      "explanation": "This is correct. It checks the shape before using it, says which line is wrong, and does not swallow anything. `from None` only hides the inner error from the traceback; the message carries what matters.",
+      "difficulty": 2
+    }
+  ]
+}

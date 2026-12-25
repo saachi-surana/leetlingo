@@ -1,0 +1,20 @@
+# back to back is fine
+book oak 540 600 ana -> true
+book oak 600 660 bo -> true
+book oak 480 540 cy -> true
+# a long booking around a short one
+book oak 600 630 ana -> true
+book oak 540 720 bo -> false
+# a short booking inside a long one
+book oak 540 720 ana -> true
+book oak 600 630 bo -> false
+# partial overlaps
+book oak 600 660 ana -> true
+book oak 590 601 bo -> false
+book oak 659 700 bo -> false
+book oak 600 660 bo -> false
+# rooms are separate, and an empty time is refused
+book oak 600 660 ana -> true
+book elm 600 660 bo -> true
+book elm 700 700 bo -> false
+book elm 720 700 bo -> false

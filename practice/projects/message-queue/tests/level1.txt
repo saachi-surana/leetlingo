@@ -1,0 +1,35 @@
+# messages come out in order
+createTopic t -> true
+publish t one -> 0
+publish t two -> 1
+poll t c -> one
+poll t c -> two
+poll t c -> null
+publish t three -> 2
+poll t c -> three
+# consumers do not affect each other
+createTopic t -> true
+publish t one -> 0
+poll t a -> one
+poll t b -> one
+poll t a -> null
+# peek does not move
+createTopic t -> true
+peek t c -> null
+publish t one -> 0
+peek t c -> one
+peek t c -> one
+poll t c -> one
+peek t c -> null
+# topics are separate
+createTopic t -> true
+createTopic t -> false
+createTopic u -> true
+publish t one -> 0
+publish u uno -> 0
+poll u c -> uno
+poll t c -> one
+# unknown topics
+publish x one -> null
+poll x c -> null
+peek x c -> null

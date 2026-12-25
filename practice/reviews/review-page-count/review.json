@@ -1,0 +1,6 @@
+{
+  "id": "review-page-count",
+  "lang": "java",
+  "className": "Pager",
+  "hasBug": true
+}

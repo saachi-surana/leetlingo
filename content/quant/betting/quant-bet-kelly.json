@@ -1,0 +1,56 @@
+{
+  "id": "quant-bet-kelly",
+  "track": "quant",
+  "unit": "betting",
+  "title": "How much to bet",
+  "minutes": 7,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "quant-bet-odds"
+  ],
+  "skill": "Betting",
+  "body": "A good bet can still ruin you if you stake too much. Win 60% at even odds, staking everything each time: after 10 bets, you are broke with a chance of 99.4%, although your **average** wealth has grown sixfold. The average is carried by very rare, very rich cases.\n\nWhat matters over time is the **growth rate**. It is highest at the **Kelly fraction**:\n\n**f = edge / odds = (p × b − (1 − p)) / b**\n\nAt even odds (b = 1): f = 2p − 1. With p = 0.6, stake 20% of what you have.\n\n**Too much is worse than too little.** At **twice** Kelly, growth is about zero, with wild swings. At **half** Kelly, you keep about three quarters of the growth, with half the swings.\n\nBecause your p is only an estimate, and overestimating is easy, professionals usually stake half Kelly or less.\n\n## Worked example\n\np = 0.5, and the bet pays 2 to 1. Edge = 0.5 × 2 − 0.5 = 0.5. Kelly = 0.5/2 = 25%.\n\n> No edge, no bet: if f is negative, stake nothing.",
+  "exercises": [
+    {
+      "id": "quant-bet-kelly-q1",
+      "kind": "numeric",
+      "prompt": "You win with probability 0.55, at even odds. What percent of your money does Kelly say to stake?",
+      "answer": 10,
+      "tolerance": 0,
+      "explanation": "2 × 0.55 − 1 = 10%.",
+      "unit": "%"
+    },
+    {
+      "id": "quant-bet-kelly-q2",
+      "kind": "numeric",
+      "prompt": "A bet pays 3 to 1, and you win 30% of the time. What percent does Kelly say to stake? One decimal.",
+      "answer": 6.7,
+      "tolerance": 0.15,
+      "explanation": "Edge = 0.9 − 0.7 = 0.2, and 0.2/3 = 6.7%.",
+      "unit": "%"
+    },
+    {
+      "id": "quant-bet-kelly-q3",
+      "kind": "numeric",
+      "prompt": "You start with $100. You win one bet and lose one, each time staking 50% of what you have, at even odds. How many dollars do you have?",
+      "answer": 75,
+      "tolerance": 0,
+      "explanation": "100 × 1.5 × 0.5 = 75, in either order. Equal wins and losses shrink you.",
+      "unit": "dollars"
+    },
+    {
+      "id": "quant-bet-kelly-q4",
+      "kind": "multiple-choice",
+      "prompt": "Your estimate of your win probability may well be too high. How should your stake compare with the Kelly stake for that estimate?",
+      "options": [
+        "Larger, to make up for the doubt",
+        "Smaller, since overbetting can turn growth negative",
+        "Exactly equal, since it is optimal",
+        "It should not depend on the doubt"
+      ],
+      "answer": 1,
+      "explanation": "Staking too little only slows your growth. Staking far above Kelly can turn growth into decline: at about twice Kelly it is already close to zero, with wild swings."
+    }
+  ]
+}

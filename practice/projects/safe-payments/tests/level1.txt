@@ -1,0 +1,10 @@
+# a payment
+new $BASE
+pay o1 500 -> p1
+pay o2 700 -> p2
+# a refused card
+new $BASE
+pay refuse-me 500 -> refused
+# awkward names
+new $BASE
+pay "say \"hi\"" 5 -> p1

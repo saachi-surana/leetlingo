@@ -1,0 +1,10 @@
+# a known city
+new $BASE
+celsius oslo -> 3
+# unknown and refused
+new $BASE
+celsius atlantis -> null
+celsius bad-name -> null
+# below zero
+new $BASE
+celsius nome -> -12

@@ -1,0 +1,30 @@
+# the largest amounts are settled first
+addExpense ana 900 ["ana","bo","cy"] -> true
+addExpense bo 100 ["cy"] -> true
+settle -> ["cy>ana:400","bo>ana:200"]
+balance ana -> 600
+# ties go by name
+addExpense dee 200 ["bo","ana"] -> true
+settle -> ["ana>dee:100","bo>dee:100"]
+# nothing to settle
+settle -> []
+# undo removes an expense completely
+addExpense ana 100 ["bo"] -> true
+addExpense cy 50 ["bo"] -> true
+undo -> true
+balance bo -> -100
+people -> ["ana","bo"]
+undo -> true
+people -> []
+undo -> false
+# refused expenses are not undone
+addExpense ana 100 ["bo"] -> true
+addExpense ana 0 ["bo"] -> false
+undo -> true
+undo -> false
+# what a person cost
+addExpense ana 100 ["bo","cy","ana"] -> true
+addExpense bo 10 ["bo"] -> true
+spent bo -> 44
+spent ana -> 33
+spent zed -> 0

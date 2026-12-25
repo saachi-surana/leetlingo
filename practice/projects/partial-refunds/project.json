@@ -1,0 +1,27 @@
+{
+  "id": "partial-refunds",
+  "number": 209,
+  "kind": "integration",
+  "title": "Partial refunds",
+  "summary": "Two services, lost answers and cents that must add up",
+  "minutes": 70,
+  "className": "RefundDesk",
+  "levels": [
+    {
+      "title": "Refund a part",
+      "points": 150
+    },
+    {
+      "title": "Refund once",
+      "points": 200
+    },
+    {
+      "title": "Two services, one refund",
+      "points": 300
+    },
+    {
+      "title": "Split it over the lines",
+      "points": 250
+    }
+  ]
+}

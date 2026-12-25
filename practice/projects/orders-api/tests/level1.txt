@@ -1,0 +1,15 @@
+# a normal order
+new $BASE
+orderTotal A1 -> 1900
+# missing and null discounts
+new $BASE
+orderTotal A2 -> 3500
+# an unknown order
+new $BASE
+orderTotal nope -> null
+# an order with no lines
+new $BASE
+orderTotal A3 -> 0
+# ids need encoding
+new $BASE
+orderTotal "B 7/x" -> 42

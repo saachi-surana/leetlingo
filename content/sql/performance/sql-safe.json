@@ -1,0 +1,69 @@
+{
+  "id": "sql-safe",
+  "track": "sql",
+  "unit": "performance",
+  "title": "Transactions and safe input",
+  "minutes": 5,
+  "order": 2,
+  "version": 2,
+  "prerequisites": [
+    "sql-order"
+  ],
+  "skill": "Safety",
+  "body": "**A transaction** is a group of changes that happens completely or not at all.\n\n```sql\nBEGIN;\nUPDATE accounts SET balance = balance - 50 WHERE id = 1 AND balance >= 50;\n-- the program checks that exactly one row changed\nUPDATE accounts SET balance = balance + 50 WHERE id = 2;\nCOMMIT;\n```\n\nThe condition `balance >= 50` is in the update itself. Reading the balance first and deciding in your program leaves a moment in which another request can spend the same money.\n\n**SQL injection.** Never build a query by gluing in user input:\n\n```java\n\"SELECT * FROM users WHERE name = '\" + name + \"'\"\n```\n\nWith the name `x' OR '1'='1`, the condition is always true. Use a parameter, so that input is always treated as a value:\n\n```java\nvar st = db.prepareStatement(\"SELECT * FROM users WHERE name = ?\");\nst.setString(1, name);\n```\n\n> Table and column names cannot be parameters. If the user picks a sort column, compare it with a fixed list of allowed names.",
+  "exercises": [
+    {
+      "id": "sql-safe-q1",
+      "kind": "multiple-choice",
+      "prompt": "Two requests read a stock of 1 at the same moment, both see enough, and both sell. What is the simplest fix?",
+      "options": [
+        "Read the stock twice before you sell, and compare the two",
+        "Add an index on the stock column to make the read faster",
+        "`UPDATE … SET n = n - 1 WHERE id = ? AND n >= 1`, then check the row count",
+        "Run the read and the update on two separate connections"
+      ],
+      "answer": 2,
+      "explanation": "The check and the change become one step. The second request changes 0 rows, and you report \"sold out\"."
+    },
+    {
+      "id": "sql-safe-q2",
+      "kind": "find-the-bug",
+      "prompt": "This runs a search from a web page. Tap the dangerous line.",
+      "code": {
+        "lang": "java",
+        "source": "List<User> search(String name, int limit) throws SQLException {\n    int max = Math.min(limit, 100);\n    String sql = \"SELECT * FROM users WHERE name = '\" + name + \"' LIMIT \" + max;\n    try (var st = connection.createStatement()) {\n        return read(st.executeQuery(sql));\n    }\n}"
+      },
+      "bugLines": [
+        3
+      ],
+      "explanation": "`name` comes from the user and becomes part of the command. `max` is an int, so it cannot carry any SQL, but a parameter is cleaner for both. The rest must change too: use `prepareStatement(sql)` and set both parameters before running it.",
+      "fix": "    String sql = \"SELECT * FROM users WHERE name = ? LIMIT ?\";"
+    },
+    {
+      "id": "sql-safe-q3",
+      "kind": "multiple-choice",
+      "prompt": "The user may choose the column to sort by. How do you handle that safely?",
+      "options": [
+        "Look it up in a fixed list of allowed columns",
+        "Pass it as a `?` parameter like any value",
+        "Remove all quotes from the text first",
+        "Check that it is shorter than 20 characters"
+      ],
+      "answer": 0,
+      "explanation": "A parameter is always a value, so `ORDER BY ?` would sort by a constant. Only a list of known names is both safe and working."
+    },
+    {
+      "id": "sql-safe-q4",
+      "kind": "multiple-choice",
+      "prompt": "The server crashes between the two updates of a transfer, inside a transaction. What does the database show after a restart?",
+      "options": [
+        "Only the first update",
+        "Neither update",
+        "Both updates",
+        "Whichever was written to disk"
+      ],
+      "answer": 1,
+      "explanation": "Without a COMMIT, the changes are rolled back. That is what \"all or nothing\" promises."
+    }
+  ]
+}

@@ -1,9 +1,11 @@
 import { Redirect } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 
 import AppTabs from '@/components/app-tabs';
 import { isOnboardingComplete } from '@/db/config';
 import { syncFromWorker } from '@/lib/sync';
+import { keepRegistered, watchStreak } from '@/lib/streakReport';
 import { scheduleDailyReminder } from '@/notifications/schedule';
 
 export default function TabsLayout() {
@@ -30,13 +32,23 @@ export default function TabsLayout() {
   // is debounced (5 min) and a no-op when no Worker URL is configured, so this
   // is safe to fire on every mount.
   useEffect(() => {
-    if (ready === true) {
+    if (ready !== true) return;
+    syncFromWorker().catch(() => {});
+    void keepRegistered();
+    // Keeps both reminders quiet once today is counted.
+    const stop = watchStreak();
+    // Back from another app, perhaps from solving a problem. The reminders are
+    // set a week ahead, so they also have to move along when nothing was done.
+    const app = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') return;
       syncFromWorker().catch(() => {});
-      // Refresh the local daily reminder on launch — re-evaluates "solved
-      // today" and pushes the reminder out when appropriate. No-op without a
-      // configured notif_time or granted permission.
       scheduleDailyReminder().catch(() => {});
-    }
+      void keepRegistered();
+    });
+    return () => {
+      stop();
+      app.remove();
+    };
   }, [ready]);
 
   // Hold on the splash-covered blank frame until the check resolves, so we

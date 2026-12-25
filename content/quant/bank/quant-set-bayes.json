@@ -1,0 +1,148 @@
+{
+  "id": "quant-set-bayes",
+  "track": "quant",
+  "unit": "bank",
+  "title": "Set 4: Conditional and Bayes",
+  "minutes": 20,
+  "order": 4,
+  "version": 1,
+  "prerequisites": [
+    "quant-cond-traps"
+  ],
+  "skill": "Bayes",
+  "body": "Ten problems on updating beliefs.\n\nWork on paper first. Give an exact fraction when you can. Hints are there if you are stuck, and each problem has a worked solution.",
+  "exercises": [
+    {
+      "id": "quant-set-bayes-q1",
+      "kind": "numeric",
+      "prompt": "Two dice are rolled, and you are told that at least one is a 6. What is the probability that both are?",
+      "answer": 0.09090909090909091,
+      "tolerance": 0.0005454545454545455,
+      "explanation": "11 pairs contain a 6, and one of them is (6,6).",
+      "answerText": "1/11",
+      "difficulty": 1,
+      "hints": [
+        "List the pairs that remain."
+      ]
+    },
+    {
+      "id": "quant-set-bayes-q2",
+      "kind": "numeric",
+      "prompt": "A card is drawn, and it is a face card (J, Q or K). What is the probability that it is a king?",
+      "answer": 0.3333333333333333,
+      "tolerance": 0.0006,
+      "explanation": "4 of 12.",
+      "answerText": "1/3",
+      "difficulty": 1,
+      "hints": [
+        "How many cards remain possible?"
+      ]
+    },
+    {
+      "id": "quant-set-bayes-q3",
+      "kind": "numeric",
+      "prompt": "Machine A makes 60% of parts, with 2% faulty. Machine B makes 40%, with 5% faulty. A part is faulty. What is the probability that it came from B?",
+      "answer": 0.625,
+      "tolerance": 0.0006,
+      "explanation": "0.02 / (0.012 + 0.02) = 0.02/0.032 = 0.625.",
+      "answerText": "0.625",
+      "difficulty": 1,
+      "hints": [
+        "Imagine 1,000 parts."
+      ]
+    },
+    {
+      "id": "quant-set-bayes-q4",
+      "kind": "numeric",
+      "prompt": "A jar has 99 fair coins and 1 with two heads. You draw one, and it lands heads 7 times in a row. What is the probability that it is the two-headed one?",
+      "answer": 0.5638766519823789,
+      "tolerance": 0.0006,
+      "explanation": "Odds 1 : 99, times 2⁷ = 128, gives 128 : 99. So 128/227 = 0.564.",
+      "answerText": "128/227",
+      "difficulty": 2,
+      "hints": [
+        "Use odds. What does each head multiply them by?"
+      ]
+    },
+    {
+      "id": "quant-set-bayes-q5",
+      "kind": "numeric",
+      "prompt": "A witness is right 80% of the time about the color of taxis. 85% of taxis are green, and 15% are blue. The witness says \"blue\". What is the probability that it was blue?",
+      "answer": 0.41379310344827586,
+      "tolerance": 0.0006,
+      "explanation": "0.15 × 0.8 = 0.12, against 0.85 × 0.2 = 0.17. So 0.12/0.29 = 0.414.",
+      "answerText": "12/29",
+      "difficulty": 2,
+      "hints": [
+        "How often would the witness say \"blue\" about a green taxi?"
+      ]
+    },
+    {
+      "id": "quant-set-bayes-q6",
+      "kind": "numeric",
+      "prompt": "It rains on 20% of days. When it rains, the forecast said so 90% of the time. When it is dry, it wrongly said rain 25% of the time. The forecast says rain. What is the probability of rain?",
+      "answer": 0.47368421052631576,
+      "tolerance": 0.0006,
+      "explanation": "0.18 / (0.18 + 0.20) = 9/19 = 0.474.",
+      "answerText": "9/19",
+      "difficulty": 1,
+      "hints": [
+        "Imagine 100 days."
+      ]
+    },
+    {
+      "id": "quant-set-bayes-q7",
+      "kind": "numeric",
+      "prompt": "Box 1 has 2 gold coins, box 2 has 2 silver, and box 3 has one of each. You pick a box, then a coin: gold. What is the probability that the other coin in the box is gold?",
+      "answer": 0.6666666666666666,
+      "tolerance": 0.0006,
+      "explanation": "Three gold coins might be in your hand, and two of them have a gold partner.",
+      "answerText": "2/3",
+      "difficulty": 2,
+      "hints": [
+        "Count coins, not boxes."
+      ]
+    },
+    {
+      "id": "quant-set-bayes-q8",
+      "kind": "numeric",
+      "prompt": "Three prisoners; one, chosen at random, will be freed. A asks the guard to name one of the other two who will not be freed. The guard, who picks at random if there is a choice, says \"B\". What is now the probability that A is freed?",
+      "answer": 0.3333333333333333,
+      "tolerance": 0.0006,
+      "explanation": "If A is to be freed, the guard says \"B\" with chance 1/2. If C is, the guard must say \"B\". If B is, never. So A has (1/3 × 1/2) / (1/3 × 1/2 + 1/3) = 1/3, and C now has 2/3.",
+      "answerText": "1/3",
+      "difficulty": 3,
+      "hints": [
+        "How likely is the guard to say \"B\" in each case?",
+        "This is the three-door game in disguise."
+      ]
+    },
+    {
+      "id": "quant-set-bayes-q9",
+      "kind": "numeric",
+      "prompt": "A bag holds one ball, equally likely white or black. You add a white ball, shake, and draw one: white. What is the probability that the remaining ball is white?",
+      "answer": 0.6666666666666666,
+      "tolerance": 0.0006,
+      "explanation": "If the original was white, you draw white for certain. If black, with chance 1/2. So (1/2) / (1/2 + 1/4) = 2/3.",
+      "answerText": "2/3",
+      "difficulty": 2,
+      "hints": [
+        "How likely was a white draw under each case?"
+      ]
+    },
+    {
+      "id": "quant-set-bayes-q10",
+      "kind": "numeric",
+      "prompt": "A coin's chance of heads is 1/4, 1/2 or 3/4, equally likely. You flip it once: heads. What is the probability that the next flip is heads?",
+      "answer": 0.5833333333333334,
+      "tolerance": 0.0006,
+      "explanation": "After one head, the weights are 1 : 2 : 3. So (1 × 1/4 + 2 × 1/2 + 3 × 3/4)/6 = 3.5/6 = 7/12.",
+      "answerText": "7/12",
+      "difficulty": 3,
+      "hints": [
+        "First update the chances of the three coins.",
+        "Then average their chances of heads."
+      ]
+    }
+  ]
+}

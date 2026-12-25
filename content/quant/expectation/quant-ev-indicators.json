@@ -1,0 +1,50 @@
+{
+  "id": "quant-ev-indicators",
+  "track": "quant",
+  "unit": "expectation",
+  "title": "Counting with indicators",
+  "minutes": 6,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "quant-ev-linearity"
+  ],
+  "skill": "Expected value",
+  "body": "To find the expected **number** of things that happen, give each possible thing an **indicator**: 1 if it happens, 0 if not. The expected value of an indicator is just its probability. Then add.\n\n**E[count] = sum of the probabilities**\n\n## Worked example: hats\n\n100 people throw their hats in a pile, and each takes one at random. How many get their own back, on average?\n\nFor person i, the chance is 1/100. There are 100 people. So the answer is 100 × 1/100 = **1**, for any number of people.\n\n## Worked example: runs\n\nFlip a coin 10 times. How many places have two heads in a row (HH), overlaps included? There are 9 neighboring pairs, each HH with chance 1/4: 9/4 = 2.25.\n\nThe pairs overlap, so they are not independent. Linearity does not care.\n\n> Three steps: name the small events, find the chance of one, multiply by how many there are.",
+  "exercises": [
+    {
+      "id": "quant-ev-indicators-q1",
+      "kind": "numeric",
+      "prompt": "10 people each get a random one of their 10 mixed-up coats. What is the expected number who get their own?",
+      "answer": 1,
+      "tolerance": 0,
+      "explanation": "10 × 1/10 = 1."
+    },
+    {
+      "id": "quant-ev-indicators-q2",
+      "kind": "numeric",
+      "prompt": "A die is rolled 12 times. What is the expected number of times that a roll equals the one just before it?",
+      "answer": 1.8333333333333333,
+      "tolerance": 0.0006,
+      "explanation": "There are 11 neighboring pairs, each equal with chance 1/6.",
+      "answerText": "11/6"
+    },
+    {
+      "id": "quant-ev-indicators-q3",
+      "kind": "numeric",
+      "prompt": "The numbers 1 to 5 are written in a random order. What is the expected number of places where a number is directly followed by a larger one?",
+      "answer": 2,
+      "tolerance": 0,
+      "explanation": "4 neighboring pairs, each rising with chance 1/2."
+    },
+    {
+      "id": "quant-ev-indicators-q4",
+      "kind": "numeric",
+      "prompt": "Six balls are thrown at random into 6 boxes. What is the expected number of empty boxes? Round to three decimals or give a fraction.",
+      "answer": 2.0093878600823047,
+      "tolerance": 0.0006,
+      "explanation": "Each box is missed by all six with chance (5/6)^6 = 0.3349. Times 6 is 2.009.",
+      "answerText": "15625/7776"
+    }
+  ]
+}

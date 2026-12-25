@@ -1,0 +1,96 @@
+{
+  "id": "cpp-raii",
+  "track": "cpp",
+  "unit": "values",
+  "title": "Destructors and RAII",
+  "minutes": 6,
+  "order": 4,
+  "version": 1,
+  "prerequisites": [
+    "cpp-classes"
+  ],
+  "skill": "C++ ownership",
+  "body": "Java needs `finally` or try-with-resources to close things. C++ has the **destructor**, `~File()`. It runs by itself when an object goes out of scope: at the closing brace, on `return`, on `break`, or when an exception passes through on its way to a `catch`.\n\nSo let an object own the resource: open in the constructor, release in the destructor. The name for this is **RAII** (resource acquisition is initialization).\n\n```cpp\nstd::mutex m;\nint stock = 3;\n\nbool takeOne() {\n    std::lock_guard<std::mutex> lock(m);\n    if (stock == 0) return false;  // unlocks here\n    --stock;\n    return true;                   // and here\n}\n```\n\n`std::vector`, `std::string`, `std::ofstream` and the smart pointers all work this way.\n\n## Worked example\n\n```cpp\nstruct Log {\n    char name;\n    explicit Log(char n) : name(n) { std::cout << name; }\n    ~Log() { std::cout << '~' << name; }\n};\n\nvoid run() {\n    Log a('a');\n    { Log b('b'); }\n    Log c('c');\n}  // prints ab~bc~c~a\n```\n\n`b` ends with its inner block. `c` and `a` end with the function, **in reverse order of creation**, so a later object can safely use an earlier one.\n\nThree rules for exceptions:\n\n- If a constructor throws, the destructor of **that object** does not run. Its fields that are already built are destroyed.\n- A destructor must not let an exception out. By default, that ends the program.\n- If nobody catches an exception, the program ends, and destructors may not run.\n\n> There is no `finally` in C++. If you miss it, you need a small class with a destructor.",
+  "exercises": [
+    {
+      "id": "cpp-raii-q1",
+      "kind": "multiple-choice",
+      "prompt": "`run(true)` is called. What does it print?",
+      "code": {
+        "lang": "cpp",
+        "source": "struct Log {\n    char name;\n    ~Log() { std::cout << name; }\n};\n\nvoid run(bool early) {\n    Log a{'a'};\n    Log b{'b'};\n    if (early) return;\n    Log c{'c'};\n}"
+      },
+      "options": [
+        "ab",
+        "cba",
+        "ba",
+        "Nothing"
+      ],
+      "answer": 2,
+      "explanation": "`c` was never built, because the function returned first. `b` and `a` are destroyed in reverse order of creation."
+    },
+    {
+      "id": "cpp-raii-q2",
+      "kind": "find-the-bug",
+      "prompt": "Several threads call `add`, and some additions are lost. Tap the faulty line, or say there is no bug.",
+      "code": {
+        "lang": "cpp",
+        "source": "class Counter {\npublic:\n    void add(int n) {\n        std::lock_guard<std::mutex>{m_};\n        total_ += n;\n    }\nprivate:\n    std::mutex m_;\n    int total_ = 0;\n};"
+      },
+      "bugLines": [
+        4
+      ],
+      "explanation": "The lock has no name, so it is a temporary. It is destroyed at the semicolon, which unlocks the mutex before `total_` changes. Give it a name.",
+      "fix": "        std::lock_guard<std::mutex> lock(m_);"
+    },
+    {
+      "id": "cpp-raii-q3",
+      "kind": "numeric",
+      "prompt": "What does this print?",
+      "code": {
+        "lang": "cpp",
+        "source": "int closed = 0;\nstruct File { ~File() { ++closed; } };\n\nvoid work() {\n    File a, b;\n    throw std::runtime_error(\"disk full\");\n    File c;\n}\n\nint main() {\n    try {\n        File d;\n        work();\n    } catch (const std::exception&) {}\n    std::cout << closed;\n}"
+      },
+      "answer": 3,
+      "tolerance": 0,
+      "explanation": "The exception is caught, so all objects that exist are destroyed on the way: `b`, `a` and `d`. `c` was never built."
+    },
+    {
+      "id": "cpp-raii-q4",
+      "kind": "multiple-choice",
+      "prompt": "The constructor of `Report` fills a `std::vector` field, then stores the result of `new` in a raw pointer field, and then throws. `~Report()` would delete the pointer. What is cleaned up?",
+      "options": [
+        "The vector and the memory from `new`",
+        "The vector, but not the memory from `new`",
+        "The memory from `new`, but not the vector",
+        "Neither, because the object is not complete"
+      ],
+      "answer": 1,
+      "explanation": "The destructor runs only for a completely built object, so `~Report()` is skipped. Fields that are already built are destroyed, but a raw pointer frees nothing. A `std::unique_ptr` field would."
+    },
+    {
+      "id": "cpp-raii-q5",
+      "kind": "find-the-bug",
+      "prompt": "This class owns a C file handle. A failed open must throw, and every opened file must be closed exactly once. Tap the faulty line, or say there is no bug.",
+      "code": {
+        "lang": "cpp",
+        "source": "class File {\npublic:\n    explicit File(const char* path) : f_(std::fopen(path, \"r\")) {\n        if (f_ == nullptr) throw std::runtime_error(\"cannot open\");\n    }\n    ~File() { std::fclose(f_); }\n    File(const File&) = delete;\n    File& operator=(const File&) = delete;\nprivate:\n    std::FILE* f_;\n};"
+      },
+      "bugLines": [],
+      "explanation": "This is correct. If the constructor throws, the destructor does not run, so `fclose` never gets a null pointer. Copying is forbidden, so two objects cannot close the same file."
+    },
+    {
+      "id": "cpp-raii-q6",
+      "kind": "multiple-choice",
+      "prompt": "One thread locks mutex `a` and then `b`. Another locks `b` and then `a`. Which line in both threads takes both locks without a deadlock between the two threads? (C++17)",
+      "options": [
+        "`std::lock_guard lock(a);`",
+        "`std::scoped_lock lock(a, b);`",
+        "`std::unique_lock lock(a);`",
+        "`std::lock_guard lock(a, b);`"
+      ],
+      "answer": 1,
+      "explanation": "`std::scoped_lock` takes several mutexes with a method that avoids deadlock, and releases all of them in its destructor. The order of its arguments does not matter. A `lock_guard` holds only one mutex, so with two it does not compile."
+    }
+  ]
+}

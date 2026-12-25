@@ -11,7 +11,7 @@ import { getDb } from '@/db/schema';
 export type SkillLevel = 'Beginner' | 'Intermediate' | 'Advanced';
 
 /**
- * App configuration, populated by the onboarding wizard (SPEC section 4).
+ * App configuration, populated by the onboarding wizard.
  * Persisted as a single row (id = 1). JSON-array columns (target_companies,
  * weak_topics) are stored as strings and parsed on read.
  */
@@ -28,6 +28,10 @@ export type Config = {
   push_token: string | null;
   onboarding_complete: boolean;
   worker_url: string | null; // deployed Worker base URL, set in Settings
+  active_tracks: string[] | null; // null until chosen: treat as all tracks
+  daily_goal_minutes: number | null;
+  streak_leetcode_only: boolean;
+  ai_enabled: boolean;
 };
 
 /** Row shape as stored in SQLite — JSON columns are strings, flag is 0/1. */
@@ -44,6 +48,10 @@ type ConfigRow = {
   push_token: string | null;
   onboarding_complete: number | null;
   worker_url: string | null;
+  active_tracks: string | null;
+  daily_goal_minutes: number | null;
+  streak_leetcode_only: number | null;
+  ai_enabled: number | null;
 };
 
 /** Partial update — any subset of the user-writable config fields. */
@@ -60,6 +68,10 @@ export type ConfigUpdate = Partial<{
   push_token: string | null;
   onboarding_complete: boolean;
   worker_url: string | null;
+  active_tracks: string[];
+  daily_goal_minutes: number | null;
+  streak_leetcode_only: boolean;
+  ai_enabled: boolean;
 }>;
 
 function parseJsonArray(value: string | null): string[] {
@@ -86,6 +98,10 @@ function toConfig(row: ConfigRow): Config {
     push_token: row.push_token,
     onboarding_complete: row.onboarding_complete === 1,
     worker_url: row.worker_url,
+    active_tracks: row.active_tracks ? parseJsonArray(row.active_tracks) : null,
+    daily_goal_minutes: row.daily_goal_minutes,
+    streak_leetcode_only: row.streak_leetcode_only === 1,
+    ai_enabled: row.ai_enabled === 1,
   };
 }
 
@@ -125,6 +141,8 @@ export async function isOnboardingComplete(): Promise<boolean> {
   return config?.onboarding_complete ?? false;
 }
 
+const PICK_SETTINGS: (keyof ConfigUpdate)[] = ['target_companies', 'weak_topics', 'problems_per_day', 'skill_level', 'worker_url'];
+
 // Column serializers — map a ConfigUpdate field to its stored value.
 const SERIALIZERS: {
   [K in keyof ConfigUpdate]-?: (value: ConfigUpdate[K]) => unknown;
@@ -141,6 +159,10 @@ const SERIALIZERS: {
   push_token: (v) => v ?? null,
   onboarding_complete: (v) => (v ? 1 : 0),
   worker_url: (v) => v ?? null,
+  active_tracks: (v) => JSON.stringify(v ?? []),
+  daily_goal_minutes: (v) => v ?? null,
+  streak_leetcode_only: (v) => (v ? 1 : 0),
+  ai_enabled: (v) => (v ? 1 : 0),
 };
 
 /**
@@ -152,6 +174,7 @@ export async function setConfig(update: ConfigUpdate): Promise<void> {
   const keys = Object.keys(update) as (keyof ConfigUpdate)[];
   if (keys.length === 0) return;
 
+  const before = await getConfig();
   const db = await getDb();
   const columns = keys.map((k) => k as string);
   const values = keys.map(
@@ -169,6 +192,9 @@ export async function setConfig(update: ConfigUpdate): Promise<void> {
      ON CONFLICT(id) DO UPDATE SET ${updateAssignments}`,
     ...values,
   );
+
+  // These decide the daily picks, so choose again.
+  if (keys.some((k) => PICK_SETTINGS.includes(k) && JSON.stringify(before?.[k]) !== JSON.stringify(update[k]))) await db.execAsync('DELETE FROM DailyPick');
 
   // Notify subscribers (e.g. Home's daily picks) so a change made on another
   // tab is reflected without relying on native-tab focus events firing.

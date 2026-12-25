@@ -1,0 +1,63 @@
+{
+  "id": "oa-triage",
+  "track": "oa",
+  "unit": "finish",
+  "title": "Spend minutes where the points are",
+  "minutes": 5,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [],
+  "body": "Points per minute decide the order, not pride.\n\n- In a **progressive project**, you must go in order. The choice is how much polish each level gets.\n- In a **timed set**, read everything first, then start with what you can finish.\n\nLater tasks usually carry more points, but a finished easy task beats an unfinished hard one.\n\n## Worked example\n\nFour tasks are worth 200, 250, 300 and 250 points. You estimate 8, 12, 30 and 15 minutes.\n\n| Task | Points per minute |\n|---|---|\n| 1 | 25 |\n| 2 | 20.8 |\n| 3 | 10 |\n| 4 | 16.7 |\n\nThe best order is 1, 2, 4, 3. The third task is the classic trap: long, fiddly, and placed before an easier one.\n\n> Set a limit before you start a task. When it runs out, write down where you are, and move on.",
+  "exercises": [
+    {
+      "id": "oa-triage-q1",
+      "kind": "numeric",
+      "prompt": "Task A is worth 300 points and should take 25 minutes. Task B is worth 180 and should take 12. How many points per minute is the better one worth?",
+      "answer": 15,
+      "tolerance": 0.05,
+      "explanation": "A gives 300 / 25 = 12, and B gives 180 / 12 = 15. Start with B."
+    },
+    {
+      "id": "oa-triage-q2",
+      "kind": "multiple-choice",
+      "prompt": "You planned 15 minutes for a task and have used 15. One hidden test fails and you have no idea why. What is the best move?",
+      "options": [
+        "Note the state and go to the next task",
+        "Give it as long as it needs",
+        "Rewrite the solution in another language",
+        "Submit everything and stop early"
+      ],
+      "answer": 0,
+      "explanation": "If tests are scored separately, you already have most of the points. The next task likely offers more per minute than hunting an unknown failure."
+    },
+    {
+      "id": "oa-triage-q3",
+      "kind": "multiple-choice",
+      "prompt": "In a 4-task set, which should you do first?",
+      "options": [
+        "Always the first one listed",
+        "The one with the most points",
+        "The one that looks most interesting",
+        "The one you can finish fastest per point"
+      ],
+      "answer": 3,
+      "explanation": "Points per minute accounts for both value and time. The listed order is often close to it, except for a long third task."
+    },
+    {
+      "id": "oa-triage-q4",
+      "kind": "multi-select",
+      "prompt": "Which are good uses of the last eight minutes?",
+      "options": [
+        "Handling an empty input you skipped",
+        "Starting an untouched hard task",
+        "Renaming variables across all files",
+        "Running every test once more"
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "Small, low-risk checks win late. A big change with no time to test can lose points you already have."
+    }
+  ]
+}

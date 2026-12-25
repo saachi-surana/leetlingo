@@ -1,0 +1,57 @@
+{
+  "id": "quant-cond-bayes",
+  "track": "quant",
+  "unit": "conditional",
+  "title": "Bayes' rule",
+  "minutes": 7,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "quant-cond-trees"
+  ],
+  "skill": "Bayes",
+  "body": "Bayes' rule turns a condition around:\n\n**P(cause given evidence) = P(evidence given cause) × P(cause) / P(evidence)**\n\nThe easiest way to do it is with **counts**. Imagine a large group, and fill in how many fall in each case.\n\n## Worked example\n\nA disease affects 1 in 1,000 people. A test finds 99% of cases, and wrongly flags 2% of healthy people. You test positive. How likely is it that you are ill?\n\nTake 100,000 people:\n\n- 100 are ill, and 99 of them test positive.\n- 99,900 are healthy, and 1,998 of them test positive.\n\nSo 99 / (99 + 1,998) = **4.7%**. The test is good; the disease is rare, so false alarms outnumber real cases.\n\n**With odds** it takes one line. Prior odds are 1 to 999. The evidence multiplies them by 99% / 2% = 49.5. New odds: 49.5 to 999, or 4.7%.\n\n> The starting chance matters as much as the evidence. Ignoring it is the most common mistake in this whole subject.",
+  "exercises": [
+    {
+      "id": "quant-cond-bayes-q1",
+      "kind": "numeric",
+      "prompt": "1% of emails are phishing. A filter flags 95% of phishing emails and 3% of normal ones. An email is flagged. What is the probability, in percent, that it is phishing?",
+      "answer": 24.2,
+      "tolerance": 0.4,
+      "explanation": "Of 10,000 emails: 95 of 100 phishing, and 297 of 9,900 normal. 95 / 392 = 24.2%.",
+      "unit": "%",
+      "answerText": "24.2"
+    },
+    {
+      "id": "quant-cond-bayes-q2",
+      "kind": "numeric",
+      "prompt": "One coin in ten has two heads; the rest are fair. You pick one at random and flip 3 heads in a row. What is the probability that it has two heads?",
+      "answer": 0.47058823529411764,
+      "tolerance": 0.0006,
+      "explanation": "Odds 1 to 9, times 1 / (1/8) = 8, gives 8 to 9: 8/17.",
+      "answerText": "8/17"
+    },
+    {
+      "id": "quant-cond-bayes-q3",
+      "kind": "numeric",
+      "prompt": "Bag A has 2 red and 1 blue ball. Bag B has 1 red and 2 blue. You pick a bag at random and draw a red ball. What is the probability that it was bag A?",
+      "answer": 0.6666666666666666,
+      "tolerance": 0.0006,
+      "explanation": "(1/2 × 2/3) / (1/2 × 2/3 + 1/2 × 1/3) = 2/3.",
+      "answerText": "2/3"
+    },
+    {
+      "id": "quant-cond-bayes-q4",
+      "kind": "multiple-choice",
+      "prompt": "A test is right 99% of the time, and you test positive. Why might you still probably be healthy?",
+      "options": [
+        "The test may have been done twice",
+        "The condition may be very rare",
+        "Healthy people are tested more often",
+        "99% is too low for any medical test"
+      ],
+      "answer": 1,
+      "explanation": "If almost nobody has it, even a small share of false alarms among the many healthy people outnumbers the true cases."
+    }
+  ]
+}

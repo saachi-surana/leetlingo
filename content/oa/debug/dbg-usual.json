@@ -1,0 +1,87 @@
+{
+  "id": "dbg-usual",
+  "track": "oa",
+  "unit": "debug",
+  "skill": "Debugging",
+  "title": "The usual suspects",
+  "minutes": 7,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "dbg-report"
+  ],
+  "body": "Most bugs in debugging rounds come from a short list. When you know where to look, check these first.\n\n## Numbers\n\n- **Boundaries.** `<` or `<=`? Test the exact limit, one below and one above.\n- **Integer division.** In Java, `1 / 2 * 100` is 0. Multiply first. In Python, `//` rounds down, so `-7 // 2` is -4, while `-7 / 2` in Java is -3.\n- **Overflow.** A Java `int` ends at 2,147,483,647 and then becomes negative without a warning.\n- **A comparator that subtracts.** `a - b` can overflow and turn the order around. Use `Integer.compare(a, b)`.\n\n## Equality\n\n- **`==` on objects** in Java asks \"the same object?\". Use `equals` for strings and for `Integer`. Boxed values from -128 to 127 are shared, so by default `==` seems to work until 128.\n- **`equals` without a matching `hashCode`.** Equal objects must have equal hash codes, or a `HashSet` may not find them.\n\n## Shared and changing data\n\n- **A mutable default argument** in Python is created once, when the function is defined. All calls share it.\n- **Removing from a list while looping over it** skips items in Python. In Java, a for-each loop usually throws `ConcurrentModificationException`.\n- **Aliasing.** `b = a` gives one list a second name. It does not copy.\n\n## Dates\n\n- **Time zones.** The same moment can be Friday in one place and Saturday in another. Decide which zone sets the day before you cut off the time.\n- **End of the month.** In Java, January 31 plus one month is the last day of February. One more month gives March 28 or 29, not 31.\n\n## Worked example\n\n\"I marked one seat in row 0, and the seat below it is taken too.\"\n\n```python\ngrid = [[0] * 3] * 2\ngrid[0][1] = 5\nprint(grid)   # [[0, 5, 0], [0, 5, 0]]\n```\n\nOne write changed two rows, so ask whether there *are* two rows. `grid[0] is grid[1]` is `True`: the outer `* 2` copied the reference, not the list. The inner `* 3` is harmless, because numbers cannot change. The fix makes a new list for each row:\n\n```python\ngrid = [[0] * 3 for _ in range(2)]\n```\n\n> \"It works with small numbers\" and \"it works the first time\" are strong hints. The first points to boxing or overflow, the second to shared state.",
+  "exercises": [
+    {
+      "id": "dbg-usual-q1",
+      "kind": "find-the-bug",
+      "prompt": "This should return true exactly when both maps have the same items with the same counts. No map contains null. A report says: \"Two lists with 5 apples match. Two lists with 500 apples do not.\" Tap the faulty line, or say there is no bug.",
+      "code": {
+        "lang": "java",
+        "source": "static boolean sameStock(Map<String, Integer> a,\n                         Map<String, Integer> b) {\n  if (a.size() != b.size()) {\n    return false;\n  }\n  for (String item : a.keySet()) {\n    if (a.get(item) != b.get(item)) {\n      return false;\n    }\n  }\n  return true;\n}"
+      },
+      "bugLines": [
+        7
+      ],
+      "explanation": "`get` returns `Integer` objects, and `!=` compares the objects, not the numbers. Small values are shared, so 5 works and 500 usually does not. Use `!a.get(item).equals(b.get(item))`. Comparing the sizes with `!=` is fine, because `size()` returns an `int`."
+    },
+    {
+      "id": "dbg-usual-q2",
+      "kind": "numeric",
+      "prompt": "Python runs `nums = [2, 4, 6, 7]` and then `for n in nums:` with the body `if n % 2 == 0: nums.remove(n)`. How many items does `nums` have at the end?",
+      "answer": 2,
+      "tolerance": 0,
+      "explanation": "After 2 is removed, 4 moves to index 0, and the loop goes on at index 1. So 4 is skipped, 6 is removed, and `[4, 7]` is left. Build a new list instead: `[n for n in nums if n % 2]`."
+    },
+    {
+      "id": "dbg-usual-q3",
+      "kind": "find-the-bug",
+      "prompt": "This should return the sorted labels of a parcel. A call without `labels` starts with no labels. A caller who passes a list wants the new labels added to that list as well. Tap the faulty line, or say there is no bug.",
+      "code": {
+        "lang": "python",
+        "source": "def label(parcel, labels=[]):\n    if parcel[\"fragile\"]:\n        labels.append(\"fragile\")\n    if parcel[\"weight\"] > 20:\n        labels.append(\"heavy\")\n    return sorted(labels)"
+      },
+      "bugLines": [
+        1
+      ],
+      "explanation": "The default list is created once and shared by all calls, so a light parcel gets the labels of the parcels before it. Use `labels=None` and create a new list inside the function. The `append` calls are wanted, because callers expect their own list to change."
+    },
+    {
+      "id": "dbg-usual-q4",
+      "kind": "find-the-bug",
+      "prompt": "A subscription is billed `n` times, once a month, beginning at `first`. Each bill is on the same day of the month as `first`, or on the last day if the month is too short. From January 31, 2027, the dates should be January 31, February 28, March 31 and so on. `n` is 0 or more. Tap the faulty line, or say there is no bug.",
+      "code": {
+        "lang": "java",
+        "source": "static List<LocalDate> bills(LocalDate first, int n) {\n  List<LocalDate> dates = new ArrayList<>();\n  for (int i = 0; i < n; i++) {\n    LocalDate next = first.plusMonths(i);\n    dates.add(next);\n  }\n  return dates;\n}"
+      },
+      "bugLines": [],
+      "explanation": "This is correct. Every date is counted from `first`, and `plusMonths` moves to the last day when a month is too short. Adding one month to the date before would be wrong: after February 28 it would give March 28."
+    },
+    {
+      "id": "dbg-usual-q5",
+      "kind": "find-the-bug",
+      "prompt": "Two coupons are equal if their codes match, ignoring upper and lower case. Codes have only letters from A to Z and digits. `code` must stay as it was typed, because it is printed. A `HashSet` with the coupon `Save10` should also find `SAVE10`, but it does not. Tap the faulty line, or say there is no bug.",
+      "code": {
+        "lang": "java",
+        "source": "class Coupon {\n  final String code;\n\n  Coupon(String code) { this.code = code; }\n\n  @Override public boolean equals(Object o) {\n    return o instanceof Coupon c\n        && c.code.equalsIgnoreCase(code);\n  }\n\n  @Override public int hashCode() {\n    return code.hashCode();\n  }\n}"
+      },
+      "bugLines": [
+        12
+      ],
+      "explanation": "Equal coupons must have equal hash codes. `Save10` and `SAVE10` are equal here, but their hash codes differ, so the set does not find the match. Hash the same thing that `equals` compares: `code.toLowerCase(Locale.ROOT).hashCode()`."
+    },
+    {
+      "id": "dbg-usual-q6",
+      "kind": "multiple-choice",
+      "prompt": "A Java list of `Integer` values is sorted with `(a, b) -> a - b`. Which two values does this comparator put in the wrong order?",
+      "options": [
+        "`-9` and `-5`",
+        "`2000000000` and `-2000000000`",
+        "`2000000000` and `1999999999`",
+        "`0` and `-2147483647`"
+      ],
+      "answer": 1,
+      "explanation": "The difference is 4,000,000,000, which does not fit in an `int` and becomes negative. So the larger number is treated as the smaller one. The other differences fit. `Integer.compare(a, b)` is always safe."
+    }
+  ]
+}

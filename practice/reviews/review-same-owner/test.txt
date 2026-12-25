@@ -1,0 +1,6 @@
+# equal text
+same ana ana -> true
+# different text
+same ana bo -> false
+# missing
+same null ana -> false

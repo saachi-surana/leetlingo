@@ -1,0 +1,89 @@
+{
+  "id": "ai-review-set-1",
+  "track": "ai-assisted",
+  "unit": "reviews",
+  "title": "Review set 1: Spot the obvious",
+  "minutes": 10,
+  "order": 1,
+  "version": 2,
+  "prerequisites": [
+    "ai-review-diff"
+  ],
+  "skill": "Code review",
+  "body": "Five short pieces of code. For each one, ask what happens at the edges: nothing, one, and the last.\n\nTap every line you believe is wrong. **Some pieces have no bug at all**; say so if that is what you find. Every bug here was proved by a test that fails on this code and passes on the fix.",
+  "exercises": [
+    {
+      "id": "review-page-count",
+      "kind": "find-the-bug",
+      "prompt": "An assistant wrote this for the task: \"Return how many pages are needed to show all items, and the items on one page, counting pages from 1.\" Review it.",
+      "code": {
+        "lang": "java",
+        "source": "import java.util.List;\n\n/** Splits a list of items into fixed-size pages. */\nclass Pager {\n  static int pageCount(List<String> items, int pageSize) {\n    return items.size() / pageSize;\n  }\n\n  static List<String> page(List<String> items, int pageSize, int number) {\n    int start = (number - 1) * pageSize;\n    if (start >= items.size()) return List.of();\n    return items.subList(start, Math.min(start + pageSize, items.size()));\n  }\n}"
+      },
+      "bugLines": [
+        6
+      ],
+      "explanation": "Whole-number division rounds down, so 3 items at 2 per page give 1 page, and a caller that trusts the count never shows the last item. Round up: `(n + size - 1) / size`. The method below it handles a short last page correctly, which makes the count easy to trust.",
+      "difficulty": 1,
+      "fix": "import java.util.List;\n\n/** Splits a list of items into fixed-size pages. */\nclass Pager {\n  static int pageCount(List<String> items, int pageSize) {\n    return (items.size() + pageSize - 1) / pageSize;\n  }\n\n  static List<String> page(List<String> items, int pageSize, int number) {\n    int start = (number - 1) * pageSize;\n    if (start >= items.size()) return List.of();\n    return items.subList(start, Math.min(start + pageSize, items.size()));\n  }\n}"
+    },
+    {
+      "id": "review-user-search",
+      "kind": "find-the-bug",
+      "prompt": "An assistant wrote this for the task: \"Find users whose name matches exactly. The name comes from a search box.\" Review it.",
+      "code": {
+        "lang": "python",
+        "source": "import sqlite3\n\n\nclass UserStore:\n    \"\"\"Looks up users in the database.\"\"\"\n\n    def __init__(self):\n        self.db = sqlite3.connect(\":memory:\")\n        self.db.execute(\"CREATE TABLE users (id INTEGER, name TEXT)\")\n        self.db.executemany(\"INSERT INTO users VALUES (?, ?)\", [(1, \"Ana\"), (2, \"Bo\"), (3, \"Conor O'Neil\")])\n\n    def find_by_name(self, name):\n        query = f\"SELECT id FROM users WHERE name = '{name}'\"\n        return [row[0] for row in self.db.execute(query)]"
+      },
+      "bugLines": [
+        13,
+        14
+      ],
+      "explanation": "The text goes straight into the SQL. Typing `x' OR '1'='1` returns every user, and an honest name with an apostrophe crashes the query. Pass the value as a parameter, as the insert above already does.",
+      "difficulty": 1,
+      "fix": "import sqlite3\n\n\nclass UserStore:\n    \"\"\"Looks up users in the database.\"\"\"\n\n    def __init__(self):\n        self.db = sqlite3.connect(\":memory:\")\n        self.db.execute(\"CREATE TABLE users (id INTEGER, name TEXT)\")\n        self.db.executemany(\"INSERT INTO users VALUES (?, ?)\", [(1, \"Ana\"), (2, \"Bo\"), (3, \"Conor O'Neil\")])\n\n    def find_by_name(self, name):\n        query = \"SELECT id FROM users WHERE name = ?\"\n        return [row[0] for row in self.db.execute(query, (name,))]"
+    },
+    {
+      "id": "review-average-score",
+      "kind": "find-the-bug",
+      "prompt": "An assistant wrote this for the task: \"Return the average of the star ratings, as a decimal number, or 0 if there are none.\" Review it.",
+      "code": {
+        "lang": "java",
+        "source": "import java.util.List;\n\n/** Summary figures for a list of star ratings. */\nclass Ratings {\n  static double average(List<Integer> ratings) {\n    if (ratings.isEmpty()) return 0;\n    int sum = 0;\n    for (int stars : ratings) sum += stars;\n    return sum / ratings.size();\n  }\n}"
+      },
+      "bugLines": [
+        9
+      ],
+      "explanation": "Both sides of the division are whole numbers, so 9 / 2 is 4, and only then becomes 4.0. The return type `double` hides the problem. Convert one side first.",
+      "difficulty": 1,
+      "fix": "import java.util.List;\n\n/** Summary figures for a list of star ratings. */\nclass Ratings {\n  static double average(List<Integer> ratings) {\n    if (ratings.isEmpty()) return 0;\n    int sum = 0;\n    for (int stars : ratings) sum += stars;\n    return (double) sum / ratings.size();\n  }\n}"
+    },
+    {
+      "id": "review-merge-intervals",
+      "kind": "find-the-bug",
+      "prompt": "An assistant wrote this for the task: \"Merge overlapping or touching time ranges and return them in order.\" Review it.",
+      "code": {
+        "lang": "python",
+        "source": "class Calendar:\n    \"\"\"Combines busy times.\"\"\"\n\n    def merge(self, ranges):\n        merged = []\n        for start, end in sorted(ranges):\n            if merged and start <= merged[-1][1]:\n                merged[-1][1] = max(merged[-1][1], end)\n            else:\n                merged.append([start, end])\n        return merged"
+      },
+      "bugLines": [],
+      "explanation": "This is correct. Sorting puts each range next to the ones it can join, `<=` includes ranges that touch, and `max` handles a range inside another. It also copies into new lists, so the input stays unchanged. Saying \"this is fine, and here is why\" is part of reviewing.",
+      "difficulty": 2
+    },
+    {
+      "id": "review-first-login",
+      "kind": "find-the-bug",
+      "prompt": "An assistant wrote this for the task: \"Return \"Welcome\" on a user's first login and \"Welcome back\" after that.\" Review it.",
+      "code": {
+        "lang": "java",
+        "source": "import java.util.HashMap;\nimport java.util.Map;\n\n/** Chooses a greeting from the login history. */\nclass Greeting {\n  private final Map<String, Integer> logins = new HashMap<>();\n\n  String login(String user) {\n    int count = logins.get(user);\n    logins.put(user, count + 1);\n    return count == 0 ? \"Welcome\" : \"Welcome back\";\n  }\n}"
+      },
+      "bugLines": [
+        9
+      ],
+      "explanation": "For a new user, `get` returns null, and turning null into an `int` throws a NullPointerException. The code reads as if missing meant 0. `getOrDefault` makes that true.",
+      "difficulty": 1,
+      "fix": "import java.util.HashMap;\nimport java.util.Map;\n\n/** Chooses a greeting from the login history. */\nclass Greeting {\n  private final Map<String, Integer> logins = new HashMap<>();\n\n  String login(String user) {\n    int count = logins.getOrDefault(user, 0);\n    logins.put(user, count + 1);\n    return count == 0 ? \"Welcome\" : \"Welcome back\";\n  }\n}"
+    }
+  ]
+}

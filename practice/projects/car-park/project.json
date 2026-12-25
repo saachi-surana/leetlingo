@@ -1,0 +1,27 @@
+{
+  "id": "car-park",
+  "number": 7,
+  "kind": "project",
+  "title": "Car park",
+  "summary": "Spaces, fees, bookings and a waiting list",
+  "minutes": 90,
+  "className": "CarPark",
+  "levels": [
+    {
+      "title": "Parking",
+      "points": 150
+    },
+    {
+      "title": "Fees",
+      "points": 200
+    },
+    {
+      "title": "Bookings",
+      "points": 300
+    },
+    {
+      "title": "Waiting list",
+      "points": 350
+    }
+  ]
+}

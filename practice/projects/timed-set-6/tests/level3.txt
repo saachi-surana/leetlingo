@@ -1,0 +1,10 @@
+# example
+litCells ["..N","...","..N"] -> 5
+# straight through
+litCells ["...."] -> 4
+# out of the top at once
+litCells ["/..","..."] -> 1
+# a cell crossed twice counts once
+litCells ["..N","...","N./"] -> 8
+litCells [".N..","....","N/.."] -> 6
+litCells ["N..","N.N","./."] -> 5

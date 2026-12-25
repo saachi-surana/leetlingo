@@ -1,0 +1,48 @@
+{
+  "id": "quant-count-choose",
+  "track": "quant",
+  "unit": "counting",
+  "title": "Combinations",
+  "minutes": 6,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "quant-count-orders"
+  ],
+  "skill": "Counting",
+  "body": "When order does not matter, count **combinations**. The number of ways to choose k items from n is\n\n**C(n, k) = n! / (k! (n − k)!)**\n\nWhy: there are n!/(n − k)! ordered picks, and each group of k was counted once for each of its k! orders.\n\n## Worked example\n\nHow many 5-card hands come from 52 cards? 52 × 51 × 50 × 49 × 48 / 120 = 2,598,960.\n\nTwo facts that save time:\n\n- **C(n, k) = C(n, n − k).** Choosing 3 to keep is choosing the rest to drop.\n- Small cases: C(n, 2) = n(n − 1)/2. Ten people make 45 pairs.\n\nTo count hands with conditions, choose each part and multiply. Hands with exactly 2 aces: choose the aces, C(4, 2) = 6, then 3 others, C(48, 3) = 17,296. Together 103,776.\n\n> Ask: \"If I swap two of my picks, is it a different outcome?\" If not, use combinations.",
+  "exercises": [
+    {
+      "id": "quant-count-choose-q1",
+      "kind": "numeric",
+      "prompt": "How many ways are there to choose 3 people from 10?",
+      "answer": 120,
+      "tolerance": 0,
+      "explanation": "10 × 9 × 8 / 6 = 120."
+    },
+    {
+      "id": "quant-count-choose-q2",
+      "kind": "numeric",
+      "prompt": "Everyone at a party of 12 shakes hands once with everyone else. How many handshakes?",
+      "answer": 66,
+      "tolerance": 0,
+      "explanation": "C(12, 2) = 12 × 11 / 2 = 66."
+    },
+    {
+      "id": "quant-count-choose-q3",
+      "kind": "numeric",
+      "prompt": "A committee of 2 women and 2 men is chosen from 5 women and 4 men. How many committees?",
+      "answer": 60,
+      "tolerance": 0,
+      "explanation": "C(5, 2) × C(4, 2) = 10 × 6 = 60."
+    },
+    {
+      "id": "quant-count-choose-q4",
+      "kind": "numeric",
+      "prompt": "On a grid, you walk from one corner to the opposite one, moving only right or up: 4 steps right and 3 up. How many paths?",
+      "answer": 35,
+      "tolerance": 0,
+      "explanation": "Seven steps, of which you choose the 3 that go up: C(7, 3) = 35."
+    }
+  ]
+}

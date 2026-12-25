@@ -1,0 +1,19 @@
+# plain and sale prices
+new $BASE
+price tea -> 400
+price mug -> 750
+# free is a price
+new $BASE
+price sticker -> 0
+# not for sale, and missing
+new $BASE
+price poster -> null
+price ghost -> null
+# baskets
+new $BASE
+basket ["tea","mug","tea"] -> 1550
+basket [] -> 0
+basket ["tea","poster"] -> null
+# each item is fetched once per basket
+new $BASE
+basket ["pin","pin","pin"] -> 30

@@ -1,0 +1,74 @@
+{
+  "id": "pat-prefix",
+  "track": "dsa",
+  "unit": "patterns",
+  "title": "Prefix sums and a hash map",
+  "minutes": 5,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [],
+  "skill": "Prefix Sum",
+  "body": "**Signal:** sums (or counts) of many ranges, or \"how many subarrays have a sum of exactly k\", often with negative numbers.\n\nLet `P[i]` be the sum of the first i elements. The sum of the elements from i up to but not including j is `P[j] − P[i]`. Every range question becomes a question about two numbers.\n\n## Worked example\n\nCount the subarrays with a sum of exactly k. For each end j we need the number of earlier i with `P[i] = P[j] − k`. That is a lookup:\n\n```java\nMap<Long, Integer> seen = new HashMap<>();\nseen.put(0L, 1);            // the empty prefix\nlong sum = 0, answer = 0;\nfor (int x : a) {\n    sum += x;\n    answer += seen.getOrDefault(sum - k, 0);\n    seen.merge(sum, 1, Integer::sum);\n}\n```\n\nThe line that people forget is `seen.put(0L, 1)`. Without it, no subarray that starts at index 0 is counted.\n\n> The same trick works for anything that can be undone: XOR, counts of odd numbers, or \"as many a's as b's\" (count a as +1 and b as −1).",
+  "exercises": [
+    {
+      "id": "pat-prefix-q1",
+      "kind": "numeric",
+      "prompt": "`a = [3, −1, 2, −2, 4]`. How many subarrays have a sum of exactly 2?",
+      "answer": 4,
+      "tolerance": 0,
+      "explanation": "Prefix sums are 0, 3, 2, 4, 2, 6. Pairs i < j with a difference of 2: 0→2 twice, 2→4 once and 4→6 once. Those are `3, −1`, then `3, −1, 2, −2`, then `2`, then `−2, 4`."
+    },
+    {
+      "id": "pat-prefix-q2",
+      "kind": "multiple-choice",
+      "prompt": "What goes wrong if `seen.merge(sum, …)` runs before the lookup, for k = 0?",
+      "options": [
+        "The map no longer holds the empty prefix",
+        "Subarrays that start at index 0 are missed",
+        "Every prefix matches itself, so empty ranges count",
+        "Sums that repeat overwrite each other in the map"
+      ],
+      "answer": 2,
+      "explanation": "With k = 0 the lookup asks for `sum` itself, which was just added. Look up first, then store."
+    },
+    {
+      "id": "pat-prefix-q3",
+      "kind": "multiple-choice",
+      "prompt": "Find the longest stretch of a string with equally many `x` and `o`. What do you store in the map?",
+      "options": [
+        "The last index where each running balance appeared",
+        "The first index where each running balance appeared",
+        "How many times each running balance appeared",
+        "The longest stretch found so far for each letter"
+      ],
+      "answer": 1,
+      "explanation": "Equal balances at i and j mean the part between them is even. For the longest part, you want the earliest i."
+    },
+    {
+      "id": "pat-prefix-q4",
+      "kind": "multiple-choice",
+      "prompt": "You get one array and 10⁵ range-sum questions, and the array never changes. What is the cost per question after one pass to prepare?",
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(√n)",
+        "O(n)"
+      ],
+      "answer": 0,
+      "explanation": "Each answer is one subtraction of two stored prefix sums."
+    },
+    {
+      "id": "pat-prefix-q5",
+      "kind": "multiple-choice",
+      "prompt": "You answer many range-sum questions about one array, and single elements change in between. Why are plain prefix sums a bad fit?",
+      "options": [
+        "Subtraction no longer gives the range sum",
+        "The first prefix is no longer zero",
+        "The questions must be answered in order",
+        "One change alters every later prefix"
+      ],
+      "answer": 3,
+      "explanation": "An update costs O(n). A Fenwick tree or a segment tree makes both operations O(log n)."
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "safe-payments",
+  "number": 203,
+  "kind": "integration",
+  "title": "Safe payments",
+  "summary": "Idempotency keys: never charge a card twice",
+  "minutes": 60,
+  "className": "PaymentsClient",
+  "levels": [
+    {
+      "title": "Make a payment",
+      "points": 150
+    },
+    {
+      "title": "Retry without charging twice",
+      "points": 200
+    },
+    {
+      "title": "Survive a restart",
+      "points": 300
+    }
+  ]
+}

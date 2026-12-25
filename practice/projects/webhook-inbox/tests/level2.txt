@@ -1,0 +1,36 @@
+# too old, or from the future
+new $BASE whsec_kite
+receive "t=1760000000,v1=a85f090f35be05d2c18665610263558781cbb4ced6f274aae1afc5bac264cc1c" "{\"id\":\"e1\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":1,\"status\":\"picked_up\"}" 1760000301 -> 401
+receive "t=1760000000,v1=a85f090f35be05d2c18665610263558781cbb4ced6f274aae1afc5bac264cc1c" "{\"id\":\"e1\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":1,\"status\":\"picked_up\"}" 1759999699 -> 401
+status P1 -> null
+receive "t=1760000000,v1=a85f090f35be05d2c18665610263558781cbb4ced6f274aae1afc5bac264cc1c" "{\"id\":\"e1\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":1,\"status\":\"picked_up\"}" 1760000300 -> 200
+status P1 -> picked_up
+receive "t=1760000900,v1=492afb80a105913bdf4d1f37a5e7018837b2cdb3c85a11b3103c697a1377d1b5" "{\"id\":\"e2\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":2,\"status\":\"in_transit\"}" 1760000600 -> 200
+status P1 -> in_transit
+# fees add up
+new $BASE whsec_kite
+receive "t=1760000000,v1=056aecd57e357b972e96d43829ef4eeb7863c40f2762bf1bc8839d6c019ac0ae" "{\"id\":\"f1\",\"type\":\"fee\",\"parcel\":\"P1\",\"cents\":250}" 1760000002 -> 200
+receive "t=1760000000,v1=796a766063de69564e93f97c07a93c0c5049fc4cad6f5ce074af0237bd05692b" "{\"id\":\"f2\",\"type\":\"fee\",\"parcel\":\"P1\",\"cents\":100}" 1760000002 -> 200
+receive "t=1760000000,v1=42f4391d11319a8115341cf5ca3f4ca6bc10a649bb4935ae27c45db6bd5c6e63" "{\"id\":\"f3\",\"type\":\"fee\",\"parcel\":\"P2\",\"cents\":5}" 1760000002 -> 200
+owed P1 -> 350
+owed P2 -> 5
+owed P3 -> 0
+# a repeated delivery counts once
+new $BASE whsec_kite
+receive "t=1760000000,v1=056aecd57e357b972e96d43829ef4eeb7863c40f2762bf1bc8839d6c019ac0ae" "{\"id\":\"f1\",\"type\":\"fee\",\"parcel\":\"P1\",\"cents\":250}" 1760000002 -> 200
+receive "t=1760000030,v1=9f3d3e25752f5148e64fe6750a9e712855f9c1dac331e68bbdc78ee5d3b11cc8" "{\"id\":\"f1\",\"type\":\"fee\",\"parcel\":\"P1\",\"cents\":250}" 1760000032 -> 200
+owed P1 -> 250
+# a repeat does not set the status back
+new $BASE whsec_kite
+receive "t=1760000000,v1=a85f090f35be05d2c18665610263558781cbb4ced6f274aae1afc5bac264cc1c" "{\"id\":\"e1\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":1,\"status\":\"picked_up\"}" 1760000002 -> 200
+receive "t=1760000000,v1=0cc41e2af5a599e4eef710a54af2a5ed99c8fc7eb417712a9961a25dd637b728" "{\"id\":\"e2\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":2,\"status\":\"in_transit\"}" 1760000002 -> 200
+receive "t=1760000030,v1=2e99615da899ff790bbe5189bf252e57ef3e856984ebe5ea780e7eb149bea495" "{\"id\":\"e1\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":1,\"status\":\"picked_up\"}" 1760000032 -> 200
+status P1 -> in_transit
+# a rejected delivery does not use up the id
+new $BASE whsec_kite
+receive "t=1760000000,v1=236ffa21b9f9ec29da0e5daff5303000cd3c151e5cdbdfb9c466965e2f81930b" "{\"id\":\"f1\",\"type\":\"fee\",\"parcel\":\"P1\",\"cents\":250}" 1760000002 -> 401
+receive "t=1760000000,v1=056aecd57e357b972e96d43829ef4eeb7863c40f2762bf1bc8839d6c019ac0ae" "{\"id\":\"f1\",\"type\":\"fee\",\"parcel\":\"P1\",\"cents\":250}" 1760001000 -> 401
+receive "t=1760000000,v1=55f9d19b2d293bfd6eb064dc4b8aa00504b29142f99d55e9fee2758f223f6b80" "{\"id\":\"f1\"" 1760000002 -> 400
+owed P1 -> 0
+receive "t=1760000000,v1=056aecd57e357b972e96d43829ef4eeb7863c40f2762bf1bc8839d6c019ac0ae" "{\"id\":\"f1\",\"type\":\"fee\",\"parcel\":\"P1\",\"cents\":250}" 1760000002 -> 200
+owed P1 -> 250

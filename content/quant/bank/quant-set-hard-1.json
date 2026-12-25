@@ -1,0 +1,151 @@
+{
+  "id": "quant-set-hard-1",
+  "track": "quant",
+  "unit": "bank",
+  "title": "Hard set 1: Conditional probability with traps",
+  "minutes": 30,
+  "order": 7,
+  "version": 1,
+  "prerequisites": [
+    "quant-cond-traps"
+  ],
+  "skill": "Bayes",
+  "body": "Ten problems on updating beliefs. In most of them, how you got the information matters as much as what it says.\n\nWork on paper first. Decimals, fractions and percentages are all accepted.",
+  "exercises": [
+    {
+      "id": "quant-set-hard-1-q1",
+      "kind": "numeric",
+      "prompt": "A box holds 4 chips. Each chip is bad with probability 1/3, independently. You take one chip from the box at random and test it: it is bad. What is the probability that exactly 2 of the 4 chips in the box are bad, counting the one you tested?",
+      "answer": 0.4444444444444444,
+      "tolerance": 0.0006,
+      "explanation": "You tested one particular chip, so the other three are still bad with probability 1/3 each. Exactly one of them must be bad: 3 × 1/3 × (2/3)² = 4/9. This is not the same as being told that the box has at least one bad chip.",
+      "answerText": "4/9",
+      "difficulty": 2,
+      "hints": [
+        "The tested chip tells you nothing about the other three.",
+        "How many of the other three must be bad?"
+      ]
+    },
+    {
+      "id": "quant-set-hard-1-q2",
+      "kind": "numeric",
+      "prompt": "5% of metal parts are cracked. Each scan of a cracked part raises an alarm with probability 0.9, independently. Among the parts that are not cracked, 8% have a harmless scratch that raises an alarm on every scan. Every other part raises an alarm with probability 0.1 on each scan, independently. A random part is scanned twice and raises an alarm both times. What is the probability that it is cracked?",
+      "answer": 0.3233791121047589,
+      "tolerance": 0.0006,
+      "explanation": "Two alarms from a cracked part: 0.05 × 0.9² = 0.0405. From a scratched part: 0.95 × 0.08 × 1 = 0.076. From the rest: 0.95 × 0.92 × 0.1² = 0.00874. So 0.0405/0.12524 = 0.323. False alarms that repeat make a second scan worth much less than it seems.",
+      "answerText": "about 0.3234",
+      "difficulty": 3,
+      "hints": [
+        "Split the parts that are not cracked into two groups.",
+        "For the scratched parts, the second scan adds nothing."
+      ]
+    },
+    {
+      "id": "quant-set-hard-1-q3",
+      "kind": "numeric",
+      "prompt": "In a town, 1/2 of the households own one car, 1/3 own two and 1/6 own three. You pick one car at random from all the cars in the town. What is the probability that it belongs to a household with three cars?",
+      "answer": 0.3,
+      "tolerance": 0.0006,
+      "explanation": "Take 6 households: 3 with one car, 2 with two and 1 with three. That is 3 + 4 + 3 = 10 cars, and 3 of them belong to the household with three. Picking a car favors households with many cars, so the answer is 3/10 and not 1/6.",
+      "answerText": "3/10",
+      "difficulty": 2,
+      "hints": [
+        "Imagine a town with 6 households and count the cars."
+      ]
+    },
+    {
+      "id": "quant-set-hard-1-q4",
+      "kind": "numeric",
+      "prompt": "A product is good or weak, equally likely. A trial succeeds with probability 0.7 if it is good and 0.4 if it is weak, independently of other trials. The company always runs exactly 3 trials, and then shows you one successful trial if there is any. You know this rule. You are shown one successful trial, and nothing about the other two. What is the probability that the product is good?",
+      "answer": 0.553784860557769,
+      "tolerance": 0.0006,
+      "explanation": "You only learn that at least one of three trials succeeded. That has probability 1 − 0.3³ = 0.973 for a good product and 1 − 0.6³ = 0.784 for a weak one. So the answer is 0.973/(0.973 + 0.784) = 0.554. One trial chosen in advance would have given 0.7/1.1 = 0.636.",
+      "answerText": "973/1757",
+      "difficulty": 3,
+      "hints": [
+        "What exactly did you learn: that one given trial worked, or that at least one did?"
+      ]
+    },
+    {
+      "id": "quant-set-hard-1-q5",
+      "kind": "numeric",
+      "prompt": "A lost key is in room A, B or C with probabilities 0.5, 0.3 and 0.2. One search of the right room finds it with probability 0.8 in A, 0.6 in B and 0.5 in C, independently each time. You have searched A twice and B once, and found nothing. What is the probability that the key is in C?",
+      "answer": 0.5882352941176471,
+      "tolerance": 0.0006,
+      "explanation": "Weigh each room by the chance that the searches fail. A: 0.5 × 0.2² = 0.02. B: 0.3 × 0.4 = 0.12. C: 0.2 × 1 = 0.2. So C has 0.2/0.34 = 10/17, about 0.588.",
+      "answerText": "10/17",
+      "difficulty": 2,
+      "hints": [
+        "For each room, how likely is it that these three searches find nothing?"
+      ]
+    },
+    {
+      "id": "quant-set-hard-1-q6",
+      "kind": "numeric",
+      "prompt": "You and an opponent each hold 2 cards from one 52-card deck. You hold one ace and one king. The opponent always raises with a pair of aces, a pair of kings, a pair of queens, or one ace and one king, and never with anything else. The opponent raises. What is the probability that they hold a pair of aces or a pair of kings?",
+      "answer": 0.2857142857142857,
+      "tolerance": 0.0006,
+      "explanation": "Three aces, three kings and four queens are left. That gives 3 pairs of aces, 3 pairs of kings, 6 pairs of queens and 3 × 3 = 9 hands with one ace and one king. So 6 of 21 hands: 2/7.",
+      "answerText": "2/7",
+      "difficulty": 2,
+      "hints": [
+        "Count pairs of cards, not types of hand.",
+        "Your own cards are gone: how many aces and kings are left?"
+      ]
+    },
+    {
+      "id": "quant-set-hard-1-q7",
+      "kind": "numeric",
+      "prompt": "A new venue fills each order with the same unknown probability p. Before any data, p is uniform between 0 and 1. Given p, orders are independent. It fills 4 of the first 5 orders. What is the probability that it fills both of the next two?",
+      "answer": 0.5357142857142857,
+      "tolerance": 0.0006,
+      "explanation": "After 4 fills in 5, the next order fills with probability (4 + 1)/(5 + 2) = 5/7. If it does, that is 5 fills in 6, and the next fills with probability 6/8. So 5/7 × 6/8 = 15/28 = 0.536. Using (5/7)² = 0.510 forgets that the first fill also teaches you something.",
+      "answerText": "15/28",
+      "difficulty": 3,
+      "hints": [
+        "The answer is the average of p² after the data, not the square of the average.",
+        "After k fills in n orders, the next one fills with probability (k + 1)/(n + 2). Use it twice."
+      ]
+    },
+    {
+      "id": "quant-set-hard-1-q8",
+      "kind": "numeric",
+      "prompt": "A server is type S or type L, equally likely. The lifetime of a server is exponential, with a mean of 1 year for type S and 4 years for type L. This server has now run for 2 years without failing. What is the probability that it is type L?",
+      "answer": 0.8175744761936437,
+      "tolerance": 0.0006,
+      "explanation": "Type L lasts 2 years with probability e^(−0.5) = 0.6065, and type S with probability e^(−2) = 0.1353. With equal priors, the answer is 0.6065/(0.6065 + 0.1353) = 0.818.",
+      "answerText": "about 0.8176",
+      "difficulty": 2,
+      "hints": [
+        "An exponential lifetime with mean m is longer than t with probability e^(−t/m)."
+      ]
+    },
+    {
+      "id": "quant-set-hard-1-q9",
+      "kind": "numeric",
+      "prompt": "A number from 1 to 5 is drawn, all equally likely. Two witnesses saw it. Each is right with probability 0.8, independently of the other. A witness who is wrong names one of the four other numbers, all equally likely. Both say \"3\". What is the probability that the number is 3?",
+      "answer": 0.9846153846153847,
+      "tolerance": 0.0006,
+      "explanation": "If the number is 3 (probability 1/5), both say 3 with probability 0.8² = 0.64. If it is another given number, each says 3 with probability 0.2/4 = 0.05, so both do with probability 0.0025. The ratio is 0.64 to 4 × 0.0025 = 0.01, which gives 64/65 = 0.985.",
+      "answerText": "64/65",
+      "difficulty": 3,
+      "hints": [
+        "If the number is not 3, both must make the same mistake."
+      ]
+    },
+    {
+      "id": "quant-set-hard-1-q10",
+      "kind": "numeric",
+      "prompt": "Three sensors each have a color, red or blue with equal chance, and a version from 1 to 5 with equal chance. All of these are independent. Someone checks all three sensors and truthfully answers yes to the question \"Is there at least one red sensor with version 5?\" What is the probability that all three sensors are red?",
+      "answer": 0.22509225092250923,
+      "tolerance": 0.0006,
+      "explanation": "A yes has probability 1 − (9/10)³ = 0.271. All three red and a yes has probability 1/8 × (1 − (4/5)³) = 0.488/8 = 0.061. So 61/271 = 0.225. That is between 1/7, for \"at least one is red\", and 1/4, for \"this one is red\".",
+      "answerText": "61/271",
+      "difficulty": 3,
+      "hints": [
+        "Each sensor is \"red with version 5\" with probability 1/10.",
+        "If all three are red, how likely is a yes?"
+      ]
+    }
+  ]
+}

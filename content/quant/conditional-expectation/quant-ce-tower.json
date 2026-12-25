@@ -1,0 +1,53 @@
+{
+  "id": "quant-ce-tower",
+  "track": "quant",
+  "unit": "conditional-expectation",
+  "title": "Averages in stages",
+  "minutes": 6,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [
+    "quant-ev-indicators",
+    "quant-cond-trees"
+  ],
+  "skill": "Conditional expectation",
+  "body": "To average something that depends on an earlier random result, average within each case, and then average the cases:\n\n**E[X] = E[ E[X given Y] ]**\n\nThis is the **tower rule**. It is the law of total probability, for averages.\n\n## Worked example\n\nRoll a die, and flip that many coins. How many heads do you expect? Given n coins, n/2. So E[n]/2 = 3.5/2 = **1.75**.\n\n## Worked example: a random number of random things\n\nA shop has 100 customers on average, each spending $20 on average, independently of how many come. Expected sales: 100 × 20 = $2,000.\n\nFor the **variance** there are two sources, the spread within a case and the spread between cases:\n\n**Var(X) = E[Var(X given Y)] + Var(E[X given Y])**\n\nFor the coins: E[n/4] + Var(n/2) = 3.5/4 + (35/12)/4 = 0.875 + 0.729 = 1.604.\n\n> Ask \"what would I need to know to make this easy?\" Condition on that.",
+  "exercises": [
+    {
+      "id": "quant-ce-tower-q1",
+      "kind": "numeric",
+      "prompt": "Roll a die. If it shows n, you roll n more dice and add those. What is the expected total of the added dice?",
+      "answer": 12.25,
+      "tolerance": 0.0006,
+      "explanation": "3.5 dice on average, worth 3.5 each: 12.25.",
+      "answerText": "12.25"
+    },
+    {
+      "id": "quant-ce-tower-q2",
+      "kind": "numeric",
+      "prompt": "With probability 1/3 you get a fair six-sided die, and otherwise a fair 20-sided die numbered 1 to 20. You roll it once. What is the expected roll?",
+      "answer": 8.166666666666666,
+      "tolerance": 0.0006,
+      "explanation": "1/3 × 3.5 + 2/3 × 10.5 = 49/6, about 8.17.",
+      "answerText": "49/6"
+    },
+    {
+      "id": "quant-ce-tower-q3",
+      "kind": "numeric",
+      "prompt": "A stick of length 1 is broken at a uniformly random point. The left piece is broken again at random. What is the expected length of the new left piece?",
+      "answer": 0.25,
+      "tolerance": 0.0006,
+      "explanation": "Each break leaves half on average: 1/2 × 1/2.",
+      "answerText": "1/4"
+    },
+    {
+      "id": "quant-ce-tower-q4",
+      "kind": "numeric",
+      "prompt": "A coin is flipped. On heads you win a uniform amount between $0 and $10; on tails, exactly $3. What are your expected winnings in dollars?",
+      "answer": 4,
+      "tolerance": 0,
+      "explanation": "1/2 × 5 + 1/2 × 3 = 4.",
+      "unit": "dollars"
+    }
+  ]
+}

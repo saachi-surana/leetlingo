@@ -1,0 +1,141 @@
+{
+  "id": "quant-set-counting",
+  "track": "quant",
+  "unit": "bank",
+  "title": "Set 1: Counting",
+  "minutes": 20,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [
+    "quant-count-overlap"
+  ],
+  "skill": "Counting",
+  "body": "Ten counting problems, from direct to tricky.\n\nWork on paper first. Give an exact fraction when you can. Hints are there if you are stuck, and each problem has a worked solution.",
+  "exercises": [
+    {
+      "id": "quant-set-counting-q1",
+      "kind": "numeric",
+      "prompt": "How many three-digit numbers have all digits odd?",
+      "answer": 125,
+      "tolerance": 0,
+      "explanation": "Five choices for each of three digits: 5³ = 125.",
+      "difficulty": 1,
+      "hints": [
+        "How many odd digits are there?"
+      ]
+    },
+    {
+      "id": "quant-set-counting-q2",
+      "kind": "numeric",
+      "prompt": "How many ways are there to give gold, silver and bronze medals to 7 runners?",
+      "answer": 210,
+      "tolerance": 0,
+      "explanation": "7 × 6 × 5 = 210.",
+      "difficulty": 1,
+      "hints": [
+        "Order matters. How many choices for each medal?"
+      ]
+    },
+    {
+      "id": "quant-set-counting-q3",
+      "kind": "numeric",
+      "prompt": "How many different orderings do the letters of SUCCESS have?",
+      "answer": 420,
+      "tolerance": 0,
+      "explanation": "7! / (3! × 2!) = 5,040 / 12 = 420, for three S and two C.",
+      "difficulty": 1,
+      "hints": [
+        "Which letters repeat, and how often?"
+      ]
+    },
+    {
+      "id": "quant-set-counting-q4",
+      "kind": "numeric",
+      "prompt": "From 6 engineers and 4 designers, how many teams of 4 have at least one designer?",
+      "answer": 195,
+      "tolerance": 0,
+      "explanation": "All teams: C(10, 4) = 210. Teams without a designer: C(6, 4) = 15. The difference is 195.",
+      "difficulty": 1,
+      "hints": [
+        "Count the opposite."
+      ]
+    },
+    {
+      "id": "quant-set-counting-q5",
+      "kind": "numeric",
+      "prompt": "How many numbers from 1 to 1,000 are divisible by neither 2 nor 5?",
+      "answer": 400,
+      "tolerance": 0,
+      "explanation": "500 + 200 − 100 = 600 are divisible by at least one. That leaves 400.",
+      "difficulty": 1,
+      "hints": [
+        "Count those divisible by at least one of them first."
+      ]
+    },
+    {
+      "id": "quant-set-counting-q6",
+      "kind": "numeric",
+      "prompt": "Four couples sit in a row of 8 seats, and each couple sits together. How many arrangements are there?",
+      "answer": 384,
+      "tolerance": 0,
+      "explanation": "Order the 4 couples: 24. Each can sit two ways: 2⁴ = 16. Together 384.",
+      "difficulty": 2,
+      "hints": [
+        "Treat each couple as one block.",
+        "Then ask how each block can be arranged inside."
+      ]
+    },
+    {
+      "id": "quant-set-counting-q7",
+      "kind": "numeric",
+      "prompt": "In how many ways can you choose 3 numbers from 1 to 10 with no two next to each other?",
+      "answer": 56,
+      "tolerance": 0,
+      "explanation": "Line up the 7 numbers not chosen. The 3 chosen ones go into 3 of the 8 gaps: C(8, 3) = 56.",
+      "difficulty": 2,
+      "hints": [
+        "Think of the 7 numbers you do not choose.",
+        "How many gaps are there around them?"
+      ]
+    },
+    {
+      "id": "quant-set-counting-q8",
+      "kind": "numeric",
+      "prompt": "How many solutions does a + b + c = 12 have in positive whole numbers?",
+      "answer": 55,
+      "tolerance": 0,
+      "explanation": "Give each variable 1. Then share 9 freely: C(11, 2) = 55.",
+      "difficulty": 2,
+      "hints": [
+        "Hand out the required ones first.",
+        "Then use stars and bars."
+      ]
+    },
+    {
+      "id": "quant-set-counting-q9",
+      "kind": "numeric",
+      "prompt": "How many of the orderings of 1, 2, 3, 4, 5 leave no number in its own place?",
+      "answer": 44,
+      "tolerance": 0,
+      "explanation": "These are derangements. D(n) = (n − 1)(D(n − 1) + D(n − 2)): 0, 1, 2, 9, 44.",
+      "difficulty": 3,
+      "hints": [
+        "Use overlaps: subtract those with one fixed number, add back those with two, and so on.",
+        "120 − 120 + 60 − 20 + 5 − 1"
+      ]
+    },
+    {
+      "id": "quant-set-counting-q10",
+      "kind": "numeric",
+      "prompt": "You walk from (0, 0) to (6, 6), going one unit right or one unit up at each step. You may touch the diagonal y = x, but never go above it. How many paths are there?",
+      "answer": 132,
+      "tolerance": 0,
+      "explanation": "This is the 6th Catalan number: C(12, 6)/7 = 924/7 = 132.",
+      "difficulty": 3,
+      "hints": [
+        "Without the rule, there are C(12, 6) = 924.",
+        "Reflect each bad path from its first bad point."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "debug-quotes",
+  "number": 406,
+  "kind": "debug",
+  "title": "Rental quotes",
+  "summary": "Three bug reports about prices that are old or just wrong",
+  "minutes": 45,
+  "className": "Quotes",
+  "levels": [
+    {
+      "title": "\"My browser shows the old price\"",
+      "points": 300
+    },
+    {
+      "title": "\"Summer costs as much as spring\"",
+      "points": 350
+    },
+    {
+      "title": "\"96 euros for two people\"",
+      "points": 350
+    }
+  ]
+}

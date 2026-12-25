@@ -1,0 +1,56 @@
+# scheduled jobs wait for their start
+addAt a 1 10 -> true
+status a -> scheduled
+nextAt 9 -> null
+nextAt 10 -> a
+status a -> running
+addAt a 1 10 -> false
+# due jobs compete on priority and age
+addAt slow 1 5 -> true
+addAt fast 9 20 -> true
+add mid 5 -> true
+nextAt 20 -> fast
+nextAt 20 -> mid
+nextAt 20 -> slow
+# repeats are due from the last due time
+addEvery r 1 10 10 -> true
+nextAt 12 -> r
+finishAt 15 r -> true
+status r -> scheduled
+nextAt 19 -> null
+nextAt 20 -> r
+# missed runs are skipped
+addEvery r 1 0 10 -> true
+nextAt 0 -> r
+finishAt 35 r -> true
+status r -> waiting
+nextAt 35 -> r
+finishAt 36 r -> true
+nextAt 39 -> null
+nextAt 40 -> r
+# a finish exactly on a due time is due at once
+addEvery r 1 0 10 -> true
+nextAt 3 -> r
+finishAt 10 r -> true
+nextAt 10 -> r
+# dependents of a repeating job wait for one finish
+addEvery r 1 5 10 -> true
+addAfter b 1 ["r"] -> true
+nextAt 5 -> r
+status b -> blocked
+finishAt 6 r -> true
+status b -> waiting
+nextAt 6 -> b
+# cancel and plan include scheduled jobs
+addAt a 1 50 -> true
+addAfter b 9 ["a"] -> true
+addEvery r 5 70 10 -> true
+plan -> ["r","a","b"]
+cancel a -> 2
+plan -> ["r"]
+# old methods use the latest time
+addAt a 1 10 -> true
+nextAt 5 -> null
+next -> null
+finishAt 10 a -> false
+next -> a

@@ -1,0 +1,80 @@
+{
+  "id": "sql-self",
+  "track": "sql",
+  "unit": "reading",
+  "title": "A table joined to itself",
+  "minutes": 6,
+  "order": 4,
+  "version": 1,
+  "prerequisites": [
+    "sql-joins"
+  ],
+  "skill": "Joins",
+  "body": "Some questions compare rows of **one** table: an employee with their manager, an order with another order, two people with the same salary. Use the table twice, and give each copy a name for its role.\n\n| id | name | manager_id | salary |\n|---|---|---|---|\n| 1 | Mia | *NULL* | 900 |\n| 2 | Noor | 1 | 700 |\n| 3 | Omar | 1 | 700 |\n| 4 | Pia | 2 | 750 |\n| 5 | Quin | 3 | 500 |\n\n## Worked example\n\nWho earns more than their own manager?\n\n```sql\nSELECT e.name, e.salary, m.name AS manager\nFROM employees e\nJOIN employees m ON m.id = e.manager_id\nWHERE e.salary > m.salary;\n```\n\nOnly Pia: 750, and Noor has 700. Mia has no manager, so the inner join drops her. Here that is right. For a list of *everyone* with their manager, use a LEFT JOIN.\n\nTwo traps:\n\n- **Pairs.** `a.id <> b.id` gives every pair twice, as (Noor, Omar) and (Omar, Noor). `a.id < b.id` gives it once.\n- **The row before.** To compare each row with the one before it, `LAG` is shorter than a self-join, and usually faster.\n\n> Name the copies by role, `e` and `m`, and not `t1` and `t2`. The condition then reads like the question.",
+  "exercises": [
+    {
+      "id": "sql-self-q1",
+      "kind": "numeric",
+      "prompt": "Table `employees(id, name, manager_id, salary)` = (1, Mia, NULL, 900), (2, Noor, 1, 700), (3, Omar, 1, 700), (4, Pia, 2, 750), (5, Quin, 3, 500).\n\nHow many rows does this return?",
+      "answer": 4,
+      "tolerance": 0,
+      "explanation": "Everyone except Mia. Her `manager_id` is NULL, which matches nothing.",
+      "code": {
+        "lang": "sql",
+        "source": "SELECT e.name, m.name\nFROM employees e\nJOIN employees m ON m.id = e.manager_id;"
+      }
+    },
+    {
+      "id": "sql-self-q2",
+      "kind": "numeric",
+      "prompt": "Table `employees(id, name, manager_id, salary)` = (1, Mia, NULL, 900), (2, Noor, 1, 700), (3, Omar, 1, 700), (4, Pia, 2, 750), (5, Quin, 3, 500).\n\nHow many rows does this return?",
+      "answer": 2,
+      "tolerance": 0,
+      "explanation": "Only Noor and Omar earn the same, but the pair comes back in both orders. With `a.id < b.id` it would come back once.",
+      "code": {
+        "lang": "sql",
+        "source": "SELECT a.name, b.name\nFROM employees a\nJOIN employees b\n  ON a.salary = b.salary AND a.id <> b.id;"
+      }
+    },
+    {
+      "id": "sql-self-q3",
+      "kind": "find-the-bug",
+      "prompt": "This should list every employee with the name of their manager, and NULL for the one at the top. Tap the faulty line, or say there is no bug.",
+      "code": {
+        "lang": "sql",
+        "source": "SELECT e.name, m.name AS manager\nFROM employees e\nJOIN employees m\n  ON m.id = e.manager_id;"
+      },
+      "bugLines": [
+        3
+      ],
+      "explanation": "An inner join drops the employee without a manager. A left join keeps the row, with NULL as the manager.",
+      "fix": "LEFT JOIN employees m"
+    },
+    {
+      "id": "sql-self-q4",
+      "kind": "multiple-choice",
+      "prompt": "Copies `e` and `m` of a table `employees(id, name, manager_id)` are joined. `m` should be the manager of `e`. Which condition is right?",
+      "options": [
+        "`e.id = m.manager_id`",
+        "`e.manager_id = m.manager_id`",
+        "`m.id = e.manager_id`",
+        "`e.id = m.id`"
+      ],
+      "answer": 2,
+      "explanation": "`e.manager_id` holds the id of the manager. With `e.id = m.manager_id` the roles are swapped, and `m` is a person who reports to `e`."
+    },
+    {
+      "id": "sql-self-q5",
+      "kind": "multiple-choice",
+      "prompt": "Table `readings(day, value)` has one row for each day, with no gaps. You want the days on which the value was higher than the day before. Which is the simplest correct approach?",
+      "options": [
+        "GROUP BY day, then HAVING value > MIN(value)",
+        "LAG(value) OVER (ORDER BY day) in a subquery, then filter",
+        "A CROSS JOIN of the table with itself, then DISTINCT",
+        "ORDER BY value, and take the top half of the rows"
+      ],
+      "answer": 1,
+      "explanation": "LAG puts the previous value beside each row, and the outer query compares the two. The filter has to be outside, because WHERE runs before window functions."
+    }
+  ]
+}

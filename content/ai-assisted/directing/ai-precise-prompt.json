@@ -1,0 +1,70 @@
+{
+  "id": "ai-precise-prompt",
+  "track": "ai-assisted",
+  "unit": "directing",
+  "title": "Precise requests",
+  "minutes": 5,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "ai-decompose"
+  ],
+  "skill": "Prompting",
+  "body": "An assistant fills every gap with a guess. A good request leaves few.\n\nInclude:\n\n- **The goal**, in one sentence.\n- **The signature**, with types.\n- **Rules**, especially at the edges.\n- **One or two examples** of input and output.\n- **Limits:** language version, no new libraries, speed.\n\n## Worked example\n\nVague: \"Write a function to format durations.\"\n\nPrecise:\n\n```\nWrite a Java method: static String format(int seconds)\nReturn h:mm:ss, or m:ss when under an hour.\nExamples: 3725 -> \"1:02:05\", 65 -> \"1:05\", 5 -> \"0:05\"\nThrow IllegalArgumentException for negative values.\nJava 17, standard library only.\n```\n\nThe examples do most of the work: they settle the leading zeros without a sentence about them.\n\nYou do not need magic phrases or flattery. You need the same facts that a colleague would ask you for.\n\n> If two people could read your request and build different things, it is not finished.",
+  "exercises": [
+    {
+      "id": "ai-precise-prompt-q1",
+      "kind": "multiple-choice",
+      "prompt": "Which addition improves \"write a function that splits a name\" the most?",
+      "options": [
+        "Please make sure the function is of high quality and works in every situation",
+        "You are a world-class engineer with thirty years of experience in names",
+        "Think very carefully, and double-check your answer before you reply to me",
+        "\"Ada Lovelace\" gives [\"Ada\", \"Lovelace\"], and \"Plato\" gives [\"Plato\"]"
+      ],
+      "answer": 3,
+      "explanation": "Examples pin down behavior, including the case with one word. The others add no facts."
+    },
+    {
+      "id": "ai-precise-prompt-q2",
+      "kind": "multi-select",
+      "prompt": "Which facts are missing from \"sort the users by date\"?",
+      "options": [
+        "Who asked for the feature",
+        "Oldest or newest first",
+        "How many files the project has",
+        "What to do with users that have no date"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Direction and missing values change the result. The others do not."
+    },
+    {
+      "id": "ai-precise-prompt-q3",
+      "kind": "multiple-choice",
+      "prompt": "Why state \"Java 17, standard library only\" in a request to an AI assistant?",
+      "options": [
+        "It makes the answer appear faster",
+        "Newer versions are less reliable",
+        "Otherwise it may use what you lack",
+        "It prevents all runtime errors"
+      ],
+      "answer": 2,
+      "explanation": "Assistants happily import a library that is not in your project, or use a newer feature."
+    },
+    {
+      "id": "ai-precise-prompt-q4",
+      "kind": "short-answer",
+      "prompt": "Rewrite this request so that it can be checked: \"Make a function that shortens long text.\"",
+      "modelAnswer": "Write a Python function `shorten(text: str, limit: int) -> str`.\n\nIf the text has at most `limit` characters, return it unchanged. Otherwise cut it at the last space that fits, and add \"…\". The result, including \"…\", must not be longer than `limit`. If the first word alone is too long, cut inside the word.\n\nExamples: `shorten(\"hello big world\", 10)` gives `\"hello big…\"`; `shorten(\"hi\", 10)` gives `\"hi\"`.\n\nStandard library only.",
+      "checklist": [
+        "A signature with types",
+        "A rule for where to cut",
+        "An example, or an edge case such as one long word"
+      ],
+      "explanation": "Notice how writing the example forces you to decide whether \"…\" counts toward the limit."
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "id": "adv-dag-longest",
+  "track": "dsa",
+  "unit": "advanced",
+  "title": "Longest paths in a DAG",
+  "minutes": 6,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "pat-graph-choice",
+    "pat-search-or-dp"
+  ],
+  "skill": "Graph",
+  "body": "In a general graph, the longest simple path is NP-hard. In a directed graph **without cycles** (a DAG) it takes O(V + E). Go through the nodes in topological order. When a node's turn comes, every edge into it has been handled, so its value is final.\n\n**Signal:** jobs with durations and dependencies, \"how long does it all take\", or the longest chain in which each step must come before the next.\n\n## Worked example\n\nJobs run in parallel as soon as everything they wait for is done. When is the last one finished?\n\n```java\nint finishTime(int[] time, List<Integer>[] next) {\n    int n = time.length, done = 0, last = 0;\n    int[] waiting = new int[n], start = new int[n];\n    for (List<Integer> out : next)\n        for (int v : out) waiting[v]++;\n    Deque<Integer> ready = new ArrayDeque<>();\n    for (int i = 0; i < n; i++)\n        if (waiting[i] == 0) ready.add(i);\n    while (!ready.isEmpty()) {\n        int u = ready.poll();\n        int end = start[u] + time[u];\n        done++;\n        last = Math.max(last, end);\n        for (int v : next[u]) {\n            start[v] = Math.max(start[v], end);\n            if (--waiting[v] == 0) ready.add(v);\n        }\n    }\n    return done == n ? last : -1;    // -1: there is a cycle\n}\n```\n\n`start[v]` is the longest chain of work that ends just before v. That chain is why v cannot start earlier.\n\nThe same loop answers other questions. Replace max with `+` to count paths (the source starts at 1, all others at 0), or with min to get shortest paths (the source starts at 0, all others at infinity). Negative costs are fine here, because no node is revisited.\n\n> Topological order plus one line of DP is a standard answer. Name both parts: the order, and what each node remembers.",
+  "exercises": [
+    {
+      "id": "adv-dag-longest-q1",
+      "kind": "numeric",
+      "prompt": "Jobs and hours: A 3, B 2, C 4, D 1, E 2. C waits for A and B. D waits for B. E waits for C and D. Any number of jobs can run at the same time. After how many hours is everything done?",
+      "answer": 9,
+      "tolerance": 0,
+      "explanation": "The longest chain is A, C, E: 3 + 4 + 2 = 9. D finishes after 3 hours, but E must still wait for C, which ends after 7."
+    },
+    {
+      "id": "adv-dag-longest-q2",
+      "kind": "numeric",
+      "prompt": "Jobs and hours: A 3, B 2, C 4, D 1, E 2. C waits for A and B. D waits for B. E waits for C and D. Any number of jobs can run at the same time. By how many hours can D start later than its earliest start without delaying the end?",
+      "answer": 4,
+      "tolerance": 0,
+      "explanation": "D can start after 2 hours, when B is done. E starts after 7 hours because of C, so D may start as late as hour 6. That is 4 hours of slack."
+    },
+    {
+      "id": "adv-dag-longest-q3",
+      "kind": "multiple-choice",
+      "prompt": "You want the longest path in a DAG with positive costs. A teammate runs Dijkstra but always takes the *largest* distance from the heap and never reopens a node. Why is this wrong?",
+      "options": [
+        "A heap cannot return the largest entry",
+        "Dijkstra does not work on directed graphs",
+        "The longest path has to visit every node",
+        "A finished node may later get a longer path"
+      ],
+      "answer": 3,
+      "explanation": "With min, more edges only make a path worse, so the best open node is final. With max, more edges make a path better, so a node cannot be finished until all edges into it are handled."
+    },
+    {
+      "id": "adv-dag-longest-q4",
+      "kind": "find-the-bug",
+      "prompt": "Jobs run in parallel once everything they wait for is done, and there are no cycles. This should return when the last job ends. Tap the faulty line, or say there is no bug.",
+      "code": {
+        "lang": "java",
+        "source": "int finishTime(int[] time, List<Integer>[] next) {\n    int n = time.length, last = 0;\n    int[] waiting = new int[n], start = new int[n];\n    for (List<Integer> out : next)\n        for (int v : out) waiting[v]++;\n    Deque<Integer> ready = new ArrayDeque<>();\n    for (int i = 0; i < n; i++)\n        if (waiting[i] == 0) ready.add(i);\n    while (!ready.isEmpty()) {\n        int u = ready.poll();\n        int end = start[u] + time[u];\n        last = Math.max(last, end);\n        for (int v : next[u]) {\n            start[v] = end;\n            if (--waiting[v] == 0) ready.add(v);\n        }\n    }\n    return last;\n}"
+      },
+      "bugLines": [
+        14
+      ],
+      "explanation": "The last job handled overwrites the others. The queue is not sorted by end time, so the last one is not always the one that ends latest.",
+      "fix": "start[v] = Math.max(start[v], end);"
+    },
+    {
+      "id": "adv-dag-longest-q5",
+      "kind": "multi-select",
+      "prompt": "You go through a DAG once in topological order and keep one number per node. Which questions can you answer this way?",
+      "options": [
+        "The number of different paths from s to t",
+        "The cheapest path from s to t, with some negative costs",
+        "The longest path from s to t",
+        "The largest set of nodes in which no node can reach another"
+      ],
+      "answers": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Counting, min and max all combine the finished values of the incoming edges. The largest set of nodes that cannot reach each other is a matching problem and needs more than one number per node."
+    }
+  ]
+}

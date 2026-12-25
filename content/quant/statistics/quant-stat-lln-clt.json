@@ -1,0 +1,55 @@
+{
+  "id": "quant-stat-lln-clt",
+  "track": "quant",
+  "unit": "statistics",
+  "title": "Averages settle down",
+  "minutes": 6,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [
+    "quant-dist-normal"
+  ],
+  "skill": "Statistics",
+  "body": "Two theorems explain why data is useful.\n\n**Law of large numbers:** the average of many independent results approaches the true mean.\n\n**Central limit theorem:** that average is approximately **normal**, with standard deviation **σ/√n**, called the **standard error**. The original values need not be normal at all.\n\n## Worked example\n\nTrades make $5 on average, with σ = $100. After 400 trades, the standard error is 100/20 = $5. So the observed average is typically between $0 and $10, and in about 16% of cases it is below zero. Even 400 trades can make a good strategy look bad.\n\nTo halve the error, you need **four times** the data.\n\n**What it does not say:** the *total* does not approach its mean. After more coin flips, the number of heads strays further from half, in absolute terms. Only the *share* settles.\n\n> Before believing an average, divide σ by √n and compare.",
+  "exercises": [
+    {
+      "id": "quant-stat-lln-clt-q1",
+      "kind": "numeric",
+      "prompt": "Values have a standard deviation of 12. What is the standard error of the average of 144 of them?",
+      "answer": 1,
+      "tolerance": 0,
+      "explanation": "12/12 = 1."
+    },
+    {
+      "id": "quant-stat-lln-clt-q2",
+      "kind": "numeric",
+      "prompt": "An estimate from 100 samples has a standard error of 0.6. How many samples are needed for 0.2?",
+      "answer": 900,
+      "tolerance": 0,
+      "explanation": "A third of the error needs 9 times the data."
+    },
+    {
+      "id": "quant-stat-lln-clt-q3",
+      "kind": "numeric",
+      "prompt": "A strategy makes $5 a trade on average, with a standard deviation of $100. What is the probability, in percent, that 400 independent trades lose money in total?",
+      "answer": 15.9,
+      "tolerance": 1,
+      "explanation": "z = −5/5 = −1, so about 16%.",
+      "unit": "%",
+      "answerText": "15.9"
+    },
+    {
+      "id": "quant-stat-lln-clt-q4",
+      "kind": "multiple-choice",
+      "prompt": "After 1,000 fair flips you have 30 more heads than tails. What do you expect of the difference after 1,000 more?",
+      "options": [
+        "It goes back to about 0",
+        "It stays about 30",
+        "It doubles to about 60",
+        "It changes to more tails"
+      ],
+      "answer": 1,
+      "explanation": "Future flips add zero on average. The share of heads moves toward one half because 30 matters less among 2,000."
+    }
+  ]
+}

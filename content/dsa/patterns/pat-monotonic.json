@@ -1,0 +1,69 @@
+{
+  "id": "pat-monotonic",
+  "track": "dsa",
+  "unit": "patterns",
+  "title": "Monotonic stack",
+  "minutes": 5,
+  "order": 5,
+  "version": 2,
+  "prerequisites": [],
+  "skill": "Stack",
+  "body": "**Signal:** for each element, the *next* (or previous) one that is larger or smaller. Also areas and spans that end at the first bigger neighbor.\n\nKeep a stack of elements still waiting for their answer. When a new element arrives, it answers everyone on top of the stack that it beats. They leave, and it joins.\n\n## Worked example\n\nFor each day, how many days until a warmer one?\n\n```java\nint[] wait = new int[t.length];\nDeque<Integer> open = new ArrayDeque<>();   // indices, temperatures falling\nfor (int i = 0; i < t.length; i++) {\n    while (!open.isEmpty() && t[open.peek()] < t[i]) {\n        int j = open.pop();\n        wait[j] = i - j;\n    }\n    open.push(i);\n}\n```\n\nEach index is pushed once and popped at most once: O(n). Whatever is left at the end has no warmer day, and keeps 0.\n\n> Store **indices**, not values. You can get the value from the index, but not the other way around.",
+  "exercises": [
+    {
+      "id": "pat-monotonic-q1",
+      "kind": "multiple-choice",
+      "prompt": "To find how long each day waits for a warmer one, you scan from the left and pop every cooler day before pushing the new one. What is always true of the temperatures on the stack, from bottom to top?",
+      "options": [
+        "They never decrease",
+        "They are all different",
+        "They never increase",
+        "They are all lower than the current one"
+      ],
+      "answer": 2,
+      "explanation": "Anything lower than a new day is popped before the new day is pushed. Equal temperatures may stay next to each other."
+    },
+    {
+      "id": "pat-monotonic-q2",
+      "kind": "numeric",
+      "prompt": "Temperatures `21, 19, 20, 18, 22`. How many days does day 2 (19°) wait for a warmer day?",
+      "answer": 1,
+      "tolerance": 0,
+      "explanation": "The next day is 20°, which is warmer."
+    },
+    {
+      "id": "pat-monotonic-q3",
+      "kind": "numeric",
+      "prompt": "Temperatures `21, 19, 20, 18, 22`. You scan from the left, pop every cooler day, then push the new one. How many days are popped while processing the last one (22°)?",
+      "answer": 3,
+      "tolerance": 0,
+      "explanation": "Before it, the stack holds the days with 21, 20 and 18. 19 was popped by 20. All three are cooler than 22."
+    },
+    {
+      "id": "pat-monotonic-q4",
+      "kind": "multiple-choice",
+      "prompt": "You need each element’s *previous smaller* element. What do you keep on the stack, scanning from the left?",
+      "options": [
+        "Decreasing values, popping those smaller than the new one",
+        "Increasing values, popping those not smaller than the new one",
+        "All values, popping only once the scan is over",
+        "Increasing values, popping those smaller than the new one"
+      ],
+      "answer": 1,
+      "explanation": "A value that is at least as large as the new one can never again be the nearest smaller value for anyone later. What remains on top is the answer."
+    },
+    {
+      "id": "pat-monotonic-q5",
+      "kind": "multiple-choice",
+      "prompt": "Which problem fits a monotonic stack?",
+      "options": [
+        "The k tallest buildings in the city",
+        "The tallest building in each block of k in a row",
+        "For each building, the first taller one to its right",
+        "The number of buildings taller than the average"
+      ],
+      "answer": 2,
+      "explanation": "\"First taller to the right\" is the next greater element. The k tallest is a heap, a moving maximum is a monotonic *deque*, and \"taller than average\" is two passes."
+    }
+  ]
+}

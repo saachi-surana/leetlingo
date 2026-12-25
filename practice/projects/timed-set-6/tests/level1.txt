@@ -1,0 +1,10 @@
+# example
+luckyTickets 1001 1100 -> 3
+# one ticket
+luckyTickets 0 0 -> 1
+luckyTickets 123321 123321 -> 1
+luckyTickets 123322 123322 -> 0
+# an empty range
+luckyTickets 10 9 -> 0
+# every ticket
+luckyTickets 0 999999 -> 55252

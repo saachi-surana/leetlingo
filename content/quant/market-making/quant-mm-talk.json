@@ -1,0 +1,88 @@
+{
+  "id": "quant-mm-talk",
+  "track": "quant",
+  "unit": "market-making",
+  "title": "Thinking aloud: trader questions",
+  "minutes": 15,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "quant-mm-inventory"
+  ],
+  "skill": "Trading judgment",
+  "body": "Some interview questions have no single number. They test whether you can reason aloud, put a number on doubt, and change your mind calmly.\n\nA shape that works for nearly all of them:\n\n1. Say what you are estimating or deciding.\n2. Break it into pieces you can guess.\n3. Give a number **and** how unsure you are.\n4. Say what would change your mind.\n\n## Worked example\n\n\"What is the chance that it rains here on this day next year?\"\n\n\"I would start from the season: it rains on about 1 in 4 days at this time of year. A forecast a year ahead adds nothing, so 25%, and I would quote 20 at 30. If you told me it was a rainy-season city, I would move up quickly.\"\n\n> Speak each answer aloud before you look at the model. Reading is not practice for talking.",
+  "exercises": [
+    {
+      "id": "quant-mm-talk-q1",
+      "kind": "short-answer",
+      "prompt": "Estimate how many piano tuners work in Chicago, and give a range you would be 90% sure of.",
+      "modelAnswer": "Chicago has about 2.7 million people, or roughly 1.1 million households. If 1 in 30 has a piano, and schools and halls add some, that is about 40,000 pianos. Tuned once a year on average, that makes 40,000 tunings.\n\nA tuner does perhaps 4 a day on 230 days: about 900 a year. So around **45 tuners**.\n\nThe share of homes with a piano is my weakest guess, so my 90% range is 20 to 120.",
+      "checklist": [
+        "Breaks the question into pieces",
+        "Gives a number",
+        "Gives a range, and names the weakest guess"
+      ],
+      "explanation": "A range that is honestly wide beats a precise number without support."
+    },
+    {
+      "id": "quant-mm-talk-q2",
+      "kind": "short-answer",
+      "prompt": "You think a coin is fair. It lands heads 8 times in 10 flips. At what price would you now buy a bet that pays $1 on heads?",
+      "modelAnswer": "It depends on where the coin came from. For a normal coin, nearly all are fair, and 8 of 10 happens about 5% of the time by luck (8 or more). So I move only a little: perhaps 0.51 or 0.52.\n\nIf someone handed me the coin and suggested the bet, I would give much more weight to a trick, and might say 0.65.\n\nI would buy a bit below my own value, so that I have an edge.",
+      "checklist": [
+        "Asks about, or states, the starting belief",
+        "Moves the price in the right direction",
+        "Buys below fair value"
+      ],
+      "explanation": "The person offering the bet is part of the evidence."
+    },
+    {
+      "id": "quant-mm-talk-q3",
+      "kind": "short-answer",
+      "prompt": "Would you rather have $1,000 for certain, or a 50% chance of $2,200? What if you could play 100 times?",
+      "modelAnswer": "The bet is worth $1,100 on average, so it has an edge of $100. Once, it depends on what $1,000 means to me: losing it all half of the time is a real cost.\n\nOver 100 independent plays, I would take the bet. The average gain over the certain money is $10,000, and the standard deviation is 1,100 × √100 = $11,000. So I end up behind only about 1 time in 5.\n\nIf I may choose the stake, I would size it to my bankroll.",
+      "checklist": [
+        "Calculates the expected value",
+        "Mentions risk, or the size of the bankroll",
+        "Says how repetition changes the answer"
+      ],
+      "explanation": "There is no wrong choice for a single play. There is a wrong way to explain it: leaving out either the average or the risk."
+    },
+    {
+      "id": "quant-mm-talk-q4",
+      "kind": "short-answer",
+      "prompt": "Explain adverse selection to someone who has never traded.",
+      "modelAnswer": "Imagine you offer to buy any used car for $5,000 without looking. The owners of good cars, worth $8,000, say no. The owners of bad ones say yes at once. You pay an average price, and get below-average cars.\n\nThe people who accept your offer are not a random group: they accept because it is good for **them**. So the fact that someone agrees is itself bad news, and you should offer less, or look at the car first.\n\nA market maker protects against this with a wider spread.",
+      "checklist": [
+        "A concrete example",
+        "Says that acceptance itself carries information",
+        "Gives a consequence, such as a lower or wider quote"
+      ],
+      "explanation": "If you can explain it with used cars, you can recognise it in an order book."
+    },
+    {
+      "id": "quant-mm-talk-q5",
+      "kind": "short-answer",
+      "prompt": "You quote 40 at 44 on something. The interviewer says \"I buy 10\", at once and with confidence. What do you do, and why?",
+      "modelAnswer": "I have sold 10 at 44, so I am short. Two things now point the same way: they may know that it is worth more, and I would like to buy some back.\n\nSo I move up: perhaps 44 at 49. I also widen a little, because I am less sure of my value than before.\n\nIf they buy again at 49, I move up again, and think about how much I am willing to lose in total.",
+      "checklist": [
+        "Notices being short",
+        "Raises both prices",
+        "Gives a reason from information or from inventory"
+      ],
+      "explanation": "Moving too little means they buy from you again at nearly the same bad price. Moving too far gives them a chance to sell back to you at a profit."
+    },
+    {
+      "id": "quant-mm-talk-q6",
+      "kind": "short-answer",
+      "prompt": "Tell me about a decision you made with incomplete information. What would you want your answer to show?",
+      "modelAnswer": "I would choose a real case from my own life, and keep it to about a minute and a half:\n\n- what I had to decide, and by when\n- what I knew, and what I did not\n- how I weighed it, with a rough probability if I had one\n- what happened, and whether the decision was good **given what I knew then**\n\nThe last point matters most: I would separate the quality of the decision from the luck of the result.",
+      "checklist": [
+        "Uses a real decision",
+        "Names what was unknown",
+        "Separates the decision from the outcome"
+      ],
+      "explanation": "This app cannot write this answer for you. Take five minutes to pick your own example, and say it aloud twice."
+    }
+  ]
+}

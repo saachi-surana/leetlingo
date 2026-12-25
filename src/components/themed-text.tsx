@@ -4,7 +4,7 @@ import { Fonts, ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 export type ThemedTextProps = TextProps & {
-  type?: 'default' | 'title' | 'small' | 'smallBold' | 'subtitle' | 'link' | 'linkPrimary' | 'code';
+  type?: 'default' | 'body' | 'heading' | 'title' | 'small' | 'smallBold' | 'subtitle' | 'code';
   themeColor?: ThemeColor;
 };
 
@@ -16,12 +16,12 @@ export function ThemedText({ style, type = 'default', themeColor, ...rest }: The
       style={[
         { color: theme[themeColor ?? 'text'] },
         type === 'default' && styles.default,
+        type === 'body' && styles.body,
+        type === 'heading' && styles.heading,
         type === 'title' && styles.title,
         type === 'small' && styles.small,
         type === 'smallBold' && styles.smallBold,
         type === 'subtitle' && styles.subtitle,
-        type === 'link' && styles.link,
-        type === 'linkPrimary' && styles.linkPrimary,
         type === 'code' && styles.code,
         style,
       ]}
@@ -34,40 +34,46 @@ const styles = StyleSheet.create({
   small: {
     fontSize: 14,
     lineHeight: 20,
-    fontWeight: 500,
+    fontWeight: 400,
   },
   smallBold: {
     fontSize: 14,
     lineHeight: 20,
-    fontWeight: 700,
+    fontWeight: 600,
   },
   default: {
     fontSize: 16,
     lineHeight: 24,
     fontWeight: 500,
   },
+  body: {
+    fontSize: 16,
+    lineHeight: 25,
+    fontWeight: 400,
+  },
+  // Headings and numbers are rounded, everything you read is not.
+  heading: {
+    fontFamily: Fonts.rounded,
+    fontSize: 20,
+    lineHeight: 26,
+    fontWeight: 700,
+  },
   title: {
+    fontFamily: Fonts.rounded,
     fontSize: 48,
-    fontWeight: 600,
-    lineHeight: 52,
+    fontWeight: 800,
+    lineHeight: 54,
   },
   subtitle: {
-    fontSize: 32,
-    lineHeight: 44,
-    fontWeight: 600,
-  },
-  link: {
-    lineHeight: 30,
-    fontSize: 14,
-  },
-  linkPrimary: {
-    lineHeight: 30,
-    fontSize: 14,
-    color: '#3c87f7',
+    fontFamily: Fonts.rounded,
+    fontSize: 30,
+    lineHeight: 37,
+    fontWeight: 800,
   },
   code: {
     fontFamily: Fonts.mono,
     fontWeight: Platform.select({ android: 700 }) ?? 500,
-    fontSize: 12,
+    fontSize: 13,
+    lineHeight: 20,
   },
 });

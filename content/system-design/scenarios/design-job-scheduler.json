@@ -1,0 +1,85 @@
+{
+  "id": "design-job-scheduler",
+  "title": "Scheduled jobs",
+  "summary": "Run it later, run it every day, and never forget",
+  "difficulty": 2,
+  "prompt": "Other teams in your company want code to run later: once at a given time, or on a schedule such as every weekday at 09:00. Design the service where they register these jobs, and which starts them on time.",
+  "steps": {
+    "requirements": {
+      "hints": [
+        "Do you run the team's code, or only tell the team that it is time?",
+        "Which is worse for a job that sends invoices: late, never, or twice?"
+      ],
+      "model": "**Does:** register a job that runs once or on a schedule, pause or delete it, start it by calling the team's address, retry failures, and show past runs.\n\n**Leaves out:** running the code ourselves, and jobs that depend on other jobs.\n\n**Qualities, in order:** no run is silently lost; runs start within 5 seconds of their time; one team cannot delay the others. A run may **sometimes happen twice**, and teams must be told so."
+    },
+    "estimates": {
+      "hints": [
+        "What is the average rate, and what happens at midnight?",
+        "How many jobs are waiting at any moment, and how large is that?"
+      ],
+      "model": "Say 1 million repeating jobs that run once an hour on average: 24 million runs a day, or 280 a second. Add 5 million one-time jobs a day: about 60 a second more.\n\nPeople like round times. If 300,000 jobs are due at 00:00, starting them all within 5 seconds means 60,000 a second. Spread over a minute, it is 5,000. **The peak is the problem, not the average.**\n\nOne-time jobs wait 2 days on average, so 10 million are waiting. With the others, that is 11 million rows of 1 KB: 11 GB."
+    },
+    "api": {
+      "hints": [
+        "What must a team tell you besides the time?",
+        "How can a team recognize a run that it has already done?"
+      ],
+      "model": "- `POST /jobs` with a name, a target address, and either `runAt` or `cron` with a `zone`. Also what to do with missed runs. The name is unique per team, so a retry creates no second job.\n- `PATCH /jobs/{id}` pauses or changes it. `DELETE` removes it.\n- `GET /jobs/{id}/runs` returns past runs and errors.\n\nWe call the target with a **run id** that is the same on every attempt. A 2xx answer means done. Anything else, or no answer in 30 seconds, means try again, with growing pauses and a limit."
+    },
+    "data": {
+      "hints": [
+        "Which question does the service ask the database every second?",
+        "How do you stop two machines from creating the same run?"
+      ],
+      "model": "- `jobs(id, team_id, cron, zone, target, missed_policy, active, next_run_at)`, with an index on `next_run_at` for active jobs.\n- `runs(job_id, scheduled_for, status, attempt, lease_until, PRIMARY KEY (job_id, scheduled_for))`\n\n```sql\nSELECT * FROM jobs\nWHERE active AND next_run_at <= now()\nORDER BY next_run_at LIMIT 500\nFOR UPDATE SKIP LOCKED;\n```\n\nIn the same transaction, insert a run for each job and move `next_run_at` forward. Either both happen or neither. `SKIP LOCKED` lets several pollers work side by side, and the primary key allows one run per job and time."
+    },
+    "architecture": {
+      "hints": [
+        "Which part decides that it is time, and which part does the slow calling?",
+        "What remains if every one of your servers restarts?"
+      ],
+      "model": "```diagram\nTeams {client}\nJobs API\nJobs database {store} | Pollers\nWorkers\nTeam services {external}\n---\nTeams -> Jobs API: register\nJobs API -> Jobs database: save\nPollers -> Jobs database\nJobs database -> Workers: lease runs\nWorkers -> Team services: call\n```\n\nEvery second, pollers turn due jobs into runs, batch by batch until none are left. Workers take runs, call the team, and record the result. All state is in the database, so any of them can stop at any time. The runs table is the queue: with a separate one, a crash between the two writes could lose a run."
+    },
+    "deep-dive": {
+      "hints": [
+        "A worker calls the team and dies before writing down the result. What do the others know?",
+        "Would you ask the database every second, or keep timers in memory?",
+        "A job runs daily at 02:30. What happens on the night the clocks change?"
+      ],
+      "model": "**Polling or timers.** Polling adds up to a second of delay and is easy to recover. Timers in memory are exact to milliseconds, but their owner must hear about every change and reload after a crash. With 5 seconds allowed, I choose polling.\n\n**Leases.** A worker takes a run for 60 seconds and raises `attempt`. If it dies, the lease ends and another worker calls again. Perhaps the first call did work, so this is **at least once**. The team stores the run id in the same transaction as its own change, and skips ids it knows. A result only counts if `attempt` still matches.\n\n**Time zones.** Store the rule and a zone such as `Europe/Paris`, and work out each next run from them. Adding 24 hours is wrong, since some days have 23 or 25. If 02:30 does not exist, run at 03:00. If it comes twice, run the first time only."
+    },
+    "bottlenecks": {
+      "hints": [
+        "The service was down for three hours. A job runs every 5 minutes. How many runs do you start now?",
+        "One team registers 200,000 jobs for midnight. Who notices?"
+      ],
+      "model": "- **After an outage:** a job every 5 minutes missed 36 runs in 3 hours. The team chose: skip them, run **once** (the default), or run all. One-time jobs always run, late. Catching up is slowed down, so that new runs stay on time.\n- **Noisy team:** workers take runs from each team in turn, and each team has a limit on calls at once.\n- **Midnight:** offer \"any time within 10 minutes\" and spread those jobs. The others may start up to a minute late, and we say so.\n- **Database:** a synchronous replica. Later, split by job id.\n- **Silence:** raise an alert when the oldest due job is over a minute late."
+    }
+  },
+  "rubric": {
+    "scope": "Decides who runs the code, and says that a run may be late or repeated but not lost.",
+    "numbers": "Separates the average of a few hundred a second from the peak at round times.",
+    "interfaces": "Has a time zone, a rule for missed runs, and a run id that stays the same; indexes the next due time.",
+    "architecture": "Separates finding due jobs from calling teams, and keeps all state in the database.",
+    "depth": "Compares polling with timers, explains leases and why runs can repeat, and handles clock changes.",
+    "tradeoffs": "Covers catching up after an outage, limits noisy teams, and notices when nothing runs."
+  },
+  "followUps": [
+    {
+      "question": "Can you promise that each job runs exactly once?",
+      "answer": "Not for any service we call. If the answer is lost, we cannot know whether the work was done, so we must risk a repeat or a loss. We deliver at least once with a fixed run id. If the team skips repeated ids, the effect happens once."
+    },
+    {
+      "question": "Some jobs take an hour. What changes?",
+      "answer": "Do not keep a call open that long. The team answers 202 at once, sends a sign of life every minute, and reports the end. Each sign extends the lease. If the signs stop, we try again."
+    },
+    {
+      "question": "The previous run is still going when the next one is due. What should happen?",
+      "answer": "Let the team choose: skip the new run, wait, or allow both. I would skip by default and record it, because many jobs assume they are alone. A repeat after a lost lease can still overlap, so the job must be safe against that too."
+    },
+    {
+      "question": "A team now needs starts exact to 50 milliseconds. What would you do?",
+      "answer": "Load the runs of the next minute early into a worker's memory, and start each with a timer. The database stays the source of truth. A new or cancelled job due within that minute must be sent to the worker directly."
+    }
+  ]
+}

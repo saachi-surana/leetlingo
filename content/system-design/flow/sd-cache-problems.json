@@ -1,0 +1,66 @@
+{
+  "id": "sd-cache-problems",
+  "track": "system-design",
+  "unit": "flow",
+  "title": "When caches go wrong",
+  "minutes": 6,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "sd-caching"
+  ],
+  "body": "Keeping a cache correct is harder than filling it.\n\n**Stale data.** When a row changes, the copy is wrong. Options, from simplest up:\n\n- Let a short time limit fix it.\n- **Delete** the cached entry after writing the database. The next read refills it.\n- Update the cache on each write. Two racing writers can leave the older value there, so deleting is safer.\n\n**Stampede.** A popular entry expires, and a thousand requests miss at once. Fixes: let one request refill while others wait or get the old value; or add randomness to expiry times, so entries do not expire together.\n\n**Misses for things that do not exist.** Someone asks for id 999999 forever, and every request reaches the database. Cache the \"not found\" briefly too.\n\n## Worked example\n\nA news home page is cached for 60 seconds and gets 5,000 requests a second. Building it takes 2 seconds. When it expires, about **10,000** requests arrive before the first rebuild finishes, and each starts its own. With \"one rebuilds, others get the old copy\", there is exactly one.\n\n> Write to the database first, then delete from the cache. The other order makes it easy for a reader to refill the cache with the old value. A rare race remains even in this order, so keep a time limit on the entry too.",
+  "exercises": [
+    {
+      "id": "sd-cache-problems-q1",
+      "kind": "order-steps",
+      "prompt": "Order a safe update of a cached row.",
+      "steps": [
+        "Write the new value to the database",
+        "Delete the cached entry",
+        "The next reader misses",
+        "That reader loads the row and fills the cache"
+      ],
+      "explanation": "Deleting first leaves a gap: a reader can load the old row and cache it just before your write lands."
+    },
+    {
+      "id": "sd-cache-problems-q2",
+      "kind": "multiple-choice",
+      "prompt": "A page rebuild takes 3 seconds, and the page gets 400 requests a second. Without protection, about how many rebuilds start when it expires?",
+      "options": [
+        "1",
+        "400",
+        "1,200",
+        "3"
+      ],
+      "answer": 2,
+      "explanation": "Every request that arrives in those 3 seconds misses: 3 × 400."
+    },
+    {
+      "id": "sd-cache-problems-q3",
+      "kind": "multiple-choice",
+      "prompt": "You load 10,000 products into a cache at once, each with a 1-hour limit. What will happen in an hour?",
+      "options": [
+        "The least used ones are removed first",
+        "They all expire together",
+        "The cache fills beyond its memory",
+        "Each one is refreshed automatically"
+      ],
+      "answer": 1,
+      "explanation": "Add a random few minutes to each limit, so that the refills are spread out."
+    },
+    {
+      "id": "sd-cache-problems-q4",
+      "kind": "multiple-choice",
+      "prompt": "Requests for ids that do not exist keep reaching the database. What helps?",
+      "options": [
+        "Cache the \"not found\" result briefly",
+        "Raise the time limit on real entries",
+        "Add another read replica for them",
+        "Return an error for every miss"
+      ],
+      "answer": 0,
+      "explanation": "The cache only stores what was found, so missing items always miss. Remembering their absence closes the gap."
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "id": "sd-pubsub",
+  "track": "system-design",
+  "unit": "flow",
+  "title": "Events and streams",
+  "minutes": 5,
+  "order": 5,
+  "version": 1,
+  "prerequisites": [
+    "sd-queues"
+  ],
+  "body": "A **work queue** gives each job to one worker. Sometimes one event matters to several parts of the system, and each needs its own copy. That is **publish and subscribe**.\n\nWhen an order is placed, billing charges, the warehouse packs, and analytics counts. If the order service called each one, it would need to know them all, and any of them could slow it down. Instead it publishes \"order placed\", and they listen.\n\nA **log-based stream**, such as Kafka, adds memory. Events are appended to a log and kept for days. Each group of readers remembers its own position, so a new service can start from the oldest event still kept, and after fixing a bug you can replay events.\n\nTo go fast, a log is split into **partitions**. Order is kept **within** a partition only, so use a key that keeps related events together, such as the order id.\n\n## Worked example\n\n\"Paid\" and \"refunded\" for order 7 land in different partitions. A reader may see the refund first. Partitioned by order id, both are in one partition, in order.\n\n> Events describe the past: \"OrderPlaced\", not \"SendEmail\". The publisher should not care who listens.",
+  "exercises": [
+    {
+      "id": "sd-pubsub-q1",
+      "kind": "multiple-choice",
+      "prompt": "Three services must each react to every sign-up. What do you need?",
+      "options": [
+        "Publish and subscribe",
+        "One shared work queue",
+        "A cache with three keys",
+        "A database transaction"
+      ],
+      "answer": 0,
+      "explanation": "With one shared work queue, each event would go to only one of the three."
+    },
+    {
+      "id": "sd-pubsub-q2",
+      "kind": "multiple-choice",
+      "prompt": "Events for one account must be processed in order. How should you partition?",
+      "options": [
+        "By event type",
+        "By account id",
+        "By time of day",
+        "At random"
+      ],
+      "answer": 1,
+      "explanation": "Everything with the same key goes to one partition, and order holds within a partition."
+    },
+    {
+      "id": "sd-pubsub-q3",
+      "kind": "multiple-choice",
+      "prompt": "A new analytics service needs last week's events. Which system can provide them?",
+      "options": [
+        "A work queue that deletes finished jobs",
+        "A load balancer with several targets",
+        "A log that keeps events for days",
+        "A cache with a short time limit"
+      ],
+      "answer": 2,
+      "explanation": "It starts reading from an old position. A work queue forgets each job once it is done."
+    },
+    {
+      "id": "sd-pubsub-q4",
+      "kind": "numeric",
+      "prompt": "A topic has 6 partitions, and a group of readers has 8 members. How many of them can be reading at the same time?",
+      "answer": 6,
+      "tolerance": 0,
+      "explanation": "Within a group, each partition goes to one reader, so 2 sit idle. To go wider, you need more partitions."
+    }
+  ]
+}

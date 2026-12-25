@@ -1,0 +1,4 @@
+# order and spelling survive
+clean ["Java","sql","JAVA","Go"] -> ["Java","sql","Go"]
+# nothing
+clean [] -> []

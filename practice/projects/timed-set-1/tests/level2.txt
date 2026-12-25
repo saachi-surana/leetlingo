@@ -1,0 +1,10 @@
+# example
+shorten "the engineer said hi" -> "the e6r s2d hi"
+# empty text
+shorten "" -> ""
+# lengths three and four
+shorten "abc abcd" -> "abc a2d"
+# two-digit counts
+shorten "internationalization" -> "i18n"
+# digits count as characters
+shorten "a1234z 12" -> "a4z 12"

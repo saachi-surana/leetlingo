@@ -19,11 +19,13 @@ export default function WeakSpotsStep() {
     });
   }
 
+  const go = () => router.push('/onboarding/motivation');
+
   async function next() {
     try {
       // Preserve the fixed list order rather than Set insertion order.
       await setConfig({ weak_topics: TOPICS.filter((t) => selected.has(t)) });
-      router.push('/onboarding/motivation');
+      go();
     } catch (e) {
       Alert.alert('Could not save', String(e));
     }
@@ -31,11 +33,12 @@ export default function WeakSpotsStep() {
 
   return (
     <OnboardingScreen
-      stepText="Step 2 of 5"
+      step={2}
       title="Weak spots"
-      subtitle="Pick the topics you want to shore up. We'll seed your daily picks from these until real attempt history builds up."
+      subtitle="Your LeetCode picks lean toward these until you have some history."
       primaryLabel={selected.size > 0 ? `Continue (${selected.size})` : 'Continue'}
       onPrimary={next}
+      onSkip={go}
       primaryDisabled={selected.size === 0}>
       <ChipGroup>
         {TOPICS.map((t) => (

@@ -1,0 +1,149 @@
+{
+  "id": "pat-drill-7",
+  "track": "dsa",
+  "unit": "name-the-pattern",
+  "title": "Name the pattern 7",
+  "minutes": 8,
+  "order": 7,
+  "version": 1,
+  "prerequisites": [
+    "pat-read-constraints",
+    "adv-mst",
+    "adv-dp-interval",
+    "adv-deque"
+  ],
+  "skill": "Choosing an approach",
+  "body": "Ten short problems, old and new patterns mixed. Decide how you would attack each one before you look at the options, and say your reason aloud.\n\nAssume about one second of running time, so roughly 10⁸ simple steps. More than one option may give the right result: pick the one that is **right and fast enough**.\n\nLook for the words that rule things out: *in a row*, *each at most once*, *known in advance*, *may be negative*.",
+  "exercises": [
+    {
+      "id": "pat-drill-7-q1",
+      "kind": "multiple-choice",
+      "prompt": "An account has 1,000,000 daily changes, positive and negative. Which stretch of days in a row has the highest total? Use O(1) extra memory.",
+      "options": [
+        "Window that shrinks when the sum falls",
+        "Prefix sums with a hash map",
+        "Track the best sum that ends at each day",
+        "Add up all the positive days"
+      ],
+      "answer": 2,
+      "explanation": "The best stretch that ends today either continues yesterday's or starts today. A sum can fall and still lead to a better one later, so shrinking at each fall is wrong. The hash map finds one exact sum, not the highest."
+    },
+    {
+      "id": "pat-drill-7-q2",
+      "kind": "multiple-choice",
+      "prompt": "A club has 1,000 players and a list of 5,000 pairs who do not get along. Split the players into two teams so that no such pair is on the same team, or say that it is impossible. The program may run for about one second.",
+      "options": [
+        "BFS that gives neighbors the other team",
+        "Union-find that joins each listed pair",
+        "Topological sort of the pairs",
+        "Try every split into two teams"
+      ],
+      "answer": 0,
+      "explanation": "One player's team decides the teams of all neighbors, and a clash proves that it is impossible. Joining a listed pair puts them in the *same* group, which says nothing about sides. There are 2¹⁰⁰⁰ splits."
+    },
+    {
+      "id": "pat-drill-7-q3",
+      "kind": "multiple-choice",
+      "prompt": "An array has 10⁷ numbers in random order, and you may rearrange it. Find the 5,000,000th smallest in expected O(n) time and with O(1) extra memory.",
+      "options": [
+        "Max-heap of size k",
+        "Sort the array",
+        "Binary search on the array",
+        "Quickselect"
+      ],
+      "answer": 3,
+      "explanation": "You need one position, not the whole order, so partition and continue on one side only. A heap of 5 million entries needs much memory and O(n log k) time. The array is not sorted, so binary search on it does not apply."
+    },
+    {
+      "id": "pat-drill-7-q4",
+      "kind": "multiple-choice",
+      "prompt": "You have 100,000 device numbers of 30 bits each. Which two have the largest XOR? The program may run for about one second.",
+      "options": [
+        "Sort, then XOR each number with the next",
+        "Trie of bits, from the top bit down",
+        "XOR the largest with the smallest",
+        "XOR every pair"
+      ],
+      "answer": 1,
+      "explanation": "For each number, walk down and take the opposite bit when it exists: 30 steps. Neighbors in sorted order share their top bits, so they give the smallest XOR. All pairs are about 5 billion."
+    },
+    {
+      "id": "pat-drill-7-q5",
+      "kind": "multiple-choice",
+      "prompt": "A shop has 100,000 counters in a row. There are 100,000 operations in mixed order: add to one counter, or ask for the sum of counters i to j. The program may run for about one second.",
+      "options": [
+        "Prefix sums, rebuilt after each change",
+        "Fenwick tree",
+        "Plain array, added up at each question",
+        "Difference array with a running sum"
+      ],
+      "answer": 1,
+      "explanation": "Changes and questions alternate, so both must be fast: O(log n) each. Prefix sums make questions fast and changes slow, and the plain array does the opposite. A difference array works when all changes come first."
+    },
+    {
+      "id": "pat-drill-7-q6",
+      "kind": "multiple-choice",
+      "prompt": "A shop has sales figures for 1,000,000 days. For each day, find how many days in a row directly before it had lower sales.",
+      "options": [
+        "Max-heap of the sales so far",
+        "Sliding window of fixed size",
+        "Monotonic stack",
+        "Prefix maximums"
+      ],
+      "answer": 2,
+      "explanation": "The run ends at the nearest earlier day with sales at least as high, and that is what the stack keeps. A heap or a prefix maximum knows the highest value so far, not the nearest one that is high enough."
+    },
+    {
+      "id": "pat-drill-7-q7",
+      "kind": "multiple-choice",
+      "prompt": "A break of 600 seconds is filled with ads. There are 200 ads, each with a length in whole seconds and a payment, and each can run at most once. What is the most you can earn? The program may run for about one second.",
+      "options": [
+        "Knapsack, seconds from high to low",
+        "Knapsack, seconds from low to high",
+        "Take the best payment per second first",
+        "Backtracking over all choices"
+      ],
+      "answer": 0,
+      "explanation": "\"At most once\" and a small budget of 600 mean 0/1 knapsack, with 120,000 steps. From low to high, one ad could run several times. The best payment per second can leave a gap at the end that nothing fills."
+    },
+    {
+      "id": "pat-drill-7-q8",
+      "kind": "multiple-choice",
+      "prompt": "A string has 1,000 letters. What is the fewest letters to delete so that it reads the same in both directions?",
+      "options": [
+        "Two pointers that delete a letter at each mismatch",
+        "Grow a palindrome around each center",
+        "Count the letters that appear an odd number of times",
+        "DP over (left end, right end)"
+      ],
+      "answer": 3,
+      "explanation": "At a mismatch you can delete on the left or on the right, and only trying both is safe. Two pointers must guess the side. Growing around a center finds a palindrome without gaps, but here letters may go anywhere."
+    },
+    {
+      "id": "pat-drill-7-q9",
+      "kind": "multiple-choice",
+      "prompt": "There are 10,000 plugins and rules such as \"A loads before B\". Among all allowed orders, print the one that comes first alphabetically.",
+      "options": [
+        "Topological sort with a plain queue",
+        "Topological sort with a min-heap",
+        "Sort by name, then swap pairs that break a rule",
+        "DFS in alphabetical order, printing on entry"
+      ],
+      "answer": 1,
+      "explanation": "At each step, any plugin with no open rule may come next, and the heap picks the smallest name. A plain queue gives a valid order, but not the first one. DFS on entry can print a plugin before another one that it needs."
+    },
+    {
+      "id": "pat-drill-7-q10",
+      "kind": "multiple-choice",
+      "prompt": "A function turns each number into another number below 10⁹. From a given start, you apply it again and again until the values repeat. How long is the loop? You may keep only a few variables.",
+      "options": [
+        "Hash set of the values seen",
+        "Union-find on the values",
+        "Fast and slow pointers",
+        "Binary search on the length"
+      ],
+      "answer": 2,
+      "explanation": "Each value has exactly one next value, so this is a linked list with a loop. When the two pointers meet, one more trip around counts the length. A hash set gives the right result, but it needs memory for every value."
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+# an even split
+addExpense ana 300 ["ana","bo","cy"] -> true
+balance ana -> 200
+balance bo -> -100
+# extra cents go to the first in the list
+addExpense ana 100 ["bo","cy","ana"] -> true
+balance bo -> -34
+balance cy -> -33
+balance ana -> 67
+# the payer may not take part
+addExpense ana 100 ["bo"] -> true
+balance ana -> 100
+balance bo -> -100
+people -> ["ana","bo"]
+# bad requests change nothing
+addExpense ana 0 ["ana"] -> false
+addExpense ana 100 [] -> false
+addExpense ana 100 ["bo","bo"] -> false
+people -> []
+balance ana -> 0
+# balances add up over several expenses
+addExpense ana 1000 ["ana","bo","cy"] -> true
+addExpense bo 500 ["cy","bo","ana"] -> true
+balance ana -> 500
+balance bo -> 0
+balance cy -> -500

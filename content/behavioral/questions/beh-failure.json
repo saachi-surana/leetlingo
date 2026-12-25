@@ -1,0 +1,67 @@
+{
+  "id": "beh-failure",
+  "track": "behavioral",
+  "unit": "questions",
+  "title": "Failure and weakness",
+  "minutes": 5,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "beh-conflict"
+  ],
+  "skill": "Hard questions",
+  "body": "\"Tell me about a time you failed.\" The test is whether you can look at your own part without excuses, and whether anything **changed**.\n\n- Choose a real failure with a real cost. \"I worked too hard\" is not one.\n- Say your part in **one plain sentence**. No long defense.\n- Spend the most time on what you did about it, and on what you do now.\n\nFor \"What is your greatest weakness?\", use the same shape: a true one that matters, what it has cost, and what you do about it *today*. Do not choose something that the job depends on every hour.\n\n## Worked example\n\nThe turn in the story should sound like this:\n\n\"I had not told anyone that I was stuck, for three days. That was my mistake. Since then, if I have made no progress for half a day, I write down what I tried and ask.\"\n\nIt names the mistake, takes it, and gives a rule that could be checked.\n\n> The change must be specific. \"I learned to communicate better\" is a wish. \"I now send a note every Friday\" is a change.",
+  "exercises": [
+    {
+      "id": "beh-failure-q1",
+      "kind": "multiple-choice",
+      "prompt": "Which ending shows real learning?",
+      "options": [
+        "\"I learned how important it is to be careful\"",
+        "\"I will never make a mistake like that again\"",
+        "\"It taught me a lot about myself as a person\"",
+        "\"Now I test the restore, not only the backup\""
+      ],
+      "answer": 3,
+      "explanation": "It is a habit that somebody could watch you do."
+    },
+    {
+      "id": "beh-failure-q2",
+      "kind": "multiple-choice",
+      "prompt": "What is wrong with \"My weakness is that I am a perfectionist\"?",
+      "options": [
+        "It is too personal for an interview",
+        "It would worry a careful interviewer",
+        "It is a boast that avoids the question",
+        "It should come with an example of it"
+      ],
+      "answer": 2,
+      "explanation": "Everyone has heard it. A real weakness, and what you do about it, earns trust."
+    },
+    {
+      "id": "beh-failure-q3",
+      "kind": "multiple-choice",
+      "prompt": "In your failure story, the main cause was a teammate who did not deliver. How do you tell it?",
+      "options": [
+        "Explain fairly what the teammate did wrong",
+        "Focus on what you could have noticed or done",
+        "Say that the whole team was responsible",
+        "Leave the teammate out, and hide the cause"
+      ],
+      "answer": 1,
+      "explanation": "You can mention the fact in a few words. The question is about you: did you check in, or ask early?"
+    },
+    {
+      "id": "beh-failure-q4",
+      "kind": "short-answer",
+      "prompt": "Think of a true mistake of yours. Write the one sentence that takes responsibility, and the one that says what you do differently now.",
+      "modelAnswer": "Yours will differ. Check the shape: \"I [did or did not do something specific]. Now I [habit], every time [situation].\" There should be no \"but\" in the first sentence.",
+      "checklist": [
+        "The first sentence has no excuse in it",
+        "The second names a habit that can be seen",
+        "Both are true"
+      ],
+      "explanation": "Two honest sentences are worth more than two minutes of explanation."
+    }
+  ]
+}

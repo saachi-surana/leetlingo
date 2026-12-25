@@ -1,0 +1,119 @@
+{
+  "id": "dsa-recursion",
+  "track": "dsa",
+  "unit": "concepts",
+  "title": "Recursion",
+  "minutes": 5,
+  "order": 7,
+  "version": 1,
+  "prerequisites": [],
+  "skill": "Recursion",
+  "body": "A recursive function needs two things: a case it answers directly, and a step that moves every other case closer to it. Trust that the call works for the smaller input and write only the current step.\n\n## Worked example\n\nDepth of a binary tree:\n\n```java\nint depth(Node n) {\n  if (n == null) return 0;                          // answers directly\n  return 1 + Math.max(depth(n.left), depth(n.right)); // smaller trees\n}\n```\n\nEach call waits on the stack for its children, so memory grows with the height: about log n for a balanced tree, n for a chain.\n\n> Java's default stack fails at roughly ten thousand frames for a simple function. If the depth can reach n = 100,000, use an explicit stack.",
+  "exercises": [
+    {
+      "id": "recursion-1",
+      "kind": "multiple-choice",
+      "prompt": "Every correct recursive function must have:",
+      "options": [
+        "A base case that stops it",
+        "A loop inside the function body",
+        "A return type other than void",
+        "Exactly one recursive call per invocation"
+      ],
+      "answer": 0,
+      "explanation": "The base case is the terminating condition. Without one (or if it is never reached), the recursion never stops."
+    },
+    {
+      "id": "recursion-2",
+      "kind": "multiple-choice",
+      "prompt": "A recursion with no reachable base case typically causes:",
+      "options": [
+        "A compile error",
+        "A stack overflow",
+        "An infinite-precision result",
+        "Silent incorrect output only"
+      ],
+      "answer": 1,
+      "explanation": "Each call adds a frame to the call stack; unbounded recursion exhausts stack memory and crashes with a stack overflow."
+    },
+    {
+      "id": "recursion-3",
+      "kind": "multiple-choice",
+      "prompt": "A recursion that reaches depth n uses how much call-stack space?",
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "answer": 2,
+      "explanation": "Each pending call keeps a frame on the stack until it returns, so a depth of n means O(n) stack space — a hidden cost even when no explicit data structure is allocated.",
+      "keepOrder": true
+    },
+    {
+      "id": "recursion-4",
+      "kind": "multiple-choice",
+      "prompt": "A function is TAIL-recursive when:",
+      "options": [
+        "It calls itself more than once per call",
+        "It has no base case but still terminates",
+        "It builds and returns a list of results",
+        "The recursive call is its last operation"
+      ],
+      "answer": 3,
+      "explanation": "In tail recursion the recursive call’s result is returned directly. Some languages/compilers optimize this into a loop (tail-call optimization), reusing one stack frame."
+    },
+    {
+      "id": "recursion-5",
+      "kind": "multiple-choice",
+      "prompt": "Which structure is MOST naturally traversed with recursion?",
+      "options": [
+        "A tree",
+        "A flat array",
+        "A single integer",
+        "A hash set"
+      ],
+      "answer": 0,
+      "explanation": "Trees are recursively defined (a node with subtrees), so recursion mirrors their shape: process the node, then recurse on each child."
+    },
+    {
+      "id": "recursion-6",
+      "kind": "multiple-choice",
+      "prompt": "Any recursive algorithm can, in principle, be rewritten iteratively using:",
+      "options": [
+        "A queue that holds the pending calls",
+        "A stack that stands in for the call stack",
+        "A hash table keyed by the arguments",
+        "Nothing: only tail recursion can be rewritten"
+      ],
+      "answer": 1,
+      "explanation": "The call stack is itself a stack. Managing an explicit stack lets you convert any recursion to iteration — useful to avoid deep-recursion stack overflows."
+    },
+    {
+      "id": "recursion-7",
+      "kind": "multiple-choice",
+      "prompt": "Naive recursion, as in the simple Fibonacci function, does far more work than needed when it:",
+      "options": [
+        "Has more than one base case to check",
+        "Uses too little of the available stack",
+        "Solves the same subproblems again",
+        "Returns before all branches have run"
+      ],
+      "answer": 2,
+      "explanation": "Re-solving identical subproblems (as in naive Fibonacci) explodes the work exponentially. Adding memoization to cache those results is what makes it efficient."
+    },
+    {
+      "id": "recursion-8",
+      "kind": "multiple-choice",
+      "prompt": "In a recursive function, the step that moves toward the base case is called the:",
+      "options": [
+        "Base case",
+        "Return statement",
+        "Loop invariant",
+        "Recursive case"
+      ],
+      "answer": 3,
+      "explanation": "The recursive case reduces the problem (e.g. n → n−1) so that repeated calls eventually hit the base case. Without progress, the base case is never reached."
+    }
+  ]
+}

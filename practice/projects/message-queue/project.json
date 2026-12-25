@@ -1,0 +1,27 @@
+{
+  "id": "message-queue",
+  "number": 8,
+  "kind": "project",
+  "title": "Message queue",
+  "summary": "Topics, lag, redelivery and replay",
+  "minutes": 90,
+  "className": "MessageQueue",
+  "levels": [
+    {
+      "title": "Publish and read",
+      "points": 150
+    },
+    {
+      "title": "Lag and search",
+      "points": 200
+    },
+    {
+      "title": "Acknowledgement and redelivery",
+      "points": 300
+    },
+    {
+      "title": "Dead letters and retention",
+      "points": 350
+    }
+  ]
+}

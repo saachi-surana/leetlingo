@@ -1,0 +1,80 @@
+{
+  "id": "con-rw",
+  "track": "dsa",
+  "unit": "concurrency",
+  "title": "Read-write locks and snapshots",
+  "minutes": 6,
+  "order": 7,
+  "version": 1,
+  "prerequisites": [
+    "con-cache"
+  ],
+  "skill": "Concurrency",
+  "body": "Many readers and few writers: that sounds like a read-write lock. Often there is something simpler.\n\n## When a ReadWriteLock helps\n\nAny number of threads can hold the **read lock** together. The **write lock** is exclusive. This pays off when reads are much more frequent than writes **and** each read holds the lock for a while, such as a scan over a large map.\n\nFor a single `map.get`, the read lock can cost more than it saves. Every reader still has to update the shared lock state. Compare it with a plain lock or a `ConcurrentHashMap`, and measure.\n\n## No upgrade\n\nWith `ReentrantReadWriteLock`, a thread that holds the read lock **cannot** get the write lock. The write lock waits until all read locks are released, including the thread's own. So the thread waits for itself forever.\n\nRelease the read lock first, take the write lock, and then **check again**, because another writer may have been faster. The other direction works: a thread with the write lock may take the read lock, and then release the write lock.\n\n## Snapshots\n\nIf the data is small or changes rarely, do not lock readers at all. Keep an **immutable** object in a `volatile` field. A writer builds a new copy and then replaces the reference. Readers see the old version or the new one, never a half-finished one.\n\n## Worked example\n\n```java\nclass Routes {\n    private volatile Map<String, String> routes = Map.of();\n\n    String find(String path) {\n        return routes.get(path);              // no lock\n    }\n\n    synchronized void add(String path, String target) {\n        Map<String, String> next = new HashMap<>(routes);\n        next.put(path, target);\n        routes = Map.copyOf(next);            // publish the finished copy\n    }\n}\n```\n\n`add` is `synchronized` because two writers could otherwise copy the same old map, and one change would be lost. Each write copies everything, so this is for rare writes. `CopyOnWriteArrayList` works on the same idea.\n\nA reader that needs several lookups should read the field **once** into a local variable. Then all lookups use the same version.\n\n> Before you suggest a read-write lock, ask: \"How often is it written, and how long does a read take?\"",
+  "exercises": [
+    {
+      "id": "con-rw-q1",
+      "kind": "multiple-choice",
+      "prompt": "In which case is a `ReentrantReadWriteLock` most likely to be faster than one ordinary lock?",
+      "options": [
+        "Many threads each do one short `get`, and writes are rare",
+        "Many threads scan the whole table, and writes are rare",
+        "Half of the operations are writes, and all are short",
+        "One thread reads and writes, and no other thread exists"
+      ],
+      "answer": 1,
+      "explanation": "Long reads can then overlap and do not wait for each other. For very short reads, updating the shared lock state can cost as much as the read, and with many writes little can overlap."
+    },
+    {
+      "id": "con-rw-q2",
+      "kind": "find-the-bug",
+      "prompt": "The first call of `get` for a new item never returns, even with a single thread. Tap the faulty line, or say there is no bug.",
+      "code": {
+        "lang": "java",
+        "source": "class Prices {\n    private final Map<String, Integer> cents = new HashMap<>();\n    private final ReadWriteLock rw = new ReentrantReadWriteLock();\n\n    int get(String item) {\n        rw.readLock().lock();\n        try {\n            Integer price = cents.get(item);\n            if (price == null) {\n                rw.writeLock().lock();\n                try {\n                    price = cents.computeIfAbsent(item, this::compute);\n                } finally { rw.writeLock().unlock(); }\n            }\n            return price;\n        } finally { rw.readLock().unlock(); }\n    }\n    private int compute(String item) { return item.length() * 100; }\n}"
+      },
+      "bugLines": [
+        10
+      ],
+      "explanation": "The thread still holds the read lock when it asks for the write lock, which waits for all readers to finish, including this thread. Release the read lock first. `computeIfAbsent` then checks again, in case another thread was faster.",
+      "fix": "                rw.readLock().unlock();\n                rw.writeLock().lock();\n                rw.readLock().lock();   // a writer may also take the read lock"
+    },
+    {
+      "id": "con-rw-q3",
+      "kind": "multi-select",
+      "prompt": "Which statements about Java's `ReentrantReadWriteLock` are true?",
+      "options": [
+        "Two threads can hold the read lock at the same time",
+        "A thread with the read lock gets the write lock once it is the only reader",
+        "A thread with the write lock can also take the read lock",
+        "The read lock keeps out threads that change the data without locking"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Taking the read lock while holding the write lock is allowed, and is used to go from writing to reading. The other direction blocks forever, even for the only reader. A lock never stops code that ignores it."
+    },
+    {
+      "id": "con-rw-q4",
+      "kind": "numeric",
+      "prompt": "A `CopyOnWriteArrayList` starts empty. A loop adds 2,000 elements with 2,000 calls of `add(x)`. Each call copies all elements that are already in the list into a new array. How many element copies is that in total?",
+      "answer": 1999000,
+      "tolerance": 0,
+      "explanation": "The calls copy 0, 1, 2, ... up to 1,999 elements. The sum is 1,999 × 2,000 / 2 = 1,999,000. Use `addAll` to add many at once, or choose another list if writes are frequent."
+    },
+    {
+      "id": "con-rw-q5",
+      "kind": "multiple-choice",
+      "prompt": "A `volatile` field `prices` holds an immutable map, and an updater sometimes replaces it with a new one. A reader runs `if (prices.containsKey(k)) return prices.get(k).cents();` and very rarely throws a `NullPointerException`. What is the simplest repair?",
+      "options": [
+        "Read the field once into a local variable",
+        "Make the map a `ConcurrentHashMap`",
+        "Declare the reading method `synchronized`",
+        "Build the new map before replacing the old one"
+      ],
+      "answer": 0,
+      "explanation": "The field is read twice, and the map can be replaced in between by one without the key. With a local variable, both calls use the same immutable map. Synchronizing only the reader does not stop the updater."
+    }
+  ]
+}

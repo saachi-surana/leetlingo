@@ -1,0 +1,50 @@
+{
+  "id": "quant-mc-stationary",
+  "track": "quant",
+  "unit": "chains",
+  "title": "The long run",
+  "minutes": 6,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "quant-mc-ruin"
+  ],
+  "skill": "Markov chains",
+  "body": "Run a chain for a long time, and the share of time spent in each state usually settles, wherever you started. This is the **stationary distribution** π.\n\nIt solves \"flow in equals flow out\". For the weather table, with s the share of sunny days:\n\n- from sunny to rainy: 0.2 s\n- from rainy to sunny: 0.4 (1 − s)\n\nSet them equal: s = 0.4/0.6 = **2/3**.\n\nA useful fact: the average time between visits to a state is **1/π**. Sunny days are 1.5 days apart on average.\n\n## Worked example: a walk on a graph\n\nFrom each node, move to a random neighbor. In the long run, the share of time at a node is **its number of edges / twice the number of edges in total**. A knight on an empty chessboard starting in a corner: a corner has 2 moves, and all squares together have 336. So it takes 336/2 = **168** moves on average to return.\n\n> For two states with chances a (out of the first) and b (out of the second), the share in the first is b/(a + b).",
+  "exercises": [
+    {
+      "id": "quant-mc-stationary-q1",
+      "kind": "numeric",
+      "prompt": "A machine works or is broken. Working, it breaks with probability 0.1 a day. Broken, it is fixed with probability 0.5 a day. What share of days does it work, in the long run?",
+      "answer": 0.8333333333333334,
+      "tolerance": 0.0006,
+      "explanation": "0.5 / (0.1 + 0.5) = 5/6.",
+      "answerText": "5/6"
+    },
+    {
+      "id": "quant-mc-stationary-q2",
+      "kind": "numeric",
+      "prompt": "A chain spends 25% of its time in state A in the long run. It is in A now. What is the average number of steps until it is next in A? (Staying in A for one step counts as 1.)",
+      "answer": 4,
+      "tolerance": 0,
+      "explanation": "The average return time is 1/π = 1/0.25 = 4. In a long run, one step in four is in A, so visits are 4 steps apart on average."
+    },
+    {
+      "id": "quant-mc-stationary-q3",
+      "kind": "numeric",
+      "prompt": "A bug walks on the corners of a triangle with a tail: A, B and C are all joined, and D is joined only to C. At each step it moves to a random neighbor. What share of time does it spend at C?",
+      "answer": 0.375,
+      "tolerance": 0.0006,
+      "explanation": "C has 3 of the 2 × 4 = 8 edge ends.",
+      "answerText": "3/8"
+    },
+    {
+      "id": "quant-mc-stationary-q4",
+      "kind": "numeric",
+      "prompt": "A knight stands on an empty 8 by 8 chessboard. Averaged over all 64 squares, how many moves does it have?",
+      "answer": 5.25,
+      "tolerance": 0.01,
+      "explanation": "336 moves over 64 squares: 5.25."
+    }
+  ]
+}

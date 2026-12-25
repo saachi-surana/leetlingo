@@ -1,0 +1,5 @@
+# one customer
+add tea -> 1
+add mug -> 2
+# another customer starts empty
+contents -> []

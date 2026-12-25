@@ -1,0 +1,56 @@
+{
+  "id": "quant-dist-poisson",
+  "track": "quant",
+  "unit": "distributions",
+  "title": "Poisson",
+  "minutes": 6,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "quant-dist-geometric"
+  ],
+  "skill": "Distributions",
+  "body": "Many independent chances, each small, give a **Poisson** number of events: orders in a second, typos on a page, goals in a match. Only the average rate λ matters.\n\n**P(X = k) = e^(−λ) λ^k / k!**\n\nIts mean **and** its variance are both λ. That gives a quick test: if the variance is much larger than the mean, events come in clusters or the rate changes, and Poisson does not fit.\n\n## Worked example\n\nA desk gets 3 calls an hour on average. What is the chance of none in the next hour? e^(−3) = 0.0498. Of at least one: 0.95.\n\nIn 20 minutes, λ = 1, so none has a chance of e^(−1) = 0.368.\n\n**Adding:** independent Poisson counts with rates 2 and 3 together are Poisson with rate 5.\n\n**Approximating:** 1,000 trials with p = 0.002 is nearly Poisson with λ = 2.\n\nThe **time between** events is **exponential**, with mean 1/λ. It is memoryless too: having waited 10 minutes tells you nothing.\n\n> Handy values: e^(−1) = 0.368, e^(−2) = 0.135, e^(−3) = 0.050.",
+  "exercises": [
+    {
+      "id": "quant-dist-poisson-q1",
+      "kind": "numeric",
+      "prompt": "Orders arrive as a Poisson process, at an average of 2 a minute. What is the probability of no orders in a given minute?",
+      "answer": 0.1353,
+      "tolerance": 0.002,
+      "explanation": "e^(−2) = 0.1353.",
+      "answerText": "0.1353"
+    },
+    {
+      "id": "quant-dist-poisson-q2",
+      "kind": "numeric",
+      "prompt": "Orders arrive as a Poisson process, at an average of 2 a minute. What is the probability of exactly 2 in a given minute?",
+      "answer": 0.2707,
+      "tolerance": 0.002,
+      "explanation": "e^(−2) × 2² / 2 = 2e^(−2) = 0.2707.",
+      "answerText": "0.2707"
+    },
+    {
+      "id": "quant-dist-poisson-q3",
+      "kind": "numeric",
+      "prompt": "Each of 500 trades has a 1% chance of an error, independently. Using Poisson, what is the probability of no errors at all?",
+      "answer": 0.0067,
+      "tolerance": 0.0005,
+      "explanation": "λ = 5, and e^(−5) = 0.0067. The exact value, 0.99^500 = 0.0066, is very close.",
+      "answerText": "0.0067"
+    },
+    {
+      "id": "quant-dist-poisson-q4",
+      "kind": "multiple-choice",
+      "prompt": "A shop has 10 customers an hour on average, but the hourly counts have a variance of 60. What does that suggest?",
+      "options": [
+        "Customers arrive independently",
+        "Customers arrive in groups",
+        "The average was miscounted",
+        "The shop is open too long"
+      ],
+      "answer": 1,
+      "explanation": "For independent arrivals, the variance would be near 10. Buses, families or rushes make it larger."
+    }
+  ]
+}

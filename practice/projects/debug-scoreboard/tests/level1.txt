@@ -1,0 +1,26 @@
+# small ties
+addScore ana 5 -> 5
+addScore bo 5 -> 5
+rank ana -> 1
+rank bo -> 1
+# large ties
+addScore ana 500 -> 500
+addScore bo 500 -> 500
+addScore cy 900 -> 900
+rank cy -> 1
+rank ana -> 2
+rank bo -> 2
+# a large total built from small steps
+addScore ana 1000 -> 1000
+addScore bo 600 -> 600
+addScore bo 400 -> 1000
+addScore cy 999 -> 999
+rank ana -> 1
+rank bo -> 1
+rank cy -> 3
+# not on the board
+rank nobody -> null
+addScore ana -300 -> -300
+addScore bo -300 -> -300
+rank ana -> 1
+rank bo -> 1

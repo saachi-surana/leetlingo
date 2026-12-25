@@ -1,0 +1,3 @@
+> Hello, I run the station at the harbour. This morning, a courier with a large box was turned away, "no locker free". I went there and looked: two of our three large lockers were empty! The screen in the office says that no large one is free, but it says that we have more small ones free than we ever bought. I switched the station off and on, and everything was right again. That worked in October too, but after the next busy week it comes back. In quiet weeks it never happens.
+
+**What should happen:** `dropOff` and `free` follow the rules of level 1, however long the station has been running.

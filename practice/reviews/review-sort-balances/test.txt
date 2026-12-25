@@ -1,0 +1,4 @@
+# ordinary values
+ascending [3,-1,2] -> [-1,2,3]
+# extreme values
+ascending [2000000000,-2000000000,0] -> [-2000000000,0,2000000000]

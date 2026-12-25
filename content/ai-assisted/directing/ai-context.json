@@ -1,0 +1,71 @@
+{
+  "id": "ai-context",
+  "track": "ai-assisted",
+  "unit": "directing",
+  "title": "Giving the right context",
+  "minutes": 5,
+  "order": 4,
+  "version": 1,
+  "prerequisites": [
+    "ai-precise-prompt"
+  ],
+  "skill": "Prompting",
+  "body": "The assistant knows a great deal in general. About your project it knows only what you show it, or what it finds by itself if it can read your files, and it may look in the wrong place. Missing context leads to code that is good, and does not fit.\n\nWorth including:\n\n- the **interfaces** it must use, not whole files\n- **one example** of how the project already does something similar\n- the **data's shape**, with a real sample (without personal data)\n- the **error message**, complete, when something fails\n- what you have **already tried**\n\nToo much hurts as well. Paste 3,000 lines, and the one that matters gets lost.\n\n## Worked example\n\nYou ask for a new database query, and get a style that is nothing like the rest of the project. Ask again with: \"Here is an existing query from this project. Write `findOverdue(LocalDate today)` in the same way\", plus the table's columns. Now it fits, and the reviewer has nothing to say.\n\n**Never paste** passwords, keys, customer data, or code that you are not allowed to share. In an interview, ask what is allowed.\n\n> Ask yourself what you would have to show a new teammate before they could do this.",
+  "exercises": [
+    {
+      "id": "ai-context-q1",
+      "kind": "multiple-choice",
+      "prompt": "Generated code works, but looks unlike the rest of the project. What should you add to the request?",
+      "options": [
+        "A demand for much cleaner code",
+        "The entire repository as text",
+        "A similar piece from the project",
+        "A list of famous style guides"
+      ],
+      "answer": 2,
+      "explanation": "One good example shows naming, error handling and structure at once."
+    },
+    {
+      "id": "ai-context-q2",
+      "kind": "multi-select",
+      "prompt": "Which belong in a request to fix a crash?",
+      "options": [
+        "Every file changed this month",
+        "The full error with its stack trace",
+        "The input that caused it",
+        "The database password it uses"
+      ],
+      "answers": [
+        1,
+        2
+      ],
+      "explanation": "The trace and the input locate the problem. Secrets never belong there, and a pile of files hides the cause."
+    },
+    {
+      "id": "ai-context-q3",
+      "kind": "multiple-choice",
+      "prompt": "Why can pasting too much code make answers worse?",
+      "options": [
+        "The important part gets lost",
+        "Long requests are always refused",
+        "Code is not allowed in requests",
+        "The assistant copies your style"
+      ],
+      "answer": 0,
+      "explanation": "Relevant context beats complete context. Choose what the piece touches."
+    },
+    {
+      "id": "ai-context-q4",
+      "kind": "multiple-choice",
+      "prompt": "In an interview, you want to paste the starter repository into an outside tool. What first?",
+      "options": [
+        "Remove the comments from it",
+        "Ask whether that is allowed",
+        "Paste it in several small parts",
+        "Do it, as speed matters most"
+      ],
+      "answer": 1,
+      "explanation": "Code can be confidential. Asking takes five seconds, and shows good habits."
+    }
+  ]
+}

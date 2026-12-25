@@ -1,0 +1,80 @@
+{
+  "id": "design-typeahead",
+  "title": "Course search suggestions",
+  "summary": "Suggestions on every keystroke",
+  "difficulty": 2,
+  "prompt": "A university course site has a search box. As a student types, show the five best suggestions after each letter. Design the suggestion service.",
+  "steps": {
+    "requirements": {
+      "hints": [
+        "What makes one suggestion better than another?",
+        "How fast must a suggestion be to feel instant while typing?"
+      ],
+      "model": "**Does:** given the letters so far, return five suggestions, ordered by popularity. Includes course codes, titles and teachers.\n\n**Leaves out:** the full results page, and personal suggestions.\n\n**Qualities, in order:** very fast, under 100 ms including the network; always available, but no suggestions is acceptable during a fault; new courses appear within a day."
+    },
+    "estimates": {
+      "hints": [
+        "One search is several requests. How many?",
+        "How big is the whole set of possible suggestions?"
+      ],
+      "model": "2 million students, 5 searches a day, about 6 requests each: 60 million a day. That is 600 a second, and perhaps **5,000 a second** on enrollment day.\n\nThe data: 500 universities with 5,000 courses each is 2.5 million entries at 100 bytes, or **250 MB**. It fits in the memory of every server. That decides the design."
+    },
+    "api": {
+      "hints": [
+        "Can the answer be cached? What would stop that?",
+        "What could the browser do to send fewer requests?"
+      ],
+      "model": "`GET /suggest?school=demo&q=intro+to` returns five items with a label and a link.\n\nIt is a plain GET without anything personal, so browsers and the CDN can keep the answer for an hour.\n\nIn the browser: wait 100 ms after the last key before asking, cancel older requests, and remember answers. If \"int\" returned fewer than five items, \"intr\" can be answered from those without asking."
+    },
+    "data": {
+      "hints": [
+        "Which structure finds everything that starts with some letters?",
+        "Can the best five be worked out in advance?"
+      ],
+      "model": "**In memory:** a sorted array of all searchable phrases. A binary search finds the first match for a prefix, and the matches follow directly after it.\n\nShort prefixes match thousands, so store the best five for every prefix of up to 4 letters. For longer ones, look at the matches and pick the best.\n\nA trie works as well, and takes more memory. A phrase is entered once for each word, so that \"algorithms\" finds \"Intro to Algorithms\".\n\n**Source:** the course database, plus counts from search logs."
+    },
+    "architecture": {
+      "hints": [
+        "How does new data reach servers that keep everything in memory?",
+        "Where can requests be answered before they reach you?"
+      ],
+      "model": "```diagram\nBrowser {client}\nCDN\nSuggestion servers\nIndex file {store}\nNightly builder\nCourses {store} | Search logs {store}\n---\nBrowser -> CDN\nCDN -> Suggestion servers: on a miss\nIndex file -> Suggestion servers: load\nNightly builder -> Index file\nCourses -> Nightly builder\nSearch logs -> Nightly builder\n```\n\nEach night, a job reads the courses and a month of search counts, works out scores, and writes one index file per school. Servers load the new file beside the old one, and then switch.\n\nRequests never touch a database."
+    },
+    "deep-dive": {
+      "hints": [
+        "Popular prefixes such as \"in\" match thousands of entries.",
+        "What about a typing mistake?"
+      ],
+      "model": "**One request.** Clean the text: lower case, single spaces, no accents. For up to 4 letters, look up the stored five. For longer text, a binary search over 5,000 phrases takes about 13 steps, and few matches remain to compare.\n\n**Score:** `log(1 + clicks last month)`, plus a bonus if the match starts the title, and another for courses offered this term. The logarithm stops one huge course from always winning.\n\n**Typing mistakes:** only when fewer than five match, look for phrases within one changed letter. Do it for text of 4 letters or more, because \"cs\" is within one letter of nearly everything."
+    },
+    "bottlenecks": {
+      "hints": [
+        "What if the nightly build produces a broken file?",
+        "What should the page do if suggestions are slow?"
+      ],
+      "model": "- **Bad file:** check it before publishing: the number of entries should be close to yesterday's, and known searches should work. Keep yesterday's file to go back to.\n- **Slow service:** the browser gives up after 300 ms and shows nothing. Search itself still works.\n- **Enrollment day:** the same few prefixes, so the CDN answers most of them. Servers hold no state, and adding more is easy.\n- **Offensive suggestions:** if popularity comes from what people type, filter it. Suggesting only real courses avoids most of this."
+    }
+  },
+  "rubric": {
+    "scope": "Defines what \"best\" means, sets a speed target, and accepts that suggestions may be missing.",
+    "numbers": "Counts requests per keystroke, and finds that the whole data set fits in memory.",
+    "interfaces": "Keeps the answer cacheable, and reduces requests in the browser.",
+    "architecture": "Builds the index offline and serves it from memory, without a database in the path.",
+    "depth": "Explains how prefixes are found and how short ones are answered in advance, and gives a scoring rule.",
+    "tradeoffs": "Checks a new index before using it, can go back, and lets the page work without suggestions."
+  },
+  "followUps": [
+    {
+      "question": "How would you add trending searches from the last hour?",
+      "answer": "Count recent searches in a stream over a moving window, and send servers a small list every few minutes. Merge it with the nightly scores when answering."
+    },
+    {
+      "question": "How would you make it personal?",
+      "answer": "Return ten general suggestions as now, and let the browser reorder them using the student's department and past searches. The shared answer stays cacheable, and private data stays on the device."
+    },
+    {
+      "question": "What if there were 100 million phrases?",
+      "answer": "It no longer fits everywhere, so split it by prefix across servers. Prefixes are uneven, since many words start with \"s\", so divide by measured size rather than by letter."
+    }
+  ]
+}

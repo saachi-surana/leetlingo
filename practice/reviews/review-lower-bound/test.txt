@@ -1,0 +1,7 @@
+# in the middle
+firstAtLeast [1,3,3,8] 3 -> 1
+firstAtLeast [1,3,3,8] 4 -> 3
+# beyond both ends
+firstAtLeast [1,3] 9 -> 2
+firstAtLeast [1,3] 0 -> 0
+firstAtLeast [] 5 -> 0

@@ -1,0 +1,49 @@
+{
+  "id": "quant-mc-basics",
+  "track": "quant",
+  "unit": "chains",
+  "title": "Markov chains",
+  "minutes": 6,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [
+    "quant-ce-first-step"
+  ],
+  "skill": "Markov chains",
+  "body": "A **Markov chain** moves between states, and the next move depends only on **where you are now**, not on how you got there.\n\nWrite the chances in a **transition matrix**: row = from, column = to. Each row adds to 1.\n\n| | Sunny | Rainy |\n|---|---|---|\n| Sunny | 0.8 | 0.2 |\n| Rainy | 0.4 | 0.6 |\n\n**Two steps:** sum over the state in between. From sunny to sunny in two days: 0.8 × 0.8 + 0.2 × 0.4 = 0.72. This is multiplying the matrix by itself.\n\n## Worked example: a memory hidden in the state\n\n\"The chance of rain depends on the last two days\" looks like it breaks the rule. Make the state a **pair**: (yesterday, today). Now the next step depends only on the state. If your process seems to need memory, put the memory in the state.\n\n> Choosing the states is the hard part. Keep the smallest amount of information that decides the future.",
+  "exercises": [
+    {
+      "id": "quant-mc-basics-q1",
+      "kind": "numeric",
+      "prompt": "After a sunny day, the next day is sunny with probability 0.8. After a rainy day, it is sunny with probability 0.4. Today is rainy. What is the probability that it is sunny in two days?",
+      "answer": 0.56,
+      "tolerance": 0.0006,
+      "explanation": "0.4 × 0.8 + 0.6 × 0.4 = 0.32 + 0.24 = 0.56.",
+      "answerText": "0.56"
+    },
+    {
+      "id": "quant-mc-basics-q2",
+      "kind": "numeric",
+      "prompt": "After a sunny day, the next day is rainy with probability 0.2. Today is sunny. What is the expected number of days until the first rainy day, counting tomorrow as day 1?",
+      "answer": 5,
+      "tolerance": 0,
+      "explanation": "Each day turns to rain with chance 0.2: 1/0.2 = 5."
+    },
+    {
+      "id": "quant-mc-basics-q3",
+      "kind": "numeric",
+      "prompt": "You flip a fair coin until the pattern HTH appears, and model your progress as a Markov chain. What is the smallest number of states you need, counting \"finished\"?",
+      "answer": 4,
+      "tolerance": 0,
+      "explanation": "Nothing useful yet, H, HT, and finished."
+    },
+    {
+      "id": "quant-mc-basics-q4",
+      "kind": "numeric",
+      "prompt": "What is the expected number of flips of a fair coin until the pattern HTH appears?",
+      "answer": 10,
+      "tolerance": 0,
+      "explanation": "States: nothing, H, HT. E₀ = 1 + ½E₀ + ½E₁, E₁ = 1 + ½E₁ + ½E₂, E₂ = 1 + ½E₀. So E₀ = 10."
+    }
+  ]
+}

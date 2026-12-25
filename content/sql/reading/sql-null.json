@@ -1,0 +1,81 @@
+{
+  "id": "sql-null",
+  "track": "sql",
+  "unit": "reading",
+  "title": "NULL is not a value",
+  "minutes": 5,
+  "order": 2,
+  "version": 2,
+  "prerequisites": [
+    "sql-order"
+  ],
+  "skill": "NULL",
+  "body": "NULL means \"unknown\". Any comparison with it is neither true nor false, but **unknown**, and `WHERE` keeps only rows that are true.\n\n- `city = NULL` is never true. Write `city IS NULL`.\n- `city <> 'Oslo'` does **not** return rows where the city is NULL.\n- `COUNT(*)` counts rows. `COUNT(city)` counts rows where city is not NULL.\n- `SUM` and `AVG` skip NULLs. An average over (10, NULL) is 10, not 5.\n- `x NOT IN (1, 2, NULL)` is never true, for any x.\n\n## Worked example\n\nWhich customers have never ordered?\n\n```sql\nSELECT name FROM customers\nWHERE id NOT IN (SELECT customer_id FROM orders);\n```\n\nThis returns **nothing**, although Dan has no orders. Order 15 has a NULL customer, so for Dan the test is \"4 is not 1, not 2, not 3, and not unknown\", which is unknown. Use `NOT EXISTS`:\n\n```sql\nSELECT name FROM customers c\nWHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id);\n```\n\n> When a query mysteriously returns nothing, look for NOT IN over a column that can be NULL.",
+  "exercises": [
+    {
+      "id": "sql-null-q1",
+      "kind": "numeric",
+      "prompt": "Tables: `customers(id, name, city)` = (1, Ada, Oslo), (2, Ben, Rome), (3, Cleo, Oslo), (4, Dan, NULL). `orders(id, customer_id, amount)` = (10, 1, 50), (11, 1, 30), (12, 2, 80), (13, 3, 20), (14, 3, 20), (15, NULL, 99).\n\nWhat number does this return?",
+      "answer": 1,
+      "tolerance": 0,
+      "explanation": "Only Ben. For Dan, `NULL <> 'Oslo'` is unknown, so the row is dropped.",
+      "code": {
+        "lang": "sql",
+        "source": "SELECT COUNT(*) FROM customers\nWHERE city <> 'Oslo';"
+      }
+    },
+    {
+      "id": "sql-null-q2",
+      "kind": "numeric",
+      "prompt": "Tables: `customers(id, name, city)` = (1, Ada, Oslo), (2, Ben, Rome), (3, Cleo, Oslo), (4, Dan, NULL). `orders(id, customer_id, amount)` = (10, 1, 50), (11, 1, 30), (12, 2, 80), (13, 3, 20), (14, 3, 20), (15, NULL, 99).\n\nWhat number does this return?",
+      "answer": 1,
+      "tolerance": 0,
+      "explanation": "`COUNT(*)` is 6, and `COUNT(customer_id)` skips the NULL and gives 5.",
+      "code": {
+        "lang": "sql",
+        "source": "SELECT COUNT(*) - COUNT(customer_id)\nFROM orders;"
+      }
+    },
+    {
+      "id": "sql-null-q3",
+      "kind": "multiple-choice",
+      "prompt": "A column holds 10, 20 and NULL. What is `AVG(x)`?",
+      "options": [
+        "10",
+        "NULL",
+        "20",
+        "15"
+      ],
+      "answer": 3,
+      "explanation": "AVG divides the sum of the known values, 30, by how many there are: 2. Use `COALESCE(x, 0)` if missing should count as zero."
+    },
+    {
+      "id": "sql-null-q4",
+      "kind": "multiple-choice",
+      "prompt": "Which condition finds rows where the city is Rome or not known?",
+      "options": [
+        "`city = 'Rome' OR city = NULL`",
+        "`city IN ('Rome', NULL)`",
+        "`city = 'Rome' OR city IS NULL`",
+        "`NOT city <> 'Rome'`"
+      ],
+      "answer": 2,
+      "explanation": "Only `IS NULL` is ever true for a missing value. The other three are unknown for it."
+    },
+    {
+      "id": "sql-null-q5",
+      "kind": "find-the-bug",
+      "prompt": "This should list customers without orders. `orders.customer_id` may be NULL. Tap a line you would change so that it no longer returns nothing.",
+      "code": {
+        "lang": "sql",
+        "source": "SELECT name\nFROM customers\nWHERE id NOT IN (\n  SELECT customer_id\n  FROM orders\n);"
+      },
+      "bugLines": [
+        3,
+        4
+      ],
+      "explanation": "One NULL in the list makes NOT IN unknown for every customer that is not listed. Use NOT EXISTS, or add `WHERE customer_id IS NOT NULL` inside.",
+      "fix": "SELECT name\nFROM customers c\nWHERE NOT EXISTS (\n  SELECT 1 FROM orders o WHERE o.customer_id = c.id\n);"
+    }
+  ]
+}

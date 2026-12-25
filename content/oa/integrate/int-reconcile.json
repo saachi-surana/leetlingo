@@ -1,0 +1,95 @@
+{
+  "id": "int-reconcile",
+  "track": "oa",
+  "unit": "integrate",
+  "title": "Two systems that disagree",
+  "minutes": 7,
+  "order": 5,
+  "version": 1,
+  "prerequisites": [
+    "int-paging",
+    "int-money"
+  ],
+  "skill": "Integration",
+  "body": "Reconciliation compares two records of the same events, such as your invoices and the bank's transfers. The code is mostly careful grouping.\n\n**First, one form.** Convert both sides to the same units, time zone and spelling of ids. Drop rows that are the same record delivered twice, by the id of the record. Two rows with different ids may both be real, even if the amounts are equal.\n\n**Then match, best evidence first.**\n\n1. By a shared key, such as an invoice number.\n2. Without a key, by equal amount within a time window. Accept a pair only if each side has exactly one candidate.\n\nA narrow window misses late rows. A wide one finds false pairs.\n\n**Expect one-to-many.** One payout can cover many orders, minus fees and refunds. One order can be settled in parts. Group and add up before you compare.\n\n**Give every difference a name.** Missing on their side, extra on their side, duplicate, or amount differs. Each name leads to a different action, and a single \"mismatch\" count helps nobody.\n\n**Leftovers are a result.** Keep them with their reason. Some match tomorrow, when the late rows arrive. The old ones go to a person. Never change an amount to make the totals agree.\n\n**Make a rerun safe.** Replace the results of a day in one transaction, and give any correction a key made from its cause, so that it can be booked only once.\n\n## Worked example\n\nThere is no shared key, times are in minutes, and the window is 30.\n\n```python\ndef fits(a, b):\n    return (a[\"cents\"] == b[\"cents\"]\n            and abs(a[\"at\"] - b[\"at\"]) <= 30)\n\ndef pairs(ours, theirs):\n    for a in ours:\n        rows = [b for b in theirs if fits(a, b)]\n        if len(rows) != 1:\n            continue\n        back = [x for x in ours if fits(x, rows[0])]\n        if len(back) == 1:\n            yield a, rows[0]\n```\n\nWe expect 500 at minute 0, 500 at minute 5 and 720 at minute 60. The bank has 500 at minute 6 and 720 at minute 80. The 720 is a pair. The bank's 500 fits two of ours, so the code leaves all three rows open. Guessing would hide which customer has not paid.\n\n> Check yourself with a count: every row of both sides must end up in exactly one group.",
+  "exercises": [
+    {
+      "id": "int-reconcile-q1",
+      "kind": "numeric",
+      "prompt": "A provider pays out three payments of 5000, 3000 and 2000 cents in one transfer. It keeps a fee of 2% of each payment, and it takes off a refund of 1200 cents. The refund has no fee and returns none. How many cents arrive?",
+      "answer": 8600,
+      "tolerance": 0,
+      "explanation": "The payments add up to 10000. The fees are 100 + 60 + 40 = 200, and the refund is 1200, so 10000 - 200 - 1200 = 8600 arrive. Comparing the transfer with any single payment would find no match."
+    },
+    {
+      "id": "int-reconcile-q2",
+      "kind": "multiple-choice",
+      "prompt": "Your ledger has one payment of 2500 for order B-7. The provider's report has two rows for B-7, both 2500, with different payment ids and 3 seconds apart. How should you report this?",
+      "options": [
+        "As matched, since a row fits the ledger",
+        "As matched, after dropping the repeated row",
+        "As a possible double charge to check",
+        "As an order missing from the report"
+      ],
+      "answer": 2,
+      "explanation": "Different payment ids mean two separate movements of money, so the customer may have paid twice. Dropping one row is right only when both rows have the same payment id."
+    },
+    {
+      "id": "int-reconcile-q3",
+      "kind": "find-the-bug",
+      "prompt": "`ours` maps each order to its amount in cents. The provider may settle one order in several rows, and all of them are real. The method reports orders that are fully paid. Tap the faulty line.",
+      "code": {
+        "lang": "python",
+        "source": "def differences(ours, rows):\n    paid = {}\n    for r in rows:\n        paid[r[\"order\"]] = r[\"cents\"]\n    out = []\n    for order, cents in ours.items():\n        if paid.get(order, 0) != cents:\n            out.append(order)\n    return sorted(out)"
+      },
+      "bugLines": [
+        4
+      ],
+      "explanation": "Each row replaces the one before it, so only the final part of an order is compared. Add to the amount that is already there: `paid[k] = paid.get(k, 0) + r[\"cents\"]`, with `k` as the order."
+    },
+    {
+      "id": "int-reconcile-q4",
+      "kind": "order-steps",
+      "prompt": "A daily job compares a provider's report with your ledger. The report can list a payment twice, and one order can have several payments. The job may be started again at any time. Put the steps in order.",
+      "steps": [
+        "Drop rows whose payment id was already read",
+        "Add up the remaining rows of each order",
+        "Compare each sum with the ledger amount",
+        "Name the kind of each difference",
+        "Replace the stored results of that day in one transaction"
+      ],
+      "explanation": "Repeated rows must go before the sums, or they are counted twice. Replacing the results of the day at the end means that a second run leaves one set of results."
+    },
+    {
+      "id": "int-reconcile-q5",
+      "kind": "multi-select",
+      "prompt": "A reconciliation job may run twice for one day, on exactly the same input data. Which choices keep the second run from doing harm?",
+      "options": [
+        "Replace all results of the day in one transaction",
+        "Add each result as a new row with a random id",
+        "Book a correction whenever a difference is found",
+        "Give a correction a unique key made from day and order",
+        "Write results by the unique key (day, order, kind)"
+      ],
+      "answers": [
+        0,
+        3,
+        4
+      ],
+      "explanation": "Replacing the day, or writing by a key that comes from the data, ends in one copy of each record. Random ids and corrections without a key create new records on every run."
+    },
+    {
+      "id": "int-reconcile-q6",
+      "kind": "short-answer",
+      "prompt": "Your daily comparison of 40,000 payments leaves 12 rows without a partner. What do you do with them?",
+      "modelAnswer": "I store them with the reason, the amount and the day they first appeared. I do not hide them or adjust totals.\n\nThe next run tries them again, because some rows are only settled late. When a row is older than the usual delay, it goes to a person, largest amounts first.\n\nI also look for a pattern. If all 12 have one currency or lie close to midnight, the matching code is probably wrong.",
+      "checklist": [
+        "Keeps them visible, with a reason",
+        "Tries them again for late rows",
+        "Passes old ones to a person",
+        "Looks for a common cause"
+      ],
+      "explanation": "Most leftovers are late rows or a bug in the rules, and a few are real money. Age and pattern tell you which."
+    }
+  ]
+}

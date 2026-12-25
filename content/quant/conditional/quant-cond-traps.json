@@ -1,0 +1,52 @@
+{
+  "id": "quant-cond-traps",
+  "track": "quant",
+  "unit": "conditional",
+  "title": "Famous traps",
+  "minutes": 6,
+  "order": 4,
+  "version": 1,
+  "prerequisites": [
+    "quant-cond-bayes"
+  ],
+  "skill": "Bayes",
+  "body": "These puzzles teach one lesson: **how** you learned something matters, not only what you learned.\n\n**Two children.** A family has two children.\n\n- \"At least one is a girl.\" Left: GG, GB, BG. Both girls: **1/3**.\n- \"The older one is a girl.\" Left: GG, GB. Both girls: **1/2**.\n\n**Three doors.** A prize is behind one of three doors. You pick one. The host, who **knows** where it is, always opens another door with nothing behind it, and offers you a switch.\n\nYour first pick is right with chance 1/3, and the host's action does not change that. The remaining 2/3 sits on the one other closed door. Switching wins with 2/3.\n\nIf the host had opened a door **at random**, and it happened to be empty, both doors would have 1/2. The same sight, but a different process, and so a different answer.\n\n> Ask: \"Which other things could I have seen, and how likely was each?\"",
+  "exercises": [
+    {
+      "id": "quant-cond-traps-q1",
+      "kind": "numeric",
+      "prompt": "A prize is behind one of 3 doors. You pick one. The host, who knows where the prize is, always opens another door that is empty, and lets you switch. What is the probability of winning if you always switch?",
+      "answer": 0.6666666666666666,
+      "tolerance": 0.0006,
+      "explanation": "You lose only if your first pick was right, which has a chance of 1/3.",
+      "answerText": "2/3"
+    },
+    {
+      "id": "quant-cond-traps-q2",
+      "kind": "numeric",
+      "prompt": "A prize is behind one of 5 doors. You pick one. The host, who knows where the prize is, always opens 3 other doors that are empty, and lets you switch. What is the probability of winning by switching to the last one?",
+      "answer": 0.8,
+      "tolerance": 0.0006,
+      "explanation": "The first pick is right with chance 1/5. Everything else is behind the one other door.",
+      "answerText": "4/5"
+    },
+    {
+      "id": "quant-cond-traps-q3",
+      "kind": "numeric",
+      "prompt": "Each child is equally likely to be a boy or a girl. Among all families with 3 children and at least one girl, what share have three girls?",
+      "answer": 0.14285714285714285,
+      "tolerance": 0.0006,
+      "explanation": "Of 8 equally likely families, only BBB is ruled out.",
+      "answerText": "1/7"
+    },
+    {
+      "id": "quant-cond-traps-q4",
+      "kind": "numeric",
+      "prompt": "Three cards: one is red on both sides, one blue on both, one red and blue. You draw a card at random and look at one of its sides at random. It is red. What is the probability that the other side is red?",
+      "answer": 0.6666666666666666,
+      "tolerance": 0.0006,
+      "explanation": "There are 3 red sides you might be seeing, and 2 of them belong to the all-red card.",
+      "answerText": "2/3"
+    }
+  ]
+}

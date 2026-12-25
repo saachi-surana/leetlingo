@@ -1,0 +1,6 @@
+# small case
+ways 5 [1,2,5] -> 4
+# larger case
+ways 10 [1,2,5] -> 10
+# the same object with other coins
+ways 5 [5] -> 1

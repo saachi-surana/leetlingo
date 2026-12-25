@@ -1,0 +1,66 @@
+{
+  "id": "sd-estimation",
+  "track": "system-design",
+  "unit": "foundations",
+  "title": "Back-of-the-envelope numbers",
+  "minutes": 6,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "sd-interview-shape"
+  ],
+  "body": "Estimates tell you which problems you have. Round hard; being within a factor of two or three is enough.\n\nUseful anchors:\n\n- A day has 86,400 seconds. Call it **100,000**.\n- 1 million requests a day is about **12 a second**. Peak is often 2 to 5 times the average.\n- 1 million times 1 KB is **1 GB**. 1 billion times 1 KB is **1 TB**.\n\n## Worked example\n\n10 million people each view 20 photos a day and upload 1 photo in total per 5 days. A photo is 2 MB.\n\n- **Views:** 10M × 20 = 200M a day, divided by 100,000 = 2,000 a second. Peak maybe 6,000.\n- **Uploads:** 10M ÷ 5 = 2M a day = 20 a second.\n- **Storage:** 2M × 2 MB = 4 TB a day, about 1.5 PB a year.\n\nNow you know something: reads outnumber writes 100 to 1, and photo files, not database rows, are the storage problem.\n\n> Say what each number means for the design. A number that changes nothing was not worth calculating.",
+  "exercises": [
+    {
+      "id": "sd-estimation-q1",
+      "kind": "numeric",
+      "prompt": "A service gets 500 million requests a day. Using 100,000 seconds in a day, how many is that per second on average?",
+      "answer": 5000,
+      "tolerance": 0,
+      "explanation": "500,000,000 / 100,000 = 5,000. With a peak of 3 times the average, plan for about 15,000."
+    },
+    {
+      "id": "sd-estimation-q2",
+      "kind": "numeric",
+      "prompt": "You store 200 million messages a day at 500 bytes each. How many GB is that per day?",
+      "answer": 100,
+      "tolerance": 2,
+      "explanation": "200,000,000 × 500 bytes = 100,000,000,000 bytes = 100 GB.",
+      "unit": "GB"
+    },
+    {
+      "id": "sd-estimation-q3",
+      "kind": "numeric",
+      "prompt": "An average of 2,000 requests a second has a peak of 4 times that. One server handles 1,000 a second, and you want to survive losing one server at peak. How many servers do you need?",
+      "answer": 9,
+      "tolerance": 0,
+      "explanation": "The peak is 8,000 a second, which needs 8 servers. One spare makes 9."
+    },
+    {
+      "id": "sd-estimation-q4",
+      "kind": "multiple-choice",
+      "prompt": "You work out 15 writes a second and 300 bytes per row. What should you conclude about the database?",
+      "options": [
+        "It must be split across many servers",
+        "One ordinary database is plenty",
+        "It needs a special write-optimised store",
+        "Writes should go through a queue first"
+      ],
+      "answer": 1,
+      "explanation": "15 small writes a second is tiny. Saying \"this does not need sharding\" is as valuable as knowing how to shard."
+    },
+    {
+      "id": "sd-estimation-q5",
+      "kind": "multiple-choice",
+      "prompt": "Why round 86,400 to 100,000?",
+      "options": [
+        "Computers count time in powers of ten",
+        "It makes the estimate more conservative",
+        "The answer only needs the right order of size",
+        "Peak hours are longer than normal hours"
+      ],
+      "answer": 2,
+      "explanation": "It is 16% off, far smaller than your uncertainty about users. It actually makes the rate slightly low, which a peak factor more than covers."
+    }
+  ]
+}

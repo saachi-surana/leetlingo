@@ -1,0 +1,4 @@
+# keeps the first order
+unique [3,1,3,2,1] -> [3,1,2]
+# large lists finish quickly
+uniqueCount 400000 -> 400000

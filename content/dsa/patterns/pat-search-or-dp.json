@@ -1,0 +1,81 @@
+{
+  "id": "pat-search-or-dp",
+  "track": "dsa",
+  "unit": "patterns",
+  "title": "Backtracking, DP or greedy?",
+  "minutes": 6,
+  "order": 8,
+  "version": 1,
+  "prerequisites": [],
+  "skill": "Dynamic Programming",
+  "body": "All three build an answer from choices. They differ in how much they must remember.\n\n- **Backtracking:** list *all* solutions, or n is tiny. Choose, go deeper, undo.\n- **Dynamic programming:** you want a count or a best value, and different choices lead to the **same remaining problem**. Solve each remaining problem once.\n- **Greedy:** one local choice is provably always safe, so you never reconsider.\n\n## Worked example\n\nCoins 1, 3 and 4. Make 6 with the fewest coins.\n\n- Greedy takes 4, 1, 1: three coins. Wrong, since 3 + 3 uses two.\n- Backtracking tries 4+1+1, 1+4+1, 3+3… and solves \"make 2\" again and again.\n- DP notices that only the *amount left* matters: `f(x) = 1 + min(f(x−1), f(x−3), f(x−4))`. Six small problems, each solved once.\n\n> To test a greedy idea, spend one minute trying to break it with three or four small numbers. To find a DP state, ask: \"What must I know about the past to finish from here?\"",
+  "exercises": [
+    {
+      "id": "pat-search-or-dp-q1",
+      "kind": "numeric",
+      "prompt": "Coins 1, 5 and 7. What is the fewest coins that make 10?",
+      "answer": 2,
+      "tolerance": 0,
+      "explanation": "5 + 5. Greedy would take 7, 1, 1, 1: four coins."
+    },
+    {
+      "id": "pat-search-or-dp-q2",
+      "kind": "multiple-choice",
+      "prompt": "You must print every way to place 8 queens so that none attack each other. Which approach?",
+      "options": [
+        "Backtracking",
+        "Dynamic programming",
+        "Greedy",
+        "Binary search on the answer"
+      ],
+      "answer": 0,
+      "explanation": "The output is every arrangement, so there is nothing to collapse into one number. Prune as soon as two queens clash."
+    },
+    {
+      "id": "pat-search-or-dp-q3",
+      "kind": "multiple-choice",
+      "prompt": "Pick the most talks you can attend without overlap. Which greedy rule is safe?",
+      "options": [
+        "Take the shortest talk",
+        "Take the talk that starts earliest",
+        "Take the talk with the fewest overlaps",
+        "Take the talk that ends earliest"
+      ],
+      "answer": 3,
+      "explanation": "Ending earliest leaves the most room, and any best schedule can swap its first talk for this one. The other rules have counterexamples: a short talk can block two long ones."
+    },
+    {
+      "id": "pat-search-or-dp-q4",
+      "kind": "multiple-choice",
+      "prompt": "You climb n stairs by 1 or 2 steps, but never two 2-steps in a row. What is the state?",
+      "options": [
+        "Stairs left only",
+        "The full list of steps taken",
+        "Stairs left, and whether the last step was a 2",
+        "Stairs left, and the number of 2-steps so far"
+      ],
+      "answer": 2,
+      "explanation": "Only the last step limits the next one. Stairs left alone does not say whether a 2 is allowed, and neither does the number of 2-steps: 1+1+2 and 1+2+1 both have one, but only the second may take a 2 next. The full list works but carries far more than you need."
+    },
+    {
+      "id": "pat-search-or-dp-q5",
+      "kind": "numeric",
+      "prompt": "You climb stairs by 1 or 2 steps, but never two 2-steps in a row. How many ways are there to climb 4 stairs?",
+      "answer": 4,
+      "tolerance": 0,
+      "explanation": "1111, 211, 121, 112. The way 22 is not allowed."
+    },
+    {
+      "id": "pat-search-or-dp-q6",
+      "kind": "short-answer",
+      "prompt": "An interviewer asks: \"How do you know that greedy is not enough here?\" Explain how you would answer for any problem.",
+      "modelAnswer": "I would try to break the greedy rule with a small case, three or four numbers, and compare it with the best answer by hand. If I find a counterexample, greedy is out, and I look for overlapping subproblems to use DP. If I cannot break it, I look for an exchange argument: take any best solution and show that swapping its first choice for the greedy choice never makes it worse.",
+      "checklist": [
+        "Tries a small counterexample",
+        "Says what to use instead, such as DP",
+        "Mentions an exchange argument, or another reason greedy is safe"
+      ],
+      "explanation": "Failing to find a counterexample is not a proof. The exchange argument is."
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "id": "int-webhook",
+  "track": "oa",
+  "unit": "integrate",
+  "title": "Trust nothing that arrives",
+  "minutes": 7,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "int-retry"
+  ],
+  "skill": "Integration",
+  "body": "A webhook is a request that another company sends to your public address. Anyone can send one, the sender repeats them, and they arrive in any order.\n\n**Check the signature over the raw body.** The sender computes an HMAC of the exact bytes with a shared secret. Compute it from the bytes you received, before any JSON parser touches them. Many web frameworks hand you a parsed body, so find out how to get the raw one.\n\n**Compare in constant time.** An ordinary comparison may stop at the first difference, and its duration can tell an attacker how much was right. Use `MessageDigest.isEqual` in Java or `hmac.compare_digest` in Python.\n\n**Limit the age.** A recorded delivery keeps its valid signature. So the sender signs a timestamp together with the body, and you refuse old ones. If the time were not signed, an attacker could simply write a new one.\n\n**Expect repeats.** Inside the time window a copy still passes, and the sender delivers again when it misses your answer. Remember the event id, in the same transaction as the effect.\n\n**Expect the wrong order.** Compare a version or sequence number from the event with the one you hold. Arrival time proves nothing. If you are unsure, ask the API for the current state.\n\n**Answer fast.** Store the event, answer 2xx, and do the slow work afterwards. A slow answer looks like a failure and causes another delivery. An answer before storing loses the event if you crash.\n\n## Worked example\n\nWhy the raw bytes matter:\n\n```python\nimport hashlib, hmac, json\n\ndef sign(key, data):\n    return hmac.new(\n        key, data, hashlib.sha256).hexdigest()\n\nraw = b'{\"id\": 7,\"ok\":true}'\nagain = json.dumps(json.loads(raw)).encode()\n```\n\n`again` is `{\"id\": 7, \"ok\": true}`. It means the same, but it has two more spaces, so `sign(key, again)` is completely different from `sign(key, raw)`. A handler that signs `again` refuses a genuine delivery.\n\n> Test a webhook handler with five deliveries: a good one, one with a changed byte, an old one, a repeated one and a late one.",
+  "exercises": [
+    {
+      "id": "int-webhook-q1",
+      "kind": "find-the-bug",
+      "prompt": "The sender signs the exact body bytes and sends the HMAC as lower-case hex. Every body is valid JSON and the key is correct, but some genuine deliveries get 401. Tap the faulty line.",
+      "code": {
+        "lang": "python",
+        "source": "def receive(headers, raw, key, queue):\n    event = json.loads(raw)\n    text = json.dumps(event).encode()\n    want = hmac.new(key, text, \"sha256\").hexdigest()\n    got = headers.get(\"X-Signature\", \"\")\n    if not hmac.compare_digest(want, got):\n        return 401\n    queue.put(event)\n    return 202"
+      },
+      "bugLines": [
+        3,
+        4
+      ],
+      "explanation": "The HMAC is computed over JSON that was written again. Spaces and escapes can differ from what the sender signed. Compute it over `raw`. It works by luck when both sides format JSON alike."
+    },
+    {
+      "id": "int-webhook-q2",
+      "kind": "order-steps",
+      "prompt": "A webhook handler gets the signature and a signed timestamp in headers. It must refuse bad deliveries as early as possible, use no value before it is proven genuine, and never let the sender wait for the slow work. Put the steps in order.",
+      "steps": [
+        "Check the signature over the timestamp and the raw bytes",
+        "Check that the timestamp is recent",
+        "Parse the JSON and read the event id",
+        "Store the event, unless its id is known",
+        "Answer 2xx",
+        "Apply the event in a background worker"
+      ],
+      "explanation": "The timestamp can be trusted only after the signature is checked, and a stale delivery needs no parsing. Storing before the answer means that a crash loses nothing."
+    },
+    {
+      "id": "int-webhook-q3",
+      "kind": "multiple-choice",
+      "prompt": "A sender puts the time in a header, but its signature covers only the body. Your handler refuses deliveries older than five minutes. What can an attacker with one recorded delivery do?",
+      "options": [
+        "Work out the secret key from it",
+        "Change the amount in the body",
+        "Send it later with a fresh time",
+        "Nothing, since the signature is valid once"
+      ],
+      "answer": 2,
+      "explanation": "The time is not protected, so the attacker can replace it, and the signature of the body still matches. Signing the time together with the body prevents this. Changing the body would break the signature."
+    },
+    {
+      "id": "int-webhook-q4",
+      "kind": "numeric",
+      "prompt": "A handler accepts a delivery if its signed time is at most 300 seconds before or after the handler's own clock. That clock is 40 seconds behind the sender's clock. For how many seconds after signing does an exact copy still pass this check?",
+      "answer": 340,
+      "tolerance": 0,
+      "explanation": "When 340 seconds have passed, the handler's clock shows only 300 seconds after the signed time. A slow clock makes the window longer for old deliveries, so the time check does not replace remembering event ids."
+    },
+    {
+      "id": "int-webhook-q5",
+      "kind": "multi-select",
+      "prompt": "You store version 4 of a subscription. Each event carries the complete state and a version number, and higher means newer. Looking at each delivery on its own, which should change the stored state?",
+      "options": [
+        "A new event with version 5",
+        "A new event with version 3 that arrived just now",
+        "A repeated event with version 4",
+        "A new event with version 7"
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "Only a higher version is newer than what you have. Version 7 can be applied although 5 and 6 are missing, because each event has the complete state. With events that hold only a change, the gap would matter."
+    },
+    {
+      "id": "int-webhook-q6",
+      "kind": "multiple-choice",
+      "prompt": "A handler commits the event id to a `seen` table. Then it adds the credit to the account in a second transaction. The process crashes between the two, and the sender delivers the event again. What happens?",
+      "options": [
+        "The event is skipped and the credit is lost",
+        "The credit is added twice to the account",
+        "The credit is added once, as intended",
+        "The database rolls back the event id"
+      ],
+      "answer": 0,
+      "explanation": "The id is already committed, so the second delivery looks like a repeat. Put the id and the credit into one transaction, so that both exist or neither does."
+    }
+  ]
+}

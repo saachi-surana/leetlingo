@@ -1,0 +1,6 @@
+{
+  "id": "review-lru-cache",
+  "lang": "java",
+  "className": "RecentFiles",
+  "hasBug": false
+}

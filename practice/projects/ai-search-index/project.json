@@ -1,0 +1,19 @@
+{
+  "id": "ai-search-index",
+  "number": 302,
+  "kind": "ai-review",
+  "title": "Note search",
+  "summary": "Repair a search that misses and misorders notes",
+  "minutes": 60,
+  "className": "NoteSearch",
+  "levels": [
+    {
+      "title": "Repair the draft",
+      "points": 150
+    },
+    {
+      "title": "Prefixes and phrases",
+      "points": 200
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+# example
+evenPairs ["ab","ba","aab","b"] -> 2
+# identical words always pair
+evenPairs ["x","x","x"] -> 3
+# doubled letters cancel out
+evenPairs ["","aa","zzzz"] -> 3
+# no pairs
+evenPairs ["a","b","c"] -> 0
+evenPairs [] -> 0
+# different lengths can pair
+evenPairs ["abc","aabbabc"] -> 1

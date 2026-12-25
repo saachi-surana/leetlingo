@@ -1,0 +1,72 @@
+{
+  "id": "sd-idempotency",
+  "track": "system-design",
+  "unit": "flow",
+  "title": "Idempotency",
+  "minutes": 6,
+  "order": 6,
+  "version": 2,
+  "prerequisites": [
+    "sd-pubsub"
+  ],
+  "body": "A client sends \"charge $20\" and the reply never arrives. Did it happen? The client cannot know. If it retries, it might charge twice.\n\nAn operation is **idempotent** if doing it twice has the same effect as doing it once. \"Set the status to shipped\" is. \"Add 20\" is not.\n\nTo make an unsafe operation safe, the client sends a unique **idempotency key**. The server records the key with the result, in the same transaction as the work:\n\n1. Key not seen: do the work, and store the key and the answer.\n2. Key seen and finished: return the stored answer.\n3. Key being saved by another request: wait for it to finish, then return its answer.\n\n## Worked example\n\n```sql\nBEGIN;\nINSERT INTO requests (key, result) VALUES ('k-91', 'charged 20');  -- fails if the key exists\nUPDATE accounts SET balance = balance - 20 WHERE id = 7;\nCOMMIT;\n```\n\nIf the insert hits the unique constraint, the charge was already made. Checking for the key first and inserting later would leave a gap for two simultaneous retries.\n\n> The client creates the key once per **intention**, before the first try, and reuses it for every retry. A new key per attempt protects nothing.",
+  "exercises": [
+    {
+      "id": "sd-idempotency-q1",
+      "kind": "multi-select",
+      "prompt": "Which operations are already idempotent?",
+      "options": [
+        "Append a line to a log",
+        "Set the email address to a@x.io",
+        "Delete post 42",
+        "Increase the score by 5"
+      ],
+      "answers": [
+        1,
+        2
+      ],
+      "explanation": "Setting a value or deleting one thing leaves the same state when repeated. Appending and increasing add up."
+    },
+    {
+      "id": "sd-idempotency-q2",
+      "kind": "multiple-choice",
+      "prompt": "A client makes a new idempotency key for each retry. What happens?",
+      "options": [
+        "The server rejects every retry",
+        "All charges are refunded in the end",
+        "Retries can still repeat the charge",
+        "The first charge is cancelled"
+      ],
+      "answer": 2,
+      "explanation": "The server sees each attempt as a new request. The key must stand for the payment, not for the attempt."
+    },
+    {
+      "id": "sd-idempotency-q3",
+      "kind": "multiple-choice",
+      "prompt": "Why store the key in the same transaction as the work?",
+      "options": [
+        "So the key takes up less space",
+        "So one is never saved without the other",
+        "So other clients can read the key",
+        "So the key can be deleted sooner"
+      ],
+      "answer": 1,
+      "explanation": "If the work is saved and the key is lost, a retry repeats the work. If the key is saved and the work is lost, a retry wrongly reports success."
+    },
+    {
+      "id": "sd-idempotency-q4",
+      "kind": "find-the-bug",
+      "prompt": "Two retries arrive at the same moment. Tap the line where the protection has a gap.",
+      "code": {
+        "lang": "python",
+        "source": "def charge(key, account, cents):\n    if db.exists(\"requests\", key):\n        return db.result(\"requests\", key)\n    result = payments.charge(account, cents)\n    db.insert(\"requests\", key, result)\n    return result"
+      },
+      "bugLines": [
+        2,
+        4,
+        5
+      ],
+      "explanation": "Both requests can check before either inserts, and both then charge. Insert the key first, under a unique constraint, so only the winner goes on. Pass the same key to the payment provider too, so a retry after a crash is safe."
+    }
+  ]
+}

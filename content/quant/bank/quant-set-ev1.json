@@ -1,0 +1,150 @@
+{
+  "id": "quant-set-ev1",
+  "track": "quant",
+  "unit": "bank",
+  "title": "Set 5: Expected value",
+  "minutes": 20,
+  "order": 5,
+  "version": 1,
+  "prerequisites": [
+    "quant-ev-basics"
+  ],
+  "skill": "Expected value",
+  "body": "Ten problems on fair prices and averages.\n\nWork on paper first. Give an exact fraction when you can. Hints are there if you are stuck, and each problem has a worked solution.",
+  "exercises": [
+    {
+      "id": "quant-set-ev1-q1",
+      "kind": "numeric",
+      "prompt": "A lottery ticket wins $1,000 with probability 1/500, and $10 with probability 1/20. What is its expected payout in dollars?",
+      "answer": 2.5,
+      "tolerance": 0.0006,
+      "explanation": "2 + 0.5 = 2.5.",
+      "answerText": "2.50",
+      "difficulty": 1,
+      "hints": [
+        "Multiply each prize by its probability."
+      ],
+      "unit": "dollars"
+    },
+    {
+      "id": "quant-set-ev1-q2",
+      "kind": "numeric",
+      "prompt": "You roll two dice, and win the difference between them in dollars. What is the expected win?",
+      "answer": 1.9444444444444444,
+      "tolerance": 0.0006,
+      "explanation": "Differences 1 to 5 occur 10, 8, 6, 4 and 2 times: 70/36 = 35/18 = $1.94.",
+      "answerText": "35/18",
+      "difficulty": 1,
+      "hints": [
+        "How often does each difference occur?"
+      ],
+      "unit": "dollars"
+    },
+    {
+      "id": "quant-set-ev1-q3",
+      "kind": "numeric",
+      "prompt": "What is the expected value of the higher of two dice?",
+      "answer": 4.472222222222222,
+      "tolerance": 0.0006,
+      "explanation": "P(max = k) = (2k − 1)/36. The sum of k(2k − 1) is 161. So 4.47.",
+      "answerText": "161/36",
+      "difficulty": 1,
+      "hints": [
+        "How many pairs have a maximum of exactly k?"
+      ]
+    },
+    {
+      "id": "quant-set-ev1-q4",
+      "kind": "numeric",
+      "prompt": "You pick 3 different numbers from 1 to 10 at random. What is the expected value of the largest?",
+      "answer": 8.25,
+      "tolerance": 0.0006,
+      "explanation": "k(n + 1)/(k + 1) = 3 × 11/4 = 8.25. The picks divide the line into 4 equal gaps, on average.",
+      "answerText": "8.25",
+      "difficulty": 2,
+      "hints": [
+        "The three numbers split 1 to 10 into gaps. What is their average size?"
+      ]
+    },
+    {
+      "id": "quant-set-ev1-q5",
+      "kind": "numeric",
+      "prompt": "Three points are placed at random between 0 and 1. What is the expected position of the smallest?",
+      "answer": 0.25,
+      "tolerance": 0.0006,
+      "explanation": "The three points make 4 gaps with equal averages: 1/4.",
+      "answerText": "1/4",
+      "difficulty": 2,
+      "hints": [
+        "How many gaps do 3 points make?"
+      ]
+    },
+    {
+      "id": "quant-set-ev1-q6",
+      "kind": "numeric",
+      "prompt": "You roll a die. If it shows 6, you roll again and add, and go on as long as you roll sixes. What is the expected total?",
+      "answer": 4.2,
+      "tolerance": 0.0006,
+      "explanation": "E = 3.5 + E/6, so E = 3.5 × 6/5 = 4.2.",
+      "answerText": "4.2",
+      "difficulty": 2,
+      "hints": [
+        "Write E in terms of itself."
+      ]
+    },
+    {
+      "id": "quant-set-ev1-q7",
+      "kind": "numeric",
+      "prompt": "A game costs $1. You flip a fair coin until the first tail, and win $1 for every head before it. What is your expected profit in dollars?",
+      "answer": 0,
+      "tolerance": 0,
+      "explanation": "The expected number of heads before the first tail is 1. The game is fair.",
+      "difficulty": 1,
+      "hints": [
+        "How many flips are there on average, counting the tail?"
+      ],
+      "unit": "dollars"
+    },
+    {
+      "id": "quant-set-ev1-q8",
+      "kind": "numeric",
+      "prompt": "Three envelopes hold $10, $20 and $60. You take one without opening it. You are then shown what is in one of the other two, picked at random, and may swap yours for it. What is the expected win with the best play, in dollars?",
+      "answer": 45,
+      "tolerance": 0,
+      "explanation": "Shown 60: swap, for 60. Shown 10: keep, since yours averages (20 + 60)/2 = 40. Shown 20: keep, for (10 + 60)/2 = 35. The average is 135/3 = 45.",
+      "difficulty": 3,
+      "hints": [
+        "There are three cases, one for each amount you may be shown.",
+        "If you keep, what is your envelope worth on average?"
+      ],
+      "unit": "dollars"
+    },
+    {
+      "id": "quant-set-ev1-q9",
+      "kind": "numeric",
+      "prompt": "A bag has 3 red and 2 blue balls. You draw without replacement until you get a red one. What is the expected number of draws?",
+      "answer": 1.5,
+      "tolerance": 0.0006,
+      "explanation": "The 3 red balls make 4 gaps for 2 blue ones: 1/2 blue ball before the first red. Plus one: 1.5.",
+      "answerText": "1.5",
+      "difficulty": 2,
+      "hints": [
+        "How many blue balls come before the first red, on average?"
+      ]
+    },
+    {
+      "id": "quant-set-ev1-q10",
+      "kind": "numeric",
+      "prompt": "Two dice are rolled. You win the product in dollars. What is the expected win?",
+      "answer": 12.25,
+      "tolerance": 0.0006,
+      "explanation": "The dice are independent: 3.5 × 3.5 = 12.25.",
+      "answerText": "12.25",
+      "difficulty": 1,
+      "hints": [
+        "When may you multiply averages?"
+      ],
+      "unit": "dollars"
+    }
+  ]
+}

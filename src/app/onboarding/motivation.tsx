@@ -1,6 +1,4 @@
-import DateTimePicker, {
-  type DateTimePickerEvent,
-} from '@react-native-community/datetimepicker';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
@@ -11,6 +9,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { localDateString } from '@/db/attempts';
 import { setConfig } from '@/db/config';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 
 const MOTIVATIONS = [
@@ -25,6 +24,7 @@ const MOTIVATIONS = [
 export default function MotivationStep() {
   const router = useRouter();
   const theme = useTheme();
+  const scheme = useColorScheme();
 
   const [motivation, setMotivation] = useState<string | null>(null);
   const [hasInterview, setHasInterview] = useState(false);
@@ -38,12 +38,6 @@ export default function MotivationStep() {
   // gated behind a tap. iOS renders inline and stays visible.
   const [showPicker, setShowPicker] = useState(false);
 
-  function onDateChange(event: DateTimePickerEvent, selected?: Date) {
-    // Android fires 'dismissed' on cancel; only close + commit on 'set'.
-    if (Platform.OS === 'android') setShowPicker(false);
-    if (event.type === 'set' && selected) setDate(selected);
-  }
-
   function formatDate(d: Date): string {
     return d.toLocaleDateString(undefined, {
       year: 'numeric',
@@ -52,6 +46,8 @@ export default function MotivationStep() {
     });
   }
 
+  const go = () => router.push('/onboarding/commitment');
+
   async function next() {
     if (!motivation) return;
     try {
@@ -59,7 +55,7 @@ export default function MotivationStep() {
         motivation,
         interview_date: hasInterview ? localDateString(date) : null,
       });
-      router.push('/onboarding/commitment');
+      go();
     } catch (e) {
       Alert.alert('Could not save', String(e));
     }
@@ -67,11 +63,12 @@ export default function MotivationStep() {
 
   return (
     <OnboardingScreen
-      stepText="Step 3 of 5"
+      step={3}
       title="What's driving you?"
-      subtitle="Your reason shapes the tone of your reminders."
+      subtitle="And is there a date to work toward?"
       primaryLabel="Continue"
       onPrimary={next}
+      onSkip={go}
       primaryDisabled={!motivation}>
       <ChipGroup>
         {MOTIVATIONS.map((m) => (
@@ -89,13 +86,14 @@ export default function MotivationStep() {
           <View style={styles.toggleLabel}>
             <ThemedText type="smallBold">Upcoming interview?</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
-              We&apos;ll ramp up practice as the date nears.
+              Used to plan your weeks.
             </ThemedText>
           </View>
           <Switch
             value={hasInterview}
             onValueChange={setHasInterview}
-            trackColor={{ true: theme.accent, false: theme.backgroundSelected }}
+            accessibilityLabel="I have an upcoming interview"
+            trackColor={{ true: theme.pen, false: theme.backgroundSelected }}
             thumbColor={Platform.OS === 'android' ? theme.onAccent : undefined}
           />
         </View>
@@ -110,7 +108,7 @@ export default function MotivationStep() {
                 onPress={() => setShowPicker(true)}
                 accessibilityRole="button"
                 style={styles.dateButton}>
-                <ThemedText type="smallBold" themeColor="accent">
+                <ThemedText type="smallBold" themeColor="pen">
                   {formatDate(date)}
                 </ThemedText>
               </Pressable>
@@ -120,10 +118,14 @@ export default function MotivationStep() {
                 value={date}
                 mode="date"
                 minimumDate={new Date()}
-                accentColor={theme.accent}
-                themeVariant="dark"
+                accentColor={theme.pen}
+                themeVariant={scheme === 'dark' ? 'dark' : 'light'}
                 display={Platform.OS === 'ios' ? 'inline' : 'default'}
-                onChange={onDateChange}
+                onValueChange={(_, selected) => {
+                  if (Platform.OS === 'android') setShowPicker(false);
+                  setDate(selected);
+                }}
+                onDismiss={() => setShowPicker(false)}
               />
             ) : null}
           </View>

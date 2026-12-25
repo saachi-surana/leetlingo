@@ -1,0 +1,149 @@
+{
+  "id": "pat-drill-6",
+  "track": "dsa",
+  "unit": "name-the-pattern",
+  "title": "Name the pattern 6",
+  "minutes": 8,
+  "order": 6,
+  "version": 1,
+  "prerequisites": [
+    "pat-read-constraints",
+    "adv-mst",
+    "adv-dp-interval",
+    "adv-deque"
+  ],
+  "skill": "Choosing an approach",
+  "body": "Ten short problems, old and new patterns mixed. Decide how you would attack each one before you look at the options, and say your reason aloud.\n\nAssume about one second of running time, so roughly 10⁸ simple steps. More than one option may give the right result: pick the one that is **right and fast enough**.\n\nLook for the words that rule things out: *in a row*, *each at most once*, *known in advance*, *may be negative*.",
+  "exercises": [
+    {
+      "id": "pat-drill-6-q1",
+      "kind": "multiple-choice",
+      "prompt": "100,000 tanks hold different amounts of water. You set one level L, and every tank above it drains down to L. You need at least M liters, and M can be 10¹³. What is the highest L that is enough? The program may run for about one second.",
+      "options": [
+        "Heap: lower the fullest tank by one liter at a time",
+        "DP over tanks and liters",
+        "Sliding window over the tanks",
+        "Binary search on the level"
+      ],
+      "answer": 3,
+      "explanation": "A lower level never gives less water, so there is one switch from \"enough\" to \"not enough\", and each check is one pass. Lowering the fullest tank one liter at a time gets there too, but can take 10¹³ steps."
+    },
+    {
+      "id": "pat-drill-6-q2",
+      "kind": "multiple-choice",
+      "prompt": "A network has 100,000 computers and 200,000 cables. All cables fail one after another, in an order you know. After each failure, report the number of separate parts. The program may run for about one second.",
+      "options": [
+        "Union-find on the list in the given order",
+        "Union-find on the list read backwards",
+        "DFS after each failure",
+        "Topological sort of the failures"
+      ],
+      "answer": 1,
+      "explanation": "Union-find can merge but not split. The order is known in advance, so start with no cables and add them from the end. In the given order, every step would be a split. A DFS after each failure is right but far too slow."
+    },
+    {
+      "id": "pat-drill-6-q3",
+      "kind": "multiple-choice",
+      "prompt": "You have 500,000 unsorted numbers. Find the longest chain of values such as 7, 8, 9, wherever they stand in the list. The expected time must be O(n).",
+      "options": [
+        "Sort, then one pass",
+        "Sliding window over the list",
+        "Hash set, starting where x − 1 is missing",
+        "Monotonic stack"
+      ],
+      "answer": 2,
+      "explanation": "Position does not matter, only which values exist. Starting only at the beginning of a chain means that each value is visited a constant number of times. Sorting works, but it is O(n log n)."
+    },
+    {
+      "id": "pat-drill-6-q4",
+      "kind": "multiple-choice",
+      "prompt": "A build has 80,000 jobs with durations. Some jobs must wait for others, without cycles. There are more machines than jobs. When is the build done at the earliest?",
+      "options": [
+        "Longest path in topological order",
+        "Dijkstra from the jobs that wait for nothing",
+        "BFS that counts the levels",
+        "Min-heap: always run the shortest job first"
+      ],
+      "answer": 0,
+      "explanation": "A job starts when the *slowest* chain before it is done, so you need the longest path. Dijkstra gives the shortest one. Levels ignore durations. With enough machines there is nothing to choose, so no heap is needed."
+    },
+    {
+      "id": "pat-drill-6-q5",
+      "kind": "multiple-choice",
+      "prompt": "You have two versions of a config file with 4,000 lines each. What is the fewest line inserts and deletes that turn one into the other?",
+      "options": [
+        "Hash set of the lines that are in both",
+        "Two pointers that skip lines when they differ",
+        "DP over a prefix of each file",
+        "Sliding window over the longer file"
+      ],
+      "answer": 2,
+      "explanation": "Lines must stay in order, and 4,000 × 4,000 is 16 million cells. The set ignores order and repeated lines. Two pointers do not know in *which* file to skip when lines differ."
+    },
+    {
+      "id": "pat-drill-6-q6",
+      "kind": "multiple-choice",
+      "prompt": "A meter sends 1,000,000 values. After each one, report the median of the latest 1,001 values. The program may run for about one second.",
+      "options": [
+        "Two heaps that keep every value",
+        "Two heaps with lazy deletion",
+        "Monotonic deque",
+        "Sort the latest 1,001 values each time"
+      ],
+      "answer": 1,
+      "explanation": "The median needs both middle ends, and old values must leave. Without deletion you get the median of everything so far. A deque gives the maximum or minimum only. Sorting each time takes about 10¹⁰ steps."
+    },
+    {
+      "id": "pat-drill-6-q7",
+      "kind": "multiple-choice",
+      "prompt": "9 guests sit in a row of 9 chairs. Some pairs refuse to sit next to each other. Print every allowed seating.",
+      "options": [
+        "DP over the set of seated guests",
+        "Greedy: seat the most difficult guest first",
+        "Topological sort of the guests",
+        "Backtracking that stops at a clash"
+      ],
+      "answer": 3,
+      "explanation": "\"Print every\" means that all solutions must be built, and 9! is only 362,880. The DP over sets is the right tool for counting them, not for listing them."
+    },
+    {
+      "id": "pat-drill-6-q8",
+      "kind": "multiple-choice",
+      "prompt": "A maze has 2,000 × 2,000 cells. Entering an open cell is free, and entering a locked cell uses one key. What is the fewest keys from the entrance to the exit, in time linear in the number of cells?",
+      "options": [
+        "BFS with a deque, free moves in front",
+        "BFS with a queue, counting steps",
+        "DFS that marks visited cells",
+        "Union-find on the open cells"
+      ],
+      "answer": 0,
+      "explanation": "Costs are only 0 or 1, so a deque keeps the cells in order of cost. A plain BFS finds the fewest *steps*, and that path may use many keys. Union-find only tells whether a way without keys exists."
+    },
+    {
+      "id": "pat-drill-6-q9",
+      "kind": "multiple-choice",
+      "prompt": "A map of 1,000 × 1,000 cells holds the rainfall of last year. You must answer 1,000,000 questions of the form: how much rain fell in this rectangle? The program may run for about one second.",
+      "options": [
+        "Prefix sums for each row",
+        "Sliding window over the rectangles",
+        "Hash map of the rectangles asked so far",
+        "2D prefix sums"
+      ],
+      "answer": 3,
+      "explanation": "The map never changes, so one table answers each question with four lookups. Prefix sums for each row are right, but a tall rectangle needs up to 1,000 rows, which makes 10⁹ steps in total."
+    },
+    {
+      "id": "pat-drill-6-q10",
+      "kind": "multiple-choice",
+      "prompt": "You get 100,000 job offers, each with a start, an end and a payment. You can do only one at a time. What is the most you can earn?",
+      "options": [
+        "Take the offer that ends first",
+        "Sort by end, then DP with binary search",
+        "Take the best paid offer first",
+        "Heap of the end times of running jobs"
+      ],
+      "answer": 1,
+      "explanation": "The payments differ, so for each offer you compare taking it with skipping it. Ending first is the right greedy only if you want the *number* of jobs. The best paid offer can block two others that pay more together."
+    }
+  ]
+}

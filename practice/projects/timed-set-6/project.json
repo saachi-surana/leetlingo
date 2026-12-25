@@ -1,0 +1,31 @@
+{
+  "id": "timed-set-6",
+  "number": 106,
+  "kind": "set",
+  "title": "Timed set 6",
+  "summary": "Tickets, stack machines, mirrors and teams",
+  "minutes": 70,
+  "className": "Task1",
+  "levels": [
+    {
+      "title": "Lucky tickets",
+      "points": 200,
+      "className": "Task1"
+    },
+    {
+      "title": "Stack machine",
+      "points": 250,
+      "className": "Task2"
+    },
+    {
+      "title": "Mirror maze",
+      "points": 300,
+      "className": "Task3"
+    },
+    {
+      "title": "Merging teams",
+      "points": 250,
+      "className": "Task4"
+    }
+  ]
+}

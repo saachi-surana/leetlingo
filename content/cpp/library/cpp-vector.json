@@ -1,0 +1,97 @@
+{
+  "id": "cpp-vector",
+  "track": "cpp",
+  "unit": "library",
+  "title": "vector and string",
+  "minutes": 6,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [
+    "cpp-values"
+  ],
+  "skill": "C++ containers",
+  "body": "`std::vector<T>` is the `ArrayList` of C++, but the elements lie directly side by side, with no boxing.\n\n- **Size and capacity.** `reserve(n)` only sets memory aside, and the size stays the same. `resize(n)` really creates elements.\n- **Growth.** When the capacity is used up, `push_back` gets a bigger block and moves or copies everything there. On average, `push_back` is still O(1).\n- **Checks.** `v[i]` checks nothing. `v.at(i)` throws `std::out_of_range`.\n- **`emplace_back(args)`** builds the new element in place from constructor arguments. For an object that exists already, it does the same as `push_back`.\n\n`std::string` can be changed, and `s += c` is O(1) on average, so you need no `StringBuilder`. Two traps:\n\n- `s.substr(pos, count)` takes a **count**, not an end index as in Java. It also copies. `std::string_view` (C++17) gives a slice without a copy, as long as the original string lives.\n- `size()` is **unsigned**. On an empty vector, `v.size() - 1` is not -1 but the largest possible value.\n\n## Worked example\n\n```cpp\nstd::vector<std::string> split(const std::string& s, char sep) {\n    std::vector<std::string> parts;\n    std::size_t start = 0;\n    while (true) {\n        std::size_t end = s.find(sep, start);\n        if (end == std::string::npos) break;\n        parts.push_back(s.substr(start, end - start));\n        start = end + 1;\n    }\n    parts.push_back(s.substr(start));\n    return parts;\n}\n```\n\n`find` returns `std::string::npos` when nothing is found, where Java returns -1. Store the result in a `std::size_t`, not in an `int`. Note `end - start`, which is the count.\n\n> Write `i + 1 < v.size()` instead of `i < v.size() - 1`. It is correct for an empty vector too.",
+  "exercises": [
+    {
+      "id": "cpp-vector-q1",
+      "kind": "find-the-bug",
+      "prompt": "This should return true for sorted input, but it can crash. Tap the faulty line, or say there is no bug.",
+      "code": {
+        "lang": "cpp",
+        "source": "bool isSorted(const std::vector<int>& v) {\n    for (std::size_t i = 0; i < v.size() - 1; ++i) {\n        if (v[i] > v[i + 1]) return false;\n    }\n    return true;\n}"
+      },
+      "bugLines": [
+        2
+      ],
+      "explanation": "`size()` is unsigned. For an empty vector, `v.size() - 1` becomes the largest possible value, so the loop reads far outside.",
+      "fix": "    for (std::size_t i = 0; i + 1 < v.size(); ++i) {"
+    },
+    {
+      "id": "cpp-vector-q2",
+      "kind": "numeric",
+      "prompt": "What does this print?",
+      "code": {
+        "lang": "cpp",
+        "source": "std::vector<int> v;\nv.resize(3);\nv.reserve(10);\nv.push_back(7);\nstd::cout << v.size();"
+      },
+      "answer": 4,
+      "tolerance": 0,
+      "explanation": "`resize(3)` creates three zeros. `reserve(10)` changes only the capacity. `push_back` adds the fourth element."
+    },
+    {
+      "id": "cpp-vector-q3",
+      "kind": "multiple-choice",
+      "prompt": "What does this C++ code print?",
+      "code": {
+        "lang": "cpp",
+        "source": "std::string s = \"interview\";\nstd::cout << s.substr(2, 5);"
+      },
+      "options": [
+        "ter",
+        "terv",
+        "tervi",
+        "erv"
+      ],
+      "answer": 2,
+      "explanation": "The second argument is a count: 5 characters from index 2. In Java, `substring(2, 5)` would stop before index 5 and give \"ter\"."
+    },
+    {
+      "id": "cpp-vector-q4",
+      "kind": "multiple-choice",
+      "prompt": "What is wrong with this code?",
+      "code": {
+        "lang": "cpp",
+        "source": "std::vector<int> v;\nv.reserve(5);\nv[0] = 1;"
+      },
+      "options": [
+        "There are no elements yet, so `v[0]` is out of range",
+        "`reserve` makes the vector read-only until it is full",
+        "`v[0] = 1` inserts at the front and moves all others",
+        "Nothing: `reserve(5)` creates five zeros"
+      ],
+      "answer": 0,
+      "explanation": "`reserve` sets memory aside, but the size is still 0. Use `resize(5)`, or `push_back`. The mistake often seems to work, because nothing checks the index."
+    },
+    {
+      "id": "cpp-vector-q5",
+      "kind": "numeric",
+      "prompt": "A string has 10,000 characters. `solve(s)` stops on an empty string, and otherwise calls `solve(s.substr(1))` once. How many characters do all the `substr` calls copy together?",
+      "answer": 49995000,
+      "tolerance": 0,
+      "explanation": "The calls copy 9,999 + 9,998 + ... + 0 = 9,999 * 10,000 / 2 characters. The recursion looks linear but is O(n²). Pass an index or a `std::string_view` instead."
+    },
+    {
+      "id": "cpp-vector-q6",
+      "kind": "multiple-choice",
+      "prompt": "`rows` is an empty `std::vector<std::vector<int>>`. What does `rows.emplace_back(3, 0)` add?",
+      "options": [
+        "One row with the elements 3 and 0",
+        "Three rows, all of them empty",
+        "Nothing, because it does not compile",
+        "One row with three zeros"
+      ],
+      "answer": 3,
+      "explanation": "`emplace_back` passes its arguments to a constructor, here `std::vector<int>(3, 0)`: three copies of 0. For a row with the elements 3 and 0, use `rows.push_back({3, 0})`."
+    }
+  ]
+}

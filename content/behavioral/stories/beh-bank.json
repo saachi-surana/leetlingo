@@ -1,0 +1,70 @@
+{
+  "id": "beh-bank",
+  "track": "behavioral",
+  "unit": "stories",
+  "title": "Build a small story bank",
+  "minutes": 5,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "beh-shape"
+  ],
+  "skill": "Storytelling",
+  "body": "You do not need an answer for each of fifty questions. You need **five to seven true stories** that can each answer several.\n\nLook for moments when something was at stake: a deadline, a disagreement, a mistake, something you started without being asked, something you had to learn fast, someone you helped.\n\nFor each one, write a few words, not a script:\n\n- the headline\n- the problem\n- two or three actions, each with a reason\n- the result\n- what you learned\n\n## Worked example\n\nOne story about a broken merge the night before a deadline could answer:\n\n- \"a time under pressure\" — start from the clock\n- \"a conflict with a teammate\" — start from the disagreement about whose version to keep\n- \"a mistake you made\" — start from skipping the test\n\nThe facts stay the same. Only the **starting point** and the emphasis change.\n\n> **Your stories**, under Practice, keeps your bank. It stays on your phone, and in your own backup if you have set one up.",
+  "exercises": [
+    {
+      "id": "beh-bank-q1",
+      "kind": "multiple-choice",
+      "prompt": "Why prepare notes and not a full script?",
+      "options": [
+        "A script breaks as soon as the question differs",
+        "A script is too short for two minutes",
+        "Interviewers do not allow any preparation",
+        "Notes make it easier to add details later"
+      ],
+      "answer": 0,
+      "explanation": "You want to know the story, not the sentences. Memorized answers also sound memorized."
+    },
+    {
+      "id": "beh-bank-q2",
+      "kind": "multiple-choice",
+      "prompt": "You have four stories, and all of them are about technical bugs. What is missing most?",
+      "options": [
+        "Stories with harder technical bugs",
+        "Stories about working with people",
+        "Stories from before your studies",
+        "Stories that took a longer time"
+      ],
+      "answer": 1,
+      "explanation": "Many questions are about disagreement, help and feedback. Bugs alone cannot answer them."
+    },
+    {
+      "id": "beh-bank-q3",
+      "kind": "multi-select",
+      "prompt": "Which moments make good stories?",
+      "options": [
+        "You finished an easy task on time as usual",
+        "You watched a teammate solve a hard problem",
+        "You found your own mistake and told people early",
+        "You changed your mind after a teammate's argument"
+      ],
+      "answers": [
+        2,
+        3
+      ],
+      "explanation": "In a good story, something was at stake, and you made a choice."
+    },
+    {
+      "id": "beh-bank-q4",
+      "kind": "short-answer",
+      "prompt": "Write the headline of one true story of yours, in a single sentence that names the problem.",
+      "modelAnswer": "There is no model answer, because it has to be yours. A strong headline names what was at stake, and does not give away the ending. Compare the shape: \"[Something] was about to go wrong, [time] before [event].\"",
+      "checklist": [
+        "It is true, and it is about you",
+        "It names a problem, not a topic",
+        "It is one sentence that you can say in one breath"
+      ],
+      "explanation": "If you cannot write the headline, the story probably has no clear problem yet. Try another one."
+    }
+  ]
+}

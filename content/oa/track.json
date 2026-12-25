@@ -1,0 +1,33 @@
+{
+  "id": "oa",
+  "title": "Online assessments",
+  "blurb": "Technique for progressive projects, timed sets and integration rounds.",
+  "order": 2,
+  "units": [
+    {
+      "id": "plan",
+      "title": "Read and plan",
+      "blurb": "Spend the first minutes so the last ones are easy."
+    },
+    {
+      "id": "build",
+      "title": "Build under time",
+      "blurb": "Structure and tools that survive level 4."
+    },
+    {
+      "id": "finish",
+      "title": "Points and pressure",
+      "blurb": "Get the score your code deserves."
+    },
+    {
+      "id": "integrate",
+      "title": "Integration rounds",
+      "blurb": "Someone else's API, its documents, and an hour to make it work."
+    },
+    {
+      "id": "debug",
+      "title": "Debugging rounds",
+      "blurb": "Unfamiliar code, a bug report, and a fix you can prove."
+    }
+  ]
+}

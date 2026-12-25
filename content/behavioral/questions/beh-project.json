@@ -1,0 +1,80 @@
+{
+  "id": "beh-project",
+  "track": "behavioral",
+  "unit": "questions",
+  "title": "Walk me through a project",
+  "minutes": 6,
+  "order": 4,
+  "version": 1,
+  "prerequisites": [
+    "beh-follow"
+  ],
+  "skill": "Hard questions",
+  "body": "This question is half behavioral and half technical. It often gets 10 to 20 minutes, so it deserves the most preparation of all.\n\nGive a **map** first, in under a minute. Then let them choose where to go.\n\n1. **What it does,** in one sentence a stranger understands.\n2. **Your part,** and how many people worked on it.\n3. **The hard part.** One problem that had no obvious answer.\n4. **How it ended.** Used by whom? What happened then?\n\nThen stop, and ask: \"Shall I go into the hard part, or would you like another area?\"\n\n## Worked example\n\nCompare two openings for the same project:\n\n- \"It is a React app with a Node backend, PostgreSQL, Redis, Docker, and we used GitHub Actions…\"\n- \"It lets a lab book shared machines. Two of us built it, and I did the booking logic. The hard part was two people booking the same slot at once. We solved that, and the lab still uses it. Shall I go into the hard part?\"\n\nThe first is a list of tools. The second gives an interviewer three good questions to ask.\n\n**Choose the project** you can defend, not the most impressive one. You should be able to draw it from memory, name its weakest part, and say why you built it that way.\n\n> Prepare one drawing with at most six boxes. If you cannot draw it in two minutes, you are still showing too much.",
+  "exercises": [
+    {
+      "id": "beh-project-q1",
+      "kind": "order-steps",
+      "prompt": "Order a short opening for \"Walk me through a project\".",
+      "steps": [
+        "Say in one sentence what it does",
+        "Say what your own part was",
+        "Name the one hard problem",
+        "Say how that problem was solved, and how it ended",
+        "Ask where they would like to go deeper"
+      ],
+      "explanation": "They need to know what it is before your part makes sense, and the problem before the ending. The question comes last, because it hands the choice to them."
+    },
+    {
+      "id": "beh-project-q2",
+      "kind": "multiple-choice",
+      "prompt": "Which opening helps an interviewer most?",
+      "options": [
+        "\"We used React, Node, Redis and Docker, and ran it all in the cloud.\"",
+        "\"It was a very complex system, with a great many moving parts in it.\"",
+        "\"It lets a lab book machines. I built the part that stops double bookings.\"",
+        "\"It started as an idea that I had in my second year.\""
+      ],
+      "answer": 2,
+      "explanation": "It says what the project is for and what you did, and it offers a technical question to ask next."
+    },
+    {
+      "id": "beh-project-q3",
+      "kind": "multiple-choice",
+      "prompt": "Which project should you prepare for this question?",
+      "options": [
+        "One you can explain down to its weakest part",
+        "The one with the most users, whatever you did in it",
+        "The newest one, even if it is not finished",
+        "The one that uses the tools in the job post"
+      ],
+      "answer": 0,
+      "explanation": "You will be asked why, at every level. A small project that you know fully beats a large one that you watched."
+    },
+    {
+      "id": "beh-project-q4",
+      "kind": "multiple-choice",
+      "prompt": "\"What is the weakest part of this system?\" Which is the best answer?",
+      "options": [
+        "\"It has none that I know of, and our users never complained.\"",
+        "\"The tests. Changes to booking times are only checked by hand.\"",
+        "\"The part that my teammate wrote, which I never really looked at.\"",
+        "\"Every system could be improved in many ways, and so could this one.\""
+      ],
+      "answer": 1,
+      "explanation": "It is specific, and says what can go wrong. It also shows that you have looked at your own work critically."
+    },
+    {
+      "id": "beh-project-q5",
+      "kind": "short-answer",
+      "prompt": "Choose one real project of yours. Write its map in three sentences: what it does, what your part was, and the one hard problem.",
+      "modelAnswer": "A skeleton to fill with your own facts:\n\n\"[Project] lets [who] do [what]. There were [n] of us, and I built [part]. The hard part was [problem], because [why there was no obvious answer].\"",
+      "checklist": [
+        "A stranger would understand the first sentence",
+        "Your own part is clear",
+        "The problem is a decision, not a list of tools"
+      ],
+      "explanation": "Say it aloud once. If it takes more than 40 seconds, shorten each sentence, but keep all three."
+    }
+  ]
+}

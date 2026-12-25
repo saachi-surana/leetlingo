@@ -1,0 +1,31 @@
+{
+  "id": "timed-set-2",
+  "number": 102,
+  "kind": "set",
+  "title": "Timed set 2",
+  "summary": "Coins, logs, rings and balance",
+  "minutes": 70,
+  "className": "Task1",
+  "levels": [
+    {
+      "title": "Till change",
+      "points": 200,
+      "className": "Task1"
+    },
+    {
+      "title": "Collapse the log",
+      "points": 250,
+      "className": "Task2"
+    },
+    {
+      "title": "Ring sums",
+      "points": 300,
+      "className": "Task3"
+    },
+    {
+      "title": "Balanced stretch",
+      "points": 250,
+      "className": "Task4"
+    }
+  ]
+}

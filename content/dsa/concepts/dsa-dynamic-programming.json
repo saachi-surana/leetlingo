@@ -1,0 +1,119 @@
+{
+  "id": "dsa-dynamic-programming",
+  "track": "dsa",
+  "unit": "concepts",
+  "title": "Dynamic programming",
+  "minutes": 5,
+  "order": 5,
+  "version": 1,
+  "prerequisites": [],
+  "skill": "Dynamic Programming",
+  "body": "Dynamic programming is recursion that remembers. It applies when a problem splits into smaller versions of itself and those versions repeat.\n\n## Worked example\n\nIn how many ways can you climb n stairs taking 1 or 2 at a time?\n\n1. **State:** `ways(i)` is the number of ways to reach step i.\n2. **Recurrence:** the last move was 1 or 2, so `ways(i) = ways(i-1) + ways(i-2)`.\n3. **Base cases:** `ways(0) = 1`, `ways(1) = 1`.\n4. **Order:** small i first.\n\nFor n = 5 the table is 1, 1, 2, 3, 5, 8, so the answer is 8. Only the last two values matter, so memory drops from O(n) to O(1).\n\n> Write the state in one full sentence before any code. If you cannot, the recurrence will not come.",
+  "exercises": [
+    {
+      "id": "dynamic-programming-1",
+      "kind": "multiple-choice",
+      "prompt": "Which TWO properties signal that a problem is a good fit for DP?",
+      "options": [
+        "Sorted input and no repeated elements at all",
+        "Constant extra space and no recursion needed",
+        "A single base case and no branching choices",
+        "Optimal substructure and repeated subproblems"
+      ],
+      "answer": 3,
+      "explanation": "DP applies when an optimal solution is built from optimal sub-solutions (optimal substructure) and the same subproblems recur (overlapping subproblems) so caching pays off."
+    },
+    {
+      "id": "dynamic-programming-2",
+      "kind": "multiple-choice",
+      "prompt": "Memoization is best described as:",
+      "options": [
+        "Filling a table from the smallest case upward",
+        "Sorting the subproblems before solving them",
+        "Recursion that caches each subproblem",
+        "Replacing the recursion with a plain loop"
+      ],
+      "answer": 2,
+      "explanation": "Memoization keeps the natural recursive (top-down) structure but stores each subproblem’s result the first time it is computed, so repeats are O(1) lookups."
+    },
+    {
+      "id": "dynamic-programming-3",
+      "kind": "multiple-choice",
+      "prompt": "Tabulation refers to:",
+      "options": [
+        "Top-down recursion with a cache in front",
+        "Filling a table from the base cases up",
+        "Randomly sampling subproblems to estimate",
+        "Using a hash table where an array would do"
+      ],
+      "answer": 1,
+      "explanation": "Tabulation solves the smallest subproblems first and iteratively builds larger ones into a table — no recursion, and often better constant factors and no stack-depth risk."
+    },
+    {
+      "id": "dynamic-programming-4",
+      "kind": "multiple-choice",
+      "prompt": "The NAIVE recursive Fibonacci (no caching) has time complexity:",
+      "options": [
+        "O(n)",
+        "O(n log n)",
+        "O(2ⁿ)",
+        "O(n²)"
+      ],
+      "answer": 2,
+      "explanation": "Each call spawns two more, re-computing the same values, giving exponential O(2ⁿ). Memoization collapses it to O(n) by computing each fib(k) once.",
+      "keepOrder": true
+    },
+    {
+      "id": "dynamic-programming-5",
+      "kind": "multiple-choice",
+      "prompt": "In DP, why does a correct base case matter so much?",
+      "options": [
+        "It makes the code shorter and easier to read",
+        "It matters only for recursion, not tabulation",
+        "It lowers the time complexity of the solution",
+        "Every later state is built from it"
+      ],
+      "answer": 3,
+      "explanation": "Every other state is derived from the base cases. If they are wrong or missing, the entire table/recursion is built on bad values (or never terminates)."
+    },
+    {
+      "id": "dynamic-programming-6",
+      "kind": "multiple-choice",
+      "prompt": "The classic 0/1 knapsack DP uses an O(n × W) table. Its space can often be reduced to:",
+      "options": [
+        "O(1) with careful bit tricks",
+        "O(n²) by swapping the dimensions",
+        "O(W) with one rolling row",
+        "It cannot be reduced any further"
+      ],
+      "answer": 2,
+      "explanation": "Each row depends only on the previous row, so one 1D array of W + 1 entries is enough. For each item, loop the capacity from W down to the item's weight; going upward could use the same item twice. Space drops to O(W)."
+    },
+    {
+      "id": "dynamic-programming-7",
+      "kind": "multiple-choice",
+      "prompt": "When subproblems DO NOT overlap, DP over plain recursion mainly gives you:",
+      "options": [
+        "A large speedup, because results are cached",
+        "Little: there is nothing to reuse",
+        "Lower memory use in nearly every case",
+        "Correct answers that recursion would miss"
+      ],
+      "answer": 1,
+      "explanation": "Caching only helps when the same subproblem recurs. With no overlap (e.g. merge sort’s halves), memoization adds overhead without saving work — it is just divide-and-conquer."
+    },
+    {
+      "id": "dynamic-programming-8",
+      "kind": "multiple-choice",
+      "prompt": "The first step in designing a DP solution is usually to:",
+      "options": [
+        "Define the state and its recurrence",
+        "Choose between an array and a hash map",
+        "Write the final loop, then the base case",
+        "Pick the language with the fastest recursion"
+      ],
+      "answer": 0,
+      "explanation": "Nail down what a \"state\" represents and how it depends on smaller states (the recurrence); the table shape, base cases, and iteration order all follow from that."
+    }
+  ]
+}

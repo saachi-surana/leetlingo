@@ -1,0 +1,90 @@
+{
+  "id": "ai-review-set-5",
+  "track": "ai-assisted",
+  "unit": "reviews",
+  "title": "Review set 5: Read the request again",
+  "minutes": 10,
+  "order": 5,
+  "version": 2,
+  "prerequisites": [
+    "ai-review-set-4"
+  ],
+  "skill": "Code review",
+  "body": "Compare the code with the task, phrase by phrase. The most convincing mistakes solve a slightly different problem.\n\nTap every line you believe is wrong. **Some pieces have no bug at all**; say so if that is what you find. Every bug here was proved by a test that fails on this code and passes on the fix.",
+  "exercises": [
+    {
+      "id": "review-retry",
+      "kind": "find-the-bug",
+      "prompt": "An assistant wrote this for the task: \"Call a function up to 3 times. Return its result, or raise the last error if every try fails.\" Review it.",
+      "code": {
+        "lang": "python",
+        "source": "class Retry:\n    \"\"\"Repeats an operation that sometimes fails.\"\"\"\n\n    attempts = 3\n\n    def run(self, operation):\n        for _ in range(self.attempts):\n            try:\n                return operation()\n            except Exception as error:\n                last_error = error\n        return None"
+      },
+      "bugLines": [
+        12
+      ],
+      "explanation": "It stores `last_error`, and then never uses it. After three failures, the caller gets None, which looks like a result. A variable that is written but never read is a good hint that a step is missing.",
+      "difficulty": 2,
+      "fix": "class Retry:\n    \"\"\"Repeats an operation that sometimes fails.\"\"\"\n\n    attempts = 3\n\n    def run(self, operation):\n        last_error = None\n        for _ in range(self.attempts):\n            try:\n                return operation()\n            except Exception as error:\n                last_error = error\n        raise last_error"
+    },
+    {
+      "id": "review-safe-tally",
+      "kind": "find-the-bug",
+      "prompt": "An assistant wrote this for the task: \"Count votes from many threads, and report the total. No vote may be lost.\" Review it.",
+      "code": {
+        "lang": "java",
+        "source": "import java.util.Map;\nimport java.util.concurrent.ConcurrentHashMap;\nimport java.util.concurrent.atomic.LongAdder;\n\n/** Counts votes from many threads. */\nclass VoteTally {\n  private final Map<String, LongAdder> votes = new ConcurrentHashMap<>();\n\n  void vote(String choice) {\n    votes.computeIfAbsent(choice, k -> new LongAdder()).increment();\n  }\n\n  long total() {\n    return votes.values().stream().mapToLong(LongAdder::sum).sum();\n  }\n}"
+      },
+      "bugLines": [],
+      "explanation": "This is correct. `computeIfAbsent` creates each counter exactly once, and `LongAdder` counts safely from many threads. Compare it with a `get` followed by a `put`, which loses votes. A total read **during** voting may be a moment old, but the task asks only that none are lost.",
+      "difficulty": 3
+    },
+    {
+      "id": "review-dedupe-order",
+      "kind": "find-the-bug",
+      "prompt": "An assistant wrote this for the task: \"Remove repeated tags, ignoring upper and lower case. Keep the first spelling of each, in the original order.\" Review it.",
+      "code": {
+        "lang": "python",
+        "source": "class Tags:\n    \"\"\"Cleans up user-entered tags.\"\"\"\n\n    def clean(self, tags):\n        # Lowercase for case-insensitive comparison, and sort for a stable result.\n        return sorted(set(t.lower() for t in tags))"
+      },
+      "bugLines": [
+        5,
+        6
+      ],
+      "explanation": "It is tidy code for a different task. The request was to keep the first spelling and the original order; this returns lowercase tags in alphabetical order. Compare the result with the request, line by line, before you admire the code.",
+      "difficulty": 1,
+      "fix": "class Tags:\n    \"\"\"Cleans up user-entered tags.\"\"\"\n\n    def clean(self, tags):\n        first = {}\n        for tag in tags:\n            first.setdefault(tag.lower(), tag)\n        return list(first.values())"
+    },
+    {
+      "id": "review-remove-expired",
+      "kind": "find-the-bug",
+      "prompt": "An assistant wrote this for the task: \"Remove all sessions that ended before the given time, and return those left. The list holds end times.\" Review it.",
+      "code": {
+        "lang": "java",
+        "source": "import java.util.ArrayList;\nimport java.util.List;\n\n/** Tracks when sessions end. */\nclass Sessions {\n  static List<Integer> active(List<Integer> endTimes, int now) {\n    List<Integer> ends = new ArrayList<>(endTimes);\n    for (int i = 0; i < ends.size(); i++) {\n      if (ends.get(i) < now) ends.remove(i);\n    }\n    return ends;\n  }\n}"
+      },
+      "bugLines": [
+        8,
+        9
+      ],
+      "explanation": "Removing element i moves the next one into its place, and then `i++` skips it. So with two expired sessions side by side, the second survives. A test where they are not neighbors passes. `removeIf` avoids the question entirely.",
+      "difficulty": 2,
+      "fix": "import java.util.ArrayList;\nimport java.util.List;\n\n/** Tracks when sessions end. */\nclass Sessions {\n  static List<Integer> active(List<Integer> endTimes, int now) {\n    List<Integer> ends = new ArrayList<>(endTimes);\n    ends.removeIf(end -> end < now);\n    return ends;\n  }\n}"
+    },
+    {
+      "id": "review-opening-hours",
+      "kind": "find-the-bug",
+      "prompt": "An assistant wrote this for the task: \"Support is open from 9:00 until 17:00, Monday (0) to Friday (4). At 17:00 it is closed. Say whether it is open.\" Review it.",
+      "code": {
+        "lang": "python",
+        "source": "class Support:\n    \"\"\"Opening hours of the support desk.\"\"\"\n\n    def is_open(self, weekday, hour, minute):\n        # Open 9 to 17 on weekdays.\n        return weekday < 5 and 9 <= hour <= 17"
+      },
+      "bugLines": [
+        6
+      ],
+      "explanation": "`hour <= 17` is true until 17:59, so the desk stays \"open\" for an extra hour. `minute` is passed in and never used, which is a clue. With the end not included, `hour < 17` is exact, and no minutes are needed.",
+      "difficulty": 1,
+      "fix": "class Support:\n    \"\"\"Opening hours of the support desk.\"\"\"\n\n    def is_open(self, weekday, hour, minute):\n        # Open 9:00 to 16:59 on weekdays.\n        return weekday < 5 and 9 <= hour < 17"
+    }
+  ]
+}

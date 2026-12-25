@@ -1,0 +1,156 @@
+{
+  "id": "quant-set-hard-6",
+  "track": "quant",
+  "unit": "bank",
+  "title": "Hard set 6: Bets, options and auctions",
+  "minutes": 30,
+  "order": 12,
+  "version": 1,
+  "prerequisites": [
+    "quant-bet-kelly",
+    "quant-opt-pricing",
+    "quant-mm-inventory"
+  ],
+  "skill": "Market making",
+  "body": "Ten problems from the trading side: stake sizes, limits on option prices, informed traders, hedges and auctions.\n\nWork on paper first. Decimals, fractions and percentages are all accepted.",
+  "exercises": [
+    {
+      "id": "quant-set-hard-6-q1",
+      "kind": "numeric",
+      "prompt": "You can stake any share of your money on a bet, again and again. Per dollar staked, it wins $3 with probability 0.2, wins $1 with probability 0.3, and loses the dollar with probability 0.5. What percent of your money should you stake each time to get the highest long-run growth?",
+      "answer": 20,
+      "tolerance": 0.05,
+      "explanation": "Maximize 0.2 ln(1 + 3f) + 0.3 ln(1 + f) + 0.5 ln(1 − f). The derivative is zero when 0.6/(1 + 3f) + 0.3/(1 + f) = 0.5/(1 − f). At f = 0.2 this reads 0.375 + 0.25 = 0.625, which is true. The growth curve bends down everywhere, so this is the only maximum: 20%.",
+      "difficulty": 3,
+      "hints": [
+        "Maximize the average of the logarithm of your money after one bet.",
+        "Set the derivative with respect to the share to zero."
+      ],
+      "unit": "%"
+    },
+    {
+      "id": "quant-set-hard-6-q2",
+      "kind": "numeric",
+      "prompt": "Exactly one of three runners wins each race. A wins with probability 0.5, B with 0.3 and C with 0.2, independently from race to race. A bet of $1 on the winner returns $4 for A, $4 for B and $2 for C in total, and other bets return nothing. Before every race you must split all of your money over the three runners. What percent should go on C to get the highest long-run growth?",
+      "answer": 20,
+      "tolerance": 0.05,
+      "explanation": "With shares a, b and c, the average log growth is 0.5 ln(4a) + 0.3 ln(4b) + 0.2 ln(2c). The payouts only add a constant, so you maximize 0.5 ln a + 0.3 ln b + 0.2 ln c, which is highest when the shares equal the probabilities. So 20% goes on C, although a bet on C alone loses money on average.",
+      "difficulty": 3,
+      "hints": [
+        "Write the average logarithm of your money after one race. Where do the payouts appear?",
+        "ln(4a) = ln 4 + ln a."
+      ],
+      "unit": "%"
+    },
+    {
+      "id": "quant-set-hard-6-q3",
+      "kind": "numeric",
+      "prompt": "European calls on the same stock, with the same expiry, cost $15 at strike 90 and $3 at strike 120. You can buy or sell any amount, even fractions, without fees. Above what price in dollars for the call with strike 100 could you surely lock in a profit today, with no risk of losing anything later?",
+      "answer": 11,
+      "tolerance": 0.01,
+      "explanation": "Since 100 = 2/3 × 90 + 1/3 × 120, holding 2/3 of the 90 call and 1/3 of the 120 call always pays at least as much as one 100 call. That mix costs 2/3 × 15 + 1/3 × 3 = 11. If the 100 call cost more, you could sell it, buy the mix and keep the difference.",
+      "difficulty": 2,
+      "hints": [
+        "Look for a mix of the other two calls that always pays at least as much as the call with strike 100.",
+        "Strike 100 is one third of the way from 90 to 120."
+      ],
+      "unit": "dollars"
+    },
+    {
+      "id": "quant-set-hard-6-q4",
+      "kind": "numeric",
+      "prompt": "A stock costs $50 now. Before expiry it surely pays dividends that are worth $1.50 today. A European put with strike 52 costs $4. $1 paid at expiry is worth $0.96 today. There are no fees. What must the European call with strike 52 and the same expiry cost, in dollars?",
+      "answer": 2.58,
+      "tolerance": 0.005,
+      "explanation": "Holding a call and selling a put gives you the stock at expiry for 52. Today that is worth the stock without its dividends, minus the strike in today's money: 50 − 1.50 − 52 × 0.96 = −1.42. So the call costs 4 − 1.42 = 2.58.",
+      "difficulty": 2,
+      "hints": [
+        "A call minus a put is the same as buying the stock at expiry for the strike.",
+        "Someone who only gets the stock at expiry misses the dividends."
+      ],
+      "unit": "dollars"
+    },
+    {
+      "id": "quant-set-hard-6-q5",
+      "kind": "numeric",
+      "prompt": "An item is worth 90, 100 or 110, all equally likely. 30% of visitors know the value: they buy if it is above your ask, sell if it is below your bid, and otherwise do nothing. The other 70% buy or sell at random with equal chance, at any price. You set an ask between 100 and 110 so that, on average, you neither gain nor lose when a visitor buys. What is the ask? Give 2 decimals.",
+      "answer": 102.22222222222223,
+      "tolerance": 0.01,
+      "explanation": "A visitor buys with probability 0.35 if the value is 90 or 100, and with 0.3 + 0.35 = 0.65 if it is 110. The ask is the expected value given a purchase: (90 × 0.35 + 100 × 0.35 + 110 × 0.65)/(0.35 + 0.35 + 0.65) = 138/1.35 = 102.22.",
+      "answerText": "102.22",
+      "difficulty": 3,
+      "hints": [
+        "The ask must equal the expected value, given that someone buys.",
+        "For each value, how likely is a visitor to buy?"
+      ]
+    },
+    {
+      "id": "quant-set-hard-6-q6",
+      "kind": "numeric",
+      "prompt": "An item is worth 40 or 60, equally likely, and the value does not change. One third of visitors know the value: they buy if it is 60 and sell if it is 40. The others buy or sell at random with equal chance. Visitors are independent. The first two visitors both buy. What is now the expected value of the item?",
+      "answer": 56,
+      "tolerance": 0.01,
+      "explanation": "If the value is 60, a visitor buys with probability 1/3 + 2/3 × 1/2 = 2/3. If it is 40, with 1/3. So each buy doubles the odds for 60, and after two they are 4 to 1. The expected value is 0.8 × 60 + 0.2 × 40 = 56.",
+      "difficulty": 2,
+      "hints": [
+        "How likely is a buy if the value is 60? And if it is 40?",
+        "Each buy multiplies the odds by the same factor."
+      ]
+    },
+    {
+      "id": "quant-set-hard-6-q7",
+      "kind": "numeric",
+      "prompt": "You hold 100 shares. The daily change of one share has a standard deviation of $2. You may sell any number of futures contracts, even fractions, and the daily change of one contract has a standard deviation of $3. The correlation between the two changes is 0.8. You choose the number that makes your total risk as small as possible. What is the standard deviation of your total daily change, in dollars?",
+      "answer": 120,
+      "tolerance": 0.05,
+      "explanation": "Your shares move with a standard deviation of 100 × 2 = $200. The best hedge removes the part explained by the futures, so a share 1 − 0.8² = 0.36 of the variance is left. The standard deviation is 200 × √0.36 = 120. You get it by selling 0.8 × 200/3 = 53.3 contracts.",
+      "difficulty": 3,
+      "hints": [
+        "What share of the variance can the hedge remove?",
+        "With the best hedge, the variance left is (1 − correlation²) of the original."
+      ],
+      "unit": "dollars"
+    },
+    {
+      "id": "quant-set-hard-6-q8",
+      "kind": "numeric",
+      "prompt": "You have many different bets of the same size. Each has an expected profit of $1 and a standard deviation of $10, and every two bets have a correlation of 0.1. The ratio of a set of bets is its expected total profit divided by the standard deviation of the total. What value does this ratio approach as the number of bets grows without limit? Give 3 decimals.",
+      "answer": 0.31622776601683794,
+      "tolerance": 0.001,
+      "explanation": "The total of n bets has mean n and variance 100n + n(n − 1) × 0.1 × 100. For large n the variance is close to 10n², so the ratio approaches n/(√10 × n) = 0.316. With independent bets it would grow like √n without limit.",
+      "answerText": "about 0.3162",
+      "difficulty": 3,
+      "hints": [
+        "Write the variance of the total of n bets. Which part grows fastest?",
+        "The variance is 100n + 10n(n − 1)."
+      ]
+    },
+    {
+      "id": "quant-set-hard-6-q9",
+      "kind": "numeric",
+      "prompt": "Three bidders want one item. Each knows only their own value for it, and the values are independent and uniform between $0 and $100. All bid once in secret. The highest bid wins and pays its own bid. All want the highest expected profit, and all use the same equilibrium strategy, which is a fixed share of the value. You value the item at $90. What do you bid, in dollars?",
+      "answer": 60,
+      "tolerance": 0.01,
+      "explanation": "If the others bid a share s of their values, a bid b beats both with probability (b/(100s))². You maximize (90 − b) × b², and the derivative 180b − 3b² is zero at b = 60. That is 2/3 of the value. The same holds for every value, so bidding 2/3 is an equilibrium.",
+      "difficulty": 3,
+      "hints": [
+        "Suppose the others bid a share s of their value. How likely are you to win with a bid b?",
+        "Maximize (90 − b) × b²."
+      ],
+      "unit": "dollars"
+    },
+    {
+      "id": "quant-set-hard-6-q10",
+      "kind": "numeric",
+      "prompt": "A company is worth V to its owner, who knows V exactly. You know only that V is uniform between 0 and 100. To you the company is worth V + 20. You make one offer, and the owner accepts if it is at least V. If the owner refuses, you gain nothing. Which offer gives you the highest expected profit?",
+      "answer": 20,
+      "tolerance": 0.01,
+      "explanation": "An offer b (up to 100) is accepted with probability b/100, and then V is only b/2 on average. Your expected profit is b/100 × (b/2 + 20 − b) = b(20 − b/2)/100. It is highest at b = 20. Without the condition on acceptance you would think V averages 50 and offer too much.",
+      "difficulty": 3,
+      "hints": [
+        "If an offer b is accepted, what is V on average?",
+        "Multiply the average profit after acceptance by the chance of acceptance."
+      ]
+    }
+  ]
+}

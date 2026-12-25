@@ -1,0 +1,23 @@
+{
+  "id": "debug-directory",
+  "number": 405,
+  "kind": "debug",
+  "title": "Club directory",
+  "summary": "Three bug reports about members who are lost or mixed up",
+  "minutes": 45,
+  "className": "Directory",
+  "levels": [
+    {
+      "title": "\"Search finds the wrong person\"",
+      "points": 300
+    },
+    {
+      "title": "\"The cleanup leaves some behind\"",
+      "points": 350
+    },
+    {
+      "title": "\"I am on no page\"",
+      "points": 350
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "oa-python-tools",
+  "track": "oa",
+  "unit": "build",
+  "title": "Python tools worth knowing cold",
+  "minutes": 5,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "oa-java-tools"
+  ],
+  "body": "Even if you interview in Java, some assessments offer only Python, and it is quick for small tasks.\n\n```python\nfrom collections import Counter, defaultdict, deque\ncounts = Counter(words)              # count\ngroups = defaultdict(list)           # group\ngroups[key].append(x)\nitems.sort(key=lambda i: (-i.score, i.name))  # score down, name up\n```\n\n- `bisect_right(times, t) - 1` finds the last position at or before t.\n- `heapq` keeps the smallest item at `heap[0]`.\n- `@dataclass` writes the constructor for you.\n\n## Worked example\n\nThe three most common words, ties by name:\n\n```python\nranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))\nreturn [w for w, _ in ranked[:3]]\n```\n\n`Counter.most_common(3)` looks shorter, but it breaks ties by first appearance, which is rarely what the spec wants.\n\n> Never use a mutable default such as `def f(x, seen=[])`. The same list is shared by every call.",
+  "exercises": [
+    {
+      "id": "oa-python-tools-q1",
+      "kind": "multiple-choice",
+      "prompt": "What does Counter.most_common do with ties?",
+      "options": [
+        "Sorts them alphabetically",
+        "Sorts them in reverse",
+        "Returns them at random",
+        "Keeps the order they were first seen"
+      ],
+      "answer": 3,
+      "explanation": "If the spec breaks ties by name, sort with an explicit key instead."
+    },
+    {
+      "id": "oa-python-tools-q2",
+      "kind": "multiple-choice",
+      "prompt": "times = [10, 20, 40]. What is bisect_right(times, 20) - 1?",
+      "options": [
+        "0",
+        "2",
+        "1",
+        "3"
+      ],
+      "answer": 2,
+      "explanation": "bisect_right gives 2, the position after the existing 20. Minus one gives index 1, the entry at or before 20."
+    },
+    {
+      "id": "oa-python-tools-q3",
+      "kind": "find-the-bug",
+      "prompt": "Tap the line that makes results leak between calls.",
+      "code": {
+        "lang": "python",
+        "source": "def visit(node, seen=[]):\n    if node in seen:\n        return seen\n    seen.append(node)\n    return seen"
+      },
+      "bugLines": [
+        1
+      ],
+      "explanation": "The default list is created once, when the function is defined. Use seen=None and create the list inside."
+    },
+    {
+      "id": "oa-python-tools-q4",
+      "kind": "multiple-choice",
+      "prompt": "How do you sort by score from high to low and then by name from a to z?",
+      "options": [
+        "key=lambda i: (-i.score, i.name)",
+        "key=lambda i: (i.score, i.name), reverse=True",
+        "key=lambda i: i.score - i.name",
+        "key=lambda i: (i.name, -i.score)"
+      ],
+      "answer": 0,
+      "explanation": "reverse=True flips both parts, so names would come out z to a."
+    }
+  ]
+}

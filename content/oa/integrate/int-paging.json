@@ -1,0 +1,95 @@
+{
+  "id": "int-paging",
+  "track": "oa",
+  "unit": "integrate",
+  "title": "Pages, cursors and rows that move",
+  "minutes": 6,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [
+    "oa-integration"
+  ],
+  "skill": "Integration",
+  "body": "Reading a long list takes many requests, and the list can change between them. Decide what that does to your result before you write the loop.\n\n**Offsets count rows.** `offset=100` means \"skip 100 rows of the list as it is now\". If a row is added in front of that point, a row you have read comes again. If one is removed there, a row you have not read slips past you.\n\n**Cursors remember a place.** The server continues after the last row you saw, whatever happened in front of it. Treat a cursor as opaque: do not build or change one, and percent-encode it in the address.\n\n**A cursor does not freeze the data.** If the list is sorted by last change, an edited row moves and can come twice. Key your result by id and keep the newest version. This removes repeats. It cannot bring back a skipped row.\n\n**Resuming.** Save the rows first and the cursor after them, or both in one transaction. If you save the cursor first, a crash in between loses a page. With rows first, a crash only repeats a page, which is harmless if you write by id.\n\n## Worked example\n\nIds are listed from high to low, three on a page.\n\n```python\ndef by_offset(ids, offset):\n    return ids[offset:offset + 3]\n\ndef after(ids, last):\n    return [i for i in ids if i < last][:3]\n\nstart = [9, 8, 7, 6, 5, 4]\nadded = [10] + start\nremoved = start[1:]\n```\n\nPage one is 9, 8, 7. Now the list changes before page two:\n\n- Row 10 is added: `by_offset(added, 3)` gives 7, 6, 5. Row 7 comes twice.\n- Row 9 is removed: `by_offset(removed, 3)` gives 5, 4. Row 6 is never seen.\n- `after(added, 7)` and `after(removed, 7)` both give 6, 5, 4.\n\n> Ask two questions about any list API: what is it sorted by, and can that value change while I read?",
+  "exercises": [
+    {
+      "id": "int-paging-q1",
+      "kind": "numeric",
+      "prompt": "An API lists rows newest first, 50 per page, with offset paging. You read offsets 0 and 50. Then 8 new rows are added at the top, and 3 of the rows you have read are deleted. How many rows on the page at offset 100 have you already read?",
+      "answer": 5,
+      "tolerance": 0,
+      "explanation": "The 8 new rows push the list down and the 3 deletions pull it up, so it moves down by 5. The page at offset 100 therefore starts with 5 rows that you have read."
+    },
+    {
+      "id": "int-paging-q2",
+      "kind": "multiple-choice",
+      "prompt": "You export a changing list with offset paging and remove repeated rows by id. Why can the export still be wrong?",
+      "options": [
+        "Two different rows can share one id",
+        "Skipped rows leave no trace to repair",
+        "Removing repeats changes the next offset",
+        "The set of ids must be sorted first"
+      ],
+      "answer": 1,
+      "explanation": "A repeated row is visible, so you can drop it. A row that slipped to an earlier page during the read never reaches you, and nothing in your data shows that it is missing."
+    },
+    {
+      "id": "int-paging-q3",
+      "kind": "find-the-bug",
+      "prompt": "This export can crash at any point and is then started again. The first page has cursor None, every page has its own cursor, and `out.upsert` writes rows by id. After some crashes, rows are missing. Tap the faulty line.",
+      "code": {
+        "lang": "python",
+        "source": "def export(api, out, state):\n    cursor = state.load()\n    while True:\n        page = api.fetch(cursor)\n        state.save(page[\"cursor\"])\n        out.upsert(page[\"rows\"])\n        cursor = page[\"cursor\"]\n        if not page[\"more\"]:\n            return"
+      },
+      "bugLines": [
+        5,
+        6
+      ],
+      "explanation": "The position is saved before the rows. After a crash between the two calls, the next run starts behind a page that was never written. Write the rows first: then a crash can only repeat a page, and the upsert makes that harmless."
+    },
+    {
+      "id": "int-paging-q4",
+      "kind": "order-steps",
+      "prompt": "An export job starts again after a crash. It stores rows and its position in two separate writes, and no row may be lost. Put one round of its loop in order.",
+      "steps": [
+        "Load the saved cursor",
+        "Fetch the page after that cursor",
+        "Write the rows of the page by id",
+        "Save the cursor of the page",
+        "Repeat if the page says there are more"
+      ],
+      "explanation": "The cursor promises that everything up to it is stored, so it may be saved only after the rows. Going on before that would leave a page without a saved position."
+    },
+    {
+      "id": "int-paging-q5",
+      "kind": "multi-select",
+      "prompt": "A list is sorted by (created_at, id), newest first. Ids are unique, and neither value ever changes. Each page asks for the rows below the pair (created_at, id) of the last row seen. Which statements are true?",
+      "options": [
+        "Rows added at the top do not shift later pages",
+        "You can jump straight to page 40",
+        "Deleting a row you have read skips nothing",
+        "A row edited after you read it comes again",
+        "Rows with equal created_at are not lost at a page border"
+      ],
+      "answers": [
+        0,
+        2,
+        4
+      ],
+      "explanation": "The position is a value, so changes above it do not matter, and the id separates rows with equal times. There is no way to find page 40 without its starting pair, and an edit does not move a row that is sorted by creation."
+    },
+    {
+      "id": "int-paging-q6",
+      "kind": "multiple-choice",
+      "prompt": "A server gives you the cursor `a/b+3=`. You put it into the query string unchanged, and the server says the cursor is invalid. What is the most likely reason?",
+      "options": [
+        "The slash ends the query string",
+        "A cursor works for one request only",
+        "Cursors belong in the request body",
+        "The plus sign was read as a space"
+      ],
+      "answer": 3,
+      "explanation": "Many servers decode a plus sign in a query string as a space. Percent-encode the cursor, so that `+` is sent as `%2B`. A slash is allowed in a query string."
+    }
+  ]
+}

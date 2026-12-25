@@ -1,0 +1,31 @@
+# back after exactly 15 minutes
+new 0
+plugIn ana 540 -> true
+full ana 600 -> true
+unplug ana 615 -> 240
+# one minute later
+new 0
+plugIn ana 540 -> true
+full ana 600 -> true
+unplug ana 616 -> 250
+# three hours
+new 0
+plugIn ana 540 -> true
+full ana 600 -> true
+unplug ana 780 -> 1890
+# the next visit starts from zero
+new 0
+plugIn ana 540 -> true
+full ana 600 -> true
+unplug ana 610 -> 240
+plugIn ana 1980 -> true
+unplug ana 2040 -> 240
+owes ana -> 480
+# full again on the next visit
+new 0
+plugIn ana 540 -> true
+full ana 600 -> true
+unplug ana 610 -> 240
+plugIn ana 1980 -> true
+full ana 2010 -> true
+unplug ana 2027 -> 140

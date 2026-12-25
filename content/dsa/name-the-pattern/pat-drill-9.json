@@ -1,0 +1,149 @@
+{
+  "id": "pat-drill-9",
+  "track": "dsa",
+  "unit": "name-the-pattern",
+  "title": "Name the pattern 9",
+  "minutes": 8,
+  "order": 9,
+  "version": 1,
+  "prerequisites": [
+    "pat-read-constraints",
+    "adv-mst",
+    "adv-dp-interval",
+    "adv-deque"
+  ],
+  "skill": "Choosing an approach",
+  "body": "Ten short problems, old and new patterns mixed. Decide how you would attack each one before you look at the options, and say your reason aloud.\n\nAssume about one second of running time, so roughly 10⁸ simple steps. More than one option may give the right result: pick the one that is **right and fast enough**.\n\nLook for the words that rule things out: *in a row*, *each at most once*, *known in advance*, *may be negative*.",
+  "exercises": [
+    {
+      "id": "pat-drill-9-q1",
+      "kind": "multiple-choice",
+      "prompt": "A phone filter has 50,000 blocked prefixes of up to 12 digits. For each of 1,000,000 numbers, find the longest blocked prefix that it begins with. The program may run for about one second.",
+      "options": [
+        "Binary search on the length of the prefix",
+        "Hash set of the blocked numbers in full",
+        "Compare each number with every prefix",
+        "Trie, followed digit by digit"
+      ],
+      "answer": 3,
+      "explanation": "Walk down the trie and remember the last blocked node: at most 12 steps. Binary search on the length fails, because a prefix of 3 digits may be blocked, one of 4 not, and one of 7 again. Comparing with every prefix takes 5 × 10¹⁰ steps."
+    },
+    {
+      "id": "pat-drill-9-q2",
+      "kind": "multiple-choice",
+      "prompt": "100 crates weigh up to 1,000 kg each, in whole kilograms. Load all of them on two trucks so that the two loads differ as little as possible. The program may run for about one second.",
+      "options": [
+        "0/1 knapsack over reachable loads",
+        "Heaviest first, onto the lighter truck",
+        "All subsets with a bitmask",
+        "Sort, then deal them out in turns"
+      ],
+      "answer": 0,
+      "explanation": "The total is at most 100,000 kg, so you can mark every load that one truck can reach: 10 million steps. 2¹⁰⁰ subsets are impossible. Heaviest first is close but not always best: for 3, 3, 2, 2, 2 it gives 7 and 5 instead of 6 and 6."
+    },
+    {
+      "id": "pat-drill-9-q3",
+      "kind": "multiple-choice",
+      "prompt": "An airline network has 1,000 airports and 10,000 flights, each with a price. What is the cheapest trip from A to B with at most 10 flights? The program may run for about one second.",
+      "options": [
+        "Dijkstra with one best price for each airport",
+        "Bellman-Ford, stopped after 10 rounds",
+        "BFS that stops when it reaches B",
+        "DFS over all trips of up to 10 flights"
+      ],
+      "answer": 1,
+      "explanation": "After round r you know the cheapest prices with at most r flights, and 10 × 10,000 steps are few. One best price for each airport may belong to a trip with too many flights. BFS finds the fewest flights, not the lowest price. There can be about 10¹⁰ trips."
+    },
+    {
+      "id": "pat-drill-9-q4",
+      "kind": "multiple-choice",
+      "prompt": "100,000 lamps stand along a road, and each lights up a known stretch of it. What is the fewest lamps that light the whole road from 0 to L?",
+      "options": [
+        "Sort by end, take those that do not overlap",
+        "Take the lamp with the longest stretch first",
+        "Sort by start, take the farthest reach",
+        "0/1 knapsack over the length of the road"
+      ],
+      "answer": 2,
+      "explanation": "Everything up to x is lit. Among the lamps that start at x or before, the one that reaches farthest is always a safe choice. Sorting by end and avoiding overlap solves a different problem and leaves dark gaps. The longest stretch may turn out not to be needed."
+    },
+    {
+      "id": "pat-drill-9-q5",
+      "kind": "multiple-choice",
+      "prompt": "A battery buys one unit of power or sells it, once per day at the price of the day. It holds at most one unit, and after a sale it rests for one full day. You know the prices of 100,000 days. What is the best profit?",
+      "options": [
+        "Add up every rise from one day to the next",
+        "DP with holding, just sold and free",
+        "Buy at the lowest price, sell at the highest after it",
+        "Monotonic stack of falling prices"
+      ],
+      "answer": 1,
+      "explanation": "The rest day makes tomorrow depend on what you did today, and three modes capture that. Adding up all rises is right without the rest day, but here it may buy on the day after a sale. One single trade can miss several smaller ones."
+    },
+    {
+      "id": "pat-drill-9-q6",
+      "kind": "multiple-choice",
+      "prompt": "A sea map has 2,000 × 2,000 cells. One after another, 100,000 cells turn into land. After each one, report the number of islands. The program may run for about one second.",
+      "options": [
+        "Flood fill after each new cell",
+        "BFS that starts from all land cells",
+        "Union-find",
+        "2D prefix sums of the land cells"
+      ],
+      "answer": 2,
+      "explanation": "Land only grows, so islands only appear or merge: add 1 for the new cell, and subtract 1 for each merge with a neighbor. A flood fill each time visits the same land again and again. Prefix sums count cells, not islands."
+    },
+    {
+      "id": "pat-drill-9-q7",
+      "kind": "multiple-choice",
+      "prompt": "A floor plan has 1,000 × 1,000 cells, each free or used. What is the area of the largest rectangle that contains only free cells? The program may run for about one second.",
+      "options": [
+        "DP on the largest square that ends at each cell",
+        "2D prefix sums, tested on every rectangle",
+        "Flood fill of the free areas",
+        "Heights per row and a monotonic stack"
+      ],
+      "answer": 3,
+      "explanation": "For each row, count the free cells directly above, and solve \"largest rectangle under bars\" in O(columns). That is about a million steps for each pass over the plan. The square DP misses long, thin rectangles, and there are about 2.5 × 10¹¹ rectangles."
+    },
+    {
+      "id": "pat-drill-9-q8",
+      "kind": "multiple-choice",
+      "prompt": "Two sorted lists hold 5,000,000 times each. Which time from the first list and which from the second are closest to each other? Use O(1) extra memory.",
+      "options": [
+        "Hash set of the first list",
+        "Two pointers, one in each list",
+        "Compare the times at the same index",
+        "Min-heap of all the times"
+      ],
+      "answer": 1,
+      "explanation": "If one time is earlier than the other, only moving *that* pointer forward can bring them closer. A hash set finds equal times, not close ones, and needs memory. The closest pair rarely stands at the same index."
+    },
+    {
+      "id": "pat-drill-9-q9",
+      "kind": "multiple-choice",
+      "prompt": "Two critics rank the same 100,000 films, each film once. What is the largest set of films that both put in the same relative order? The program may run for about one second.",
+      "options": [
+        "Positions, then increasing subsequence",
+        "DP over a prefix of each ranking",
+        "Merge sort that counts swapped pairs",
+        "Sliding window over both rankings"
+      ],
+      "answer": 0,
+      "explanation": "Each film appears once, so replace the films of one list by their positions in the other and look for the longest increasing subsequence: O(n log n). The DP over prefixes is right in general, but has 10¹⁰ cells. Counting swapped pairs measures disagreement, not the largest set."
+    },
+    {
+      "id": "pat-drill-9-q10",
+      "kind": "multiple-choice",
+      "prompt": "100,000 jobs arrive as a list, all at the start. In list order, each goes to the machine that becomes free first, out of 20,000 machines. When does each job end? The program may run for about one second.",
+      "options": [
+        "Min-heap of the times machines get free",
+        "Give the jobs to the machines in turns",
+        "Scan all machines for each job",
+        "Binary search on the end of the last job"
+      ],
+      "answer": 0,
+      "explanation": "You need the smallest time again and again, while the times change: that is a heap. A scan is right, but takes 2 × 10⁹ steps. Turns ignore that a long job keeps its machine busy. No limit is searched for here, because the rule fixes every step."
+    }
+  ]
+}

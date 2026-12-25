@@ -1,0 +1,78 @@
+{
+  "id": "sql-joins",
+  "track": "sql",
+  "unit": "reading",
+  "title": "Joins, and where rows go",
+  "minutes": 5,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "sql-null"
+  ],
+  "skill": "Joins",
+  "body": "A join pairs up rows. The kind of join only decides what happens to rows **without a partner**.\n\n- **INNER JOIN:** they disappear.\n- **LEFT JOIN:** rows from the left table stay, with NULLs for the right one.\n- **FULL JOIN:** rows from both sides stay.\n\nA join can also **multiply** rows. If a customer has two orders, the customer appears twice.\n\n## Worked example\n\nEvery customer with their number of orders, including zero:\n\n```sql\nSELECT c.name, COUNT(o.id) AS n\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.id, c.name;\n```\n\nDan gets 0, because `COUNT(o.id)` skips the NULL. With `COUNT(*)` he would get 1, for the row that the left join made up.\n\nNow add \"only orders above 25\". Put it in the **ON** clause:\n\n```sql\nLEFT JOIN orders o ON o.customer_id = c.id AND o.amount > 25\n```\n\nIn `WHERE`, the test `o.amount > 25` is unknown for the NULL rows. They are dropped, and your left join has become an inner join.\n\n> Ask of every join: can one row match several? Can it match none?",
+  "exercises": [
+    {
+      "id": "sql-joins-q1",
+      "kind": "numeric",
+      "prompt": "Tables: `customers(id, name, city)` = (1, Ada, Oslo), (2, Ben, Rome), (3, Cleo, Oslo), (4, Dan, NULL). `orders(id, customer_id, amount)` = (10, 1, 50), (11, 1, 30), (12, 2, 80), (13, 3, 20), (14, 3, 20), (15, NULL, 99).\n\nHow many rows does this return?",
+      "answer": 6,
+      "tolerance": 0,
+      "explanation": "Ada has 2, Ben 1, Cleo 2, and Dan stays with NULL: 6. Order 15 has no customer and is on the right side, so it is lost.",
+      "code": {
+        "lang": "sql",
+        "source": "SELECT c.name, o.id\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id;"
+      }
+    },
+    {
+      "id": "sql-joins-q2",
+      "kind": "numeric",
+      "prompt": "Tables: `customers(id, name, city)` = (1, Ada, Oslo), (2, Ben, Rome), (3, Cleo, Oslo), (4, Dan, NULL). `orders(id, customer_id, amount)` = (10, 1, 50), (11, 1, 30), (12, 2, 80), (13, 3, 20), (14, 3, 20), (15, NULL, 99).\n\nHow many rows does this return?",
+      "answer": 3,
+      "tolerance": 0,
+      "explanation": "Orders 10, 11 and 12. Dan and Cleo are gone, since WHERE drops the NULL row and the orders of 20.",
+      "code": {
+        "lang": "sql",
+        "source": "SELECT c.name, o.id\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nWHERE o.amount > 25;"
+      }
+    },
+    {
+      "id": "sql-joins-q3",
+      "kind": "numeric",
+      "prompt": "Tables: `customers(id, name, city)` = (1, Ada, Oslo), (2, Ben, Rome), (3, Cleo, Oslo), (4, Dan, NULL). `orders(id, customer_id, amount)` = (10, 1, 50), (11, 1, 30), (12, 2, 80), (13, 3, 20), (14, 3, 20), (15, NULL, 99).\n\nHow many rows does this return?",
+      "answer": 5,
+      "tolerance": 0,
+      "explanation": "Ada has 2 and Ben 1. Cleo and Dan have no match, but stay with NULL.",
+      "code": {
+        "lang": "sql",
+        "source": "SELECT c.name, o.id\nFROM customers c\nLEFT JOIN orders o\n  ON o.customer_id = c.id AND o.amount > 25;"
+      }
+    },
+    {
+      "id": "sql-joins-q4",
+      "kind": "multiple-choice",
+      "prompt": "Each order has several items and several payments. You join orders to both and sum the payments. What goes wrong?",
+      "options": [
+        "Each payment is counted once per item",
+        "Orders without items are counted twice",
+        "The payments are added to the item prices",
+        "The database refuses to join three tables"
+      ],
+      "answer": 0,
+      "explanation": "Two joins that each match many rows multiply each other. Sum the payments per order and the items per order in separate subqueries, then join, so that each order has one row on each side."
+    },
+    {
+      "id": "sql-joins-q5",
+      "kind": "multiple-choice",
+      "prompt": "You want customers who ordered at least once, each name once. Which is the cleanest?",
+      "options": [
+        "`INNER JOIN` with orders, no DISTINCT",
+        "`LEFT JOIN` with orders",
+        "`CROSS JOIN` with orders",
+        "`WHERE EXISTS (…)` on orders"
+      ],
+      "answer": 3,
+      "explanation": "EXISTS asks a yes or no question, and never multiplies rows. A join would repeat a customer for each order."
+    }
+  ]
+}

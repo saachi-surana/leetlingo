@@ -1,0 +1,10 @@
+# example
+collapse ["ok","retry","retry","ok"] -> ["ok","retry (x2)","ok"]
+# empty log
+collapse [] -> []
+# one long run
+collapse ["a","a","a"] -> ["a (x3)"]
+# runs are not merged across a gap
+collapse ["a","a","b","a","a"] -> ["a (x2)","b","a (x2)"]
+# case matters and blank lines count
+collapse ["A","a","",""] -> ["A","a"," (x2)"]

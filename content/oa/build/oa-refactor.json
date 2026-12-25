@@ -1,0 +1,66 @@
+{
+  "id": "oa-refactor",
+  "track": "oa",
+  "unit": "build",
+  "title": "Refactor without breaking things",
+  "minutes": 6,
+  "order": 5,
+  "version": 1,
+  "prerequisites": [
+    "oa-time"
+  ],
+  "body": "Sometimes level 3 does not fit your code. A rewrite feels tempting and is usually the wrong answer with 40 minutes left. Change the structure in small steps, with the tests passing after each one.\n\n1. **Commit or copy** the passing version.\n2. **Make the change easy** without adding the feature: extract a method, or replace a map of numbers with a map of objects. Run the old tests.\n3. **Make the easy change:** add the feature. Run everything.\n\n## Worked example\n\nBalances live in `Map<String, Integer>`, and level 3 needs holds per account.\n\n- Step 2: create `Account { int balance; }` and switch the map over. Nothing new works yet, and all old tests pass. Six minutes.\n- Step 3: add `List<Hold> holds` to `Account`, and write `available`.\n\nIf you do both at once and a test fails, you cannot tell which half is wrong.\n\n> If a step has been red for five minutes, go back to the last green version and take a smaller step.",
+  "exercises": [
+    {
+      "id": "oa-refactor-q1",
+      "kind": "order-steps",
+      "prompt": "Order a safe refactor.",
+      "steps": [
+        "Save a copy of the passing version",
+        "Restructure without adding behavior",
+        "Run the old tests",
+        "Add the new feature",
+        "Run all the tests"
+      ],
+      "explanation": "Separating structure from behavior means a failing test points to one small change."
+    },
+    {
+      "id": "oa-refactor-q2",
+      "kind": "multiple-choice",
+      "prompt": "Level 3 needs data your level 1 map cannot hold. There are 40 minutes left. What is the best first move?",
+      "options": [
+        "Start the project again with a cleaner design",
+        "Add a second map with the same keys",
+        "Convert the map to objects, keeping behavior",
+        "Write all of level 3, then fix what breaks"
+      ],
+      "answer": 2,
+      "explanation": "The conversion is mechanical and testable. A second map works for a while, but then two structures must be kept in step."
+    },
+    {
+      "id": "oa-refactor-q3",
+      "kind": "multiple-choice",
+      "prompt": "A refactor has been failing tests for eight minutes. What now?",
+      "options": [
+        "Delete the failing tests for now",
+        "Return to the last passing version",
+        "Keep going, since you must be close",
+        "Ask for more time in a comment"
+      ],
+      "answer": 1,
+      "explanation": "Eight minutes is already about a tenth of a 90-minute assessment. A smaller step from a known good state is faster than debugging a pile of changes."
+    },
+    {
+      "id": "oa-refactor-q4",
+      "kind": "short-answer",
+      "prompt": "Describe how you would add an undo feature to code where balances are changed in five different methods.",
+      "modelAnswer": "First I would extract one private method, `change(account, delta)`, and make all five callers use it, running the old tests to confirm nothing moved.\n\nThen I would record each change inside that method, in a list of entries with the account and the delta. Undo takes the last entry and applies the opposite delta.",
+      "checklist": [
+        "Creates a single point of change first",
+        "Tests before adding undo",
+        "Records changes in that one place"
+      ],
+      "explanation": "This is the same two-step pattern: make the change easy, then make the easy change."
+    }
+  ]
+}

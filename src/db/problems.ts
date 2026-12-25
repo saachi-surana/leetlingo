@@ -3,9 +3,11 @@
 // and to feed the daily picker a real candidate pool. This is pure cache: it
 // can be dropped and re-fetched at any time.
 
-import { getConfig } from '@/db/config';
 import type { Difficulty } from '@/db/attempts';
-import { getDb } from '@/db/schema';
+import { starterProblems } from '@/content/starterProblems';
+import { getDb, inTransaction } from '@/db/schema';
+import { getDeviceState, setDeviceState } from '@/db/sessions';
+import { callWorker, workerBase } from '@/lib/workerClient';
 
 export type Problem = {
   slug: string;
@@ -38,20 +40,19 @@ type WorkerProblem = {
 type ProblemsResponse = { problems?: WorkerProblem[]; count?: number };
 
 // Re-fetch the catalog at most this often; it changes rarely (a handful of new
-// problems per week). Tracked in Config.worker_url-adjacent state via a simple
-// in-memory + row-count heuristic below.
+// problems per week). The last success is stored, or every start of the app
+// would download and rewrite thousands of rows.
 const REFRESH_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
+const FETCHED_AT = 'catalog-fetched-at';
+// The last try, successful or not, so that a failing Worker is not asked again
+// and again. A new start of the app tries again.
 let lastFetchAt = 0;
 let inFlight: Promise<number> | null = null;
 
 const VALID: Difficulty[] = ['Easy', 'Medium', 'Hard'];
 function normDifficulty(v: string | undefined): Difficulty {
   return v && (VALID as string[]).includes(v) ? (v as Difficulty) : 'Medium';
-}
-
-function normalizeBaseUrl(url: string): string {
-  return url.trim().replace(/\/+$/, '');
 }
 
 function toProblem(row: ProblemRow): Problem {
@@ -81,20 +82,22 @@ export async function getProblemCount(): Promise<number> {
 
 /**
  * Ensure the local catalog is populated. Fetches from the Worker when the table
- * is empty or the refresh interval has elapsed. No-op (and non-fatal) when the
- * Worker URL is unset or unreachable — search just returns whatever is cached.
+ * is empty or the refresh interval has elapsed. Without a reachable Worker, what
+ * is cached stays, and an empty table gets the bundled starter list.
  * Concurrent calls share one in-flight fetch. Returns the number of rows stored.
  */
 export async function ensureProblemsSynced(force = false): Promise<number> {
   const count = await getProblemCount();
-  const fresh = Date.now() - lastFetchAt < REFRESH_INTERVAL_MS;
+  const last = Math.max(lastFetchAt, (await getDeviceState<number>(FETCHED_AT)) ?? 0);
+  const fresh = Date.now() - last < REFRESH_INTERVAL_MS;
   if (!force && count > 0 && fresh) return count;
 
   if (inFlight) return inFlight;
   inFlight = fetchAndStore()
-    .catch((err) => {
-      if (__DEV__) console.log('ensureProblemsSynced failed', String(err));
-      return count; // keep whatever we already have
+    .catch(async (err) => {
+      const kept = await storeStarterList();
+      if (force) throw err; // the user asked, so say what is wrong
+      return kept;
     })
     .finally(() => {
       inFlight = null;
@@ -102,21 +105,27 @@ export async function ensureProblemsSynced(force = false): Promise<number> {
   return inFlight;
 }
 
+/** Fill an empty table with the bundled list. The full one replaces it later. */
+async function storeStarterList(): Promise<number> {
+  const count = await getProblemCount();
+  if (count > 0) return count;
+  const list = starterProblems();
+  await replaceAll(list);
+  return list.length;
+}
+
 async function fetchAndStore(): Promise<number> {
-  const config = await getConfig();
-  const base = config?.worker_url ? normalizeBaseUrl(config.worker_url) : '';
-  if (!base) return getProblemCount(); // nothing to fetch from
+  if (!(await workerBase())) return storeStarterList(); // nothing to fetch from
 
   // Mark up front so a slow/failing Worker still throttles retries.
   lastFetchAt = Date.now();
 
-  const res = await fetch(`${base}/problems`, { method: 'GET' });
-  if (!res.ok) throw new Error(`/problems HTTP ${res.status}`);
-  const payload = (await res.json()) as ProblemsResponse;
+  const payload = await callWorker<ProblemsResponse>('/problems', { timeoutMs: 60_000 });
   const problems = Array.isArray(payload.problems) ? payload.problems : [];
-  if (problems.length === 0) return getProblemCount(); // don't wipe on empty
+  if (problems.length === 0) return storeStarterList(); // don't wipe on empty
 
   await replaceAll(problems);
+  await setDeviceState(FETCHED_AT, Date.now());
   return problems.length;
 }
 
@@ -124,27 +133,19 @@ async function fetchAndStore(): Promise<number> {
  *  half-populated table behind a "fresh" timestamp. */
 async function replaceAll(problems: WorkerProblem[]): Promise<void> {
   const db = await getDb();
-  await db.withTransactionAsync(async () => {
+  await inTransaction(db, async () => {
     await db.execAsync('DELETE FROM Problem');
-    const stmt = await db.prepareAsync(
-      `INSERT OR REPLACE INTO Problem (slug, frontend_id, title, difficulty, tags, paid_only)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-    );
-    try {
-      for (const p of problems) {
-        const slug = p.titleSlug?.trim();
-        if (!slug) continue;
-        await stmt.executeAsync(
-          slug,
-          p.questionFrontendId ?? null,
-          p.title ?? slug,
-          normDifficulty(p.difficulty),
-          JSON.stringify(Array.isArray(p.topicTags) ? p.topicTags : []),
-          p.paidOnly ? 1 : 0,
-        );
-      }
-    } finally {
-      await stmt.finalizeAsync();
+    const rows = problems.flatMap((p) => {
+      const slug = p.titleSlug?.trim();
+      return slug ? [[slug, p.questionFrontendId ?? null, p.title ?? slug, normDifficulty(p.difficulty), JSON.stringify(Array.isArray(p.topicTags) ? p.topicTags : []), p.paidOnly ? 1 : 0]] : [];
+    });
+    // Many rows at a time: an answer given meanwhile waits for this to finish.
+    for (let i = 0; i < rows.length; i += 100) {
+      const some = rows.slice(i, i + 100);
+      await db.runAsync(
+        `INSERT OR REPLACE INTO Problem (slug, frontend_id, title, difficulty, tags, paid_only) VALUES ${some.map(() => '(?, ?, ?, ?, ?, ?)').join(', ')}`,
+        some.flat(),
+      );
     }
   });
 }
@@ -208,7 +209,7 @@ type CompanyTagsResponse = {
 
 // Company tags refresh on the same weekly cadence as the catalog (the Worker's
 // KV cache TTL). Keyed per-company so adding a company forces its first fetch.
-let companyTagsFetchedAt: Record<string, number> = {};
+const companyTagsFetchedAt: Record<string, number> = {};
 
 /**
  * Ensure the company → problem mapping is populated for the given companies.
@@ -222,8 +223,7 @@ export async function ensureCompanyTagsSynced(
   companies: readonly string[],
   force = false,
 ): Promise<number> {
-  const config = await getConfig();
-  const base = config?.worker_url ? normalizeBaseUrl(config.worker_url) : '';
+  const base = await workerBase();
   const wanted = companies.map((c) => c.trim()).filter(Boolean);
   if (!base || wanted.length === 0) return countCompanyRows(wanted);
 
@@ -231,12 +231,7 @@ export async function ensureCompanyTagsSynced(
     const fresh = Date.now() - (companyTagsFetchedAt[company] ?? 0) < REFRESH_INTERVAL_MS;
     if (!force && fresh) continue;
     try {
-      const res = await fetch(
-        `${base}/company-tags?company=${encodeURIComponent(company)}`,
-        { method: 'GET' },
-      );
-      if (!res.ok) throw new Error(`/company-tags HTTP ${res.status}`);
-      const payload = (await res.json()) as CompanyTagsResponse;
+      const payload = await callWorker<CompanyTagsResponse>(`/company-tags?company=${encodeURIComponent(company)}`);
       const slugs = (payload.problems ?? [])
         .map((p) => p.titleSlug?.trim())
         .filter((s): s is string => Boolean(s));
@@ -247,8 +242,8 @@ export async function ensureCompanyTagsSynced(
       }
       // Mark fetched even on empty so we honour the throttle and don't hammer.
       companyTagsFetchedAt[company] = Date.now();
-    } catch (err) {
-      if (__DEV__) console.log('ensureCompanyTagsSynced failed', company, String(err));
+    } catch {
+      // Keep what is cached; the next visit tries again.
     }
   }
   return countCompanyRows(wanted);
@@ -257,7 +252,7 @@ export async function ensureCompanyTagsSynced(
 /** Replace one company's slug set transactionally. */
 async function replaceCompanyProblems(company: string, slugs: string[]): Promise<void> {
   const db = await getDb();
-  await db.withTransactionAsync(async () => {
+  await inTransaction(db, async () => {
     await db.runAsync('DELETE FROM CompanyProblem WHERE company = ?', company);
     const stmt = await db.prepareAsync(
       'INSERT OR REPLACE INTO CompanyProblem (company, slug) VALUES (?, ?)',

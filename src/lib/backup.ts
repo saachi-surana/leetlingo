@@ -1,93 +1,183 @@
-// Backup / restore. Serializes every local table that holds user-generated data
-// (Attempt, QuizAttempt, TopicWeakness, ResurfaceQueue) into a single JSON
-// snapshot and ships it to the Worker's /backup endpoint, so a reinstall or data
-// loss can be recovered. Restore overwrites the local tables from the last saved
-// snapshot.
-//
-// Additive by design: this wraps the existing DB with plain SELECT * reads and
-// bulk writes. It does NOT touch the sync/streak/picker logic — Config and the
-// cached Problem/CompanyProblem catalogs are excluded (Config is device/worker
-// wiring; the catalogs re-sync from the Worker on their own).
+// Backup and restore of everything the user produced, as one JSON snapshot kept
+// by the Worker. Config (device wiring) and the problem catalog (a cache) are
+// left out. Restore replaces the local tables inside one transaction.
+
+import type { SQLiteBindValue, SQLiteStatement } from 'expo-sqlite';
 
 import { getConfig } from '@/db/config';
-import { getDb } from '@/db/schema';
+import { getDb, inTransaction } from '@/db/schema';
+import { getDeviceState, setDeviceState } from '@/db/sessions';
+import { callWorker, workerBase } from '@/lib/workerClient';
 
-// Raw row shapes as stored in SQLite (JSON columns stay strings, flags 0/1).
-type AttemptRow = {
-  id: string;
-  problem_slug: string;
-  tags: string;
-  difficulty: string;
-  result: string;
-  source: string;
-  time_spent_sec: number;
-  hints_used: number;
-  date: string;
-  leetcode_submission_id: string | null;
-};
-type QuizAttemptRow = {
-  id: string;
-  topic: string;
-  question_id: string;
-  correct: number;
-  date: string;
-};
-type TopicWeaknessRow = { tag: string; score: number; updated_at: string };
-type ResurfaceRow = {
-  problem_slug: string;
-  tags: string;
-  difficulty: string;
-  interval_stage: number;
-  due_date: string;
-  clean_solves: number;
-  added_at: string;
-};
+/**
+ * 1: Attempt, QuizAttempt, TopicWeakness and ResurfaceQueue as named lists.
+ * 2: every table below, under `tables`.
+ */
+export const BACKUP_VERSION = 2;
 
-/** Bumped if the snapshot shape ever changes; restore refuses newer versions. */
-export const BACKUP_VERSION = 1;
+/** Tables holding user data. A new one belongs here in the same change. */
+export const BACKUP_TABLES = [
+  'Attempt',
+  'TopicWeakness',
+  'ResurfaceQueue',
+  'LessonProgress',
+  'ExerciseAttempt',
+  'ReviewItem',
+  'OaSession',
+  'DesignSession',
+  'DrillResult',
+  'DailyActivity',
+  'InterviewPlan',
+  'Story',
+] as const;
+export type BackupTable = (typeof BACKUP_TABLES)[number];
 
-/** The full local-data snapshot, stored verbatim by the Worker. */
+type Row = Record<string, SQLiteBindValue>;
 export type BackupSnapshot = {
   version: number;
-  created_at: string; // client ISO timestamp
-  attempts: AttemptRow[];
-  quizAttempts: QuizAttemptRow[];
-  topicWeakness: TopicWeaknessRow[];
-  resurfaceQueue: ResurfaceRow[];
+  created_at: string;
+  tables: Partial<Record<BackupTable, Row[]>>;
 };
 
-/** Trim a trailing slash so `${base}/backup` never doubles up. */
-function normalizeBaseUrl(url: string): string {
-  return url.trim().replace(/\/+$/, '');
+const asRows = (value: unknown): Row[] => (Array.isArray(value) ? (value as Row[]) : []);
+
+/** Turn any supported snapshot into the current shape. Null if unusable. */
+export function upgradeSnapshot(raw: unknown): BackupSnapshot | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const s = raw as Record<string, unknown>;
+  const version = typeof s.version === 'number' ? s.version : 1;
+  const created_at = typeof s.created_at === 'string' ? s.created_at : '';
+  if (version === 1) {
+    // Any other JSON has no version either. Restoring it would wipe everything.
+    if (!Array.isArray(s.attempts)) return null;
+    return {
+      version: BACKUP_VERSION,
+      created_at,
+      tables: {
+        Attempt: asRows(s.attempts),
+        TopicWeakness: asRows(s.topicWeakness),
+        ResurfaceQueue: asRows(s.resurfaceQueue),
+        // Same mapping as the database migration that retired QuizAttempt.
+        ExerciseAttempt: asRows(s.quizAttempts).map((q) => ({
+          id: q.id,
+          exercise_id: q.question_id,
+          lesson_id: `dsa-${String(q.topic).toLowerCase().replace(/ /g, '-')}`,
+          track: 'dsa',
+          skill: q.topic,
+          correct: q.correct,
+          date: q.date,
+        })),
+      },
+    };
+  }
+  if (typeof s.tables !== 'object' || s.tables === null) return null;
+  if (version <= BACKUP_VERSION && !BACKUP_TABLES.some((t) => Array.isArray((s.tables as Record<string, unknown>)[t]))) return null;
+  return { version, created_at, tables: s.tables as BackupSnapshot['tables'] };
 }
 
-/** Resolve the Worker base URL and per-account query suffix from Config. */
-async function resolveTarget(): Promise<{ base: string; accountParam: string } | null> {
-  const config = await getConfig();
-  const base = config?.worker_url ? normalizeBaseUrl(config.worker_url) : '';
-  if (!base) return null;
-  const account = config?.leetcode_username?.trim();
-  const accountParam = account ? `?account=${encodeURIComponent(account)}` : '';
-  return { base, accountParam };
-}
-
-/** Read every user-data table into a snapshot. Pure read — no writes. */
 export async function buildSnapshot(): Promise<BackupSnapshot> {
   const db = await getDb();
-  const [attempts, quizAttempts, topicWeakness, resurfaceQueue] = await Promise.all([
-    db.getAllAsync<AttemptRow>('SELECT * FROM Attempt'),
-    db.getAllAsync<QuizAttemptRow>('SELECT * FROM QuizAttempt'),
-    db.getAllAsync<TopicWeaknessRow>('SELECT * FROM TopicWeakness'),
-    db.getAllAsync<ResurfaceRow>('SELECT * FROM ResurfaceQueue'),
-  ]);
-  return {
-    version: BACKUP_VERSION,
-    created_at: new Date().toISOString(),
-    attempts,
-    quizAttempts,
-    topicWeakness,
-    resurfaceQueue,
-  };
+  const tables: BackupSnapshot['tables'] = {};
+  for (const table of BACKUP_TABLES) tables[table] = await db.getAllAsync<Row>(`SELECT * FROM ${table}`);
+  return { version: BACKUP_VERSION, created_at: new Date().toISOString(), tables };
+}
+
+/** Replace all local user data with a snapshot. Returns rows restored per table. */
+export async function applySnapshot(snapshot: BackupSnapshot): Promise<Record<BackupTable, number>> {
+  const db = await getDb();
+  const counts = {} as Record<BackupTable, number>;
+  await inTransaction(db, async () => {
+    for (const table of BACKUP_TABLES) {
+      // Column names come from our own schema, never from the snapshot.
+      const info = await db.getAllAsync<{ name: string }>(`PRAGMA table_info(${table})`);
+      const saved = asRows(snapshot.tables[table]);
+      const rows = [...saved];
+      if (table === 'Attempt') {
+        // The Worker forgets a solve once this phone has it, so a solve that is
+        // newer than the backup exists nowhere else.
+        const known = new Set(rows.map((r) => r.leetcode_submission_id));
+        const synced = await db.getAllAsync<Row>("SELECT * FROM Attempt WHERE leetcode_submission_id IS NOT NULL");
+        const ids = new Set(rows.map((r) => r.id));
+        rows.push(...synced.filter((r) => !known.has(r.leetcode_submission_id) && !ids.has(r.id)));
+      }
+      await db.execAsync(`DELETE FROM ${table}`);
+      // Rows of one table nearly always have the same columns, so a statement
+      // is prepared once and reused: a year of practice is 16,000 rows.
+      const statements = new Map<string, SQLiteStatement>();
+      try {
+        for (const row of rows) {
+          const columns = info.map((c) => c.name).filter((name) => row[name] !== undefined);
+          const sql = `INSERT INTO ${table} (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`;
+          const statement = statements.get(sql) ?? (await db.prepareAsync(sql));
+          statements.set(sql, statement);
+          await statement.executeAsync(columns.map((name) => row[name]));
+        }
+      } finally {
+        for (const s of statements.values()) await s.finalizeAsync();
+      }
+      counts[table] = saved.length;
+    }
+  });
+  return counts;
+}
+
+export const countRows = (s: BackupSnapshot): number => BACKUP_TABLES.reduce((n, t) => n + asRows(s.tables[t]).length, 0);
+
+/** Set once this installation has saved or restored a cloud backup, or found
+ *  that there was none. Until then it may not overwrite one by itself. */
+const MAY_OVERWRITE = 'cloud-backup-linked';
+
+/** The backup route, or null when no Worker is set. */
+async function backupPath(): Promise<string | null> {
+  if (!(await workerBase())) return null;
+  const account = (await getConfig())?.leetcode_username?.trim();
+  return `/backup${account ? `?account=${encodeURIComponent(account)}` : ''}`;
+}
+
+/** Columns the app parses. One bad value would break a screen for good. */
+const JSON_COLUMNS: Partial<Record<BackupTable, string[]>> = {
+  Attempt: ['tags'],
+  ResurfaceQueue: ['tags'],
+  DesignSession: ['notes', 'seconds', 'hints', 'scores'],
+  DrillResult: ['detail'],
+  Story: ['themes'],
+};
+const DATE_COLUMNS = ['date', 'due_date'];
+
+function isDamaged(s: BackupSnapshot): boolean {
+  return BACKUP_TABLES.some((table) =>
+    asRows(s.tables[table]).some((row) => {
+      if (typeof row !== 'object' || row === null) return true;
+      if (DATE_COLUMNS.some((c) => row[c] !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(row[c])))) return true;
+      try {
+        for (const c of JSON_COLUMNS[table] ?? []) if (row[c] !== undefined && typeof JSON.parse(String(row[c])) !== 'object') return true;
+        return false;
+      } catch {
+        return true;
+      }
+    }),
+  );
+}
+
+/** A snapshot this version can restore, or an error that says why not. */
+export function checkSnapshot(raw: unknown): BackupSnapshot {
+  const snapshot = upgradeSnapshot(raw);
+  if (!snapshot) throw new Error('the backup is damaged');
+  if (snapshot.version > BACKUP_VERSION) throw new Error(`backup is from a newer app version (v${snapshot.version})`);
+  if (isDamaged(snapshot)) throw new Error('the backup is damaged');
+  return snapshot;
+}
+
+/** Read a backup file. Nothing is changed yet, so the user can still say no. */
+export function parseBackupFile(text: string): BackupSnapshot {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    throw new Error('That is not a LeetLingo backup file.');
+  }
+  if (!upgradeSnapshot(raw)) throw new Error('That is not a LeetLingo backup file.');
+  return checkSnapshot(raw);
 }
 
 export type BackupResult = {
@@ -97,182 +187,77 @@ export type BackupResult = {
   error?: string;
 };
 
-/**
- * Serialize all local user data and POST it to the Worker. Best-effort: returns
- * a skipped result when no Worker URL is set, and surfaces network errors via
- * `error` rather than throwing (auto-backup callers ignore failures).
- */
+/** Upload a snapshot. Never throws. */
 export async function backupNow(): Promise<BackupResult> {
-  const target = await resolveTarget();
-  if (!target) return { ok: false, skipped: true };
-
-  const snapshot = await buildSnapshot();
   try {
-    const res = await fetch(`${target.base}/backup${target.accountParam}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(snapshot),
-    });
-    if (!res.ok) return { ok: false, skipped: false, error: `backup HTTP ${res.status}` };
-    const body = (await res.json()) as { saved_at?: string };
+    const path = await backupPath();
+    if (!path) return { ok: false, skipped: true };
+    const snapshot = await buildSnapshot();
+    if (countRows(snapshot) === 0) return { ok: false, skipped: false, error: 'there is nothing on this phone to back up yet' };
+    const body = await callWorker<{ saved_at?: string }>(path, { body: snapshot, timeoutMs: 60_000 });
+    await setDeviceState(MAY_OVERWRITE, true);
     return { ok: true, skipped: false, saved_at: body.saved_at };
   } catch (err) {
-    return { ok: false, skipped: false, error: String(err) };
+    return { ok: false, skipped: false, error: err instanceof Error ? err.message : String(err) };
   }
 }
 
-// Debounced auto-backup. runSync calls this after a successful sync so backups
-// stay fresh without user action, but no more than once per interval — a backup
-// is a full-table upload, wasteful to repeat on every focus-driven sync.
-const AUTO_BACKUP_INTERVAL_MS = 6 * 60 * 60 * 1000; // 6 hours
+// A backup uploads every table, so after a sync do it at most this often.
+const AUTO_BACKUP_INTERVAL_MS = 6 * 60 * 60 * 1000;
 let lastAutoBackupAt = 0;
-let autoInFlight: Promise<void> | null = null;
 
 /**
- * Fire a backup at most once per AUTO_BACKUP_INTERVAL_MS. Fully best-effort:
- * swallows all errors (including "no Worker URL") so it can never disrupt the
- * sync flow it hangs off. Concurrent calls share one in-flight run.
+ * Back up in the background if it has been a while. Failures are ignored. A new
+ * phone never replaces an existing backup this way: the user might be about to
+ * restore it.
  */
-export async function maybeAutoBackup(force = false): Promise<void> {
-  if (!force && Date.now() - lastAutoBackupAt < AUTO_BACKUP_INTERVAL_MS) return;
-  if (autoInFlight) return autoInFlight;
-
-  lastAutoBackupAt = Date.now(); // stamp up front so a slow run still throttles
-  autoInFlight = backupNow()
-    .then(() => {})
-    .catch(() => {})
-    .finally(() => {
-      autoInFlight = null;
-    });
-  return autoInFlight;
+export async function maybeAutoBackup(): Promise<void> {
+  if (Date.now() - lastAutoBackupAt < AUTO_BACKUP_INTERVAL_MS) return;
+  lastAutoBackupAt = Date.now(); // set first so a slow run is not repeated
+  try {
+    if (!(await getDeviceState<boolean>(MAY_OVERWRITE))) {
+      const path = await backupPath();
+      if (!path) return;
+      const existing = await callWorker<{ exists?: boolean }>(path, { timeoutMs: 60_000 });
+      if (existing.exists !== false) return;
+    }
+    if (!(await backupNow()).ok) lastAutoBackupAt = 0;
+  } catch {
+    // Offline or refused. The next sync tries again.
+    lastAutoBackupAt = 0;
+  }
 }
 
 export type RestoreResult = {
   ok: boolean;
   skipped: boolean; // no Worker URL
   found: boolean; // a snapshot existed on the server
-  counts?: { attempts: number; quizAttempts: number; topicWeakness: number; resurfaceQueue: number };
+  counts?: Record<BackupTable, number>;
   error?: string;
 };
 
-/** Coerce an unknown server value into an array of rows (defensive). */
-function asRows<T>(value: unknown): T[] {
-  return Array.isArray(value) ? (value as T[]) : [];
-}
-
 /**
- * Fetch the last saved snapshot and OVERWRITE the local user-data tables with
- * it. Destructive: every existing row in the four tables is deleted first, then
- * replaced from the snapshot, all inside one transaction so a failure leaves the
- * old data intact. Config and the catalog caches are untouched.
- *
- * Callers MUST confirm with the user before invoking — this discards any local
- * data newer than the last backup.
+ * Replace local data with the last backup. Callers must confirm with the user
+ * first: anything newer than the backup is lost.
  */
 export async function restoreFromBackup(): Promise<RestoreResult> {
-  const target = await resolveTarget();
-  if (!target) return { ok: false, skipped: true, found: false };
-
-  let snapshot: BackupSnapshot;
+  let raw: unknown;
   try {
-    const res = await fetch(`${target.base}/backup${target.accountParam}`, { method: 'GET' });
-    if (!res.ok) return { ok: false, skipped: false, found: false, error: `backup HTTP ${res.status}` };
-    const body = (await res.json()) as { exists?: boolean; snapshot?: { snapshot?: BackupSnapshot } };
-    // Worker wraps the client payload in { saved_at, snapshot }.
-    const inner = body?.snapshot?.snapshot;
-    if (!body?.exists || !inner) return { ok: false, skipped: false, found: false };
-    snapshot = inner;
+    const path = await backupPath();
+    if (!path) return { ok: false, skipped: true, found: false };
+    // The Worker wraps what we sent as { exists, snapshot: { saved_at, snapshot } }.
+    const body = await callWorker<{ exists?: boolean; snapshot?: { snapshot?: unknown } }>(path, { timeoutMs: 60_000 });
+    raw = body?.exists ? body.snapshot?.snapshot : null;
   } catch (err) {
-    return { ok: false, skipped: false, found: false, error: String(err) };
+    return { ok: false, skipped: false, found: false, error: err instanceof Error ? err.message : String(err) };
   }
+  if (!raw) return { ok: false, skipped: false, found: false };
 
-  if (typeof snapshot.version === 'number' && snapshot.version > BACKUP_VERSION) {
-    return {
-      ok: false,
-      skipped: false,
-      found: true,
-      error: `backup is from a newer app version (v${snapshot.version})`,
-    };
-  }
-
-  const attempts = asRows<AttemptRow>(snapshot.attempts);
-  const quizAttempts = asRows<QuizAttemptRow>(snapshot.quizAttempts);
-  const topicWeakness = asRows<TopicWeaknessRow>(snapshot.topicWeakness);
-  const resurfaceQueue = asRows<ResurfaceRow>(snapshot.resurfaceQueue);
-
-  const db = await getDb();
   try {
-    await db.withTransactionAsync(async () => {
-      await db.execAsync(`
-        DELETE FROM Attempt;
-        DELETE FROM QuizAttempt;
-        DELETE FROM TopicWeakness;
-        DELETE FROM ResurfaceQueue;
-      `);
-
-      for (const a of attempts) {
-        await db.runAsync(
-          `INSERT INTO Attempt
-            (id, problem_slug, tags, difficulty, result, source, time_spent_sec, hints_used, date, leetcode_submission_id)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-          a.id,
-          a.problem_slug,
-          a.tags,
-          a.difficulty,
-          a.result,
-          a.source,
-          a.time_spent_sec,
-          a.hints_used,
-          a.date,
-          a.leetcode_submission_id ?? null,
-        );
-      }
-      for (const q of quizAttempts) {
-        await db.runAsync(
-          `INSERT INTO QuizAttempt (id, topic, question_id, correct, date) VALUES (?, ?, ?, ?, ?)`,
-          q.id,
-          q.topic,
-          q.question_id,
-          q.correct,
-          q.date,
-        );
-      }
-      for (const w of topicWeakness) {
-        await db.runAsync(
-          `INSERT INTO TopicWeakness (tag, score, updated_at) VALUES (?, ?, ?)`,
-          w.tag,
-          w.score,
-          w.updated_at,
-        );
-      }
-      for (const r of resurfaceQueue) {
-        await db.runAsync(
-          `INSERT INTO ResurfaceQueue
-            (problem_slug, tags, difficulty, interval_stage, due_date, clean_solves, added_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?)`,
-          r.problem_slug,
-          r.tags,
-          r.difficulty,
-          r.interval_stage,
-          r.due_date,
-          r.clean_solves,
-          r.added_at,
-        );
-      }
-    });
+    const counts = await applySnapshot(checkSnapshot(raw));
+    await setDeviceState(MAY_OVERWRITE, true);
+    return { ok: true, skipped: false, found: true, counts };
   } catch (err) {
-    return { ok: false, skipped: false, found: true, error: String(err) };
+    return { ok: false, skipped: false, found: true, error: err instanceof Error ? err.message : String(err) };
   }
-
-  return {
-    ok: true,
-    skipped: false,
-    found: true,
-    counts: {
-      attempts: attempts.length,
-      quizAttempts: quizAttempts.length,
-      topicWeakness: topicWeakness.length,
-      resurfaceQueue: resurfaceQueue.length,
-    },
-  };
 }

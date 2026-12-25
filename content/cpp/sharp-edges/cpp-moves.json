@@ -1,0 +1,96 @@
+{
+  "id": "cpp-moves",
+  "track": "cpp",
+  "unit": "sharp-edges",
+  "title": "Move semantics",
+  "minutes": 7,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "cpp-smart-pointers",
+    "cpp-invalidation"
+  ],
+  "skill": "C++ moves",
+  "body": "Copying a vector duplicates its memory block. **Moving** it takes over the block and leaves the old vector without it, in O(1).\n\n`std::move(x)` moves nothing. It is a **cast** that says \"you may take what is in x\". The work is done by the move constructor or move assignment that receives it. If the type has none, or if x is `const`, you usually get a copy without a warning.\n\n**After a move**, a library object is valid, but in general you do not know its value. Give it a new value or let it be destroyed. (A moved-from `unique_ptr` is always null.)\n\n**Returning.** Write `return result;` for a local variable. The compiler builds it directly in the caller's place, or else moves it. `return std::move(result);` prevents the better of the two.\n\n**Rule of zero:** if all fields clean up after themselves, write no destructor, copy or move operations. **Rule of five:** if you write one of these five, think about all of them. A destructor of your own stops the compiler from generating moves, so your \"moves\" become copies.\n\n**`noexcept`.** When a vector grows, it moves elements only if their move constructor is `noexcept`. Otherwise it copies them if it can, so that an exception cannot leave it half moved.\n\n## Worked example\n\n```cpp\nclass Message {\npublic:\n    explicit Message(std::string text) : text_(std::move(text)) {}\nprivate:\n    std::string text_;\n};\n\nstd::string line = \"a long line of text\";\nMessage a(line);             // one copy, then one move\nMessage b(std::move(line));  // two moves, no copy\n```\n\nA parameter by value plus `std::move` serves both kinds of callers. After the last line, do not read `line`.\n\n> Say \"std::move is a cast, the constructor does the move\". It is a common interview question with a short answer.",
+  "exercises": [
+    {
+      "id": "cpp-moves-q1",
+      "kind": "multiple-choice",
+      "prompt": "`s` is a `std::string`. A line contains only `std::move(s);` and nothing uses the result. What happens to `s` when the program runs?",
+      "options": [
+        "It becomes empty",
+        "It is destroyed early",
+        "Nothing at all",
+        "Its text is copied to a temporary"
+      ],
+      "answer": 2,
+      "explanation": "`std::move` only casts to a type that allows moving. Without a constructor or an assignment that takes the result, nothing is moved."
+    },
+    {
+      "id": "cpp-moves-q2",
+      "kind": "find-the-bug",
+      "prompt": "The log line should show the job's name, but the name is often missing. Tap a line that you would change.",
+      "code": {
+        "lang": "cpp",
+        "source": "void enqueue(std::vector<std::string>& queue, std::string job) {\n    queue.push_back(std::move(job));\n    std::cout << \"queued \" << job << '\\n';\n}"
+      },
+      "bugLines": [
+        2,
+        3
+      ],
+      "explanation": "After the move, `job` is valid, but its content is not specified. It is often empty. Print before the move, or print the element that is now in the queue.",
+      "fix": "    std::cout << \"queued \" << queue.back() << '\\n';"
+    },
+    {
+      "id": "cpp-moves-q3",
+      "kind": "numeric",
+      "prompt": "What does this print?",
+      "code": {
+        "lang": "cpp",
+        "source": "struct Blob {\n    static inline int copies = 0;\n    std::vector<int> data = {1, 2, 3};\n    Blob() = default;\n    Blob(const Blob& other) : data(other.data) { ++copies; }\n    ~Blob() {}\n};\n\nint main() {\n    Blob a;\n    Blob b = std::move(a);\n    std::cout << Blob::copies;\n}"
+      },
+      "answer": 1,
+      "tolerance": 0,
+      "explanation": "The class declares its own copy constructor and destructor, so it gets no move constructor. `std::move(a)` then calls the copy constructor. Without these two functions, the vector would be moved."
+    },
+    {
+      "id": "cpp-moves-q4",
+      "kind": "multiple-choice",
+      "prompt": "A class has a copy constructor, and a move constructor without `noexcept`. A `std::vector` of these objects is full, and `push_back` makes it grow. What happens to the old elements?",
+      "options": [
+        "They are copied to the new block",
+        "They are moved to the new block",
+        "They stay, and only the new one gets a new block",
+        "The program ends when the vector grows"
+      ],
+      "answer": 0,
+      "explanation": "If a move threw halfway, the vector could not restore its old state. So it copies, unless the move constructor is `noexcept`. Mark move operations `noexcept` when they cannot fail."
+    },
+    {
+      "id": "cpp-moves-q5",
+      "kind": "multiple-choice",
+      "prompt": "A function builds a large local `std::vector<int> result` and returns `std::vector<int>`. Which last line is best?",
+      "options": [
+        "`return std::move(result);`",
+        "`return result;`",
+        "`return std::vector<int>(result);`",
+        "`return *new std::vector<int>(result);`"
+      ],
+      "answer": 1,
+      "explanation": "The compiler can build `result` directly in the caller's place, and moves it otherwise. `std::move` forbids building it in place. The other two copy all elements, and the one with `new` also leaks memory."
+    },
+    {
+      "id": "cpp-moves-q6",
+      "kind": "short-answer",
+      "prompt": "An interviewer asks: \"Your class has a `std::string` and a `std::vector<int>` as fields. Which of the destructor, copy and move operations do you write, and why?\" Answer, and say what would change your mind.",
+      "modelAnswer": "None of them. This is the rule of zero. The compiler generates all five, and each one calls the matching operation of the fields. The string and the vector already copy, move and clean up correctly.\n\nI would change my mind if the class owned something directly, such as a raw pointer or a file handle. Then I need a destructor. The generated copy would copy only the handle, and two objects would release it. So I must write or delete the copy operations, and add `noexcept` moves if they are useful. This is the rule of five.\n\nBetter still, I would put that handle in a small class of its own, or in a `unique_ptr`, and keep the rule of zero here.",
+      "checklist": [
+        "Writes none of them, and names the rule of zero",
+        "The generated versions use those of the fields",
+        "A directly owned resource changes the answer",
+        "Explains the double release after a simple copy"
+      ],
+      "explanation": "Good answers start from who owns what. The two rules follow from that."
+    }
+  ]
+}

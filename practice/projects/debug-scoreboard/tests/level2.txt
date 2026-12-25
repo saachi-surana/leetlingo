@@ -1,0 +1,24 @@
+# ties go to whoever joined first
+addScore ana 10 -> 10
+addScore bo 10 -> 10
+top 2 -> ["ana","bo"]
+# looking must not change later results
+addScore ana 10 -> 10
+addScore bo 20 -> 20
+top 2 -> ["bo","ana"]
+addScore ana 10 -> 20
+top 2 -> ["ana","bo"]
+# more often, with three players
+addScore ana 1 -> 1
+addScore bo 2 -> 2
+addScore cy 3 -> 3
+top 1 -> ["cy"]
+top 3 -> ["cy","bo","ana"]
+addScore ana 2 -> 3
+addScore bo 1 -> 3
+top 3 -> ["ana","bo","cy"]
+# fewer players than asked for
+top 5 -> []
+addScore ana 1 -> 1
+top 5 -> ["ana"]
+top 0 -> []

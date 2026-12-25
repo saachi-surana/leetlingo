@@ -1,0 +1,80 @@
+{
+  "id": "pat-heap",
+  "track": "dsa",
+  "unit": "patterns",
+  "title": "Heaps and the top k",
+  "minutes": 4,
+  "order": 6,
+  "version": 1,
+  "prerequisites": [],
+  "skill": "Heap (Priority Queue)",
+  "body": "**Signal:** the k largest, smallest, closest or most frequent. Or repeatedly taking the next smallest from something that keeps changing: merging sorted lists, scheduling, the median of a stream.\n\nFor the **k largest**, keep a **min**-heap of size k. Its top is the weakest of the current winners, the one to beat.\n\n## Worked example\n\n```java\nPriorityQueue<Integer> best = new PriorityQueue<>();  // smallest on top\nfor (int x : a) {\n    best.add(x);\n    if (best.size() > k) best.poll();\n}\n```\n\nThe cost is O(n log k) time and O(k) memory. An ordinary in-memory sort costs O(n log n) and needs all the data at once. The heap also works on a stream that does not fit in memory, because it only ever holds about k elements.\n\n> A heap gives you the smallest quickly. It does not give you a sorted list, and it cannot find or remove an arbitrary element quickly.",
+  "exercises": [
+    {
+      "id": "pat-heap-q1",
+      "kind": "multiple-choice",
+      "prompt": "Why a *min*-heap for the k *largest*?",
+      "options": [
+        "It keeps the largest element at the top",
+        "It stores the elements in sorted order",
+        "The top is the one to drop when a better one comes",
+        "A max-heap cannot be limited to k elements"
+      ],
+      "answer": 2,
+      "explanation": "Each new element only has to beat the weakest of the current best k, which must be quick to find."
+    },
+    {
+      "id": "pat-heap-q2",
+      "kind": "multiple-choice",
+      "prompt": "n is 10⁶ and k is 10. About how many levels can one insert or removal pass through, at worst, in a size-k heap, compared with a heap of all n?",
+      "options": [
+        "About 10 levels instead of 20",
+        "The same number, but on less memory",
+        "About 1 level instead of 10",
+        "About 3 or 4 levels instead of 20"
+      ],
+      "answer": 3,
+      "explanation": "A heap has about log₂(size) levels: log₂10 is 3.3 and log₂10⁶ is 20."
+    },
+    {
+      "id": "pat-heap-q3",
+      "kind": "multiple-choice",
+      "prompt": "You merge 50 sorted files with 10⁷ lines in total. How big does the heap get?",
+      "options": [
+        "50 entries, one for each file",
+        "10⁷ entries, one for each line",
+        "200,000 entries, the size of one file",
+        "2 entries, for the pair being merged"
+      ],
+      "answer": 0,
+      "explanation": "Only the next unread line of each file can be the smallest remaining line."
+    },
+    {
+      "id": "pat-heap-q4",
+      "kind": "find-the-bug",
+      "prompt": "This should return the k points closest to the origin. Tap the faulty line, or say there is no bug.",
+      "code": {
+        "lang": "java",
+        "source": "List<int[]> closest(int[][] points, int k) {\n    Comparator<int[]> byDistance = Comparator.comparingInt(p -> p[0] * p[0] + p[1] * p[1]);\n    PriorityQueue<int[]> heap = new PriorityQueue<>(byDistance);\n    for (int[] p : points) {\n        heap.add(p);\n        if (heap.size() > k) heap.poll();\n    }\n    return new ArrayList<>(heap);\n}"
+      },
+      "bugLines": [
+        3
+      ],
+      "explanation": "`poll` removes the smallest, so this throws away the closest points and keeps the farthest. For the k smallest, the largest must be on top.",
+      "fix": "PriorityQueue<int[]> heap = new PriorityQueue<>(byDistance.reversed());"
+    },
+    {
+      "id": "pat-heap-q5",
+      "kind": "multiple-choice",
+      "prompt": "Which task is a poor fit for a heap?",
+      "options": [
+        "Always running the job due soonest",
+        "Merging sorted streams into one",
+        "Checking whether a value is present",
+        "The median of numbers as they arrive"
+      ],
+      "answer": 2,
+      "explanation": "Searching a heap takes O(n), because it only orders parents against children. Use a hash set."
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "id": "oa-time",
+  "track": "oa",
+  "unit": "build",
+  "title": "When time enters the spec",
+  "minutes": 6,
+  "order": 4,
+  "version": 1,
+  "prerequisites": [
+    "oa-python-tools"
+  ],
+  "body": "Level 3 often adds timestamps. There are two ways to handle things that expire.\n\n- **Lazy:** store the expiry time, and check it whenever you read.\n- **Eager:** at the start of each call, remove everything that has expired.\n\nLazy is less code when each item is looked up on its own. Eager is safer when you report on many items at once, since no report can forget the check. Mixing them is where bugs live.\n\n## Worked example\n\nA key set at time 10 with a ttl of 5 exists at 14 and is gone at 15.\n\n```java\nprivate Entry find(String key) {\n  Entry e = entries.get(key);\n  if (e != null && e.expires <= now) {\n    entries.remove(key);\n    return null;\n  }\n  return e;\n}\n```\n\nEvery method that looks up one key calls `find`, never `entries.get`. Methods that count or list items should first run `entries.values().removeIf(e -> e.expires <= now)`. Do not call `find` while looping over the map, because it removes entries.\n\n> When old methods have no time parameter, keep a `now` field holding the latest time seen, and have them use it.",
+  "exercises": [
+    {
+      "id": "oa-time-q1",
+      "kind": "multiple-choice",
+      "prompt": "You add expiry by checking the time in get(), but size() still counts expired keys. What is the underlying mistake?",
+      "options": [
+        "The clock moves backwards in tests",
+        "Expired keys should never be removed",
+        "Some code reads the map without the check",
+        "size() should not depend on time"
+      ],
+      "answer": 2,
+      "explanation": "Send every read through one method, or purge first. Checking in some places and not others is the usual expiry bug."
+    },
+    {
+      "id": "oa-time-q2",
+      "kind": "numeric",
+      "prompt": "A reservation is made at time 40 and is live while time < start + ttl, with ttl 25. What is the last whole second at which it is live?",
+      "answer": 64,
+      "tolerance": 0,
+      "explanation": "It ends at 65, and 65 < 65 is false. So 64 is the last live second."
+    },
+    {
+      "id": "oa-time-q3",
+      "kind": "multiple-choice",
+      "prompt": "Old methods have no time parameter, but holds now expire. What should an old method use as the current time?",
+      "options": [
+        "The latest time passed to any method",
+        "The real system clock",
+        "Always zero",
+        "The time the object was created"
+      ],
+      "answer": 0,
+      "explanation": "Tests use simulated time. The system clock would make results depend on when the tests run."
+    },
+    {
+      "id": "oa-time-q4",
+      "kind": "find-the-bug",
+      "prompt": "This should remove expired items, but it can throw an exception. Tap the line that causes it.",
+      "code": {
+        "lang": "java",
+        "source": "void purge(int now) {\n  for (String key : entries.keySet()) {\n    if (entries.get(key).expires <= now) {\n      entries.remove(key);\n    }\n  }\n}"
+      },
+      "bugLines": [
+        4
+      ],
+      "explanation": "Removing from a map while looping over it makes the loop's next step throw `ConcurrentModificationException`. Use `entries.values().removeIf(e -> e.expires <= now)`."
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+# a correct signature
+new $BASE whsec_kite
+receive "t=1760000000,v1=a85f090f35be05d2c18665610263558781cbb4ced6f274aae1afc5bac264cc1c" "{\"id\":\"e1\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":1,\"status\":\"picked_up\"}" 1760000002 -> 200
+status P1 -> picked_up
+receive "t=1760000060,v1=0e3f9d2c5da734d05a744bba8f79a018736f31602f10fdbc4e74377dffd67b3c" "{\"id\":\"e2\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":2,\"status\":\"in_transit\"}" 1760000062 -> 200
+status P1 -> in_transit
+status P2 -> null
+# a wrong secret and a changed body
+new $BASE whsec_kite
+receive "t=1760000000,v1=834d63ebbfa73032fa909facdf9a4abe79822d6e4f2a0d7620ba22d9cb241b97" "{\"id\":\"e1\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":1,\"status\":\"picked_up\"}" 1760000002 -> 401
+receive "t=1760000000,v1=a85f090f35be05d2c18665610263558781cbb4ced6f274aae1afc5bac264cc1c" "{\"id\":\"e1\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":1,\"status\":\"delivered\"}" 1760000002 -> 401
+status P1 -> null
+# the time is part of what is signed
+new $BASE whsec_kite
+receive "t=1760000001,v1=a85f090f35be05d2c18665610263558781cbb4ced6f274aae1afc5bac264cc1c" "{\"id\":\"e1\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":1,\"status\":\"picked_up\"}" 1760000002 -> 401
+# the body is signed as it was sent
+new $BASE whsec_kite
+receive "t=1760000000,v1=098091ff7eb01fa9524b151cb5885aae885fccb5a2613cc1617f1299aa9e9083" "{ \"type\": \"status\",  \"id\": \"e1\", \"status\": \"picked_up\", \"seq\": 1, \"parcel\": \"P1\" }\n" 1760000002 -> 200
+status P1 -> picked_up
+receive "t=1760000000,v1=708f45362c700837b404cc0bdb33c076663e280bdf41c6bf5fcd12854f3ac322" "{\"id\":\"e2\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":2,\"status\":\"zurückgestellt\"}" 1760000002 -> 200
+status P1 -> "zurückgestellt"
+# two signatures while the secret changes
+new $BASE whsec_kite
+receive "t=1760000000,v1=317455dd29cbab9a8e81fdcb4cd2e09a26e0d5f9e4ea7fa2c0c744767640fe5a,v1=a85f090f35be05d2c18665610263558781cbb4ced6f274aae1afc5bac264cc1c" "{\"id\":\"e1\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":1,\"status\":\"picked_up\"}" 1760000002 -> 200
+receive "v1=0cc41e2af5a599e4eef710a54af2a5ed99c8fc7eb417712a9961a25dd637b728,v0=abc,v1=8e329886faed4710b2bf573bd89e7f3d60e6a130f96fcc56acf52d2f0ce9e911,t=1760000000" "{\"id\":\"e2\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":2,\"status\":\"in_transit\"}" 1760000002 -> 200
+status P1 -> in_transit
+# headers that make no sense
+new $BASE whsec_kite
+receive null "{\"id\":\"e1\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":1,\"status\":\"picked_up\"}" 1760000002 -> 401
+receive "" "{\"id\":\"e1\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":1,\"status\":\"picked_up\"}" 1760000002 -> 401
+receive "hello" "{\"id\":\"e1\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":1,\"status\":\"picked_up\"}" 1760000002 -> 401
+receive "t=1760000000" "{\"id\":\"e1\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":1,\"status\":\"picked_up\"}" 1760000002 -> 401
+receive "v1=a85f090f35be05d2c18665610263558781cbb4ced6f274aae1afc5bac264cc1c" "{\"id\":\"e1\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":1,\"status\":\"picked_up\"}" 1760000002 -> 401
+receive "t=1760000000,v0=a85f090f35be05d2c18665610263558781cbb4ced6f274aae1afc5bac264cc1c" "{\"id\":\"e1\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":1,\"status\":\"picked_up\"}" 1760000002 -> 401
+receive "t=1760000000,v1=" "{\"id\":\"e1\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":1,\"status\":\"picked_up\"}" 1760000002 -> 401
+receive "t=soon,v1=abc" "{\"id\":\"e1\",\"type\":\"status\",\"parcel\":\"P1\",\"seq\":1,\"status\":\"picked_up\"}" 1760000002 -> 401
+status P1 -> null
+# signed, but not JSON
+new $BASE whsec_kite
+receive "t=1760000000,v1=cff53a7841db4ddb63152837264c86b6e66bd178e47706dcdf84e13f83bcd6b7" "hello" 1760000002 -> 400
+receive "t=1760000000,v1=50f34e043a7b66763fd5b591ef609e1be1e4dd3cd5627c0118f0bc9390ae2026" "{\"id\":\"e1\"," 1760000002 -> 400
+receive "t=1760000000,v1=f4c90891f60901f4a2ae453eeed0ff9a126e363149e8a576fe0cc258009f54f7" "hello" 1760000002 -> 401
+# unknown types are fine
+new $BASE whsec_kite
+receive "t=1760000000,v1=68d834892b54ec4eb0c024b062de85148955811e36b79ba59ed3744f7efb415e" "{\"id\":\"e1\",\"type\":\"photo\",\"parcel\":\"P1\",\"url\":\"x\"}" 1760000002 -> 200
+status P1 -> null

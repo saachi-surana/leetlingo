@@ -1,0 +1,69 @@
+{
+  "id": "sd-requirements",
+  "track": "system-design",
+  "unit": "foundations",
+  "title": "Turning a prompt into requirements",
+  "minutes": 5,
+  "order": 7,
+  "version": 1,
+  "prerequisites": [
+    "sd-stateless"
+  ],
+  "body": "Split requirements in two.\n\n- **Functional:** what users can do. Keep three or four, and say what you are leaving out.\n- **Non-functional:** how well it must work. Speed, availability, consistency, durability, privacy.\n\nThe second list drives the design. Rank it, because the qualities pull against each other.\n\n## Worked example\n\n\"Design a ticket sales site.\"\n\n- Functional: browse events, choose seats, pay. Out of scope: resale and recommendations.\n- Non-functional: **never sell a seat twice** (consistency), survive a rush when sales open (a sudden peak), keep browsing fast.\n\nNow the design has a shape. Browsing can be cached and slightly stale. Buying cannot. They may even be separate parts of the system.\n\nCompare \"design a social feed\": seeing a post five seconds late is fine, and an error page is not. The same words, \"it should be consistent and available\", would hide that difference.\n\n> Ask questions whose answers would change your design. \"How many users?\" is weaker than \"Is it fine if a new post takes a few seconds to appear?\"",
+  "exercises": [
+    {
+      "id": "sd-requirements-q1",
+      "kind": "multiple-choice",
+      "prompt": "For a ticket site, which quality comes first at the moment of purchase?",
+      "options": [
+        "Showing the page in under 50 ms",
+        "Never selling the same seat twice",
+        "Working without a connection",
+        "Keeping every search ever made"
+      ],
+      "answer": 1,
+      "explanation": "A slightly slower purchase is acceptable. Two people with one seat is not."
+    },
+    {
+      "id": "sd-requirements-q2",
+      "kind": "multi-select",
+      "prompt": "Which are non-functional requirements?",
+      "options": [
+        "Messages are not lost once accepted",
+        "Users can delete a message",
+        "Users can search old messages",
+        "99.9% of requests succeed"
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "Not losing messages and 99.9% success describe how well it works. Deleting and searching describe what it does."
+    },
+    {
+      "id": "sd-requirements-q3",
+      "kind": "multiple-choice",
+      "prompt": "Which question would most change the design of a photo app?",
+      "options": [
+        "What color should the upload button be?",
+        "Will the service be written in Java?",
+        "Which month will the service launch?",
+        "Are most photos seen by few people or millions?"
+      ],
+      "answer": 3,
+      "explanation": "It decides how much a CDN helps and how you build feeds. The others change nothing structural."
+    },
+    {
+      "id": "sd-requirements-q4",
+      "kind": "short-answer",
+      "prompt": "An interviewer says \"design a food delivery app\". List your scope, what you leave out, and the two qualities you would rank highest.",
+      "modelAnswer": "In scope: browse restaurants, place an order, and track the courier. Out of scope: payments in detail, reviews, and restaurant onboarding.\n\nTop qualities: an accepted order must never be lost, and courier positions should be fresh within a few seconds. Browsing can be cached, and stale by minutes.",
+      "checklist": [
+        "Three or four features at most",
+        "Something explicitly left out",
+        "Qualities ranked, with a reason or consequence"
+      ],
+      "explanation": "Leaving something out on purpose shows judgment. Trying to cover everything usually means covering nothing well."
+    }
+  ]
+}

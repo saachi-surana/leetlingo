@@ -1,0 +1,31 @@
+# highest priority first, then oldest
+add low 1 -> true
+add a 5 -> true
+add b 5 -> true
+next -> a
+next -> b
+next -> low
+next -> null
+# job states
+status a -> null
+add a 1 -> true
+status a -> waiting
+finish a -> false
+next -> a
+status a -> running
+finish a -> true
+status a -> done
+finish a -> false
+# ids are never reused
+add a 1 -> true
+add a 9 -> false
+next -> a
+finish a -> true
+add a 1 -> false
+# priorities can be negative
+add n -5 -> true
+add z 0 -> true
+next -> z
+next -> n
+# finishing something unknown
+finish ghost -> false

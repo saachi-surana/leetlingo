@@ -1,0 +1,69 @@
+{
+  "id": "sd-consistency",
+  "track": "system-design",
+  "unit": "data",
+  "title": "Consistency models and CAP",
+  "minutes": 6,
+  "order": 8,
+  "version": 1,
+  "prerequisites": [
+    "sd-consistent-hashing"
+  ],
+  "body": "When data has copies, what may a reader see?\n\n- **Strong:** every read sees the latest completed write, as if there were one copy.\n- **Read your own writes:** you see your changes at once; others may not.\n- **Eventual:** copies agree if writes stop. Until then, reads may be old.\n\nThe **CAP theorem** is about one situation: the network between copies is broken. Each side must then choose:\n\n- **Consistency:** refuse requests it cannot be sure about.\n- **Availability:** answer, and accept that the sides may disagree.\n\nYou do not get to skip partitions, so the honest question is \"when the network breaks, do we stop or do we risk being wrong?\"\n\n## Worked example\n\n- **Bank transfer:** stop. An error is better than money that never existed.\n- **Like count:** answer. 1,041 or 1,043 makes no difference.\n- **Shopping basket:** answer, and merge later. Losing a sale is worse than an item reappearing.\n\nEven without a failure, strong consistency costs time, because copies must talk before answering.\n\n> Choose per feature, not per system. One product usually needs both.",
+  "exercises": [
+    {
+      "id": "sd-consistency-q1",
+      "kind": "multiple-choice",
+      "prompt": "The link between two data centers fails. A system keeps accepting writes on both sides. What has it chosen?",
+      "options": [
+        "Consistency",
+        "Durability",
+        "Isolation",
+        "Availability"
+      ],
+      "answer": 3,
+      "explanation": "Both sides answer, and they may now disagree. They must reconcile after the link returns."
+    },
+    {
+      "id": "sd-consistency-q2",
+      "kind": "multi-select",
+      "prompt": "Where is eventual consistency usually fine?",
+      "options": [
+        "Whether a username is already taken",
+        "The balance used to approve a payment",
+        "View counts on a video",
+        "A list of trending topics"
+      ],
+      "answers": [
+        2,
+        3
+      ],
+      "explanation": "View counts and trending topics tolerate being slightly old. A stale username check or balance leads to a wrong and lasting decision."
+    },
+    {
+      "id": "sd-consistency-q3",
+      "kind": "multiple-choice",
+      "prompt": "\"Our database is CA, so partitions do not affect us.\" What is wrong with this?",
+      "options": [
+        "CA databases do not support transactions",
+        "Networks fail whether or not you plan for it",
+        "Only eventual systems can be available",
+        "CAP applies only to caches"
+      ],
+      "answer": 1,
+      "explanation": "With copies on several machines, partitions happen. You only choose how to behave during one."
+    },
+    {
+      "id": "sd-consistency-q4",
+      "kind": "short-answer",
+      "prompt": "A travel site shows hotel availability on search pages and takes bookings. Which consistency would you use for each, and why?",
+      "modelAnswer": "Search results can be eventually consistent. They are read far more often than they change, a cached copy keeps them fast, and an old \"2 rooms left\" is only a small annoyance.\n\nThe booking itself needs strong consistency on that hotel and night. I would check and reserve the room in one transaction against the leader, and tell the user if the room has just gone.",
+      "checklist": [
+        "Different choices for search and booking",
+        "A reason tied to the cost of being wrong",
+        "Re-checks availability at booking time"
+      ],
+      "explanation": "The pattern \"stale to browse, strict to buy\" fits tickets, hotels, stock and seats alike."
+    }
+  ]
+}

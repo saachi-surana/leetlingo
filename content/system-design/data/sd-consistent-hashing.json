@@ -1,0 +1,58 @@
+{
+  "id": "sd-consistent-hashing",
+  "track": "system-design",
+  "unit": "data",
+  "title": "Consistent hashing",
+  "minutes": 5,
+  "order": 7,
+  "version": 1,
+  "prerequisites": [
+    "sd-sharding"
+  ],
+  "body": "You have keys and N servers. The obvious rule is `hash(key) % N`. It spreads well, until N changes: going from 4 servers to 5 moves about 80% of the keys. For a cache, that is a sudden flood of misses.\n\n**Consistent hashing** fixes this. Picture a circle of hash values. Place each server at points on the circle, and give each key to the first server found going clockwise.\n\n- **Add a server:** it takes over only the stretch just before its point.\n- **Remove a server:** its keys move to the next one along. Nothing else moves.\n\nWith one point each, some servers get long stretches by luck. So each server is placed at many points, called **virtual nodes**, which evens things out. A stronger machine simply gets more points.\n\n## Worked example\n\nFour cache servers hold 1 million keys. Add a fifth:\n\n- `% N`: about 800,000 keys move.\n- Consistent hashing: about 200,000 move, the new server's fair share.\n\n> You do not need to code it in an interview. Say what problem it solves and what fraction of keys moves: about 1/N.",
+  "exercises": [
+    {
+      "id": "sd-consistent-hashing-q1",
+      "kind": "numeric",
+      "prompt": "With consistent hashing, 10 servers become 11. About what percent of keys move?",
+      "answer": 9.1,
+      "tolerance": 0.6,
+      "explanation": "The new server takes about 1/11 of the keys: 9.1%. With hash mod N, about 10 in 11 would move.",
+      "unit": "%",
+      "answerText": "9.1"
+    },
+    {
+      "id": "sd-consistent-hashing-q2",
+      "kind": "multiple-choice",
+      "prompt": "Why place each server at many points on the circle?",
+      "options": [
+        "To keep more copies of every key",
+        "To even out how many keys each one gets",
+        "To make each lookup constant time",
+        "To stop servers from failing together"
+      ],
+      "answer": 1,
+      "explanation": "With only one point per server, the stretches between points vary wildly. It also spreads a failed server's keys over many others, not just one."
+    },
+    {
+      "id": "sd-consistent-hashing-q3",
+      "kind": "multiple-choice",
+      "prompt": "A cache uses hash(key) % N, and one of 5 servers dies. What happens?",
+      "options": [
+        "Only the dead server's keys are affected",
+        "All keys move to one server",
+        "Most keys now map to a different server",
+        "Nothing changes until it returns"
+      ],
+      "answer": 2,
+      "explanation": "Changing N from 5 to 4 changes the remainder for about 4 in 5 keys, so the database suddenly gets most of the traffic."
+    },
+    {
+      "id": "sd-consistent-hashing-q4",
+      "kind": "flashcard",
+      "prompt": "What does consistent hashing solve, in one sentence?",
+      "back": "When servers are added or removed, only about 1/N of the keys move, instead of nearly all of them.",
+      "explanation": "Name it when you talk about spreading a cache or a database over machines that come and go."
+    }
+  ]
+}

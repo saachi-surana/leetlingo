@@ -1,0 +1,61 @@
+{
+  "id": "sd-queues",
+  "track": "system-design",
+  "unit": "flow",
+  "title": "Queues and background work",
+  "minutes": 6,
+  "order": 4,
+  "version": 1,
+  "prerequisites": [
+    "sd-cdn"
+  ],
+  "body": "Not everything has to finish before you answer the user. A **queue** holds jobs until a worker takes them.\n\n```diagram\nAPI\nQueue {queue}\nWorker 1 | Worker 2\n---\nAPI -> Queue: add a job\nQueue -> Worker 1\nQueue -> Worker 2\n```\n\nThis buys three things:\n\n- **Speed:** the user gets \"accepted\" in milliseconds.\n- **Smoothing:** a burst waits in line instead of crushing the workers.\n- **Independence:** if the email service is down, jobs wait for it.\n\nThe cost: the work is not done when you answer. You need a status the user can check, and a plan for jobs that fail.\n\n## Worked example\n\nSigning up sends a welcome email and resizes a photo, 3 seconds in total. Do it in the request, and sign-ups fail whenever the email provider does. Put both in a queue, and sign-up takes 50 ms and survives an outage.\n\nA queue does not create capacity. If 100 jobs arrive a second and workers finish 80, the line grows by 20 a second until something breaks. Watch the **age of the oldest job**; it tells you before users do.\n\n> Queue what the user does not need to see finished. Never queue the answer they are waiting for.",
+  "exercises": [
+    {
+      "id": "sd-queues-q1",
+      "kind": "numeric",
+      "prompt": "Jobs arrive at 120 a second, and workers finish 100 a second. After 10 minutes, how many jobs are waiting?",
+      "answer": 12000,
+      "tolerance": 0,
+      "explanation": "The line grows by 20 a second, and 10 minutes is 600 seconds: 12,000."
+    },
+    {
+      "id": "sd-queues-q2",
+      "kind": "numeric",
+      "prompt": "A backlog of 9,000 jobs has built up. New jobs arrive at 50 a second, and you raise capacity to 200 a second. How many seconds until the line is empty?",
+      "answer": 60,
+      "tolerance": 0,
+      "explanation": "It shrinks by 200 - 50 = 150 a second, and 9,000 / 150 = 60.",
+      "unit": "s"
+    },
+    {
+      "id": "sd-queues-q3",
+      "kind": "multi-select",
+      "prompt": "Which belong in a background queue?",
+      "options": [
+        "Checking a password at login",
+        "Showing a search result",
+        "Making thumbnails of a new photo",
+        "Sending a receipt by email"
+      ],
+      "answers": [
+        2,
+        3
+      ],
+      "explanation": "A receipt or a thumbnail can be finished a few seconds later. For a login or a search, the result is the answer."
+    },
+    {
+      "id": "sd-queues-q4",
+      "kind": "multiple-choice",
+      "prompt": "Which measure warns you earliest that workers cannot keep up?",
+      "options": [
+        "The number of workers running",
+        "The size of the largest job",
+        "The total number of jobs ever run",
+        "The age of the oldest job"
+      ],
+      "answer": 3,
+      "explanation": "Length alone is hard to judge. Age says directly how late the work is."
+    }
+  ]
+}

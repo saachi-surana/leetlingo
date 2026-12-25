@@ -1,0 +1,80 @@
+# waits as long as asked
+new $BASE
+importAll -> 5
+sync -> 1
+parts -> ["A10:Axle:700","A2:Air pump:1500","B7:Brake pad:450","D4:Dynamo:3200"]
+# every request has three tries
+new $BASE
+importAll -> 5
+parts -> ["A10:Axle:700","A2:Air pump:1500","B7:Brake pad:450","C1:Chain:1900","D4:Dynamo:3200"]
+# gives up after three tries
+new $BASE
+importAll -> 5
+sync -> null
+parts -> ["A10:Axle:700","A2:Air pump:1500","B7:Brake pad:450","C1:Chain:1900","D4:Dynamo:3200"]
+sync -> 1
+# another error is not repeated
+new $BASE
+importAll -> null
+parts -> []
+# a failed import changes nothing
+new $BASE
+importAll -> 5
+note A2 "in the window" -> true
+importAll -> null
+parts -> ["A10:Axle:700","A2:Air pump:1500","B7:Brake pad:450","C1:Chain:1900","D4:Dynamo:3200"]
+notes -> ["A2:in the window"]
+sync -> 2
+notes -> []
+# a failed sync keeps its first pages
+new $BASE
+importAll -> 5
+sync -> null
+parts -> ["A10:Axle:700","B7:Brake pad:480","C1:Chain:1900","D4:Dynamo:3200"]
+sync -> 1
+parts -> ["A10:Axle:700","B7:Brake pad:480","D4:Dynamo:3200"]
+# expired, and then the import fails
+new $BASE
+importAll -> 5
+note A2 "in the window" -> true
+note B7 "shelf 3" -> true
+sync -> null
+parts -> ["A10:Axle:700","A2:Air pump:1500","B7:Brake pad:450","C1:Chain:1900","D4:Dynamo:3200"]
+notes -> ["A2:in the window","B7:shelf 3"]
+sync -> 4
+parts -> ["A10:Axle:700","B7:Brake pad:480","C1:Chain:1900","D4:Dynamo:3200"]
+notes -> ["B7:shelf 3"]
+# a dry run changes nothing
+new $BASE
+importAll -> 5
+note C1 "old stock" -> true
+preview -> ["add A1","change B7","remove C1"]
+parts -> ["A10:Axle:700","A2:Air pump:1500","B7:Brake pad:450","C1:Chain:1900","D4:Dynamo:3200"]
+notes -> ["C1:old stock"]
+sync -> 3
+parts -> ["A1:Allen key:200","A10:Axle:700","A2:Air pump:1500","B7:Brake pad:480","D4:Dynamo:3200"]
+notes -> []
+# only the result counts
+new $BASE
+importAll -> 5
+preview -> ["change A2"]
+# a dry run before any import
+new $BASE
+preview -> ["add A10","add A2","add B7","add C1","add D4"]
+parts -> []
+sync -> 5
+# a dry run with an expired token
+new $BASE
+importAll -> 5
+note C1 "old stock" -> true
+preview -> ["remove C1","change D4","add E5"]
+parts -> ["A10:Axle:700","A2:Air pump:1500","B7:Brake pad:450","C1:Chain:1900","D4:Dynamo:3200"]
+notes -> ["C1:old stock"]
+sync -> 5
+notes -> []
+# a dry run that fails
+new $BASE
+importAll -> 5
+preview -> null
+parts -> ["A10:Axle:700","A2:Air pump:1500","B7:Brake pad:450","C1:Chain:1900","D4:Dynamo:3200"]
+sync -> 3

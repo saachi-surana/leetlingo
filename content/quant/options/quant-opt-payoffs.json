@@ -1,0 +1,48 @@
+{
+  "id": "quant-opt-payoffs",
+  "track": "quant",
+  "unit": "options",
+  "title": "Options and parity",
+  "minutes": 7,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [
+    "quant-ce-stopping"
+  ],
+  "skill": "Options",
+  "body": "A **call** is the right to buy at a fixed price, the **strike** K, on a date. A **put** is the right to sell. A right, not a duty: you use it only if it helps.\n\nAt the end, with the stock at S:\n\n- a call is worth **max(S − K, 0)**\n- a put is worth **max(K − S, 0)**\n\nThe buyer pays a price, the **premium**, today. The seller has the opposite result, and may lose much more than the premium.\n\n## Put-call parity\n\nBuy a call and sell a put with the same strike and date. If S ends above K, you buy at K. If below, the put's owner sells to you at K. Either way, you buy at K. So, with S the stock price today, and no dividends:\n\n**C − P = S − K** (with K discounted, if interest matters)\n\n## Worked example\n\nThe stock is at 102, and the strike at 100, with interest of zero. A call costs 7. Then the put must cost 7 − 2 = **5**. If it trades at 6, sell the put, buy the call, and sell the stock: you collect 6 − 7 + 102 = 101 today, and pay 100 at the end. A sure profit of 1.\n\n> Parity uses no model and no guess. If it is broken, someone is giving away money, or you have misread something.",
+  "exercises": [
+    {
+      "id": "quant-opt-payoffs-q1",
+      "kind": "numeric",
+      "prompt": "You buy a call with strike 50 for 3. The stock ends at 58. What is your profit?",
+      "answer": 5,
+      "tolerance": 0,
+      "explanation": "8 − 3 = 5."
+    },
+    {
+      "id": "quant-opt-payoffs-q2",
+      "kind": "numeric",
+      "prompt": "Interest is zero, and the stock pays no dividends. It is at 40. A put with strike 45 costs 7. What must a call with the same strike and date cost?",
+      "answer": 2,
+      "tolerance": 0,
+      "explanation": "C = P + S − K = 7 + 40 − 45 = 2."
+    },
+    {
+      "id": "quant-opt-payoffs-q3",
+      "kind": "numeric",
+      "prompt": "You sell a put with strike 80 for 4. The stock ends at 70. What is your profit?",
+      "answer": -6,
+      "tolerance": 0,
+      "explanation": "You pay 10, and keep the 4."
+    },
+    {
+      "id": "quant-opt-payoffs-q4",
+      "kind": "numeric",
+      "prompt": "You buy a call and a put, both with strike 100, for 6 each. How far must the stock end from 100 for you to break even?",
+      "answer": 12,
+      "tolerance": 0,
+      "explanation": "You paid 12, and one of the two is worth the distance from 100."
+    }
+  ]
+}

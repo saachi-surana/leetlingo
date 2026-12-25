@@ -1,0 +1,51 @@
+{
+  "id": "quant-count-multiply",
+  "track": "quant",
+  "unit": "counting",
+  "title": "The multiplication rule",
+  "minutes": 5,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [],
+  "skill": "Counting",
+  "body": "If you make one choice from m options and then another from n options, there are **m × n** combinations. Picture a tree: m branches, each splitting into n.\n\nThis works whenever the **number** of options at each step is the same whatever you chose before. The options themselves may differ.\n\n## Worked example\n\nHow many 3-letter codes can you make from 26 letters?\n\n- Letters may repeat: 26 × 26 × 26 = 17,576.\n- No repeats: 26 × 25 × 24 = 15,600.\n\nIn the second case, the second letter depends on the first, but there are always 25 left. The rule still holds.\n\nWhen cases cannot overlap, **add** them. Codes of length 2 or 3: 676 + 17,576 = 18,252.\n\n> \"And then\" means multiply. \"Or\", with no overlap, means add.",
+  "exercises": [
+    {
+      "id": "quant-count-multiply-q1",
+      "kind": "numeric",
+      "prompt": "A menu has 4 starters, 6 mains and 3 desserts. How many three-course meals are there?",
+      "answer": 72,
+      "tolerance": 0,
+      "explanation": "4 × 6 × 3 = 72."
+    },
+    {
+      "id": "quant-count-multiply-q2",
+      "kind": "numeric",
+      "prompt": "A PIN has 4 digits from 0 to 9, and no digit repeats. How many are possible?",
+      "answer": 5040,
+      "tolerance": 0,
+      "explanation": "10 × 9 × 8 × 7 = 5,040."
+    },
+    {
+      "id": "quant-count-multiply-q3",
+      "kind": "numeric",
+      "prompt": "You flip a coin 8 times and write down the sequence. How many different sequences are there?",
+      "answer": 256,
+      "tolerance": 0,
+      "explanation": "Two options, eight times: 2^8 = 256."
+    },
+    {
+      "id": "quant-count-multiply-q4",
+      "kind": "multiple-choice",
+      "prompt": "Password A has 6 lowercase letters. Password B has 8 digits. Which has more possibilities?",
+      "options": [
+        "Password B, about 100 million",
+        "They are exactly equal",
+        "Password A, about 309 million",
+        "Password B, about 4 billion"
+      ],
+      "answer": 2,
+      "explanation": "26^6 = 308,915,776, and 10^8 = 100,000,000. More options per place beat more places here."
+    }
+  ]
+}

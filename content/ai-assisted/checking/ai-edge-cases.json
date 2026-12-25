@@ -1,0 +1,71 @@
+{
+  "id": "ai-edge-cases",
+  "track": "ai-assisted",
+  "unit": "checking",
+  "title": "Edges, by habit",
+  "minutes": 5,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "ai-invented"
+  ],
+  "skill": "Code review",
+  "body": "Generated code handles the middle well, because most examples are about the middle. So go through the edges yourself, every time, with the same short list.\n\n| Kind | Try |\n|---|---|\n| Size | none, one, two, very many |\n| Position | first, last, just past the end |\n| Equality | ties, duplicates, exactly the limit |\n| Value | zero, negative, largest, missing |\n| Text | empty, spaces, accents, very long |\n| Time | midnight, month end, clock changes |\n| Repeat | called twice, at the same time |\n\nYou do not need all of them. Pick those that the task touches.\n\n## Worked example\n\n\"Return the second largest number.\"\n\n- Two numbers: fine.\n- One number, or none: what should happen? The task does not say. **Decide.**\n- [5, 5, 3]: is the answer 5 or 3? Decide.\n\nTwo of these three cases were questions about the task, not about the code. That is typical, and saying so aloud is worth a lot in an interview.\n\n> When a case makes you ask \"what should happen?\", you have found something the author probably did not consider.",
+  "exercises": [
+    {
+      "id": "ai-edge-cases-q1",
+      "kind": "multi-select",
+      "prompt": "For \"return the longest word in a sentence\", which cases matter most?",
+      "options": [
+        "An empty sentence",
+        "Two words of the same length",
+        "A sentence with exactly nine words",
+        "A sentence about animals"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "A tie and an empty input both need a decision. The others are ordinary."
+    },
+    {
+      "id": "ai-edge-cases-q2",
+      "kind": "multiple-choice",
+      "prompt": "A function finds the largest value starting from \"max = 0\". Which input breaks it?",
+      "options": [
+        "A list of equal numbers",
+        "A list of negative numbers",
+        "A list in falling order",
+        "A list with one million"
+      ],
+      "answer": 1,
+      "explanation": "Everything is below 0, so it returns 0, which is not in the list. Start with the first element."
+    },
+    {
+      "id": "ai-edge-cases-q3",
+      "kind": "find-the-bug",
+      "prompt": "Tap the line that fails for some input.",
+      "code": {
+        "lang": "python",
+        "source": "def initials(name):\n    parts = name.split(\" \")\n    return \"\".join(p[0].upper() for p in parts)"
+      },
+      "bugLines": [
+        2,
+        3
+      ],
+      "explanation": "With two spaces in a row, or an empty name, split(\" \") gives empty parts, and p[0] raises an IndexError. split() without an argument drops them."
+    },
+    {
+      "id": "ai-edge-cases-q4",
+      "kind": "short-answer",
+      "prompt": "A function books a meeting room from a start time to an end time, if it is free. List the edge cases you would test.",
+      "modelAnswer": "- The new booking starts exactly when another ends: allowed.\n- It lies completely inside an existing one, or completely around it: refused.\n- The end is equal to, or before, the start: an error.\n- Two people book the same slot at the same moment: only one succeeds.\n- It crosses midnight, or a clock change.",
+      "checklist": [
+        "Bookings that touch",
+        "One inside or around another",
+        "An invalid range, or two at the same time"
+      ],
+      "explanation": "\"Completely around it\" is the case most often missed: neither end of the new booking lies inside the old one."
+    }
+  ]
+}

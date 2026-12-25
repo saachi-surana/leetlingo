@@ -1,0 +1,80 @@
+{
+  "id": "design-notifications",
+  "title": "Notification service",
+  "summary": "One service for push, email and text messages",
+  "difficulty": 2,
+  "prompt": "Your company has twenty teams that each send their own emails and push messages. Users complain about too many, and sometimes get the same one twice. Design one service that all teams use.",
+  "steps": {
+    "requirements": {
+      "hints": [
+        "Who are the users of this service? There are two kinds.",
+        "Is a password reset the same as a weekly offer?"
+      ],
+      "model": "**Does:** teams ask for a notification by type and user; the service picks channels by the user's choices, respects quiet hours, and records what was sent.\n\n**Leaves out:** writing marketing campaigns and choosing whom to target.\n\n**Qualities, in order:** important messages, such as a login code, arrive within seconds; nothing is sent twice; one team cannot slow down the others."
+    },
+    "estimates": {
+      "hints": [
+        "A big campaign can be much larger than a normal day.",
+        "What limits do email and text providers set?"
+      ],
+      "model": "20 million users with 5 notifications a day: 100 million a day, or **1,200 a second** on average.\n\nA campaign to all 20 million, sent at 1,200 a second, takes 4.6 hours. To finish in one hour takes 5,500 a second.\n\nProviders limit us too, for example 1,000 emails a second. So the design must **queue and pace**, not only go fast."
+    },
+    "api": {
+      "hints": [
+        "How does a team avoid sending twice if its request times out?",
+        "Should the caller choose the channel?"
+      ],
+      "model": "`POST /notifications`\n```json\n{ \"type\": \"order_shipped\", \"userId\": 7,\n  \"data\": { \"orderId\": 552 }, \"dedupeKey\": \"shipped-552\" }\n```\n\nReturns 202 and an id. The caller names a **type**; templates, channels and urgency belong to that type. The `dedupeKey` makes repeats harmless.\n\n`GET /users/{id}/preferences`, and `PUT` to change them."
+    },
+    "data": {
+      "hints": [
+        "How will you know that you already sent something?",
+        "What does support need when a user says \"I never got it\"?"
+      ],
+      "model": "- `types(name, urgency, channels, template)`\n- `preferences(user_id, type, channel, enabled)`, and quiet hours with a time zone on the user.\n- `notifications(id, user_id, type, dedupe_key UNIQUE, created_at)`\n- `deliveries(notification_id, channel, status, provider_id, attempts)`\n\nDelivery rows are the largest table. Keep 90 days, partitioned by day, so that old ones can be dropped cheaply."
+    },
+    "architecture": {
+      "hints": [
+        "Trace a login code and a weekly offer that arrive at the same moment.",
+        "What happens when the email provider is down?"
+      ],
+      "model": "```diagram\nTeams' services {external}\nNotification API\nUrgent queue {queue} | Normal queue {queue}\nPush workers | Email workers | Text workers\nProviders {external}\n---\nTeams' services -> Notification API\nNotification API -> Urgent queue\nNotification API -> Normal queue\nUrgent queue -> Push workers\nNormal queue -> Email workers\nPush workers -> Providers\nEmail workers -> Providers\nText workers -> Providers\n```\n\nThe API checks the type, records the notification, looks up preferences, and queues one job per channel. Each channel has its own queues and workers, so a slow email provider does not delay push messages. Workers always empty the urgent queue first."
+    },
+    "deep-dive": {
+      "hints": [
+        "A worker calls the provider and crashes before noting it. Was it sent?",
+        "Where in the process should you check quiet hours?"
+      ],
+      "model": "**Not twice.** The unique `dedupe_key` stops repeated requests. Inside, a queue may hand over a job twice, so a worker first marks the delivery \"sending\", and skips it if it is already \"sent\".\n\nOne gap remains: a crash after the provider accepted it, and before we saved that. If the provider accepts an idempotency key, we pass the delivery id. If not, we must choose. For a login code, send again; for an offer, do not. **The type decides.**\n\n**Preferences** are checked just before sending, not when queueing, because a job may wait an hour and the user may have unsubscribed. During quiet hours, normal jobs are scheduled for the morning. Urgent ones ignore quiet hours."
+    },
+    "bottlenecks": {
+      "hints": [
+        "What if one team sends ten million by mistake?",
+        "How would you notice that push messages stopped arriving?"
+      ],
+      "model": "- **Provider down:** retry with growing delays, and stop calling for a while after many failures. For text messages, switch to a second provider.\n- **Runaway team:** a limit per type and per hour, and an off switch for each type.\n- **Too many per person:** cap normal notifications per day, and combine the rest into a summary.\n- **Silent failure:** compare sent with confirmed deliveries by channel, and raise an alert if the share drops.\n- **Bad job:** after five tries, move it to a dead-letter queue."
+    }
+  },
+  "rubric": {
+    "scope": "Sees both kinds of users, and separates urgent messages from ones that can wait.",
+    "numbers": "Finds that a campaign, and provider limits, shape the design more than the daily average.",
+    "interfaces": "Callers send a type and a key against repeats, not a channel and finished text.",
+    "architecture": "Has separate queues by channel and urgency, so that problems stay contained.",
+    "depth": "Explains exactly where a repeat can still happen, and makes the choice depend on the type.",
+    "tradeoffs": "Covers provider outages, runaway senders, caps per person, and noticing silent failures."
+  },
+  "followUps": [
+    {
+      "question": "How do you send at 9 in the morning in each user's time zone?",
+      "answer": "Store the time zone with the user, work out the moment to send, and keep the job in a table indexed by that time. A scheduler moves due jobs to the queue each minute."
+    },
+    {
+      "question": "A team wants to know how many people opened its email. What do you add?",
+      "answer": "Providers report opens and clicks by calling an address of ours. Queue those events, match them to a delivery by provider id, and total them by type. Opens are unreliable, because some mail apps load images automatically."
+    },
+    {
+      "question": "How would you move twenty teams over?",
+      "answer": "Start with one small, low-risk type. Give teams a library with the same shape as their current call. Move type by type, and watch delivery rates for each before turning off the old path."
+    }
+  ]
+}

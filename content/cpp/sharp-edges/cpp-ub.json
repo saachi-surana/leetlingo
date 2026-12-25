@@ -1,0 +1,104 @@
+{
+  "id": "cpp-ub",
+  "track": "cpp",
+  "unit": "sharp-edges",
+  "title": "Undefined behavior",
+  "minutes": 7,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "cpp-moves",
+    "cpp-const"
+  ],
+  "skill": "C++ undefined behavior",
+  "body": "In Java, a bad index throws. In C++, many mistakes are **undefined behavior**: the standard promises nothing at all. The program may crash, or give the right answer on your laptop and a wrong one with optimization. The compiler may also assume that it never happens.\n\nThe ones you meet in interviews:\n\n- **Signed overflow.** Java wraps around, but C++ `int` overflow is undefined. Unsigned types do wrap.\n- **Out of range:** `v[v.size()]`, or `front()` and `pop_back()` on an empty vector.\n- **Dangling:** a reference, pointer or `std::string_view` to something that is gone.\n- **Uninitialized reads:** `int sum;` has no value yet. Write `int sum = 0;`.\n- **Missing return:** reaching the end of a function that should return a value. Many compilers only warn.\n- **Deleting through a base pointer** when the base class has no virtual destructor.\n\n## Worked example\n\n```cpp\nstruct Shape {\n    virtual double area() const = 0;\n    virtual ~Shape() = default;  // needed for the last line\n};\nstruct Polygon : Shape {\n    std::vector<double> sides = {2.0, 3.0};\n    double area() const override { return sides[0] * sides[1]; }\n};\n\nstd::unique_ptr<Shape> s = std::make_unique<Polygon>();\n```\n\n`s` deletes a `Polygon` through a `Shape*`. Without the virtual destructor, that is undefined, and in practice the memory of `sides` leaks.\n\nLet tools find these mistakes:\n\n```bash\nclang++ -std=c++20 -Wall -Wextra -g -fsanitize=address,undefined main.cpp\n```\n\nThe address sanitizer reports out-of-range access to memory and use after free. The undefined one reports signed overflow and more. They see only what really runs. Uninitialized reads need the compiler's warnings, Valgrind or the memory sanitizer.\n\n> \"It works on my machine\" proves nothing here. Say which rule makes the code correct.",
+  "exercises": [
+    {
+      "id": "cpp-ub-q1",
+      "kind": "multiple-choice",
+      "prompt": "A program calls `bigger(INT_MAX)`. What does the C++ standard promise about the result?",
+      "code": {
+        "lang": "cpp",
+        "source": "bool bigger(int x) { return x + 1 > x; }"
+      },
+      "options": [
+        "It is false, because the sum wraps around",
+        "It is true, because the sum is computed as a `long`",
+        "The call throws an overflow exception",
+        "Nothing, since the overflow is undefined behavior"
+      ],
+      "answer": 3,
+      "explanation": "The compiler may assume that `x + 1` never overflows, and turn the function into `return true`. In Java the sum wraps, and the result is false."
+    },
+    {
+      "id": "cpp-ub-q2",
+      "kind": "find-the-bug",
+      "prompt": "`w` and `h` are positive and go up to 100,000. `int` has 32 bits. The area is sometimes negative. Tap the faulty line, or say there is no bug.",
+      "code": {
+        "lang": "cpp",
+        "source": "long long area(int w, int h) {\n    long long result = w * h;\n    return result;\n}"
+      },
+      "bugLines": [
+        2
+      ],
+      "explanation": "`w * h` is computed as an `int`, and overflows before it is stored in the `long long`. Make one factor a `long long` first.",
+      "fix": "    long long result = 1LL * w * h;"
+    },
+    {
+      "id": "cpp-ub-q3",
+      "kind": "find-the-bug",
+      "prompt": "This sometimes returns false for Ada Lovelace. Tap the faulty line, or say there is no bug.",
+      "code": {
+        "lang": "cpp",
+        "source": "struct User { std::string first, last; };\nstd::string fullName(const User& u) { return u.first + \" \" + u.last; }\n\nbool isAda(const User& u) {\n    std::string_view name = fullName(u);\n    return name == \"Ada Lovelace\";\n}"
+      },
+      "bugLines": [
+        5
+      ],
+      "explanation": "`fullName` returns a temporary string, which is destroyed at the end of line 5. The `string_view` owns nothing, so it points at a string that is gone. Store a `std::string`.",
+      "fix": "    std::string name = fullName(u);"
+    },
+    {
+      "id": "cpp-ub-q4",
+      "kind": "multi-select",
+      "prompt": "`v` is a `std::vector<int>` with 3 elements. Which of these have defined behavior?",
+      "options": [
+        "`v[10]` is read",
+        "`v.at(10)` is read",
+        "`unsigned u = 0; --u;`",
+        "`int i = INT_MAX; ++i;`"
+      ],
+      "answers": [
+        1,
+        2
+      ],
+      "explanation": "`at` checks the index and throws `std::out_of_range`. Unsigned numbers wrap around by definition. `v[10]` checks nothing, and signed overflow is undefined."
+    },
+    {
+      "id": "cpp-ub-q5",
+      "kind": "multiple-choice",
+      "prompt": "`Base` has virtual methods, but its destructor is not virtual. `Derived` adds a `std::vector` field. What is true when a `std::unique_ptr<Base>` that was made from `std::make_unique<Derived>()` is destroyed?",
+      "options": [
+        "It is fine, because `unique_ptr` remembers the type `Derived`",
+        "It is undefined behavior, and the vector's memory often leaks",
+        "The program does not compile without a virtual destructor",
+        "Only the part that belongs to `Base` is leaked"
+      ],
+      "answer": 1,
+      "explanation": "The default deleter calls `delete` on a `Base*`, so usually only `~Base()` runs. Add `virtual ~Base() = default;`. Compilers may warn, but they accept the code."
+    },
+    {
+      "id": "cpp-ub-q6",
+      "kind": "multiple-choice",
+      "prompt": "All tests pass with `-fsanitize=address,undefined`, and there are no reports. What do you know?",
+      "options": [
+        "The program has no undefined behavior",
+        "The program also has no data races",
+        "The tests triggered no error that these tools detect",
+        "Every variable was initialized before it was read"
+      ],
+      "answer": 2,
+      "explanation": "Sanitizers watch the code that really runs. Untested paths stay unknown. Data races need the thread sanitizer, and uninitialized reads need the memory sanitizer or Valgrind."
+    }
+  ]
+}

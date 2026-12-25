@@ -1,0 +1,88 @@
+{
+  "id": "int-money",
+  "track": "oa",
+  "unit": "integrate",
+  "title": "Money, time and ids",
+  "minutes": 6,
+  "order": 4,
+  "version": 1,
+  "prerequisites": [
+    "oa-integration"
+  ],
+  "skill": "Integration",
+  "body": "Three kinds of values look like simple numbers and are not. Fix their form where data enters your code, and the rest stays easy.\n\n**Money is an integer in the smallest unit.** Keep the currency next to it. EUR has 2 decimals, JPY has 0 and KWD has 3, so never write `* 100` for all of them. A double cannot hold 19.99 exactly: in Java, `19.99 * 100` is 1998.9999999999998, and a cast to `long` gives 1998. Read decimal text with `BigDecimal` or Python's `Decimal`, made from the string and not from a double.\n\n**An instant is not a date.** Store when something happened in UTC. A date needs a time zone as well: 23:30 UTC on 5 March is already 08:30 on 6 March in Tokyo. Ask which zone a \"daily\" report uses. A local day can also have 23 or 25 hours when the clocks change. A birthday or a public holiday is the opposite case: a plain date, with no instant.\n\n**Ids are text.** You never add two ids. A JavaScript number is a double, and above 2^53 it cannot hold every integer: 9007199254740993 becomes 9007199254740992. As a number, `00417` also loses its zeros.\n\n## Worked example\n\nSplit 10.00 EUR between three people. Rounding each part gives 3.33 three times, and one cent is gone. Work in cents, and hand out the remainder:\n\n```java\nstatic long[] split(long total, int n) {\n  long[] parts = new long[n];\n  for (int i = 0; i < n; i++) {\n    long extra = i < total % n ? 1 : 0;\n    parts[i] = total / n + extra;\n  }\n  return parts;\n}\n```\n\n`split(1000, 3)` gives 334, 333 and 333. The parts always add up to a total of 0 or more, because exactly `total % n` people get one cent extra. Agree on who gets it, so that a second run gives the same parts.\n\n> Write one test that adds up the parts and compares the sum with the total. It finds most rounding bugs.",
+  "exercises": [
+    {
+      "id": "int-money-q1",
+      "kind": "numeric",
+      "prompt": "The Kuwaiti dinar (KWD) has 3 decimals. An API sends the amount as the text `12.5`. Which integer do you store, in the smallest unit?",
+      "answer": 12500,
+      "tolerance": 0,
+      "explanation": "One dinar has 1000 of the smallest unit, so 12.5 becomes 12500. Multiplying by 100 for every currency would store a tenth of the money."
+    },
+    {
+      "id": "int-money-q2",
+      "kind": "find-the-bug",
+      "prompt": "This method should turn an amount in euros, such as `19.99`, into cents. The text always has at most 2 decimals. Some results are one cent too low. Tap the faulty line.",
+      "code": {
+        "lang": "java",
+        "source": "static long toCents(String text) {\n  String clean = text.trim();\n  double euros = Double.parseDouble(clean);\n  long cents = (long) (euros * 100);\n  if (cents < 0) {\n    throw new IllegalArgumentException(text);\n  }\n  return cents;\n}"
+      },
+      "bugLines": [
+        3,
+        4
+      ],
+      "explanation": "19.99 has no exact double, and the product is slightly below 1999, so the cast cuts it to 1998. Use `new BigDecimal(clean).movePointRight(2).longValueExact()`, which is exact and refuses a third decimal."
+    },
+    {
+      "id": "int-money-q3",
+      "kind": "numeric",
+      "prompt": "A bill of 2000 cents is divided by 7 people. A program rounds each share to the nearest cent and charges everyone that share. How many cents too much does it collect?",
+      "answer": 2,
+      "tolerance": 0,
+      "explanation": "2000 / 7 is about 285.71, so each person pays 286, and 7 times 286 is 2002. Give everyone 285 instead, and one extra cent to 5 people."
+    },
+    {
+      "id": "int-money-q4",
+      "kind": "multiple-choice",
+      "prompt": "An API returns `{\"id\": 9007199254740993}`. A JavaScript client reads it with `JSON.parse`, asks for that id, and gets 404. Which change fixes it?",
+      "options": [
+        "The client calls String(id) after parsing",
+        "The client rounds the id after parsing",
+        "The API sends the id as an integer without quotes",
+        "The API sends the id as a JSON string"
+      ],
+      "answer": 3,
+      "explanation": "`JSON.parse` turns the number into a double, which gives 9007199254740992. After that the digit is lost, so converting the result is too late. As a string, the id arrives unchanged."
+    },
+    {
+      "id": "int-money-q5",
+      "kind": "multi-select",
+      "prompt": "Which of these values should be stored as an instant in UTC?",
+      "options": [
+        "The moment a card was charged",
+        "A customer's date of birth",
+        "The moment an access token expires",
+        "The date of a public holiday"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "A charge and an expiry happen at one moment for the whole world. A birthday and a holiday are calendar dates. If you turn them into instants, they can move to the day before or after in another time zone."
+    },
+    {
+      "id": "int-money-q6",
+      "kind": "multiple-choice",
+      "prompt": "A shop in Tokyo (UTC+9 all year) wants daily sales by its local date. A sale is stored as `2026-03-05T23:30:00Z`. Where does it belong?",
+      "options": [
+        "On 5 March, since the text says so",
+        "On 6 March, at 08:30 local time",
+        "On 5 March, at 14:30 local time",
+        "On both days, half each"
+      ],
+      "answer": 1,
+      "explanation": "Tokyo is 9 hours ahead of UTC, so 23:30 on 5 March is 08:30 on 6 March there. Taking the date from the UTC text puts such sales on the wrong day."
+    }
+  ]
+}

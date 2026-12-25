@@ -1,0 +1,66 @@
+{
+  "id": "sql-running",
+  "track": "sql",
+  "unit": "patterns",
+  "title": "Running totals and changes",
+  "minutes": 5,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "sql-top-per-group"
+  ],
+  "skill": "Window functions",
+  "body": "Add `ORDER BY` inside `OVER` to an aggregate, and it becomes a **running** one. `LAG` looks at the row before, `LEAD` at the row after.\n\n## Worked example\n\nMoney per day, the total so far, and the change from the day before:\n\n```sql\nSELECT day, total,\n  SUM(total) OVER (ORDER BY day) AS so_far,\n  total - LAG(total) OVER (ORDER BY day) AS change\nFROM (\n  SELECT day, SUM(amount) AS total\n  FROM orders GROUP BY day\n) d;\n```\n\n| day | total | so_far | change |\n|---|---|---|---|\n| Jan 1 | 50 | 50 | *NULL* |\n| Jan 2 | 110 | 160 | 60 |\n| Jan 4 | 20 | 180 | −90 |\n| Jan 5 | 119 | 299 | 99 |\n\nTwo traps:\n\n- **Missing days.** January 3 has no row, so \"the row before\" January 4 is January 2. To compare with the calendar day before, join to a table of dates.\n- **Ties.** With `ORDER BY`, the default frame includes all rows that tie with the current one. Add `ROWS UNBOUNDED PRECEDING`, and a unique column to the order, if each row should add only itself.\n\n> Group first, then use the window on the grouped result. Two small steps are easier to explain than one clever one.",
+  "exercises": [
+    {
+      "id": "sql-running-q1",
+      "kind": "numeric",
+      "prompt": "Table `orders(id, customer_id, amount, day)` = (10, 1, 50, Jan 1), (11, 1, 30, Jan 2), (12, 2, 80, Jan 2), (13, 3, 20, Jan 4), (14, 3, 20, Jan 5), (15, NULL, 99, Jan 5).\n\nWhat number does this return?",
+      "answer": 80,
+      "tolerance": 0,
+      "explanation": "The running totals are 50 and 80.",
+      "code": {
+        "lang": "sql",
+        "source": "SELECT MAX(so_far) FROM (\n  SELECT SUM(amount) OVER (ORDER BY id) AS so_far\n  FROM orders\n  WHERE customer_id = 1\n) t;"
+      }
+    },
+    {
+      "id": "sql-running-q2",
+      "kind": "numeric",
+      "prompt": "Table `orders(id, customer_id, amount, day)` = (10, 1, 50, Jan 1), (11, 1, 30, Jan 2), (12, 2, 80, Jan 2), (13, 3, 20, Jan 4), (14, 3, 20, Jan 5), (15, NULL, 99, Jan 5). All days are in 2026.\n\nWhat does this return for order 11?",
+      "answer": 160,
+      "tolerance": 0,
+      "explanation": "Orders 11 and 12 are on the same day, so they tie, and the default frame includes both: 50 + 30 + 80. Order by `day, id` with ROWS UNBOUNDED PRECEDING to get 80.",
+      "code": {
+        "lang": "sql",
+        "source": "SELECT id, SUM(amount) OVER (ORDER BY day) AS so_far\nFROM orders\nWHERE day <= '2026-01-02';"
+      }
+    },
+    {
+      "id": "sql-running-q3",
+      "kind": "multiple-choice",
+      "prompt": "Sales have one row per day *with* sales. You use LAG to compare each day with the day before. When is it wrong?",
+      "options": [
+        "When two days have equal sales",
+        "After a day without any sales",
+        "On the first day of each month",
+        "When sales go down for two days"
+      ],
+      "answer": 1,
+      "explanation": "LAG takes the previous **row**. If a day is missing, that is not the previous day."
+    },
+    {
+      "id": "sql-running-q4",
+      "kind": "multiple-choice",
+      "prompt": "What does `LAG(x)` return for the first row?",
+      "options": [
+        "NULL",
+        "0",
+        "The value of x itself",
+        "An error"
+      ],
+      "answer": 0,
+      "explanation": "There is no row before it. `LAG(x, 1, 0)` sets a default instead."
+    }
+  ]
+}

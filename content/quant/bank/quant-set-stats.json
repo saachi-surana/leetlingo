@@ -1,0 +1,149 @@
+{
+  "id": "quant-set-stats",
+  "track": "quant",
+  "unit": "bank",
+  "title": "Set 11: Statistics and regression",
+  "minutes": 20,
+  "order": 5,
+  "version": 1,
+  "prerequisites": [
+    "quant-reg-overfit"
+  ],
+  "skill": "Statistics",
+  "body": "Ten problems on samples, tests and lines.\n\nWork on paper first. Give an exact fraction when you can. Hints are there if you are stuck, and each problem has a worked solution.",
+  "exercises": [
+    {
+      "id": "quant-set-stats-q1",
+      "kind": "numeric",
+      "prompt": "A sample of 64 has a standard deviation of 16. What is the standard error of its average?",
+      "answer": 2,
+      "tolerance": 0,
+      "explanation": "16/8.",
+      "difficulty": 1,
+      "hints": [
+        "Divide by √n."
+      ]
+    },
+    {
+      "id": "quant-set-stats-q2",
+      "kind": "numeric",
+      "prompt": "A share is estimated at 50% from 400 people. What is its standard error, in percentage points?",
+      "answer": 2.5,
+      "tolerance": 0.0006,
+      "explanation": "√(0.25/400) = 0.025.",
+      "answerText": "2.5",
+      "difficulty": 1,
+      "hints": [
+        "√(p(1 − p)/n)"
+      ],
+      "unit": "%"
+    },
+    {
+      "id": "quant-set-stats-q3",
+      "kind": "numeric",
+      "prompt": "A fair coin is flipped 1,600 times. How many standard deviations above the mean is 850 heads?",
+      "answer": 2.5,
+      "tolerance": 0.0006,
+      "explanation": "σ = √400 = 20, and 50/20 = 2.5.",
+      "answerText": "2.5",
+      "difficulty": 1,
+      "hints": [
+        "What is σ for 1,600 flips?"
+      ]
+    },
+    {
+      "id": "quant-set-stats-q4",
+      "kind": "numeric",
+      "prompt": "X is normal with mean 100 and standard deviation 15. What percent of values lie above 130?",
+      "answer": 2.28,
+      "tolerance": 0.4,
+      "explanation": "z = 2: about 2.3%.",
+      "difficulty": 1,
+      "hints": [
+        "How many σ is 130 above the mean?"
+      ],
+      "unit": "%",
+      "answerText": "2.28"
+    },
+    {
+      "id": "quant-set-stats-q5",
+      "kind": "numeric",
+      "prompt": "Two independent strategies each make $1 a day on average, with a standard deviation of $10. You compare their averages over the same 100 independent days. What is the standard deviation of the difference between the two averages, in dollars?",
+      "answer": 1.414,
+      "tolerance": 0.01,
+      "explanation": "Each average has a standard error of 1. The difference has √2 = 1.41.",
+      "difficulty": 2,
+      "hints": [
+        "Find the standard error of one average.",
+        "Variances add for a difference."
+      ],
+      "unit": "dollars"
+    },
+    {
+      "id": "quant-set-stats-q6",
+      "kind": "numeric",
+      "prompt": "Points: (1, 2), (2, 2), (3, 5). What is the slope of the least-squares line?",
+      "answer": 1.5,
+      "tolerance": 0.0006,
+      "explanation": "Deviations: (−1)(−1) + 0 + (1)(2) = 3, over 2.",
+      "answerText": "1.5",
+      "difficulty": 1,
+      "hints": [
+        "Covariance over variance of x."
+      ]
+    },
+    {
+      "id": "quant-set-stats-q7",
+      "kind": "numeric",
+      "prompt": "You test 100 useless signals, each at the 1% level, independently. What is the probability, in percent, that at least one looks significant?",
+      "answer": 63.4,
+      "tolerance": 1,
+      "explanation": "1 − 0.99^100 = 63.4%.",
+      "difficulty": 1,
+      "hints": [
+        "What is the chance that none does?"
+      ],
+      "unit": "%",
+      "answerText": "63.4"
+    },
+    {
+      "id": "quant-set-stats-q8",
+      "kind": "numeric",
+      "prompt": "A yearly Sharpe ratio of 1 means a return of one standard deviation a year. With independent days and 256 trading days, what is the daily Sharpe ratio?",
+      "answer": 0.0625,
+      "tolerance": 0.0006,
+      "explanation": "The mean grows with time, and the standard deviation with its root: 1/√256 = 0.0625.",
+      "answerText": "1/16",
+      "difficulty": 2,
+      "hints": [
+        "How do the mean and the standard deviation scale with time?"
+      ]
+    },
+    {
+      "id": "quant-set-stats-q9",
+      "kind": "numeric",
+      "prompt": "y = 3x + noise. x has variance 4, and the noise has variance 28, independent of x. What is R² for the true line, y = 3x?",
+      "answer": 0.5625,
+      "tolerance": 0.0006,
+      "explanation": "The explained variance is 9 × 4 = 36, out of 36 + 28 = 64.",
+      "answerText": "0.5625",
+      "difficulty": 2,
+      "hints": [
+        "What is the variance of 3x?"
+      ]
+    },
+    {
+      "id": "quant-set-stats-q10",
+      "kind": "numeric",
+      "prompt": "Scores on two exams have a correlation of 0.6, and the same mean and standard deviation. A student is 2 standard deviations above the mean on the first. How many standard deviations above it do you predict for the second?",
+      "answer": 1.2,
+      "tolerance": 0.0006,
+      "explanation": "0.6 × 2 = 1.2. This is regression to the mean.",
+      "answerText": "1.2",
+      "difficulty": 2,
+      "hints": [
+        "In standard units, the slope is the correlation."
+      ]
+    }
+  ]
+}

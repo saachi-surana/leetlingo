@@ -1,0 +1,70 @@
+{
+  "id": "oa-formats",
+  "track": "oa",
+  "unit": "plan",
+  "title": "Know the format",
+  "minutes": 4,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [],
+  "body": "Online assessments come in a few shapes, and each rewards a different habit.\n\n| Shape | What it looks like | What it rewards |\n|---|---|---|\n| Progressive project | One codebase, about 4 levels, 90 minutes | Clean structure |\n| Timed set | About 4 separate tasks, 70 minutes | Speed and order |\n| Classic problems | 1 to 3 algorithm problems | Complexity |\n| Integration | An HTTP API, a README, real errors | Reading and robustness |\n\nIn a progressive project you see level 2 only after level 1 passes, and old tests keep running. In a timed set, the tasks are independent, so an unsolved one costs only its own points.\n\n## Worked example\n\nYou have 90 minutes and four levels. Level 1 usually takes 10 to 15 minutes. If you finish it in 5 by hard-coding, you will pay that time back at level 3, when timestamps arrive and every method has to change.\n\n> Before you start, find out three things: is it one project or separate tasks, can you run tests yourself, and is partial credit given?",
+  "exercises": [
+    {
+      "id": "oa-formats-q1",
+      "kind": "multiple-choice",
+      "prompt": "You are 60 minutes into a 70-minute set of separate tasks. Task 3 is half done and task 4 is unread. What is the best next move?",
+      "options": [
+        "Finish task 3 whatever happens",
+        "Read task 4 before deciding",
+        "Rewrite task 1 more cleanly",
+        "Start again on task 3 with a new idea"
+      ],
+      "answer": 1,
+      "explanation": "Tasks are independent, and you cannot compare them without reading both. If task 4 has easy partial points, ten minutes there may beat finishing task 3."
+    },
+    {
+      "id": "oa-formats-q2",
+      "kind": "multiple-choice",
+      "prompt": "Why does code quality matter more in a progressive project than in a timed set?",
+      "options": [
+        "You will have to change the same code again",
+        "Graders always read project code by hand",
+        "Projects have stricter style checkers",
+        "Timed sets are written in another language"
+      ],
+      "answer": 0,
+      "explanation": "Later levels build on your own earlier code. In a set, each task is thrown away once it passes."
+    },
+    {
+      "id": "oa-formats-q3",
+      "kind": "multi-select",
+      "prompt": "Which are worth finding out before the clock starts?",
+      "options": [
+        "Whether tasks are independent",
+        "The names of the test cases",
+        "Whether partial credit is given",
+        "How other candidates did",
+        "Whether tests can be run before submitting"
+      ],
+      "answers": [
+        0,
+        2,
+        4
+      ],
+      "explanation": "Independence, partial credit and early test runs change how you spend your time. You cannot learn the test names or the other scores, and they would not help."
+    },
+    {
+      "id": "oa-formats-q4",
+      "kind": "multiple-choice",
+      "prompt": "In a progressive project, your level 3 change breaks a level 1 test. What does that usually cost?",
+      "options": [
+        "Nothing, because level 1 is locked in",
+        "Only a style deduction at the end",
+        "Level 1 points, since old tests run again",
+        "The whole assessment is rejected"
+      ],
+      "answer": 2,
+      "explanation": "Tests for earlier levels keep running. Run everything after each change, not only the newest level."
+    }
+  ]
+}

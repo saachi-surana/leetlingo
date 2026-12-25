@@ -1,0 +1,50 @@
+{
+  "id": "quant-var-covariance",
+  "track": "quant",
+  "unit": "spread",
+  "title": "Covariance and correlation",
+  "minutes": 7,
+  "order": 3,
+  "version": 1,
+  "prerequisites": [
+    "quant-var-sums"
+  ],
+  "skill": "Variance",
+  "body": "When variables move together, risks no longer simply add. **Covariance** measures how:\n\n**Cov(X, Y) = E[XY] − E[X]E[Y]**\n\n**Var(X + Y) = Var(X) + Var(Y) + 2 Cov(X, Y)**\n\n**Correlation** rescales it to between −1 and 1: ρ = Cov / (σₓσᵧ).\n\n## Worked example\n\nTwo stocks each have a standard deviation of 20%. You put half in each. The standard deviation of the mix is 20% × √((1 + ρ)/2):\n\n| ρ | Risk |\n|---|---|\n| 1 | 20% |\n| 0.5 | 17.3% |\n| 0 | 14.1% |\n| −1 | 0% |\n\nAnything below ρ = 1 lowers the risk without lowering the average return. That is diversification.\n\n**Independent means zero covariance. The reverse is false.** Let X be −1, 0 or 1 with equal chance, and Y = X². Then E[XY] = E[X³] = 0 and E[X] = 0, so the covariance is 0, although X decides Y completely.\n\n> Correlation only sees straight-line relationships.",
+  "exercises": [
+    {
+      "id": "quant-var-covariance-q1",
+      "kind": "numeric",
+      "prompt": "X and Y have standard deviations of 3 and 4, and a correlation of 0.5. What is Var(X + Y)?",
+      "answer": 37,
+      "tolerance": 0,
+      "explanation": "9 + 16 + 2 × 0.5 × 3 × 4 = 37."
+    },
+    {
+      "id": "quant-var-covariance-q2",
+      "kind": "numeric",
+      "prompt": "Two dice are rolled. X is the first, and S is the sum. What is Cov(X, S)?",
+      "answer": 2.9166666666666665,
+      "tolerance": 0.0006,
+      "explanation": "Cov(X, X + Y) = Var(X) + Cov(X, Y) = 35/12 + 0.",
+      "answerText": "35/12"
+    },
+    {
+      "id": "quant-var-covariance-q3",
+      "kind": "numeric",
+      "prompt": "What is the correlation between one die and the sum of that die and another? Give 3 decimals.",
+      "answer": 0.707,
+      "tolerance": 0.002,
+      "explanation": "(35/12) / √(35/12 × 35/6) = 1/√2 = 0.707."
+    },
+    {
+      "id": "quant-var-covariance-q4",
+      "kind": "numeric",
+      "prompt": "Two assets each have a standard deviation of 10%, and a correlation of −1. You hold equal amounts of both. What is the standard deviation of the total, in percent?",
+      "answer": 0,
+      "tolerance": 0,
+      "explanation": "They cancel exactly: one rises whenever the other falls by the same amount.",
+      "unit": "%"
+    }
+  ]
+}

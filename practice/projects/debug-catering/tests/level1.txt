@@ -1,0 +1,44 @@
+# the old order keeps its quantity
+open mon nordlicht -> true
+add mon 4 curry ["mild"] "12.50" -> true
+add mon 2 soup [] "4.50" -> true
+repeat mon tue -> true
+changeQuantity tue curry 10 -> true
+total mon -> 5900
+total tue -> 13400
+# adding to the new order does not change the old one
+open mon nordlicht -> true
+add mon 4 curry [] "12.50" -> true
+repeat mon tue -> true
+add tue 1 curry [] "12.50" -> true
+invoice mon -> ["4 curry 50.00"]
+invoice tue -> ["5 curry 62.50"]
+# and the other way round
+open mon nordlicht -> true
+add mon 4 curry [] "12.50" -> true
+discount mon 10 -> true
+repeat mon tue -> true
+repeat tue wed -> true
+changeQuantity mon curry 1 -> true
+discount mon 0 -> true
+total mon -> 1250
+total tue -> 4500
+total wed -> 4500
+# taking a dish off
+open mon nordlicht -> true
+add mon 4 curry [] "12.50" -> true
+add mon 2 soup [] "4.50" -> true
+repeat mon tue -> true
+changeQuantity tue soup 0 -> true
+changeQuantity tue soup 1 -> false
+invoice mon -> ["4 curry 50.00","2 soup 9.00"]
+invoice tue -> ["4 curry 50.00"]
+# orders that do not exist
+open mon nordlicht -> true
+open mon other -> false
+repeat fri sat -> false
+repeat mon mon -> false
+add fri 1 curry [] "12.50" -> false
+add mon 0 curry [] "12.50" -> false
+total fri -> null
+total mon -> 0

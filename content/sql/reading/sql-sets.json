@@ -1,0 +1,81 @@
+{
+  "id": "sql-sets",
+  "track": "sql",
+  "unit": "reading",
+  "title": "Has all, has none",
+  "minutes": 6,
+  "order": 5,
+  "version": 1,
+  "prerequisites": [
+    "sql-null",
+    "sql-joins"
+  ],
+  "skill": "Grouping",
+  "body": "\"People who know Java **and** SQL\" sounds easy. But each skill is its own row, and `WHERE` looks at one row at a time.\n\n| person | skill |\n|---|---|\n| Ada | java |\n| Ada | sql |\n| Ben | java |\n| Ben | java |\n| Cleo | java |\n| Cleo | sql |\n| Cleo | cpp |\n| Dan | cpp |\n\n`WHERE skill = 'java' AND skill = 'sql'` returns nothing: no single row is both.\n\n## Worked example\n\nKeep the rows that matter, then count per person:\n\n```sql\nSELECT person\nFROM skills\nWHERE skill IN ('java', 'sql')\nGROUP BY person\nHAVING COUNT(DISTINCT skill) = 2\nORDER BY person;\n```\n\nAda and Cleo. `DISTINCT` matters: Ben has java twice, and a plain `COUNT(*) = 2` would let him in.\n\nThe three common shapes:\n\n- **Has all of them:** filter, group, and compare the distinct count.\n- **Has at least one:** `EXISTS`, or `IN`.\n- **Has none:** `NOT EXISTS`. A filter such as `skill <> 'cpp'` does not work. It only finds people who have *some other* skill.\n\n> \"None\" and \"all\" are about a person's whole set of rows. If your condition looks at one row, it answers a different question.",
+  "exercises": [
+    {
+      "id": "sql-sets-q1",
+      "kind": "numeric",
+      "prompt": "Table `skills(person, skill)` = (Ada, java), (Ada, sql), (Ben, java), (Ben, java), (Cleo, java), (Cleo, sql), (Cleo, cpp), (Dan, cpp).\n\nHow many rows does this return?",
+      "answer": 3,
+      "tolerance": 0,
+      "explanation": "Ada, Cleo and also Ben, whose java row is there twice. `COUNT(DISTINCT skill)` would leave him out.",
+      "code": {
+        "lang": "sql",
+        "source": "SELECT person\nFROM skills\nWHERE skill IN ('java', 'sql')\nGROUP BY person\nHAVING COUNT(*) = 2;"
+      }
+    },
+    {
+      "id": "sql-sets-q2",
+      "kind": "multiple-choice",
+      "prompt": "Table `skills(person, skill)` has one row for each skill of a person. What does `SELECT person FROM skills WHERE skill = 'java' AND skill = 'sql'` return?",
+      "options": [
+        "People with both skills",
+        "People with at least one of the two",
+        "Each person once for each skill",
+        "No rows at all"
+      ],
+      "answer": 3,
+      "explanation": "WHERE tests one row at a time, and one row has only one skill."
+    },
+    {
+      "id": "sql-sets-q3",
+      "kind": "find-the-bug",
+      "prompt": "Table `skills(person, skill)` has one row for each skill of a person. This should list the people in the table who do *not* know cpp. Tap the faulty line, or say there is no bug.",
+      "code": {
+        "lang": "sql",
+        "source": "SELECT DISTINCT person\nFROM skills\nWHERE skill <> 'cpp';"
+      },
+      "bugLines": [
+        3
+      ],
+      "explanation": "Someone who knows java and cpp still has a java row, and is listed. First find everyone with cpp, then leave them out. If `person` could be NULL, NOT EXISTS would be the safe form.",
+      "fix": "WHERE person NOT IN (SELECT person FROM skills WHERE skill = 'cpp');"
+    },
+    {
+      "id": "sql-sets-q4",
+      "kind": "multiple-choice",
+      "prompt": "Table `skills(person, skill)` has one row for each skill of a person. You want people who know java and sql **and nothing else**. What do you add to `WHERE skill IN ('java', 'sql') GROUP BY person HAVING COUNT(DISTINCT skill) = 2`?",
+      "options": [
+        "LIMIT 2 at the end of the query",
+        "A NOT EXISTS for any other skill",
+        "DISTINCT after the SELECT",
+        "`AND COUNT(*) = 2` in the HAVING"
+      ],
+      "answer": 1,
+      "explanation": "The WHERE has already removed the other skills, so no count after it can see them. A separate test has to look for them."
+    },
+    {
+      "id": "sql-sets-q5",
+      "kind": "short-answer",
+      "prompt": "Table: `orders(id, customer_id, amount, day)`. `customer_id` is NULL for orders without a customer. Write a query: the ids of customers who have at least one order of 50 or more, and also at least one order below 50.",
+      "modelAnswer": "\n```sql\nSELECT customer_id\nFROM orders\nWHERE customer_id IS NOT NULL\nGROUP BY customer_id\nHAVING MAX(amount) >= 50 AND MIN(amount) < 50;\n```",
+      "checklist": [
+        "Groups by customer",
+        "Tests the whole group, not one row",
+        "Leaves out orders without a customer"
+      ],
+      "explanation": "One group has to satisfy both conditions, with different rows. MAX and MIN test that in one pass. Two EXISTS conditions are right as well."
+    }
+  ]
+}

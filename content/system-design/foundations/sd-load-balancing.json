@@ -1,0 +1,63 @@
+{
+  "id": "sd-load-balancing",
+  "track": "system-design",
+  "unit": "foundations",
+  "title": "Load balancing",
+  "minutes": 5,
+  "order": 5,
+  "version": 1,
+  "prerequisites": [
+    "sd-api-design"
+  ],
+  "body": "One server is a limit and a single point of failure. Put several behind a **load balancer**, which spreads requests and stops sending them to servers that fail health checks.\n\n```diagram\nClients {client}\nLoad balancer\nServer A | Server B | Server C\n---\nClients -> Load balancer\nLoad balancer -> Server A\nLoad balancer -> Server B\nLoad balancer -> Server C\n```\n\nCommon ways to choose a server:\n\n- **Round robin:** take turns. Fine when requests cost about the same.\n- **Least connections:** pick the least busy. Better when some requests take much longer.\n- **Hash of a key:** the same user or item goes to the same server. Useful for local caches.\n\n## Worked example\n\nTwo of ten requests are video exports taking 30 seconds, and the rest take 50 ms. Round robin can put several exports on one server while others sit idle. Least connections steers new work away from the busy ones.\n\nThe balancer must not be a single point of failure either. Run at least two, and let DNS or a shared address move traffic if one dies. Managed balancers do this for you.\n\n> A health check should test what matters. A server that answers \"ok\" but cannot reach its database is not healthy.",
+  "exercises": [
+    {
+      "id": "sd-load-balancing-q1",
+      "kind": "multiple-choice",
+      "prompt": "Request times vary from 20 ms to 60 seconds. Which strategy fits best?",
+      "options": [
+        "Round robin",
+        "Random choice",
+        "Hash of the user id",
+        "Least connections"
+      ],
+      "answer": 3,
+      "explanation": "Counting open connections reflects how much work each server is holding. Round robin ignores it."
+    },
+    {
+      "id": "sd-load-balancing-q2",
+      "kind": "multiple-choice",
+      "prompt": "A server passes its health check but fails every real request. What is the likely cause?",
+      "options": [
+        "The load balancer uses round robin",
+        "There are too many healthy servers",
+        "The check does not test its dependencies",
+        "Clients are caching old answers"
+      ],
+      "answer": 2,
+      "explanation": "A check that only proves the process is running misses a broken database connection. Be careful, though: if every server checks a shared dependency, its outage takes them all out at once."
+    },
+    {
+      "id": "sd-load-balancing-q3",
+      "kind": "numeric",
+      "prompt": "You have 6 servers, each safe up to 70% load, and they are all at 60%. One fails. What percent load does each remaining server have?",
+      "answer": 72,
+      "tolerance": 0.5,
+      "explanation": "The total load is 6 × 60 = 360. Shared by 5 servers, that is 72%, above the safe limit. You needed a seventh.",
+      "unit": "%"
+    },
+    {
+      "id": "sd-load-balancing-q4",
+      "kind": "multiple-choice",
+      "prompt": "Which is a good reason to hash on a key instead of taking turns?",
+      "options": [
+        "Servers keep useful local data for that key",
+        "It spreads load more evenly",
+        "It removes the need for health checks",
+        "It makes every request the same size"
+      ],
+      "answer": 0,
+      "explanation": "Hashing gives affinity, at the price of uneven load when some keys are far more popular."
+    }
+  ]
+}

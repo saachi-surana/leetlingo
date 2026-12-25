@@ -1,0 +1,17 @@
+# paying again for the same order does not charge again
+new $BASE
+pay o1 500 -> p1
+pay o1 500 -> p1
+# a different amount is caught
+new $BASE
+pay o1 500 -> p1
+pay o1 900 -> mismatch
+# still being processed
+new $BASE
+pay slow-1 500 -> p1
+# refunds are safe to repeat
+new $BASE
+pay lost-1 500 -> p1
+refund p1 -> true
+refund p1 -> true
+refund p99 -> false

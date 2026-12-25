@@ -1,0 +1,101 @@
+{
+  "id": "cpp-invalidation",
+  "track": "cpp",
+  "unit": "library",
+  "title": "When iterators go stale",
+  "minutes": 6,
+  "order": 4,
+  "version": 1,
+  "prerequisites": [
+    "cpp-algorithms",
+    "cpp-references"
+  ],
+  "skill": "C++ containers",
+  "body": "Iterators, references and pointers into a container can become **invalid** when the container changes. Java usually throws a `ConcurrentModificationException`. In C++, using a stale one is undefined behavior, and often seems to work.\n\n| Container | What makes old ones invalid |\n|---|---|\n| `vector`, `string` | Growing beyond the capacity: all of them. Otherwise an insert or erase: those from that position on |\n| `unordered_map`, `unordered_set` | A rehash: iterators, but not references or pointers. An erase: only those to the erased element |\n| `map`, `set` | An erase: only those to the erased element |\n\nSo a pointer to a value in a map stays good while you insert. A pointer to a vector element does not.\n\n## Worked example\n\nRemove all even numbers. `erase` returns the next valid position:\n\n```cpp\nfor (auto it = v.begin(); it != v.end(); ) {\n    if (*it % 2 == 0) it = v.erase(it);\n    else ++it;\n}\n```\n\nThis is correct, but O(n²) at worst for a vector, because each `erase` shifts the rest. Since C++20, one line does it in O(n):\n\n```cpp\nstd::erase_if(v, [](int x) { return x % 2 == 0; });\n```\n\nBefore C++20, use two calls:\n\n```cpp\nauto isEven = [](int x) { return x % 2 == 0; };\nv.erase(std::remove_if(v.begin(), v.end(), isEven), v.end());\n```\n\n`remove_if` alone does **not** shrink the vector. It moves the elements to keep to the front and returns the new end. `erase` then cuts off the rest.\n\n> If you must remember a place in a vector that grows, store the index, not a pointer.",
+  "exercises": [
+    {
+      "id": "cpp-invalidation-q1",
+      "kind": "find-the-bug",
+      "prompt": "`accounts` is never empty. After this call, the first account sometimes keeps its old balance. Tap a line that you would change.",
+      "code": {
+        "lang": "cpp",
+        "source": "struct Account { std::string owner; int cents; };\n\nvoid chargeFee(std::vector<Account>& accounts) {\n    Account& payer = accounts[0];\n    accounts.push_back({\"fees\", 50});\n    payer.cents -= 50;\n}"
+      },
+      "bugLines": [
+        4,
+        5,
+        6
+      ],
+      "explanation": "If `push_back` has to grow the vector, all elements move to a new block, and `payer` refers to freed memory. Change the balance before `push_back`, or use `accounts[0]` after it.",
+      "fix": "    accounts[0].cents -= 50;"
+    },
+    {
+      "id": "cpp-invalidation-q2",
+      "kind": "find-the-bug",
+      "prompt": "This should drop all entries that expired. It crashes, or skips entries. Tap a line that you would change.",
+      "code": {
+        "lang": "cpp",
+        "source": "void dropExpired(std::map<int, long>& expiry, long now) {\n    for (auto it = expiry.begin(); it != expiry.end(); ++it) {\n        if (it->second <= now) expiry.erase(it);\n    }\n}"
+      },
+      "bugLines": [
+        2,
+        3
+      ],
+      "explanation": "After `erase(it)`, `it` is invalid, and `++it` uses it. Take the next position from `erase`, and step forward only when nothing was erased.",
+      "fix": "    for (auto it = expiry.begin(); it != expiry.end(); ) {\n        if (it->second <= now) it = expiry.erase(it);\n        else ++it;\n    }"
+    },
+    {
+      "id": "cpp-invalidation-q3",
+      "kind": "multiple-choice",
+      "prompt": "You store `int* p = &m[\"a\"];`, then insert 10,000 other keys and erase nothing. For which type of `m` is `p` still valid?",
+      "options": [
+        "Only for `std::map`",
+        "Only for `std::unordered_map`",
+        "For both types",
+        "For neither type"
+      ],
+      "answer": 2,
+      "explanation": "Both store each entry in a node of its own that stays where it is. A rehash of `std::unordered_map` makes iterators invalid, but not pointers and references."
+    },
+    {
+      "id": "cpp-invalidation-q4",
+      "kind": "numeric",
+      "prompt": "What does this print?",
+      "code": {
+        "lang": "cpp",
+        "source": "std::vector<int> v = {1, 2, 3, 4, 5, 6};\nauto end = std::remove_if(v.begin(), v.end(),\n                          [](int x) { return x % 2 == 0; });\nstd::cout << v.size() * 10 + (end - v.begin());"
+      },
+      "answer": 63,
+      "tolerance": 0,
+      "explanation": "`remove_if` moves 1, 3 and 5 to the front and returns the position after them, index 3. The size stays 6 until you call `erase`. The result is 6 * 10 + 3."
+    },
+    {
+      "id": "cpp-invalidation-q5",
+      "kind": "numeric",
+      "prompt": "This should remove all zeros. How many elements are left in `v` at the end?",
+      "code": {
+        "lang": "cpp",
+        "source": "std::vector<int> v = {1, 0, 0, 2};\nfor (std::size_t i = 0; i < v.size(); ++i) {\n    if (v[i] == 0) v.erase(v.begin() + i);\n}"
+      },
+      "answer": 3,
+      "tolerance": 0,
+      "explanation": "After an erase, the next element moves to index i, and `++i` skips it. So the second zero is never checked, and 1, 0, 2 remain. No memory rule is broken, but the logic is wrong."
+    },
+    {
+      "id": "cpp-invalidation-q6",
+      "kind": "multi-select",
+      "prompt": "A `std::vector<int> v` has size 3 and capacity 8, and `auto it = v.begin() + 1;`. After which calls, each taken alone, is `it` still valid?",
+      "options": [
+        "`v.push_back(9);`",
+        "`v.erase(v.begin());`",
+        "`v.reserve(100);`",
+        "`v.erase(v.begin() + 2);`"
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "`push_back` has room, so nothing moves. An erase affects positions from the erased one on: erasing index 0 includes `it`, and erasing index 2 does not. `reserve(100)` moves everything to a new block."
+    }
+  ]
+}

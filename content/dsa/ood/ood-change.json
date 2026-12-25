@@ -1,0 +1,69 @@
+{
+  "id": "ood-change",
+  "track": "dsa",
+  "unit": "ood",
+  "title": "Designing for the next request",
+  "minutes": 5,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "ood-start"
+  ],
+  "skill": "Object-oriented design",
+  "body": "Halfway through, the interviewer says: \"Now some spots have chargers, and weekends are cheaper.\" They want to see what **has to change**.\n\n**Put what varies behind an interface.** Prices vary, so give the garage something that can price a stay:\n\n```java\ninterface Pricing { long cents(Instant from, Instant to); }\n\nclass Garage {\n    private final Pricing pricing;\n    Garage(Pricing pricing) { this.pricing = pricing; }\n}\n```\n\nA weekend price is now a new class, and `Garage` does not change. This is called the **strategy** pattern.\n\n**Prefer having over being.** Suppose you write `ElectricSpot extends Spot` and `LargeSpot extends Spot`. What is a large electric spot? With a set of features, `Set<Feature>`, every combination works.\n\n## Worked example\n\nInheritance promises that the child can **stand in for the parent** everywhere. A classic break of that promise:\n\n```java\nclass ReadOnlyList extends ArrayList<String> {\n    @Override public boolean add(String s) { throw new UnsupportedOperationException(); }\n}\n```\n\nCode that takes an `ArrayList` and adds to it now fails, although it compiles. This list should *have* a list, not *be* one.\n\n> Do not add an interface for something that has only one version and no sign of a second. Say that you would extract it when the second one arrives.",
+  "exercises": [
+    {
+      "id": "ood-change-q1",
+      "kind": "multiple-choice",
+      "prompt": "New ways to sort search results are requested every month. What do you do?",
+      "options": [
+        "Add a subclass of Search for each order",
+        "Pass in a comparator for the order",
+        "Add a boolean parameter for each order",
+        "Copy the search method for each order"
+      ],
+      "answer": 1,
+      "explanation": "The order is the part that varies, so it becomes a value. Java already has the interface for it."
+    },
+    {
+      "id": "ood-change-q2",
+      "kind": "multiple-choice",
+      "prompt": "Notifications may be sent by email, text or both, and may be urgent or not. Which model copes best?",
+      "options": [
+        "A notification that has channels and a priority",
+        "A subclass for each channel and priority",
+        "One class with a method for each combination",
+        "A base class with an `isEmail` check inside"
+      ],
+      "answer": 0,
+      "explanation": "Three channel choices times two priorities is already six subclasses. As two fields, they combine freely."
+    },
+    {
+      "id": "ood-change-q3",
+      "kind": "find-the-bug",
+      "prompt": "A square is a special rectangle, so this looks natural. Tap a line that breaks code written for `Rectangle`.",
+      "code": {
+        "lang": "java",
+        "source": "class Rectangle {\n    protected int w, h;\n    void setWidth(int w) { this.w = w; }\n    void setHeight(int h) { this.h = h; }\n    int area() { return w * h; }\n}\nclass Square extends Rectangle {\n    @Override void setWidth(int w) { this.w = w; this.h = w; }\n    @Override void setHeight(int h) { this.w = h; this.h = h; }\n}"
+      },
+      "bugLines": [
+        8,
+        9
+      ],
+      "explanation": "Code that sets width 4 and height 5 expects an area of 20, and gets 25. A square cannot stand in for a rectangle whose sides change separately. Without setters, there would be no problem."
+    },
+    {
+      "id": "ood-change-q4",
+      "kind": "multiple-choice",
+      "prompt": "There is one kind of payment today, and no plan for a second. Should you add a `PaymentMethod` interface?",
+      "options": [
+        "Yes, since interfaces always help testing",
+        "Yes, since every class needs an interface",
+        "No, since interfaces make the code slower",
+        "No, but say that you would extract it later"
+      ],
+      "answer": 3,
+      "explanation": "Guessing at variation costs reading time now, and the guess is often wrong. Extracting later is a small step."
+    }
+  ]
+}

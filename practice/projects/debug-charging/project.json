@@ -1,0 +1,23 @@
+{
+  "id": "debug-charging",
+  "number": 404,
+  "kind": "debug",
+  "title": "Charging station",
+  "summary": "Three bug reports about night prices, fees and days",
+  "minutes": 45,
+  "className": "Charging",
+  "levels": [
+    {
+      "title": "\"My neighbour pays half\"",
+      "points": 300
+    },
+    {
+      "title": "\"15 minutes should be free\"",
+      "points": 350
+    },
+    {
+      "title": "\"The night of Saturday is empty\"",
+      "points": 350
+    }
+  ]
+}

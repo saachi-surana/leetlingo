@@ -1,0 +1,11 @@
+# example
+settle ["#.#","*..","..."] -> ["#..","*..","..#"]
+# blocks stack up
+settle ["#","#",".","."] -> [".",".","#","#"]
+# ledges split a column
+settle ["#",".","*","#","."] -> [".","#","*",".","#"]
+# nothing moves
+settle ["..","##"] -> ["..","##"]
+settle ["*"] -> ["*"]
+# gaps between blocks close
+settle ["#.",".#","#.",".."] -> ["..","..","#.","##"]

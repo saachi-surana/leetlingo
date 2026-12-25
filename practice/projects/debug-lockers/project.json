@@ -1,0 +1,27 @@
+{
+  "id": "debug-lockers",
+  "number": 407,
+  "kind": "debug",
+  "title": "Parcel lockers",
+  "summary": "Four bug reports in a small codebase of several files",
+  "minutes": 60,
+  "className": "Station",
+  "levels": [
+    {
+      "title": "\"Nobody pays over New Year\"",
+      "points": 200
+    },
+    {
+      "title": "\"Strange shoes in my locker\"",
+      "points": 300
+    },
+    {
+      "title": "\"He saw his own present\"",
+      "points": 200
+    },
+    {
+      "title": "\"Turned away, but it is empty\"",
+      "points": 300
+    }
+  ]
+}

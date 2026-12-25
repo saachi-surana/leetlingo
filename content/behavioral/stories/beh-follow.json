@@ -1,0 +1,72 @@
+{
+  "id": "beh-follow",
+  "track": "behavioral",
+  "unit": "stories",
+  "title": "Three questions deeper",
+  "minutes": 5,
+  "order": 4,
+  "version": 1,
+  "prerequisites": [
+    "beh-bank"
+  ],
+  "skill": "Storytelling",
+  "body": "Your prepared answer is only the start. A good interviewer picks one sentence of it and digs: *why*, *how do you know*, *what else did you consider*. This is where they learn whether the story is really yours.\n\nFor each story, know the answers to these before the interview:\n\n- **Why that way?** One other option, and what it would have cost.\n- **How do you know it worked?** What you measured, or what you saw.\n- **What was your part?** What others did, by role.\n- **What would you change?** One thing, and why you did not see it then.\n\n## Worked example\n\nYou say: \"I made the search faster by adding an index.\"\n\n1. \"Why an index?\" You looked at the query plan, and it read the whole table.\n2. \"What did it cost?\" Each insert became a little slower. There were few inserts.\n3. \"What would break at 100 times the data?\" You have not tried it. You would check the size of the index in memory first.\n\nThe third answer says \"I do not know\", and then says what you would look at. That is a good answer.\n\n**When you do not remember,** say so: \"I do not remember the exact number. It was seconds before, and not noticeable after.\"\n\n> If you cannot answer three follow-up questions about a story, choose another story. It was too far from your own work.",
+  "exercises": [
+    {
+      "id": "beh-follow-q1",
+      "kind": "multiple-choice",
+      "prompt": "You are asked for the exact speed-up in your story, and you do not remember it. What do you say?",
+      "options": [
+        "A round number that sounds about right to you",
+        "That the exact numbers are confidential",
+        "That you forgot the figure, and what you do know",
+        "That the speed was not important in the end"
+      ],
+      "answer": 2,
+      "explanation": "\"It took seconds before, and I could not notice it after\" is honest and still useful. An invented number falls apart at the next question."
+    },
+    {
+      "id": "beh-follow-q2",
+      "kind": "multiple-choice",
+      "prompt": "\"What would you do differently today?\" Which is the strongest answer?",
+      "options": [
+        "Nothing, since the project was a success",
+        "I would ask two users before building the export",
+        "I would work harder, and start much earlier than I did",
+        "I would choose teammates who already have more experience"
+      ],
+      "answer": 1,
+      "explanation": "It names one decision that can be checked, and invites the follow-up about what went wrong. The others name no decision of yours that could be checked."
+    },
+    {
+      "id": "beh-follow-q3",
+      "kind": "multi-select",
+      "prompt": "Which of these should you be able to say about every story in your bank?",
+      "options": [
+        "What you personally did",
+        "One option you rejected, and why",
+        "The name of each person involved",
+        "How you know that it worked"
+      ],
+      "answers": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "These are the usual follow-up questions. Names of people are not needed, and roles such as \"the designer\" are kinder to them."
+    },
+    {
+      "id": "beh-follow-q4",
+      "kind": "multiple-choice",
+      "prompt": "An interviewer asks how your design would handle 100 times more users. You never tested that. What is best?",
+      "options": [
+        "Say that the design would handle it without any changes",
+        "Explain that load was not part of the project you were given",
+        "Change the subject to a part of the system that you know well",
+        "Say it is untested, and name what you would check first"
+      ],
+      "answer": 3,
+      "explanation": "They want to see how you think at the edge of what you know. Being honest and then reasoning shows both."
+    }
+  ]
+}

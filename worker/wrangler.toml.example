@@ -10,10 +10,13 @@ name = "leetlingo-worker"
 main = "src/index.ts"
 compatibility_date = "2024-09-23"
 
-# Cron: poll LeetCode for new accepted submissions every 3 hours (SPEC section
-# 6b — "every 2-4 hours"). Also drives the daily nag check.
+# Two crons (times are UTC):
+#   1. Every 3 hours: poll LeetCode for new accepted submissions (SPEC section 6b).
+#   2. Every 15 minutes: check whether the daily reminder is due. Copy this line
+#      exactly; src/index.ts recognises it by its text. Without it the reminder
+#      is only checked every 3 hours, and late reminder times can be missed.
 [triggers]
-crons = ["0 */3 * * *"]
+crons = ["0 */3 * * *", "14,29,44,59 * * * *"]
 
 # KV namespace for config + push token + sync state + company-tag cache.
 # Create it with:  wrangler kv namespace create LEETLINGO_KV
@@ -29,6 +32,13 @@ LEETCODE_USERNAME = ""
 # Base URL LeetCode GraphQL lives at. Override only if you proxy it.
 LEETCODE_GRAPHQL_URL = "https://leetcode.com/graphql"
 
+# Claude features (optional). They also need the ANTHROPIC_API_KEY secret.
+# CLAUDE_MODEL = "claude-opus-5-6"
+# Requests to Claude per UTC day; 0 turns the route off.
+AI_DAILY_CAP = "50"
+
 # Secrets set out-of-band (see README.md), listed here for documentation only:
+#   wrangler secret put APP_TOKEN          # required: shared with the app
+#   wrangler secret put ANTHROPIC_API_KEY  # optional: Claude features
 #   wrangler secret put LEETCODE_SESSION   # LEETCODE_SESSION cookie value
 #   wrangler secret put LEETCODE_CSRFTOKEN # csrftoken cookie value (premium)

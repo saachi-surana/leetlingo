@@ -1,0 +1,56 @@
+{
+  "id": "quant-reg-quality",
+  "track": "quant",
+  "unit": "regression",
+  "title": "How good is the fit?",
+  "minutes": 6,
+  "order": 2,
+  "version": 2,
+  "prerequisites": [
+    "quant-reg-line"
+  ],
+  "skill": "Regression",
+  "body": "**R²** is the share of the variation in y that the line explains: 1 − (squared errors left) / (total squared variation). With one x, it equals ρ².\n\nAn R² of 0.64 sounds high, and the remaining spread is still √0.36 = 60% of the original.\n\nIn markets, honest values are tiny. A signal that explains 1% of tomorrow's returns has ρ = 0.1, and can be very valuable if used thousands of times. If a backtest shows R² = 0.5 for daily returns, look for a mistake.\n\n**Is the slope real?** Divide it by its standard error: the **t-value**. Beyond about 2, luck is a poor explanation.\n\n## Three things that break it\n\n- **One extreme point** can turn the whole line. Always plot the data.\n- **A hidden common cause.** Ice cream sales and drownings rise together, because of summer.\n- **Two series that both trend.** Any two things that grew for 20 years correlate. Compare changes, not levels.\n\n> R² says how much is explained, not whether the reason is right.",
+  "exercises": [
+    {
+      "id": "quant-reg-quality-q1",
+      "kind": "numeric",
+      "prompt": "The correlation between a signal and returns is 0.2. What percent of the variation in returns does it explain?",
+      "answer": 4,
+      "tolerance": 0,
+      "explanation": "0.2² = 0.04.",
+      "unit": "%"
+    },
+    {
+      "id": "quant-reg-quality-q2",
+      "kind": "numeric",
+      "prompt": "R² is 0.75. The errors left have a standard deviation that is what fraction of the original one?",
+      "answer": 0.5,
+      "tolerance": 0.0006,
+      "explanation": "√(1 − 0.75) = 0.5.",
+      "answerText": "0.5"
+    },
+    {
+      "id": "quant-reg-quality-q3",
+      "kind": "numeric",
+      "prompt": "A slope is 0.8, with a standard error of 0.5. What is its t-value?",
+      "answer": 1.6,
+      "tolerance": 0.0006,
+      "explanation": "0.8/0.5 = 1.6: below 2, so luck is a possible explanation.",
+      "answerText": "1.6"
+    },
+    {
+      "id": "quant-reg-quality-q4",
+      "kind": "multiple-choice",
+      "prompt": "Two countries' populations have a correlation of 0.99 over 50 years. What does it show?",
+      "options": [
+        "One country's growth causes the other's",
+        "Both followed a similar trend",
+        "People must move between the countries",
+        "The data was copied by mistake"
+      ],
+      "answer": 1,
+      "explanation": "Shared trends create high correlations. Year-to-year changes would tell you more."
+    }
+  ]
+}

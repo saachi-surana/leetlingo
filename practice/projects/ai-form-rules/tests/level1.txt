@@ -1,0 +1,28 @@
+# all is well
+check ["name: text, required","age: number, min 18"] ["name=Ana","age=18"] -> []
+# required
+check ["name: text, required"] [] -> ["name: is required"]
+check ["name: text, required"] ["name=   "] -> ["name: is required"]
+# optional fields may be left out, but not wrong
+check ["age: number, min 18"] [] -> []
+check ["age: number, min 18"] ["age="] -> []
+check ["age: number, min 18"] ["age=17"] -> ["age: must be at least 18"]
+# limits are allowed values
+check ["n: number, min 1, max 5"] ["n=1"] -> []
+check ["n: number, max 5, min 1"] ["n=5"] -> []
+check ["n: number, min 1, max 5"] ["n=6"] -> ["n: must be at most 5"]
+# numbers
+check ["n: number"] ["n=-7"] -> []
+check ["n: number, min -5"] ["n=-7"] -> ["n: must be at least -5"]
+check ["n: number, required"] ["n=1.5"] -> ["n: must be a number"]
+check ["n: number, min 3"] ["n=abc"] -> ["n: must be a number"]
+check ["n: number"] ["n= 12 "] -> []
+# text length, after trimming
+check ["code: text, min 3, max 4"] ["code=  ab  "] -> ["code: must have at least 3 characters"]
+check ["code: text, max 4"] ["code=abcde"] -> ["code: must have at most 4 characters"]
+# the first equals sign separates
+check ["f: text, max 5"] ["f=a=b=c"] -> []
+# the last answer counts, unknown fields do not
+check ["a: number"] ["a=x","zzz=1","a=2"] -> []
+# problems come in the order of the rules
+check ["b: text, required","a: text, required"] [] -> ["b: is required","a: is required"]

@@ -1,0 +1,31 @@
+{
+  "id": "timed-set-3",
+  "number": 103,
+  "kind": "set",
+  "title": "Timed set 3",
+  "summary": "Digits, calendars, falling blocks and parity",
+  "minutes": 70,
+  "className": "Task1",
+  "levels": [
+    {
+      "title": "Rising codes",
+      "points": 200,
+      "className": "Task1"
+    },
+    {
+      "title": "Free time",
+      "points": 250,
+      "className": "Task2"
+    },
+    {
+      "title": "Falling blocks",
+      "points": 300,
+      "className": "Task3"
+    },
+    {
+      "title": "Even pairs",
+      "points": 250,
+      "className": "Task4"
+    }
+  ]
+}

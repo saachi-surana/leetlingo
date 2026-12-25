@@ -1,0 +1,70 @@
+#include <map>
+#include <optional>
+#include <string>
+#include <utility>
+
+class CarPark {
+ public:
+  bool addSpace(const std::string& id, const std::string& size) {
+    if (spaceCalled(id)) return false;
+    spaces_[{rank(size), id}] = Space{id, rank(size)};
+    return true;
+  }
+
+  std::optional<std::string> park(int time, const std::string& plate, const std::string& size) {
+    if (byPlate_.contains(plate)) return std::nullopt;
+    const int need = rank(size);
+    for (auto& [key, s] : spaces_) { // auto&, not auto: a copy would lose the changes
+      if (!s.stay && s.size >= need) return enter(time, plate, need, s);
+    }
+    return std::nullopt;
+  }
+
+  std::optional<int> leave(int time, const std::string& plate) {
+    const auto it = byPlate_.find(plate);
+    if (it == byPlate_.end()) return std::nullopt;
+    Space& s = *it->second;
+    const int minutes = time - s.stay->since;
+    s.stay.reset();
+    byPlate_.erase(it);
+    return minutes;
+  }
+
+  std::optional<std::string> find(const std::string& plate) const {
+    const auto it = byPlate_.find(plate);
+    if (it == byPlate_.end()) return std::nullopt;
+    return it->second->id;
+  }
+
+ private:
+  struct Stay {
+    std::string plate;
+    int size;
+    int since;
+  };
+
+  struct Space {
+    std::string id;
+    int size = 0;
+    std::optional<Stay> stay = {}; // empty when nobody is parked here
+  };
+
+  /** Smallest first, then by id: the order in which spaces are offered. */
+  std::map<std::pair<int, std::string>, Space> spaces_;
+  std::map<std::string, Space*> byPlate_; // safe: a std::map never moves its elements
+
+  static int rank(const std::string& size) { return size == "small" ? 0 : size == "medium" ? 1 : 2; }
+
+  Space* spaceCalled(const std::string& id) {
+    for (auto& [key, s] : spaces_) {
+      if (s.id == id) return &s;
+    }
+    return nullptr;
+  }
+
+  std::string enter(int time, const std::string& plate, int size, Space& s) {
+    s.stay = Stay{plate, size, time};
+    byPlate_[plate] = &s;
+    return s.id;
+  }
+};

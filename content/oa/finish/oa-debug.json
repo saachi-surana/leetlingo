@@ -1,0 +1,67 @@
+{
+  "id": "oa-debug",
+  "track": "oa",
+  "unit": "finish",
+  "title": "Debug fast without a debugger",
+  "minutes": 5,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "oa-triage"
+  ],
+  "body": "A failing test tells you what differs. Your job is to shrink the distance between \"it fails\" and \"this line is wrong\".\n\n1. **Read the message fully.** Expected 40, got 100 is a clue: the result is 60 too high, and a hold of 60 exists.\n2. **Reproduce it small.** Cut the test to the fewest calls that still fail.\n3. **Predict, then print.** Say what a value should be before you print it.\n4. **Fix the cause.** If you cannot explain why the fix works, you have not found it.\n\n## Worked example\n\n`available` returns 100 at time 40, and the test expected 100 only from time 40 **on**. At 39 you also return 100. Printing the hold shows `expires = 39`: the constructor stored `start + ttl - 1`. The display was fine; the creation was wrong.\n\n> Suspect the newest code first. It passed before you changed it.",
+  "exercises": [
+    {
+      "id": "oa-debug-q1",
+      "kind": "order-steps",
+      "prompt": "Order these debugging steps.",
+      "steps": [
+        "Read the whole failure message",
+        "Cut the case down to a few calls",
+        "Predict what a value should be",
+        "Print it and compare",
+        "Fix the cause and rerun everything"
+      ],
+      "explanation": "Predicting before printing is the step people skip. It is what turns output into evidence."
+    },
+    {
+      "id": "oa-debug-q2",
+      "kind": "multiple-choice",
+      "prompt": "A test expects 40 and gets 100. The account has a balance of 100 and a hold of 60. Where do you look first?",
+      "options": [
+        "How the balance is credited",
+        "Where the hold is subtracted",
+        "How accounts are created",
+        "The test framework settings"
+      ],
+      "answer": 1,
+      "explanation": "The difference is exactly the hold, so something ignores it: it was never stored, was treated as expired, or is not subtracted."
+    },
+    {
+      "id": "oa-debug-q3",
+      "kind": "multiple-choice",
+      "prompt": "A test passes alone but fails after another one. What is the likely cause?",
+      "options": [
+        "A rounding error in the result",
+        "A test that runs too slowly",
+        "State shared between tests",
+        "A missing import statement"
+      ],
+      "answer": 2,
+      "explanation": "Look for static fields, module-level variables and mutable defaults. Each new object should start clean."
+    },
+    {
+      "id": "oa-debug-q4",
+      "kind": "multiple-choice",
+      "prompt": "Your change makes the test pass, but you cannot say why. What should you do?",
+      "options": [
+        "Move on, since green is green",
+        "Revert it and skip the test",
+        "Add a second change to be safe",
+        "Work out why before moving on"
+      ],
+      "answer": 3,
+      "explanation": "An unexplained fix often hides a second bug that the next level will find. Two minutes now is cheaper."
+    }
+  ]
+}

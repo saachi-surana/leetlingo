@@ -7,8 +7,6 @@ import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
 export function useTheme() {
-  const scheme = useColorScheme();
-  const theme = scheme === 'unspecified' ? 'light' : scheme;
-
-  return Colors[theme];
+  // "No preference" has a different name in each SDK. Everything but dark is light.
+  return Colors[useColorScheme() === 'dark' ? 'dark' : 'light'];
 }

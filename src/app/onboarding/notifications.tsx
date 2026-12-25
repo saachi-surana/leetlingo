@@ -1,19 +1,20 @@
-import Constants from 'expo-constants';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Platform, Pressable, StyleSheet } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
 
 import { OnboardingScreen } from '@/components/onboarding-ui';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
-import { setConfig } from '@/db/config';
+import { getConfig, setConfig } from '@/db/config';
+import { askForNotifications } from '@/notifications/schedule';
 
-// Expo Go (appOwnership === 'expo') dropped remote-push support in SDK 53+;
+// Expo Go dropped remote-push support in SDK 53+;
 // calling getExpoPushTokenAsync there crashes the native runtime, so we never
 // attempt a token in Expo Go — only a local permission request.
-const IS_EXPO_GO = Constants.appOwnership === 'expo';
+const IS_EXPO_GO = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 
 type PushResult = { granted: boolean; token: string | null };
 
@@ -24,41 +25,22 @@ type PushResult = { granted: boolean; token: string | null };
  * still be granted (e.g. in Expo Go).
  */
 async function registerForPush(): Promise<PushResult> {
+  if (!(await askForNotifications())) return { granted: false, token: null };
+
+  // In Expo Go, stop at local permission — no remote push token.
+  if (IS_EXPO_GO) return { granted: true, token: null };
+
   try {
-    // Android needs a channel before the permission prompt appears / a token
-    // can be issued (SDK 57 notifications guide).
-    if (Platform.OS === 'android') {
-      await Notifications.setNotificationChannelAsync('default', {
-        name: 'Daily reminders',
-        importance: Notifications.AndroidImportance.DEFAULT,
-      });
-    }
-
-    const { status: existing } = await Notifications.getPermissionsAsync();
-    let status = existing;
-    if (status !== 'granted') {
-      ({ status } = await Notifications.requestPermissionsAsync());
-    }
-    if (status !== 'granted') return { granted: false, token: null };
-
-    // In Expo Go, stop at local permission — no remote push token.
-    if (IS_EXPO_GO) return { granted: true, token: null };
-
-    try {
-      const projectId =
-        Constants?.expoConfig?.extra?.eas?.projectId ?? Constants?.easConfig?.projectId;
-      const token = await Notifications.getExpoPushTokenAsync(
-        projectId ? { projectId } : undefined,
-      );
-      return { granted: true, token: token.data };
-    } catch {
-      // Token fetch contacts Expo's servers and can fail offline — permission
-      // was still granted, so don't treat this as a hard failure.
-      return { granted: true, token: null };
-    }
+    const projectId =
+      Constants?.expoConfig?.extra?.eas?.projectId ?? Constants?.easConfig?.projectId;
+    const token = await Notifications.getExpoPushTokenAsync(
+      projectId ? { projectId } : undefined,
+    );
+    return { granted: true, token: token.data };
   } catch {
-    // Any native/permission failure: complete onboarding without push.
-    return { granted: false, token: null };
+    // Token fetch contacts Expo's servers and can fail offline — permission
+    // was still granted, so don't treat this as a hard failure.
+    return { granted: true, token: null };
   }
 }
 
@@ -70,24 +52,29 @@ export default function NotificationsStep() {
     if (busy) return;
     setBusy(true);
     try {
+      const existing = await getConfig();
       let pushToken: string | null = null;
+      let granted = false;
       if (enablePush) {
-        const result = await registerForPush();
-        pushToken = result.token;
+        ({ granted, token: pushToken } = await registerForPush());
         // Only warn on an outright permission denial. Granted-without-token
         // (the normal Expo Go case) is fine — local reminders still work.
-        if (!result.granted) {
+        if (!granted) {
           Alert.alert(
             'Notifications off',
-            'Reminders are disabled. You can enable them later in Settings.',
+            "To get reminders, allow notifications for Expo Go in the iPhone's Settings, then set a time in LeetLingo's Settings.",
           );
         }
       }
       await setConfig({
         ...(pushToken ? { push_token: pushToken } : {}),
+        // Without a time no reminder is ever scheduled. Without permission a time would promise one that never comes.
+        ...(granted && !existing?.notif_time ? { notif_time: '19:00' } : {}),
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         onboarding_complete: true,
       });
-      router.replace('/');
+      // Back to the tabs below when setup was opened from Settings.
+      router.dismissTo('/');
     } catch (e) {
       Alert.alert('Could not finish', String(e));
       setBusy(false);
@@ -96,29 +83,21 @@ export default function NotificationsStep() {
 
   return (
     <OnboardingScreen
-      stepText="Step 5 of 5"
+      step={5}
       title="Stay on streak"
-      subtitle="A daily nudge is the difference between a 3-day streak and a 300-day one. Turn on reminders to get pushed when you haven't solved yet."
+      subtitle="One reminder a day, only when you have not finished anything yet."
       primaryLabel={busy ? 'Setting up…' : 'Enable reminders'}
       onPrimary={() => finish(true)}
-      primaryDisabled={busy}>
+      primaryDisabled={busy}
+      onSkip={() => finish(false)}
+      skipLabel="Not now">
       <ThemedView type="backgroundElement" style={styles.card}>
-        <ThemedText type="smallBold">Why reminders?</ThemedText>
+        <ThemedText type="smallBold">When?</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          We only nudge when you still have problems left for the day. No spam,
-          just a streak-saver.
+          It comes at 19:00. Change the time or turn it off in Settings.
         </ThemedText>
       </ThemedView>
 
-      <Pressable
-        onPress={() => finish(false)}
-        disabled={busy}
-        accessibilityRole="button"
-        style={({ pressed }) => [styles.skip, { opacity: pressed ? 0.6 : 1 }]}>
-        <ThemedText type="smallBold" themeColor="textSecondary">
-          Not now
-        </ThemedText>
-      </Pressable>
     </OnboardingScreen>
   );
 }
@@ -128,9 +107,5 @@ const styles = StyleSheet.create({
     borderRadius: Spacing.two,
     padding: Spacing.three,
     gap: Spacing.two,
-  },
-  skip: {
-    alignItems: 'center',
-    paddingVertical: Spacing.three,
   },
 });

@@ -1,0 +1,76 @@
+# rollback restores values, additions and removals
+put a "1" -> null
+put b "2" -> null
+begin -> 1
+put a "9" -> "1"
+remove b -> true
+put c "3" -> null
+get a -> "9"
+changed -> ["a","b","c"]
+rollback -> true
+get a -> "1"
+keys "" -> ["a","b"]
+rollback -> false
+# commit keeps changes
+begin -> 1
+put a "1" -> null
+commit -> true
+get a -> "1"
+commit -> false
+changed -> []
+# inner commit folds into the outer transaction
+put a "0" -> null
+begin -> 1
+put a "1" -> "0"
+begin -> 2
+put a "2" -> "1"
+put b "x" -> null
+commit -> true
+changed -> ["a","b"]
+rollback -> true
+get a -> "0"
+get b -> null
+# inner rollback leaves the outer changes
+begin -> 1
+put a "1" -> null
+begin -> 2
+put a "2" -> "1"
+rollback -> true
+get a -> "1"
+commit -> true
+get a -> "1"
+# setting a value back is not a change
+put a "1" -> null
+begin -> 1
+put a "2" -> "1"
+put a "1" -> "2"
+changed -> []
+# expiry and reads are restored, but time moves on
+putFor 0 k "1" 10 -> null
+begin -> 1
+put k "1" -> "1"
+get k -> "1"
+timeLeft 1 k -> -1
+rollback -> true
+timeLeft 2 k -> 8
+mostRead "" 3 -> []
+begin -> 1
+put k "5" -> "1"
+getAt 10 k -> "5"
+rollback -> true
+get k -> null
+# a key that expires during a transaction has changed
+putFor 0 k "1" 10 -> null
+begin -> 1
+getAt 10 k -> null
+changed -> ["k"]
+# a key that expired before the transaction has not changed
+putFor 0 k "1" 10 -> null
+put a "1" -> null
+getAt 10 a -> "1"
+begin -> 1
+changed -> []
+put k "2" -> null
+changed -> ["k"]
+rollback -> true
+get k -> null

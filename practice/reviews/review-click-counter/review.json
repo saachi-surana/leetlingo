@@ -1,0 +1,6 @@
+{
+  "id": "review-click-counter",
+  "lang": "java",
+  "className": "Driver",
+  "hasBug": true
+}

@@ -1,0 +1,25 @@
+# prefixes
+add a "milk and mild cheese"
+add b "a mill"
+search "mil*" -> ["a","b"]
+search "milk*" -> ["a"]
+search "*" -> []
+# phrases
+add a "a new red bike"
+add b "a red new bike, a new bike"
+search "\"new bike\"" -> ["b"]
+search "\"red bike\" new" -> ["a"]
+search "\"bike new\"" -> []
+# a phrase counts once per place
+add a "tea time, tea time"
+add b "tea time tea tea tea"
+search "\"tea time\"" -> ["a","b"]
+# an open quote is ignored
+add a "new bike"
+search "\"bike new" -> ["a"]
+# suggestions
+add a "test tests testing test"
+add b "Test team"
+suggest te 3 -> ["test","team","testing"]
+suggest TES 9 -> ["test","testing","tests"]
+suggest zz 3 -> []

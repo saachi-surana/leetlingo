@@ -1,0 +1,70 @@
+{
+  "id": "sd-stateless",
+  "track": "system-design",
+  "unit": "foundations",
+  "title": "Scaling out and staying stateless",
+  "minutes": 5,
+  "order": 6,
+  "version": 1,
+  "prerequisites": [
+    "sd-load-balancing"
+  ],
+  "body": "**Scaling up** means a bigger machine. It is simple, and it works for a surprisingly long time. **Scaling out** means more machines. Its ceiling is much higher, and it can survive failures. For application servers, it works best when any server can handle any request.\n\nThat requires servers to be **stateless**: nothing a later request needs may live only in one server's memory.\n\n| State | Where it should go |\n|---|---|\n| Login session | A signed token, or a shared store such as Redis |\n| Uploaded file | Object storage |\n| Job progress | The database |\n| Cached copy | Local memory is fine, since losing it is harmless |\n\n## Worked example\n\nLogins are kept in memory on each server. With two servers, half of a user's requests land where they are not logged in. \"Sticky sessions\", which pin a user to one server, hide the problem until that server restarts and logs everyone out. Moving sessions to a shared store fixes it.\n\nThe database is usually the hard part. Application servers scale by adding more; a database needs replicas, caching or splitting.\n\n> Start with the simplest thing that meets the numbers. One big database and a few stateless servers carry many real products.",
+  "exercises": [
+    {
+      "id": "sd-stateless-q1",
+      "kind": "multi-select",
+      "prompt": "Which may safely live only in one server's memory?",
+      "options": [
+        "A shopping basket not saved elsewhere",
+        "A cached copy of a public page",
+        "Which users are logged in",
+        "A connection pool to the database"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Losing a cache or a pool costs a little time. Losing the others loses user data."
+    },
+    {
+      "id": "sd-stateless-q2",
+      "kind": "multiple-choice",
+      "prompt": "What is the weakness of sticky sessions?",
+      "options": [
+        "They need a second database",
+        "They make each request larger",
+        "They only work with one server",
+        "A server's users lose state when it goes away"
+      ],
+      "answer": 3,
+      "explanation": "They also balance load poorly, since heavy users stay where they are."
+    },
+    {
+      "id": "sd-stateless-q3",
+      "kind": "multiple-choice",
+      "prompt": "An app runs on one server at 20% CPU, and its database is at 90%. What does adding application servers do?",
+      "options": [
+        "Little, as the database is the limit",
+        "It halves the load on the database",
+        "It makes each query faster",
+        "It removes the need for backups"
+      ],
+      "answer": 0,
+      "explanation": "It may even hurt, by opening more connections. Look at queries, indexes, caching and read replicas instead."
+    },
+    {
+      "id": "sd-stateless-q4",
+      "kind": "multiple-choice",
+      "prompt": "When is a bigger machine the better choice?",
+      "options": [
+        "When the system must survive a machine failure",
+        "When it meets the need and keeps things simple",
+        "When users are spread around the world",
+        "When load changes sharply every hour"
+      ],
+      "answer": 1,
+      "explanation": "Vertical scaling has no coordination cost. It just does not help with failures, distance, or elastic demand."
+    }
+  ]
+}

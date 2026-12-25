@@ -1,0 +1,81 @@
+import codes
+from accounts import Accounts
+from history import History
+from loan_store import Loan, LoanStore
+from members import Members
+
+
+class ToolLibrary:
+    """The front desk. Every method answers with a value or with one of the codes."""
+
+    def __init__(self, base_url: str) -> None:
+        # What a late day costs, by tool.
+        self._daily_fees: dict[str, int] = {}
+        self._loans = LoanStore()
+        self._accounts = Accounts()
+        self._history = History()
+        self._members = Members(base_url)
+
+    def add_tool(self, tool: str, daily_fee: int) -> str:
+        if tool in self._daily_fees:
+            return codes.EXISTS
+        self._daily_fees[tool] = daily_fee
+        return codes.OK
+
+    def borrow(self, name: str, tool: str, day: int) -> str:
+        if tool not in self._daily_fees:
+            return codes.NO_TOOL
+        problem = self._check_member(name, day)
+        if problem:
+            return problem
+        if self._loans.find(tool):
+            return codes.TAKEN
+        member = self._members.find(name, day)
+        if len(self._loans.of(name)) >= member.max_loans:
+            return codes.LIMIT
+        self._loans.save(Loan(tool, name, day + member.loan_days))
+        self._history.add(tool, day, "borrow", name)
+        return codes.OK
+
+    def give_back(self, tool: str, day: int) -> str:
+        if tool not in self._daily_fees:
+            return codes.NO_TOOL
+        loan = self._loans.find(tool)
+        if not loan:
+            return codes.NOT_OUT
+        late = loan.days_late(day)
+        if late > 0:
+            self._accounts.charge_late(self._members.find(loan.member, day), late, self._daily_fees[tool])
+        self._loans.remove(loan)
+        self._history.add(tool, day, "return", loan.member)
+        return codes.OK
+
+    def available(self) -> list[str]:
+        """Tools that somebody could take home now."""
+        return [tool for tool in sorted(self._daily_fees) if not self._loans.find(tool)]
+
+    def overdue(self, day: int) -> list[str]:
+        """Loans past their due day, the latest first, as "tool member days"."""
+        late = [loan for loan in self._loans.all() if loan.days_late(day) > 0]
+        late.sort(key=lambda loan: -loan.days_late(day))
+        return [f"{loan.tool} {loan.member} {loan.days_late(day)}" for loan in late]
+
+    def owes(self, name: str) -> int:
+        return self._accounts.owed_by(name)
+
+    def pay(self, name: str, cents: int) -> int:
+        return self._accounts.pay(name, cents)
+
+    def history(self, tool: str) -> list[str]:
+        return self._history.of(tool)
+
+    def _check_member(self, name: str, day: int) -> str | None:
+        """Why this member may not borrow now, or None if there is no reason."""
+        member = self._members.find(name, day)
+        if member is None:
+            return codes.NO_MEMBER
+        if not member.active:
+            return codes.INACTIVE
+        if self._accounts.is_blocked(name):
+            return codes.OWES
+        return None

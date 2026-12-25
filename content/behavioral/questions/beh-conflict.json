@@ -1,0 +1,68 @@
+{
+  "id": "beh-conflict",
+  "track": "behavioral",
+  "unit": "questions",
+  "title": "Disagreement and conflict",
+  "minutes": 5,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [
+    "beh-shape"
+  ],
+  "skill": "Hard questions",
+  "body": "\"Tell me about a disagreement with a teammate.\" They want to see whether you can be *wrong* gracefully and *right* politely.\n\nA good answer has three things:\n\n1. **The other view, stated fairly.** The person you describe should agree with your summary.\n2. **How you found out more:** a question, a small test, some data.\n3. **A decision,** and how you behaved after it, above all if you lost.\n\n## Worked example\n\nCompare two ways to describe the same colleague:\n\n- \"He just would not listen, so I went ahead.\"\n- \"He was worried that a rewrite would break the demo, and that was a fair point. I suggested trying it on one screen first.\"\n\nThe second speaker is someone you want on your team, whoever was right.\n\n> Do not pick a story where you were simply right and the other person was foolish. It says more about you than about them.",
+  "exercises": [
+    {
+      "id": "beh-conflict-q1",
+      "kind": "multiple-choice",
+      "prompt": "Which line is the best sign in a conflict story?",
+      "options": [
+        "\"They were difficult to work with in general\"",
+        "\"In the end everybody saw that I was right\"",
+        "\"I told our manager, who then settled it for us\"",
+        "\"Their worry was that we would lose old data\""
+      ],
+      "answer": 3,
+      "explanation": "It shows that you understood the other side, which is the first thing a good conflict story needs."
+    },
+    {
+      "id": "beh-conflict-q2",
+      "kind": "multiple-choice",
+      "prompt": "The decision went against you. What should the story show next?",
+      "options": [
+        "That their choice failed later on",
+        "That you kept arguing your case",
+        "That you helped make their choice work",
+        "That you did your part and no more"
+      ],
+      "answer": 2,
+      "explanation": "It is called \"disagree and commit\". Teams need people who can lose an argument and still pull along."
+    },
+    {
+      "id": "beh-conflict-q3",
+      "kind": "multiple-choice",
+      "prompt": "You are asked for a conflict, and honestly recall none. What is best?",
+      "options": [
+        "Say that you get along with everyone",
+        "Offer a smaller disagreement, about an approach",
+        "Invent a small conflict that ends well",
+        "Ask for a different question instead"
+      ],
+      "answer": 1,
+      "explanation": "Choosing between two designs counts. \"I never disagree\" sounds as if you do not speak up."
+    },
+    {
+      "id": "beh-conflict-q4",
+      "kind": "order-steps",
+      "prompt": "Order these steps for handling a technical disagreement.",
+      "steps": [
+        "Ask what the other person is worried about",
+        "Say it back to check that you understood",
+        "Name what would change your mind",
+        "Test the open question in the cheapest way",
+        "Decide, and write down why"
+      ],
+      "explanation": "Understanding comes before arguing, and evidence before deciding."
+    }
+  ]
+}

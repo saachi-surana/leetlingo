@@ -1,30 +1,64 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
+import { pushed } from '@/constants/navigation';
+import { Colors } from '@/constants/theme';
+import { showAlertsInForeground } from '@/notifications/schedule';
 
-SplashScreen.preventAutoHideAsync();
+SplashScreen.preventAutoHideAsync().catch(() => {});
+showAlertsInForeground();
+
+/** Headers and the space behind pages use the same paper as the pages. */
+const navigationTheme = (scheme: 'light' | 'dark') => {
+  const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+  const c = Colors[scheme];
+  return { ...base, colors: { ...base.colors, primary: c.pen, background: c.background, card: c.background, text: c.text, border: c.border } };
+};
+const THEMES = { light: navigationTheme('light'), dark: navigationTheme('dark') };
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  useEffect(() => {
+    SplashScreen.hideAsync().catch(() => {});
+  }, []);
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
+    <ThemeProvider value={colorScheme === 'dark' ? THEMES.dark : THEMES.light}>
       {/* Stack root so the onboarding flow can render full-screen, outside
           the native tab bar (native tabs cannot host a non-tab route). */}
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="onboarding" />
-        {/* Search is a pushed screen (not a tab) so the app keeps 5 tabs and
-            never triggers the iOS "More" overflow list — which strips the back
-            button. As a pushed Stack screen it gets a standard header + back
-            button. Launched from Home's "Find a problem". */}
-        <Stack.Screen name="search" options={{ headerShown: true, title: 'Search problems' }} />
-        {/* Learn (concept quizzes) is also a pushed screen, not a tab, for the
-            same 5-tab / no-"More"-overflow reason. Launched from Home's
-            "Learn a concept". */}
-        <Stack.Screen name="learn" options={{ headerShown: true, title: 'Learn' }} />
+        {/* Pushed screens, not tabs: a sixth tab would bring up the iOS "More" list. */}
+        <Stack.Screen name="search" options={{ ...pushed, title: 'Search' }} />
+        <Stack.Screen name="stories/index" options={{ ...pushed, title: 'Your stories' }} />
+        <Stack.Screen name="stories/[id]" options={{ ...pushed, title: 'Story' }} />
+        <Stack.Screen name="stories/practice" options={{ ...pushed, title: 'Answer aloud' }} />
+        <Stack.Screen name="week" options={{ ...pushed, title: 'This week' }} />
+        <Stack.Screen name="plan" options={{ ...pushed, title: 'Interview plan' }} />
+        <Stack.Screen name="mock" options={{ ...pushed, title: 'Mock interview' }} />
+        <Stack.Screen name="log" options={{ ...pushed, title: 'Log an attempt' }} />
+        <Stack.Screen name="interview" options={{ ...pushed, title: 'Interview timer' }} />
+        <Stack.Screen name="review" options={{ ...pushed, title: 'Review' }} />
+        <Stack.Screen name="oa/index" options={{ ...pushed, title: 'OA practice' }} />
+        <Stack.Screen name="oa/[id]" options={{ ...pushed, title: 'Project' }} />
+        <Stack.Screen name="oa/code" options={{ ...pushed, title: 'Enter a result code' }} />
+        <Stack.Screen name="design/index" options={{ ...pushed, title: 'Design interviews' }} />
+        <Stack.Screen name="design/[id]" options={{ ...pushed, title: 'Design interview' }} />
+        <Stack.Screen name="design/session/[id]" options={{ ...pushed, title: 'Finished session' }} />
+        <Stack.Screen name="design/area/[item]" options={{ ...pushed, title: 'Weak area' }} />
+        <Stack.Screen name="quant/index" options={{ ...pushed, title: 'Quant practice' }} />
+        <Stack.Screen name="quant/math" options={{ ...pushed, title: 'Mental math' }} />
+        <Stack.Screen name="quant/market" options={{ ...pushed, title: 'Make a market' }} />
+        <Stack.Screen name="quant/betting" options={{ ...pushed, title: 'Size your bets' }} />
+        <Stack.Screen name="quant/estimate" options={{ ...pushed, title: 'How sure are you?' }} />
+        <Stack.Screen name="quant/poker" options={{ ...pushed, title: 'Pot odds' }} />
+        <Stack.Screen name="quant/trader" options={{ ...pushed, title: 'Trader mock' }} />
+        <Stack.Screen name="round" options={{ ...pushed, title: 'Mock round' }} />
+        <Stack.Screen name="design/chat" options={{ ...pushed, title: 'Interview with Claude' }} />
+        <Stack.Screen name="track/[id]" options={{ ...pushed, title: 'Track' }} />
+        <Stack.Screen name="lesson/[id]" options={{ ...pushed, title: 'Lesson' }} />
       </Stack>
     </ThemeProvider>
   );

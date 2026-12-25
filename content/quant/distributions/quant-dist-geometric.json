@@ -1,0 +1,55 @@
+{
+  "id": "quant-dist-geometric",
+  "track": "quant",
+  "unit": "distributions",
+  "title": "Waiting for a success",
+  "minutes": 6,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "quant-dist-binomial"
+  ],
+  "skill": "Distributions",
+  "body": "Now repeat until the first success. The number of tries is **geometric**:\n\n**P(X = k) = (1 − p)^(k − 1) p**, with mean **1/p**.\n\nSo you need 6 rolls on average for a six, and 2 flips for a head.\n\nIt is **memoryless**: after ten failures, the expected number of further tries is still 1/p. The die owes you nothing.\n\n## Worked example: collecting all\n\nHow many rolls until you have seen every face of a die?\n\n- The first new face takes 1 roll.\n- Then a new face comes with chance 5/6: 6/5 rolls.\n- Then 6/4, 6/3, 6/2 and 6/1.\n\nTotal: 6 × (1 + 1/2 + 1/3 + 1/4 + 1/5 + 1/6) = **14.7**. This is the **coupon collector**. The last face alone takes 6 rolls on average.\n\n> Break a long wait into stages, each a simple geometric wait, and add the means.",
+  "exercises": [
+    {
+      "id": "quant-dist-geometric-q1",
+      "kind": "numeric",
+      "prompt": "You roll two dice again and again. What is the expected number of rolls until the first double six?",
+      "answer": 36,
+      "tolerance": 0,
+      "explanation": "p = 1/36, so 36."
+    },
+    {
+      "id": "quant-dist-geometric-q2",
+      "kind": "numeric",
+      "prompt": "What is the probability that the first head of a fair coin comes on the 4th flip?",
+      "answer": 0.0625,
+      "tolerance": 0.0006,
+      "explanation": "TTTH: 1/16.",
+      "answerText": "1/16"
+    },
+    {
+      "id": "quant-dist-geometric-q3",
+      "kind": "numeric",
+      "prompt": "Cereal boxes hold one of 4 toys at random. What is the expected number of boxes needed to get all 4?",
+      "answer": 8.333333333333334,
+      "tolerance": 0.0006,
+      "explanation": "4 × (1 + 1/2 + 1/3 + 1/4) = 25/3, about 8.33.",
+      "answerText": "25/3"
+    },
+    {
+      "id": "quant-dist-geometric-q4",
+      "kind": "multiple-choice",
+      "prompt": "You have rolled a die 20 times without a six. What is the expected number of further rolls until a six?",
+      "options": [
+        "6",
+        "Fewer than 6, since one is due",
+        "Zero, as 20 is more than 6",
+        "26"
+      ],
+      "answer": 0,
+      "explanation": "The wait has no memory. What already happened does not change the next roll."
+    }
+  ]
+}

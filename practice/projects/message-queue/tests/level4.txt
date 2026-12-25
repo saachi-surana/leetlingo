@@ -1,0 +1,74 @@
+# a message that keeps failing is set aside
+createTopic t -> true
+setMaxDeliveries t 2 -> true
+publish t bad -> 0
+publish t good -> 1
+receive 0 t c 5 -> "0:bad"
+receive 5 t c 5 -> "0:bad"
+deadLetters t c -> []
+receive 10 t c 5 -> "1:good"
+deadLetters t c -> ["0:bad"]
+pending t c -> [1]
+lag t c -> 1
+ack t c 0 -> false
+# reviving starts the count again
+createTopic t -> true
+setMaxDeliveries t 1 -> true
+publish t a -> 0
+publish t b -> 1
+receive 0 t c 5 -> "0:a"
+receive 0 t c 1 -> "1:b"
+receive 9 t c 5 -> null
+deadLetters t c -> ["0:a","1:b"]
+revive t c -> 2
+deadLetters t c -> []
+pending t c -> [0,1]
+receive 9 t c 5 -> "0:a"
+receive 9 t c 5 -> "1:b"
+receive 14 t c 5 -> null
+revive t nobody -> 0
+# trimming keeps offsets
+createTopic t -> true
+publish t a -> 0
+publish t b -> 1
+publish t c -> 2
+trim t 2 -> 2
+trim t 2 -> 0
+search t "" -> [2]
+publish t d -> 3
+poll t x -> c
+lag t x -> 1
+lag t new -> 2
+# trimming everything continues the numbering
+createTopic t -> true
+publish t a -> 0
+poll t x -> a
+trim t 9 -> 1
+poll t x -> null
+publish t b -> 1
+poll t x -> b
+trim nope 1 -> null
+# trimming clears pending and dead letters
+createTopic t -> true
+setMaxDeliveries t 1 -> true
+publish t a -> 0
+publish t b -> 1
+publish t c -> 2
+receive 0 t x 1 -> "0:a"
+receive 1 t x 5 -> "1:b"
+deadLetters t x -> ["0:a"]
+trim t 2 -> 2
+pending t x -> []
+deadLetters t x -> []
+lag t x -> 1
+receive 9 t x 5 -> "2:c"
+# seek lands on the first message left
+createTopic t -> true
+publish t a -> 0
+publish t b -> 1
+trim t 1 -> 1
+seek t x 0 -> true
+poll t x -> b
+setMaxDeliveries nope 1 -> false
+deadLetters nope x -> []
+revive nope x -> 0

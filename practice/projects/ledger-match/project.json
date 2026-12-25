@@ -1,0 +1,23 @@
+{
+  "id": "ledger-match",
+  "number": 208,
+  "kind": "integration",
+  "title": "Ledger match",
+  "summary": "Compare our payments with the provider's report",
+  "minutes": 60,
+  "className": "LedgerMatch",
+  "levels": [
+    {
+      "title": "Compare one day",
+      "points": 200
+    },
+    {
+      "title": "Around midnight",
+      "points": 200
+    },
+    {
+      "title": "Paid in parts",
+      "points": 300
+    }
+  ]
+}

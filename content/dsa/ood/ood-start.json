@@ -1,0 +1,66 @@
+{
+  "id": "ood-start",
+  "track": "dsa",
+  "unit": "ood",
+  "title": "From a sentence to classes",
+  "minutes": 5,
+  "order": 1,
+  "version": 1,
+  "prerequisites": [],
+  "skill": "Object-oriented design",
+  "body": "\"Design a parking garage.\" You have 40 minutes and a blank page. The danger is not too few classes, but too many.\n\n1. **Ask what it must do.** Pick three or four actions: a car enters, a car leaves, show free spots, take payment.\n2. **Find what must be remembered.** Which facts live between two actions? Those are your data.\n3. **Give each fact one owner.** A class should exist because it protects some data, not because the noun was in the sentence.\n4. **Write the actions as methods** on the class that owns the data they need.\n\n## Worked example\n\n\"A car enters\" needs: which spots are free, and which car got which spot at what time. So:\n\n```java\nrecord Ticket(String plate, Spot spot, Instant from) {}\n\nclass Garage {\n    private final Map<Size, Deque<Spot>> free;\n    private final Map<String, Ticket> parked;   // by plate\n\n    Optional<Ticket> enter(String plate, Size size, Instant now) { … }\n    long leave(String plate, Instant now) { … }   // cents to pay\n}\n```\n\nThere is no `Car` class, because nothing about a car needs protecting: a plate and a size are enough. You can add one the moment a car has behavior.\n\n> Say what you leave out, and why: \"I will not model floors until something depends on them.\"",
+  "exercises": [
+    {
+      "id": "ood-start-q1",
+      "kind": "multiple-choice",
+      "prompt": "What is the best reason for a class to exist?",
+      "options": [
+        "The word appears in the task as a noun",
+        "It protects some data and its rules",
+        "It keeps each source file short to read",
+        "It gives every method somewhere to go"
+      ],
+      "answer": 1,
+      "explanation": "If several methods must agree about the same facts, they belong together. Nouns are only candidates."
+    },
+    {
+      "id": "ood-start-q2",
+      "kind": "multiple-choice",
+      "prompt": "You are designing a parking garage. Where does the method that finds a free spot belong?",
+      "options": [
+        "On the class that knows which spots are free",
+        "On the car, since the car needs the spot",
+        "On a separate `SpotFinder` helper class",
+        "On the ticket, since it names the spot"
+      ],
+      "answer": 0,
+      "explanation": "A method should sit beside the data it uses. Anywhere else, the garage would have to expose its insides."
+    },
+    {
+      "id": "ood-start-q3",
+      "kind": "order-steps",
+      "prompt": "Order the first steps for an object-oriented design question.",
+      "steps": [
+        "Agree on three or four actions",
+        "List the facts kept between actions",
+        "Give each fact one owner",
+        "Write the method signatures",
+        "Fill in the hardest method"
+      ],
+      "explanation": "Signatures before code: the interviewer can correct you while changes are still free."
+    },
+    {
+      "id": "ood-start-q4",
+      "kind": "multiple-choice",
+      "prompt": "In a parking garage design, `enter(plate, size, now)` records when a car arrives. It takes the time as a parameter and does not call `Instant.now()`. Why?",
+      "options": [
+        "Calling the clock is too slow for a gate",
+        "The clock can only be read from `main`",
+        "Tests can then choose any time they like",
+        "It avoids different time zones in tickets"
+      ],
+      "answer": 2,
+      "explanation": "With a hidden clock, you would have to wait an hour to test the price of an hour."
+    }
+  ]
+}

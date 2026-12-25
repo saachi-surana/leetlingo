@@ -1,0 +1,13 @@
+# one batch
+new $BASE
+importAll ["a@x.io","b@x.io"] -> 2
+# batches of three in order
+new $BASE
+importAll ["a@x.io","b@x.io","c@x.io","d@x.io","e@x.io","f@x.io","g@x.io"] -> 7
+# nothing to send
+new $BASE
+importAll [] -> 0
+# one login for two imports
+new $BASE
+importAll ["a@x.io"] -> 1
+importAll ["b@x.io"] -> 1

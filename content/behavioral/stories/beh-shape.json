@@ -1,0 +1,65 @@
+{
+  "id": "beh-shape",
+  "track": "behavioral",
+  "unit": "stories",
+  "title": "The shape of a good answer",
+  "minutes": 5,
+  "order": 2,
+  "version": 1,
+  "prerequisites": [
+    "beh-what"
+  ],
+  "skill": "Storytelling",
+  "body": "Most guides teach **STAR**: Situation, Task, Action, Result. The parts are right. The usual mistake is the proportions: people spend a minute on the situation, and ten seconds on what they did.\n\nFor an answer of two minutes, aim for roughly:\n\n- **Situation and task:** 20 seconds. Only what is needed to understand the problem.\n- **Action:** 70 seconds. Two or three things *you* did, and why.\n- **Result:** 20 seconds. What changed, with a number if you have an honest one.\n- **Learning:** 10 seconds. What you have done differently since.\n\n## Worked example\n\nThis is a skeleton, not a story. Fill it with your own:\n\n1. \"[Project] had to be ready by [date], and [problem].\"\n2. \"I was responsible for [part].\"\n3. \"First I [action], because [reason]. I considered [other option], but [cost].\"\n4. \"Then I [action].\"\n5. \"In the end, [result]. Since then, I [change].\"\n\n> Start with a headline: \"This is about a deadline that we were going to miss.\" Then the listener knows what to listen for.",
+  "exercises": [
+    {
+      "id": "beh-shape-q1",
+      "kind": "numeric",
+      "prompt": "Your answer lasts 120 seconds, and 70 of them are about your actions. What percent is that? Round to a whole number.",
+      "answer": 58,
+      "tolerance": 0.5,
+      "explanation": "70 / 120 = 0.583. More than half of the answer should be what you did and why.",
+      "unit": "%"
+    },
+    {
+      "id": "beh-shape-q2",
+      "kind": "order-steps",
+      "prompt": "Put the parts of an answer in order.",
+      "steps": [
+        "A one-line headline",
+        "The situation, in brief",
+        "What you had to do",
+        "What you did, and why",
+        "What came of it",
+        "What you do differently now"
+      ],
+      "explanation": "The headline comes first, so that the details have somewhere to go."
+    },
+    {
+      "id": "beh-shape-q3",
+      "kind": "multiple-choice",
+      "prompt": "Which opening is best for \"Tell me about a tight deadline\"?",
+      "options": [
+        "\"We had nine days left, and the import did not work\"",
+        "\"So, to give a bit of background, it was my second year\"",
+        "\"I think deadlines are a very interesting challenge\"",
+        "\"There are a few examples that I could choose from\""
+      ],
+      "answer": 0,
+      "explanation": "It starts at the problem. The others spend the listener's attention before anything happens."
+    },
+    {
+      "id": "beh-shape-q4",
+      "kind": "multiple-choice",
+      "prompt": "You do not know the exact effect of your work. What do you say?",
+      "options": [
+        "A likely number, such as \"about 40% faster\"",
+        "What you saw, and that you did not measure it",
+        "Nothing, and move on to the next story",
+        "That it was a great success for everyone"
+      ],
+      "answer": 1,
+      "explanation": "\"Nobody reported the bug again that term\" is honest and concrete. An invented number is one follow-up away from collapse."
+    }
+  ]
+}

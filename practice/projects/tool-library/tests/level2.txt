@@ -1,0 +1,104 @@
+# three drills
+new $BASE
+addTool drill 100 -> ok
+addCopies drill 2 -> ok
+borrow ana drill 1 -> ok
+borrow bo drill 1 -> ok
+available -> ["drill"]
+borrow cy drill 1 -> ok
+available -> []
+borrow eve drill 1 -> error:taken
+giveBackFrom bo drill 2 -> ok
+available -> ["drill"]
+borrow eve drill 2 -> ok
+history drill -> ["1 borrow ana","1 borrow bo","1 borrow cy","2 return bo","2 borrow eve"]
+# adding copies
+new $BASE
+addCopies drill 1 -> error:no_tool
+addCopies drill 0 -> error:no_tool
+addTool drill 100 -> ok
+addCopies drill 0 -> error:count
+addCopies drill 1 -> ok
+addCopies drill 1 -> ok
+addTool drill 100 -> error:exists
+borrow ana drill 1 -> ok
+borrow bo drill 1 -> ok
+borrow cy drill 1 -> ok
+borrow eve drill 1 -> error:taken
+history drill -> ["1 borrow ana","1 borrow bo","1 borrow cy"]
+# one of each for a member
+new $BASE
+addTool drill 100 -> ok
+borrow ana drill 1 -> ok
+borrow ana drill 1 -> error:taken
+addCopies drill 1 -> ok
+borrow ana drill 1 -> error:has_it
+addTool saw 100 -> ok
+borrow ana saw 1 -> ok
+borrow ana drill 1 -> error:has_it
+borrow bo drill 1 -> ok
+borrow ana drill 1 -> error:taken
+# giving back without a name
+new $BASE
+addTool drill 100 -> ok
+addCopies drill 1 -> ok
+borrow ana drill 1 -> ok
+borrow bo drill 2 -> ok
+giveBack drill 3 -> error:which
+overdue 10 -> ["drill ana 2","drill bo 1"]
+giveBackFrom ana drill 3 -> ok
+giveBack drill 10 -> ok
+owes ana -> 0
+owes bo -> 100
+giveBack drill 11 -> error:not_out
+giveBackFrom bo drill 11 -> error:not_out
+giveBackFrom bo saw 11 -> error:no_tool
+history drill -> ["1 borrow ana","2 borrow bo","3 return ana","10 return bo"]
+# loans are renewed one by one
+new $BASE
+addTool drill 100 -> ok
+addCopies drill 1 -> ok
+borrow ana drill 1 -> ok
+borrow bo drill 1 -> ok
+renew bo drill 2 -> ok
+renew bo drill 2 -> ok
+renew bo drill 2 -> error:limit
+overdue 10 -> ["drill ana 2"]
+renew ana drill 8 -> ok
+overdue 16 -> ["drill ana 1"]
+overdue 23 -> ["drill ana 8","drill bo 1"]
+# the limit counts every loan
+new $BASE
+addTool drill 100 -> ok
+addCopies drill 1 -> ok
+addTool saw 100 -> ok
+addTool hammer 100 -> ok
+borrow bo drill 1 -> ok
+borrow ana drill 1 -> ok
+borrow ana saw 1 -> ok
+borrow ana hammer 1 -> error:limit
+giveBackFrom bo drill 1 -> ok
+borrow ana hammer 1 -> error:limit
+giveBackFrom ana drill 1 -> ok
+borrow ana hammer 1 -> ok
+# late loans in order
+new $BASE
+addTool saw 100 -> ok
+addTool drill 100 -> ok
+addCopies saw 2 -> ok
+borrow bo saw 1 -> ok
+borrow ana saw 1 -> ok
+borrow bo drill 1 -> ok
+borrow ana drill 2 -> error:taken
+borrow gus saw 2 -> ok
+overdue 10 -> ["drill bo 2","saw ana 2","saw bo 2","saw gus 1"]
+# one copy works as before
+new $BASE
+addTool drill 100 -> ok
+borrow ana drill 1 -> ok
+giveBack drill 9 -> ok
+owes ana -> 100
+borrow bo drill 9 -> ok
+giveBackFrom ana drill 10 -> error:not_out
+giveBackFrom bo drill 17 -> ok
+owes bo -> 100

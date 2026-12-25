@@ -16,7 +16,7 @@ and computer must be on the same network; if that fails, use
 `npx expo start --tunnel`. Setup is one screen: choose what you are preparing
 for, and tap Start.
 
-On an iPhone, Expo Go must have the same SDK version as the project, and be signed in to the same Expo account as the Mac (`npx expo login`). As of December 2026 the App Store has version 58 and this project is on 57: see [BLOCKED.md](BLOCKED.md), step 0.
+On an iPhone, Expo Go must have the same SDK version as the project (58, the one in the App Store), and be signed in to the same Expo account as the Mac (`npx expo login`). See [BLOCKED.md](BLOCKED.md), step 0.
 
 ## 2. Coding on the laptop
 

@@ -4,54 +4,50 @@ Things the long run could not do itself, with the exact steps to take. None of
 them stops the app from working: without them you have everything except LeetCode
 sync, cloud backups, server reminders and the live Claude features.
 
-## 0. Opening the app on an iPhone needs Expo SDK 58 (your decision)
+## 0. Open the app on your iPhone (needs your Expo account)
 
-The App Store's Expo Go is version 58, and each Expo Go opens only its own SDK.
-This project is on SDK 57, so Expo Go will say **"Project is incompatible with
-this version of Expo Go"**. An older Expo Go cannot be installed on an iPhone
-without a paid Apple account. See
-[Expo's page on this error](https://docs.expo.dev/troubleshooting/expo-go-version-mismatch/).
-
-The night plan said not to upgrade the SDK, so `v2-night` stays on 57. The
-upgrade was tried in a throwaway copy: the full check, expo-doctor, the iOS bundle
-and a walk through every screen in a browser all pass. The only change is package
-versions, saved in `docs/sdk-58.patch`. To use it, on a branch of its own:
-
-```bash
-git switch -c sdk-58 v2-night
-git apply docs/sdk-58.patch
-rm -rf node_modules package-lock.json
-npm install
-npm run check
-git commit -am "Upgrade to Expo SDK 58"
-```
-
-Then sign in with your Expo account, on the Mac and in Expo Go. An iPhone only
-opens projects of the account it is signed in to:
+The project is on Expo SDK 58 now, the version of Expo Go in the App Store. An
+iPhone only opens projects of the account that Expo Go is signed in to, and this
+Mac is signed out:
 
 ```bash
 npx expo login
 npx expo start
 ```
 
-To go back: `git switch v2-night`, then `npm ci`.
+`npx expo login` opens a browser. Sign in to the same account in Expo Go, then
+scan the code. If the phone cannot connect, use `npx expo start --tunnel`.
+
+This Mac has Node 25. Expo supports Node 22, 24 and 26, not odd versions. The
+check, the bundles and the development server all worked with it, but if Expo
+complains, install one of those.
+
+To go back to SDK 57: `git switch v2-night`, then `npm ci`. To return:
+`git switch sdk-58`, then `npm ci`.
 
 ## 1. Deploy the Worker (needs your Cloudflare account)
 
 The Worker now refuses every request without a shared secret, so **an old deploy
-must be updated together with the app**. All of this is tested with mocks only.
+must be updated together with the app**. The Worker was run on this Mac with a fake
+LeetCode (`npm run worker:e2e`), but never deployed.
 
 ```bash
 cd worker
-npm install
+npm ci
 npx wrangler login
 ```
 
-First time only: copy `wrangler.toml.example` to `wrangler.toml`, run
-`npx wrangler kv namespace create LEETLINGO_KV`, and paste the id it prints.
+There is no `wrangler.toml` on this Mac, so make one, and paste the id that the
+second command prints into it:
 
-If you have a `wrangler.toml` already, copy the `crons` line from the example
-into it. It has a second schedule now, and without it late reminders are missed.
+```bash
+cp wrangler.toml.example wrangler.toml
+npx wrangler kv namespace create LEETLINGO_KV
+```
+
+If you deployed from another computer before, use that `wrangler.toml` instead,
+so that your data stays, and copy the `crons` line from the example into it. It
+has a second schedule now, and without it late reminders are missed.
 
 Make a token, and keep it for the last step:
 
@@ -76,7 +72,7 @@ username, and tap **Save**. Details: `worker/README.md`.
 
 ## 2. Turn on the Claude features (needs an API key, costs money)
 
-Never called for real during this run. After step 1:
+Never called for real. After step 1, in `worker/`:
 
 ```bash
 npx wrangler secret put ANTHROPIC_API_KEY
